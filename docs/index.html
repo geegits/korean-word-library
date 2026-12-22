@@ -1524,8 +1524,8 @@ const MM = 200 / 25.4, KR = "'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR
 const SHEETS = {
   trace: { name: "Tracing", how: "Trace each word, then copy it", min: 1, make: traceSheet },
   match: { name: "Match up", how: "Draw a line from each word to its picture", min: 2, make: matchSheet },
-  search: { name: "Word search", how: "Find the hidden words. Includes answers", min: 2, make: searchSheet },
-  cross: { name: "Crossword", how: "One syllable in each square, with picture clues. Includes answers", min: 2, make: crossSheet },
+  search: { name: "Word search", how: "Find the hidden words", min: 2, make: searchSheet },
+  cross: { name: "Crossword", how: "One syllable in each square, with picture clues", min: 2, make: crossSheet },
   cards: { name: "Flash cards", how: "Cut out, then fold, or play matching pairs", min: 1, make: cardSheet },
   bingo: { name: "Bingo", how: "24 different cards and a caller's list", min: 5, make: bingoSheet }
 };
@@ -1619,15 +1619,13 @@ function makeSearch(words) {
 }
 function searchSheet(title, rows) {
   const lists = chunks(rows.filter(r => [...joined(r.word)].length <= 16), 10), puzzles = lists.map(l => makeSearch(l.map(r => r.word)));
-  const draw = (key) => lists.map((list, i) => () => {
-    const { grid, spots, size } = puzzles[i], x = newPage(title + (key ? " (answers)" : ""), key ? "" : "Find each word. Look across and down.", !key), cell = Math.min(182 / size, 17), left = 105 - cell * size / 2, top = 34;
-    if (key) spots.forEach(s => { x.fillStyle = "#ffe08a"; x.fillRect(left + s.c * cell, top + s.r * cell, cell * (s.down ? 1 : s.n), cell * (s.down ? s.n : 1)); });
+  return lists.map((list, i) => () => {
+    const { grid, size } = puzzles[i], x = newPage(title, "Find each word. Look across and down."), cell = Math.min(182 / size, 17), left = 105 - cell * size / 2, top = 34;
     grid.forEach((row, r) => row.forEach((ch, c) => { x.box(left + c * cell, top + r * cell, cell, cell, "#bbb"); x.mid(ch, left + (c + .5) * cell, top + (r + .5) * cell, cell * .6); }));
     const y0 = top + size * cell + 7, h = Math.min(30, (285 - y0) / 2);
     list.forEach((r, k) => { const cx = 14 + (k % 5) * 36.4, cy = y0 + (k / 5 | 0) * h; x.pic(r, cx + 18 - (h - 9) / 2, cy, h - 9); x.put(r.word, cx + 18, cy + h - 3, 5, { align: "center", weight: 600, width: 34 }); });
     return x;
   });
-  return [...draw(false), ...draw(true)];
 }
 // Words cross where they share a syllable. The rest get a place of their own nearby.
 function makeCross(words, W = 13, H = 12) {
@@ -1663,16 +1661,15 @@ function makeCross(words, W = 13, H = 12) {
 }
 function crossSheet(title, rows) {
   const lists = chunks(rows.filter(r => [...joined(r.word)].length <= 12), 10), puzzles = lists.map(l => makeCross(l.map(r => r.word)));
-  const draw = key => lists.map((list, i) => () => {
-    const { grid, spots, box } = puzzles[i], cols = box[3] - box[1] + 1, lines = box[2] - box[0] + 1, x = newPage(title + (key ? " (answers)" : ""), key ? "" : "Write one syllable in each square. → across, ↓ down.", !key);
+  return lists.map((list, i) => () => {
+    const { grid, spots, box } = puzzles[i], cols = box[3] - box[1] + 1, lines = box[2] - box[0] + 1, x = newPage(title, "Write one syllable in each square. → across, ↓ down.");
     const cell = Math.min(182 / cols, 160 / lines, 20), left = 105 - cell * cols / 2, top = 35, at = (r, c) => [left + (c - box[1]) * cell, top + (r - box[0]) * cell];
-    grid.forEach((q, k) => { const [a, b] = at(k / 100 | 0, k % 100); x.box(a, b, cell, cell, "#333", .4); if (key) x.mid(q.ch, a + cell / 2, b + cell * .56, cell * .58, { color: "#b0302a" }); });
+    grid.forEach((_, k) => { const [a, b] = at(k / 100 | 0, k % 100); x.box(a, b, cell, cell, "#333", .4); });
     spots.forEach(s => { const [a, b] = at(s.r, s.c); x.put(String(s.no), a + .9, b + cell * .24, cell * .22, { weight: 700 }); });
     const y0 = top + lines * cell + 9, h = Math.min(36, (285 - y0) / 2);
     spots.forEach((s, k) => { const cx = 14 + (k % 5) * 36.4, cy = y0 + (k / 5 | 0) * h; x.put(`${s.no} ${s.down ? "↓" : "→"}`, cx, cy + 6, 5, { weight: 700 }); x.pic(list[s.i], cx + 11, cy, Math.min(24, h - 4)); });
     return x;
   });
-  return [...draw(false), ...draw(true)];
 }
 function cardSheet(title, rows) {
   return pagesOf(rows, 5).map(list => () => {
