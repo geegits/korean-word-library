@@ -2,15 +2,30 @@
 
 It edits sets/sets.json and sets/pictures/. "Publish to students" rebuilds docs/, then commits and pushes both.
 """
-import hashlib, http.server, json, os, pathlib, re, subprocess, sys, threading, urllib.request, webbrowser
+import hashlib
+import http.client
+import http.server
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import threading
+import urllib.request
+import webbrowser
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.dont_write_bytecode = True
+import build as builder  # noqa: E402  (build.py, in the folder above)
+
 STORE, PICTURES = ROOT / "sets" / "sets.json", ROOT / "sets" / "pictures"
 PORT = int(os.environ.get("EDITOR_PORT", 8799))
 LIVE = "https://geegits.github.io/korean-word-library/"
-TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif"}
-SENT = ["sets", "docs/index.html"]  # the only files publishing commits
+PAGE_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", **builder.PICTURE_TYPES}
+PUBLISHED = ["sets", "docs"]  # the only folders publishing commits
+CODE = ["src", "styles", "build.py"]  # what docs/ is built from, besides the words
 lock = threading.Lock()
 
 
@@ -39,17 +54,6 @@ def rev():
     return hashlib.sha256(STORE.read_bytes()).hexdigest()[:16]
 
 
-def tidy(sets):
-    """Same layout as build.py: one word per line, so that changes are easy to read."""
-    line = lambda v: json.dumps(v, ensure_ascii=False)
-    out = []
-    for s in sets:
-        fields = [f"    {line(k)}: {line(v)}" for k, v in s.items() if k != "pairs"]
-        words = ",\n".join("      " + line(p) for p in s["pairs"])
-        out.append("  {\n" + ",\n".join(fields + [f'    "pairs": [\n{words}\n    ]']) + "\n  }")
-    return "[\n" + ",\n".join(out) + "\n]\n"
-
-
 def status():
     changed = bool(git("status", "--porcelain", "--", "sets").strip())
     waiting = run("git", "rev-list", "--count", "@{u}..HEAD").stdout.strip() not in ("", "0")
@@ -65,7 +69,7 @@ def save(body):
     if not isinstance(sets, list) or not all(isinstance(s, dict) and s.get("id") and isinstance(s.get("pairs"), list) for s in sets):
         raise Problem("Those word sets don't look right, so they weren't saved.")
     temp = STORE.with_suffix(".tmp")
-    temp.write_text(tidy(sets), encoding="utf-8")
+    temp.write_text(builder.format_sets(sets), encoding="utf-8")
     os.replace(temp, STORE)
     return status()
 
@@ -82,22 +86,25 @@ def picture(data):
 
 
 def build():
-    done = run(sys.executable, "build.py")
-    if done.returncode:
-        raise Problem("The students' page couldn't be built. " + (done.stderr or done.stdout).strip()[-300:], 500)
+    try:
+        builder.build(ROOT)
+    except builder.BuildError as e:
+        raise Problem(f"The students' page couldn't be built. {e}", 500)
 
 
 def publish():
     if git("branch", "--show-current").strip() != "main":
         raise Problem("This project isn't on its main branch, so nothing was published. Ask Claude to check it.")
+    if git("status", "--porcelain", "--", *CODE).strip():
+        raise Problem("The games are being changed and that work isn't finished, so nothing was published. Your words are saved. Ask Claude to finish it.")
     build()
     used = STORE.read_text(encoding="utf-8")
     for f in PICTURES.glob("*.*"):  # pictures no word uses any more
-        if f.suffix in TYPES and f.stem not in used:
+        if f.suffix in builder.PICTURE_TYPES and f.stem not in used:
             f.unlink()
-    git("add", "-A", "--", *SENT)
-    if git("status", "--porcelain", "--", *SENT).strip():
-        git("commit", "-q", "-m", "Update word sets", "--", *SENT)
+    git("add", "-A", "--", *PUBLISHED)
+    if git("status", "--porcelain", "--", *PUBLISHED).strip():
+        git("commit", "-q", "-m", "Update word sets", "--", *PUBLISHED)
     done = run("git", "push", "origin", "main")
     if done.returncode:
         text = done.stderr
@@ -111,7 +118,7 @@ def live():
     try:
         with urllib.request.urlopen(LIVE + "?" + os.urandom(4).hex(), timeout=15) as page:
             return {"live": page.read() == (ROOT / "docs" / "index.html").read_bytes()}
-    except OSError:
+    except (OSError, http.client.HTTPException):
         return {"live": False}
 
 
@@ -145,27 +152,34 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         self.handle_request(self.post, change=True)
 
+    def send_file(self, folder, name):
+        """Sends one file from a folder, never anything outside it."""
+        file = (folder / name).resolve()
+        if folder.resolve() not in file.parents or not file.is_file() or file.suffix not in PAGE_TYPES:
+            raise Problem("Not found", 404)
+        self.reply(file.read_bytes(), PAGE_TYPES[file.suffix])
+
     def get(self, path):
-        pic = re.fullmatch(r"/pictures/([0-9a-zA-Z_-]+)", path)
-        if path == "/":
-            self.reply((ROOT / "editor" / "index.html").read_bytes(), "text/html; charset=utf-8")
-        elif path == "/icon.png":
-            self.reply((ROOT / "docs" / "icon.png").read_bytes(), "image/png")
-        elif path == "/preview/":
-            with lock:
-                build()
-                page = (ROOT / "docs" / "index.html").read_bytes()
-            self.reply(page, "text/html; charset=utf-8")
-        elif path == "/api/state":
+        if path == "/api/state":
             with lock:
                 self.reply({**status(), "sets": json.loads(STORE.read_text(encoding="utf-8"))})
         elif path == "/api/live":
             self.reply(live())
-        elif pic and [f for f in PICTURES.glob(pic.group(1) + ".*") if f.suffix in TYPES]:
-            f = next(f for f in PICTURES.glob(pic.group(1) + ".*") if f.suffix in TYPES)
-            self.reply(f.read_bytes(), TYPES[f.suffix])
+        elif path == "/preview/":
+            with lock:
+                build()
+                self.send_file(ROOT / "docs", "index.html")
+        elif path.startswith("/preview/"):
+            self.send_file(ROOT / "docs", path[len("/preview/"):])
+        elif path.startswith("/pictures/"):
+            found = re.fullmatch(r"[0-9a-zA-Z_-]+", path[len("/pictures/"):]) and builder.find_picture(ROOT, path[len("/pictures/"):])
+            if not found:
+                raise Problem("Not found", 404)
+            self.send_file(PICTURES, found.name)
+        elif path == "/icon.png":
+            self.send_file(ROOT / "docs", "icon.png")
         else:
-            self.reply({"error": "Not found"}, code=404)
+            self.send_file(ROOT / "editor", path[1:] or "index.html")
 
     def post(self, path):
         size = int(self.headers.get("Content-Length") or 0)

@@ -1,0 +1,795 @@
+const $ = (s, r = document) => r.querySelector(s);
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props))
+    k.startsWith("on")
+      ? e.addEventListener(k.slice(2), v)
+      : k in e && typeof v !== "string"
+        ? (e[k] = v)
+        : v != null && e.setAttribute(k, v);
+  if ("value" in props) e.value = props.value;
+  e.append(...kids.filter(k => k != null));
+  return e;
+}
+const clean = s =>
+  String(s || "")
+    .normalize("NFC")
+    .trim();
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const hasPic = p => !!(p.asset || clean(p.emoji));
+const ready = p => !!clean(p.word) && hasPic(p);
+const started = p => !!clean(p.word) || hasPic(p);
+const todo = s => s.pairs.filter(p => started(p) && !ready(p)).length;
+const EMOJI_END =
+  /\s*((?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[0-9#*]\ufe0f?\u20e3)[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\ufe0f\u200d\u20e3]*)\s*$/u;
+
+// Suggested pictures for common words
+const IDEAS = new Map(
+  "사과🍎 바나나🍌 딸기🍓 포도🍇 수박🍉 복숭아🍑 오렌지🍊 귤🍊 레몬🍋 배🍐 파인애플🍍 체리🍒 망고🥭 키위🥝 토마토🍅 당근🥕 옥수수🌽 감자🥔 고구마🍠 양파🧅 마늘🧄 버섯🍄 오이🥒 고추🌶️ 빵🍞 밥🍚 우유🥛 물💧 주스🧃 계란🥚 달걀🥚 치즈🧀 고기🥩 김밥🍙 라면🍜 국수🍜 피자🍕 햄버거🍔 케이크🍰 사탕🍬 초콜릿🍫 과자🍪 아이스크림🍦 떡🍡 강아지🐶 개🐕 고양이🐱 토끼🐰 곰🐻 돼지🐷 호랑이🐯 원숭이🐵 물고기🐟 사자🦁 코끼리🐘 기린🦒 말🐴 소🐮 양🐑 염소🐐 닭🐔 병아리🐥 오리🦆 새🐦 펭귄🐧 개구리🐸 거북이🐢 뱀🐍 쥐🐭 여우🦊 늑대🐺 판다🐼 코알라🐨 다람쥐🐿️ 고래🐳 상어🦈 문어🐙 게🦀 나비🦋 벌🐝 개미🐜 거미🕷️ 공룡🦖 악어🐊 엄마👩 아빠👨 아기👶 할머니👵 할아버지👴 가족👨‍👩‍👧 친구👫 선생님🧑‍🏫 의사🧑‍⚕️ 경찰👮 소방관🧑‍🚒 요리사🧑‍🍳 눈👁️ 코👃 입👄 귀👂 손✋ 발🦶 다리🦵 이🦷 머리💇 자동차🚗 차🚗 버스🚌 택시🚕 기차🚆 지하철🚇 비행기✈️ 배🚢 자전거🚲 오토바이🏍️ 트럭🚚 소방차🚒 구급차🚑 경찰차🚓 집🏠 학교🏫 병원🏥 은행🏦 공원🏞️ 바다🌊 산⛰️ 책📖 연필✏️ 가방🎒 가위✂️ 자📏 책상🪑 의자🪑 시계⏰ 전화📱 컴퓨터💻 텔레비전📺 우산☂️ 안경👓 모자🧢 옷👕 바지👖 치마👗 신발👟 양말🧦 장갑🧤 해☀️ 태양☀️ 달🌙 별⭐ 구름☁️ 비🌧️ 눈사람⛄ 무지개🌈 바람💨 번개⚡ 불🔥 꽃🌸 나무🌳 나뭇잎🍃 공⚽ 축구⚽ 농구🏀 야구⚾ 수영🏊 풍선🎈 선물🎁 인형🧸 하트❤️ 음악🎵 기타🎸 피아노🎹 행복해요😊 슬퍼요😢 화나요😠 무서워요😨 졸려요😴 아파요🤒 놀라요😲 추워요🥶 더워요🥵 하나1️⃣ 둘2️⃣ 셋3️⃣ 넷4️⃣ 다섯5️⃣ 빨간색🔴 파란색🔵 노란색🟡 초록색🟢 주황색🟠 보라색🟣 검은색⚫ 하얀색⚪ 갈색🟤"
+    .split(" ")
+    .map(x => {
+      const m = x.match(EMOJI_END);
+      return [x.slice(0, m.index), m[1]];
+    })
+    .reverse(),
+);
+
+let sets = [],
+  rev = "",
+  current = "",
+  changed = false,
+  newPictures = 0,
+  past = [],
+  lastKey = "",
+  dirty = false,
+  timer,
+  saving = Promise.resolve(),
+  stuck = false;
+const set = () => sets.find(s => s.id === current);
+
+/* ---------- talking to the server ---------- */
+async function api(path, body) {
+  let res;
+  try {
+    res = await fetch("/api/" + path, body === undefined ? {} : { method: "POST", headers: { "X-Editor": "1" }, body });
+  } catch {
+    throw Object.assign(
+      new Error("The editor has stopped. Double-click “Edit words” in your project folder to start it again."),
+      { offline: true },
+    );
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(data.error || "Something went wrong."), { code: res.status });
+  return data;
+}
+const say = (text, bad) => {
+  $("#status").textContent = text;
+  $("#status").className = bad ? "bad" : "";
+};
+function took(s) {
+  rev = s.rev;
+  changed = s.changed;
+  newPictures = s.newPictures;
+  $("#publish").disabled = !changed;
+}
+const forSaving = () =>
+  sets.map(({ pairs, diagram, ...s }) => ({
+    ...s,
+    title: clean(s.title) || "Untitled set",
+    pairs: pairs
+      .filter(p => started(p) || clean(p.sentence))
+      .map(p => ({
+        id: p.id,
+        word: clean(p.word),
+        ...(p.asset ? { asset: p.asset } : { emoji: clean(p.emoji) }),
+        ...(clean(p.sentence) ? { sentence: clean(p.sentence) } : {}),
+      })),
+    ...(diagram?.asset
+      ? { diagram: { asset: diagram.asset, points: diagram.points.map(q => ({ ...q, word: clean(q.word) })) } }
+      : {}),
+  }));
+function save() {
+  clearTimeout(timer);
+  return (saving = saving.then(async () => {
+    if (!dirty || stuck) return !dirty;
+    dirty = false;
+    try {
+      took(await api("sets", JSON.stringify({ rev, sets: forSaving() })));
+      if (!dirty) say(changed ? "Saved. Not published yet" : "Saved");
+      return true;
+    } catch (e) {
+      dirty = true;
+      if (e.code === 409) {
+        stuck = true;
+        say("Not saved", true);
+        if (
+          await ask(
+            "Your word sets were changed somewhere else, such as by Claude or in another tab. Load the latest version? Your last unsaved edit will be lost.",
+            "Load latest",
+            "Not yet",
+          )
+        ) {
+          dirty = false;
+          location.reload();
+        }
+        stuck = false;
+      } else {
+        say(e.message, true);
+        timer = setTimeout(save, 3000);
+      }
+      return false;
+    }
+  }));
+}
+function touch() {
+  dirty = true;
+  say("Saving…");
+  clearTimeout(timer);
+  timer = setTimeout(save, 500);
+  drawNav();
+}
+addEventListener("pagehide", () => {
+  if (dirty && !stuck)
+    fetch("/api/sets", {
+      method: "POST",
+      keepalive: true,
+      headers: { "X-Editor": "1" },
+      body: JSON.stringify({ rev, sets: forSaving() }),
+    });
+});
+
+/* ---------- undo ---------- */
+// Call before each change. Typing in one box counts as a single step.
+function remember(key = "") {
+  if (key && key === lastKey) return;
+  lastKey = key;
+  past.push(JSON.stringify({ sets, current }));
+  if (past.length > 100) past.shift();
+  $("#undo").disabled = false;
+}
+function undo() {
+  if (!past.length) return;
+  ({ sets, current } = JSON.parse(past.pop()));
+  lastKey = "";
+  $("#undo").disabled = !past.length;
+  $(".toast")?.remove();
+  draw();
+  touch();
+}
+
+/* ---------- messages ---------- */
+function ask(text, yes = "OK", no) {
+  return new Promise(done => {
+    const d = el(
+      "dialog",
+      {},
+      el("p", {}, text),
+      el(
+        "div",
+        {},
+        no ? el("button", { class: "btn", onclick: () => d.close() }, no) : null,
+        el("button", { class: "btn main", onclick: () => d.close("yes") }, yes),
+      ),
+    );
+    d.addEventListener("close", () => {
+      d.remove();
+      done(d.returnValue === "yes");
+    });
+    document.body.append(d);
+    d.showModal();
+  });
+}
+function toast(text, label, act) {
+  $(".toast")?.remove();
+  const t = el(
+    "div",
+    { class: "toast", role: "status" },
+    el("span", {}, text),
+    label
+      ? el(
+          "button",
+          {
+            onclick: () => {
+              t.remove();
+              act();
+            },
+          },
+          label,
+        )
+      : null,
+  );
+  document.body.append(t);
+  setTimeout(() => t.remove(), 9000);
+}
+
+/* ---------- pictures ---------- */
+async function shrink(file, max) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = new Image();
+    im.src = url;
+    await im.decode();
+    const w = im.naturalWidth || 500,
+      h = im.naturalHeight || 500,
+      k = Math.min(1, max / Math.max(w, h));
+    const c = el("canvas", { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) }),
+      x = c.getContext("2d");
+    x.fillStyle = "#fff";
+    x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(im, 0, 0, c.width, c.height);
+    return await new Promise(r => c.toBlob(r, "image/jpeg", 0.88));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+async function upload(file, max = 640) {
+  let blob;
+  try {
+    blob = await shrink(file, max);
+  } catch {
+    await ask(`“${file.name}” couldn't be opened as a picture. Try a JPG or PNG.`);
+    return "";
+  }
+  try {
+    return (await api("picture", blob)).asset;
+  } catch (e) {
+    await ask("The picture wasn't added. " + e.message);
+    return "";
+  }
+}
+function pick(many, then) {
+  const i = el("input", { type: "file", accept: "image/*", multiple: many });
+  i.onchange = () => i.files.length && then([...i.files]);
+  i.click();
+}
+async function setPicture(p, file) {
+  const asset = await upload(file);
+  if (!asset) return;
+  remember();
+  Object.assign(p, { asset, emoji: "" });
+  draw();
+  touch();
+}
+async function addPictures(files) {
+  const s = set(),
+    made = [];
+  for (const f of files) {
+    const asset = await upload(f);
+    if (!asset) continue;
+    const name = clean(f.name.replace(/\.[^.]+$/, ""));
+    made.push({ id: uid(), word: /[가-힣]/.test(name) ? name : "", asset });
+  }
+  if (!made.length) return;
+  remember();
+  s.pairs = s.pairs.filter(started).concat(made);
+  draw();
+  touch();
+  const blank = made.find(p => !p.word);
+  if (blank) $(`[data-id="${blank.id}"] .word`)?.focus();
+}
+
+/* ---------- the page ---------- */
+function drawNav() {
+  $("#sets").replaceChildren(
+    ...sets.map(s => {
+      const n = s.pairs.filter(ready).length,
+        t = todo(s);
+      return el(
+        "li",
+        {},
+        el(
+          "button",
+          {
+            "aria-current": String(s.id === current),
+            onclick: () => {
+              current = s.id;
+              lastKey = "";
+              draw();
+              scrollTo(0, 0);
+            },
+          },
+          s.title || "Untitled set",
+          el(
+            "small",
+            { class: t || n < 2 ? "todo" : "" },
+            n < 2 ? "Needs at least 2 finished words" : `${n} words` + (t ? `, ${t} unfinished` : ""),
+          ),
+        ),
+      );
+    }),
+  );
+}
+function row(p) {
+  const s = set(),
+    li = el("li", { "data-id": p.id }),
+    note = el("div", { class: "note" }),
+    tile = el("button", {
+      class: "pic",
+      "aria-label": "Choose a picture",
+      title: "Choose, drag or paste a picture",
+      onclick: () => pick(false, ([f]) => setPicture(p, f)),
+    });
+  const emoji = el("input", {
+    class: "emoji",
+    value: p.emoji || "",
+    "aria-label": "Emoji",
+    placeholder: "Emoji",
+    autocomplete: "off",
+    oninput: e => {
+      remember("e" + p.id);
+      p.emoji = e.target.value;
+      if (clean(p.emoji)) p.asset = "";
+      show();
+      touch();
+    },
+  });
+  const word = el("input", {
+    class: "word",
+    value: p.word || "",
+    lang: "ko",
+    "aria-label": "Korean word",
+    placeholder: "단어",
+    autocomplete: "off",
+    spellcheck: false,
+    oninput: e => {
+      remember("w" + p.id);
+      p.word = e.target.value;
+      show();
+      touch();
+    },
+    onkeydown: e => {
+      if (e.key !== "Enter" || e.isComposing) return;
+      e.preventDefault();
+      const next = li.nextElementSibling;
+      next ? $(".word", next).focus() : addRow();
+    },
+  });
+  const sentence = el("input", {
+    class: "sentence",
+    value: p.sentence || "",
+    lang: "ko",
+    "aria-label": "Sentence (optional)",
+    placeholder: "Sentence (optional)",
+    autocomplete: "off",
+    spellcheck: false,
+    oninput: e => {
+      remember("s" + p.id);
+      p.sentence = e.target.value;
+      show();
+      touch();
+    },
+  });
+  function show() {
+    const w = clean(p.word),
+      t = clean(p.sentence),
+      idea = !hasPic(p) && IDEAS.get(w);
+    tile.replaceChildren(
+      p.asset
+        ? el("img", { src: "/pictures/" + p.asset, alt: "" })
+        : clean(p.emoji)
+          ? el("b", {}, clean(p.emoji))
+          : "Add picture",
+    );
+    li.classList.toggle("todo", started(p) && !ready(p));
+    note.replaceChildren(
+      ...(w && !hasPic(p)
+        ? idea
+          ? [
+              "Needs a picture.",
+              el(
+                "button",
+                {
+                  onclick: () => {
+                    remember();
+                    p.emoji = emoji.value = idea;
+                    show();
+                    touch();
+                  },
+                },
+                "Use " + idea,
+              ),
+            ]
+          : ["Needs a picture or an emoji."]
+        : !w && hasPic(p)
+          ? ["Needs a word."]
+          : w && t && !t.includes(w)
+            ? [`To use this in Complete the sentence, include “${w}” exactly as written.`]
+            : []),
+    );
+  }
+  li.append(
+    tile,
+    word,
+    emoji,
+    sentence,
+    el(
+      "div",
+      {},
+      el("button", { class: "quiet", "aria-label": "Listen", title: "Listen", onclick: () => speak(p.word) }, "🔊"),
+      el(
+        "button",
+        {
+          class: "quiet",
+          "aria-label": "Remove " + (p.word || "word"),
+          title: "Remove",
+          onclick: () => {
+            remember();
+            s.pairs = s.pairs.filter(q => q !== p);
+            draw();
+            touch();
+            toast(`Removed ${clean(p.word) || "the word"}.`, "Undo", undo);
+          },
+        },
+        "✕",
+      ),
+    ),
+    note,
+  );
+  show();
+  return li;
+}
+function speak(text) {
+  const u = new SpeechSynthesisUtterance(clean(text));
+  u.lang = "ko-KR";
+  u.rate = 0.8;
+  const v = speechSynthesis.getVoices().filter(v => v.lang.replace("_", "-").startsWith("ko"));
+  u.voice = v.find(v => /yuna|유나|google|sunhi/i.test(v.name)) || v[0] || null;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+function addRow() {
+  remember();
+  const p = { id: uid(), word: "", emoji: "" };
+  set().pairs.push(p);
+  draw();
+  $(`[data-id="${p.id}"] .word`).focus();
+}
+function addList(text) {
+  const lines = text
+    .split(/[\n,]+/)
+    .map(clean)
+    .filter(Boolean);
+  if (!lines.length) return;
+  const s = set();
+  let known = new Set(s.pairs.map(p => clean(p.word))),
+    skipped = 0;
+  remember();
+  s.pairs = s.pairs.filter(started);
+  for (const l of lines) {
+    const m = l.match(EMOJI_END),
+      word = clean(m ? l.slice(0, m.index) : l);
+    if (word && known.has(word)) {
+      skipped++;
+      continue;
+    }
+    known.add(word);
+    s.pairs.push({ id: uid(), word, emoji: m ? m[1] : IDEAS.get(word) || "" });
+  }
+  draw();
+  touch();
+  $("#list").focus();
+  if (skipped)
+    toast(
+      skipped === 1
+        ? "Skipped 1 word that's already in this set."
+        : `Skipped ${skipped} words that are already in this set.`,
+    );
+}
+function draw() {
+  const s = set() || sets[0],
+    main = $("#main");
+  drawNav();
+  if (!s) return main.replaceChildren(el("p", {}, "No sets yet. Choose “New set” to add your first words."));
+  if (current !== s.id) {
+    current = s.id;
+    drawNav();
+  }
+  const choice = (label, key, options) =>
+    el(
+      "label",
+      { class: "field" },
+      label,
+      el(
+        "select",
+        {
+          onchange: e => {
+            remember();
+            s[key] = key === "perRound" ? +e.target.value : e.target.value;
+            touch();
+          },
+        },
+        ...options.map(([v, t]) => el("option", { value: String(v), selected: s[key] == v }, t)),
+      ),
+    );
+  const list = el("textarea", {
+    id: "list",
+    lang: "ko",
+    "aria-label": "Add words",
+    placeholder: "사과, 바나나 🍌, 딸기",
+    spellcheck: false,
+    onkeydown: e => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        addList(list.value);
+      }
+    },
+  });
+  const i = sets.indexOf(s),
+    move = by => {
+      remember();
+      sets.splice(i, 1);
+      sets.splice(i + by, 0, s);
+      draw();
+      touch();
+    };
+  main.replaceChildren(
+    el(
+      "div",
+      { class: "top" },
+      el("input", {
+        class: "name",
+        value: s.title,
+        "aria-label": "Set name",
+        oninput: e => {
+          remember("t" + s.id);
+          s.title = e.target.value;
+          touch();
+        },
+      }),
+      choice("Words per round", "perRound", [
+        [4, "4"],
+        [6, "6"],
+        [8, "8"],
+      ]),
+      choice("Game speed", "speed", [
+        ["slow", "Slow"],
+        ["medium", "Medium"],
+        ["fast", "Fast"],
+      ]),
+    ),
+    el(
+      "div",
+      { class: "add" },
+      list,
+      el("button", { class: "btn", onclick: () => addList(list.value) }, "Add words"),
+      el("button", { class: "btn", onclick: () => pick(true, addPictures) }, "Add pictures"),
+    ),
+    el(
+      "p",
+      { class: "hint" },
+      "Type or paste several words at once, separated by commas or new lines. Common words get an emoji automatically. Drop pictures anywhere here: a file named 사과.jpg fills in its own word.",
+    ),
+    el("ul", { class: "rows" }, ...s.pairs.map(row)),
+    el(
+      "div",
+      { class: "end" },
+      el("button", { class: "btn", onclick: addRow }, "Add one word"),
+      el("button", { class: "quiet", disabled: i === 0, onclick: () => move(-1) }, "Move set up"),
+      el("button", { class: "quiet", disabled: i === sets.length - 1, onclick: () => move(1) }, "Move set down"),
+      el(
+        "button",
+        {
+          class: "quiet",
+          onclick: () => {
+            remember();
+            sets.splice(i, 1);
+            current = (sets[i] || sets[i - 1])?.id || "";
+            draw();
+            touch();
+            toast(`Deleted ${s.title || "the set"}.`, "Undo", undo);
+          },
+        },
+        "Delete set",
+      ),
+    ),
+    diagram(s),
+  );
+}
+function diagram(s) {
+  const d = s.diagram,
+    box = el(
+      "details",
+      { open: !!d || diagram.open === s.id, ontoggle: e => (diagram.open = e.target.open ? s.id : "") },
+      el("summary", {}, "Labelled diagram (optional)"),
+    );
+  const choose = () =>
+    pick(false, async ([f]) => {
+      const asset = await upload(f, 1200);
+      if (!asset) return;
+      remember();
+      s.diagram = { asset, points: d?.points || [] };
+      draw();
+      touch();
+    });
+  if (!d) {
+    box.append(
+      el("p", { class: "hint" }, "Add one picture, such as a body or a classroom, then click the places to name."),
+      el("button", { class: "btn", onclick: choose }, "Add diagram picture"),
+    );
+    return box;
+  }
+  const pic = el(
+    "div",
+    {
+      class: "dots",
+      onclick: e => {
+        const r = pic.getBoundingClientRect();
+        remember();
+        d.points.push({
+          x: +((e.clientX - r.x) / r.width).toFixed(4),
+          y: +((e.clientY - r.y) / r.height).toFixed(4),
+          word: "",
+        });
+        draw();
+        touch();
+        $(".places li:last-child input").focus();
+      },
+    },
+    el("img", { src: "/pictures/" + d.asset, alt: "Diagram", draggable: false }),
+    ...d.points.map((q, i) =>
+      el("span", { class: "dot", style: `left:${q.x * 100}%;top:${q.y * 100}%` }, String(i + 1)),
+    ),
+  );
+  box.append(
+    el(
+      "p",
+      { class: "hint" },
+      "Click the picture to mark a place, then type its word. The game needs at least 2 places.",
+    ),
+    pic,
+    el(
+      "ul",
+      { class: "places" },
+      ...d.points.map((q, i) =>
+        el(
+          "li",
+          {},
+          el("span", { class: "dot" }, String(i + 1)),
+          el("input", {
+            value: q.word,
+            lang: "ko",
+            "aria-label": "Word for place " + (i + 1),
+            oninput: e => {
+              remember("d" + s.id + i);
+              q.word = e.target.value;
+              touch();
+            },
+          }),
+          el(
+            "button",
+            {
+              class: "quiet",
+              "aria-label": "Remove place " + (i + 1),
+              onclick: () => {
+                remember();
+                d.points.splice(i, 1);
+                draw();
+                touch();
+              },
+            },
+            "✕",
+          ),
+        ),
+      ),
+    ),
+    el(
+      "div",
+      { class: "end" },
+      el("button", { class: "btn", onclick: choose }, "Change picture"),
+      el(
+        "button",
+        {
+          class: "quiet",
+          onclick: () => {
+            remember();
+            delete s.diagram;
+            draw();
+            touch();
+            toast("Removed the diagram.", "Undo", undo);
+          },
+        },
+        "Remove diagram",
+      ),
+    ),
+  );
+  return box;
+}
+
+/* ---------- buttons, drag and paste ---------- */
+$("#new").onclick = () => {
+  remember();
+  const s = { id: "set-" + uid(), title: "New set", perRound: 8, speed: "slow", pairs: [] };
+  sets.push(s);
+  current = s.id;
+  draw();
+  touch();
+  $(".name").select();
+};
+$("#undo").onclick = undo;
+$("#preview").onclick = async () => {
+  const w = open("", "word-preview");
+  if (await save()) w.location = "/preview/";
+  else w.close();
+};
+$("#publish").onclick = async e => {
+  const b = e.currentTarget;
+  if (!(await save())) return;
+  const n = newPictures,
+    short = sets.filter(s => s.pairs.filter(ready).length < 2).length,
+    left = sets.reduce((a, s) => a + todo(s), 0);
+  const notes = [
+    n
+      ? `${n === 1 ? "1 new picture" : n + " new pictures"} will be public, and will stay in the project's history even if you remove ${n === 1 ? "it" : "them"} later. Check there are no photos or names of children.`
+      : "",
+    left || short ? "Unfinished words, and sets with fewer than 2 finished words, won't appear in the games." : "",
+  ].filter(Boolean);
+  if (notes.length && !(await ask(notes.join(" "), "Publish", "Cancel"))) return;
+  // Publishing deletes pictures no word uses any more, so undo can't go back past it.
+  past = [];
+  lastKey = "";
+  $("#undo").disabled = true;
+  $(".toast")?.remove();
+  b.disabled = true;
+  b.textContent = "Publishing…";
+  say("Sending to GitHub…");
+  try {
+    took(await api("publish", ""));
+    say("Sent. Waiting for the students' page to update…");
+    let live = false;
+    for (let i = 0; i < 24 && !live; i++) {
+      await new Promise(r => setTimeout(r, 8000));
+      if (changed || dirty) break;
+      live = await api("live").then(
+        r => r.live,
+        () => false, // the words have been sent, so a failed check isn't a failed publish
+      );
+    }
+    if (live) say("Published. Students can see your latest words.");
+    else if (!changed && !dirty)
+      say("Sent to GitHub. The students' page is taking longer than usual, so check it in a few minutes.");
+  } catch (err) {
+    say("Not published", true);
+    $("#publish").disabled = false;
+    ask(err.message);
+  } finally {
+    b.textContent = "Publish to students";
+  }
+};
+addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === "z" && !e.target.matches("textarea")) {
+    e.preventDefault();
+    undo();
+  }
+});
+const files = e => [...(e.dataTransfer || e.clipboardData).files].filter(f => f.type.startsWith("image/"));
+addEventListener("dragover", e => {
+  e.preventDefault();
+  document.querySelectorAll(".drop").forEach(x => x.classList.remove("drop"));
+  (e.target.closest?.(".rows>li") || $("#main")).classList.add("drop");
+});
+addEventListener("dragleave", e => {
+  if (!e.relatedTarget) document.querySelectorAll(".drop").forEach(x => x.classList.remove("drop"));
+});
+function receive(e, f) {
+  if (!set() || !f.length) return;
+  e.preventDefault();
+  const p = set().pairs.find(p => p.id === e.target.closest?.(".rows>li")?.dataset.id);
+  f.length === 1 && p ? setPicture(p, f[0]) : addPictures(f);
+}
+addEventListener("drop", e => {
+  e.preventDefault();
+  document.querySelectorAll(".drop").forEach(x => x.classList.remove("drop"));
+  receive(e, files(e));
+});
+addEventListener("paste", e => receive(e, files(e)));
+
+if (location.protocol !== "file:")
+  api("state")
+    .then(s => {
+      sets = s.sets;
+      took(s);
+      current = sets[0]?.id || "";
+      draw();
+      say(changed ? "Not published yet" : "Students have your latest words");
+    })
+    .catch(e => say(e.message, true));

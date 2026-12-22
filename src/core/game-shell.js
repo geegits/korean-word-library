@@ -1,106 +1,395 @@
 /* ---------- game shell ---------- */
-const game = $("#game"), SPEED = { slow: 16, medium: 10, fast: 6 };
+const game = $("#game");
 let G = null;
 const withSentence = set => set.pairs.filter(p => ready(p) && clean(p.sentence));
 // pairs: the words a game can use, when it can't use them all. min: how many it needs. size: words per round, when the set doesn't decide.
 const GAMES = {
-  flash: { group: "Learn the words", icon: "🃏", name: "Flash cards", how: "Say the word for each picture, then tap the card to check.", cards: true, min: 1, start: g => flashStart(g) },
-  box: { group: "Learn the words", icon: "🎁", name: "Open the box", how: "Open a box and say the word for the picture inside.", cards: true, min: 1, size: 16, start: g => boxGame(g) },
-  wheel: { group: "Learn the words", icon: "🎡", name: "Random wheel", how: "Spin the wheel and read the word aloud.", cards: true, size: 12, start: g => wheelGame(g) },
-  pairs: { group: "Match and choose", icon: "🧠", name: "Matching pairs", how: "Turn over two cards at a time. Find each word and its picture.", start: g => pairsRound(g) },
-  match: { group: "Match and choose", icon: "📚", name: "Match up", how: "Drag each word next to its picture.", start: g => matchRound(g) },
-  find: { group: "Match and choose", icon: "🔮", name: "Find the match", how: "Tap the word that matches the picture. Repeat until all the words are gone.", start: g => findStart(g) },
-  quiz: { group: "Match and choose", icon: "❓", name: "Quiz", how: "Look at the picture and tap the right word.", start: g => quizGame(g) },
-  sort: { group: "Match and choose", icon: "🧺", name: "Group sort", how: "Drag each word into the group it belongs to.", pairs: groupPairs, start: g => sortGame(g) },
-  label: { group: "Match and choose", icon: "🏷️", name: "Labelled diagram", how: "Drag each word to the right place on the picture.", pairs: diagramPairs, start: g => diagramGame(g) },
-  balloon: { group: "Action games", icon: "🎈", name: "Balloon pop", how: "Pop the balloon with the word for the picture.", start: g => balloonGame(g) },
-  mole: { group: "Action games", icon: "🔨", name: "Whack-a-mole", how: "Tap the mole holding the word for the picture.", start: g => moleGame(g) },
-  maze: { group: "Action games", icon: "👻", name: "Maze chase", how: "Swipe or use the arrow keys to take the owl to the right word. Keep away from the ghosts!", start: g => mazeGame(g) },
-  plane: { group: "Action games", icon: "✈️", name: "Airplane", how: "Slide your finger up and down, or use the arrow keys, to fly into the right word.", start: g => planeGame(g) },
-  anagram: { group: "Spell and build", icon: "🧩", name: "Anagram", how: "Tap the syllables in the right order.", pairs: set => set.pairs.filter(p => ready(p) && syllables(clean(p.word)).length > 1), min: 1, start: g => orderGame(g, syllableParts, p => p.word) },
-  spell: { group: "Spell and build", icon: "✏️", name: "Spell the word", how: "Tap the letters in order to build each syllable. Use Undo or Reset to fix a mistake.", min: 1, start: g => spellGame(g) },
-  complete: { group: "Spell and build", icon: "💬", name: "Complete the sentence", how: "Tap the word that is missing from the sentence.", pairs: set => withSentence(set).filter(p => clean(p.sentence).includes(clean(p.word))), min: 1, start: g => quizGame(g, true) },
-  unjumble: { group: "Spell and build", icon: "🔀", name: "Unjumble", how: "Tap the words in order to make a sentence.", pairs: set => withSentence(set).filter(p => chunksOf(p.sentence).length > 1), min: 1, start: g => orderGame(g, sentenceParts, p => p.sentence) }
+  flash: {
+    group: "Learn the words",
+    icon: "🃏",
+    name: "Flash cards",
+    how: "Say the word for each picture, then tap the card to check.",
+    cards: true,
+    min: 1,
+    start: g => flashStart(g),
+  },
+  box: {
+    group: "Learn the words",
+    icon: "🎁",
+    name: "Open the box",
+    how: "Open a box and say the word for the picture inside.",
+    cards: true,
+    min: 1,
+    size: 16,
+    start: g => boxGame(g),
+  },
+  wheel: {
+    group: "Learn the words",
+    icon: "🎡",
+    name: "Random wheel",
+    how: "Spin the wheel and read the word aloud.",
+    cards: true,
+    size: 12,
+    start: g => wheelGame(g),
+  },
+  pairs: {
+    group: "Match and choose",
+    icon: "🧠",
+    name: "Matching pairs",
+    how: "Turn over two cards at a time. Find each word and its picture.",
+    start: g => pairsRound(g),
+  },
+  match: {
+    group: "Match and choose",
+    icon: "📚",
+    name: "Match up",
+    how: "Drag each word next to its picture.",
+    start: g => matchRound(g),
+  },
+  find: {
+    group: "Match and choose",
+    icon: "🔮",
+    name: "Find the match",
+    how: "Tap the word that matches the picture. Repeat until all the words are gone.",
+    start: g => findStart(g),
+  },
+  quiz: {
+    group: "Match and choose",
+    icon: "❓",
+    name: "Quiz",
+    how: "Look at the picture and tap the right word.",
+    start: g => quizGame(g),
+  },
+  sort: {
+    group: "Match and choose",
+    icon: "🧺",
+    name: "Group sort",
+    how: "Drag each word into the group it belongs to.",
+    pairs: groupPairs,
+    start: g => sortGame(g),
+  },
+  label: {
+    group: "Match and choose",
+    icon: "🏷️",
+    name: "Labelled diagram",
+    how: "Drag each word to the right place on the picture.",
+    pairs: diagramPairs,
+    start: g => diagramGame(g),
+  },
+  balloon: {
+    group: "Action games",
+    icon: "🎈",
+    name: "Balloon pop",
+    how: "Pop the balloon with the word for the picture.",
+    start: g => balloonGame(g),
+  },
+  mole: {
+    group: "Action games",
+    icon: "🔨",
+    name: "Whack-a-mole",
+    how: "Tap the mole holding the word for the picture.",
+    start: g => moleGame(g),
+  },
+  maze: {
+    group: "Action games",
+    icon: "👻",
+    name: "Maze chase",
+    how: "Swipe or use the arrow keys to take the {hero} to the right word. Keep away from the ghosts!",
+    start: g => mazeGame(g),
+  },
+  plane: {
+    group: "Action games",
+    icon: "✈️",
+    name: "Airplane",
+    how: "Slide your finger up and down, or use the arrow keys, to fly into the right word.",
+    start: g => planeGame(g),
+  },
+  anagram: {
+    group: "Spell and build",
+    icon: "🧩",
+    name: "Anagram",
+    how: "Tap the syllables in the right order.",
+    pairs: set => set.pairs.filter(p => ready(p) && syllables(clean(p.word)).length > 1),
+    min: 1,
+    start: g => orderGame(g, syllableParts, p => p.word),
+  },
+  spell: {
+    group: "Spell and build",
+    icon: "✏️",
+    name: "Spell the word",
+    how: "Tap the letters in order to build each syllable. Use Undo or Reset to fix a mistake.",
+    min: 1,
+    start: g => spellGame(g),
+  },
+  complete: {
+    group: "Spell and build",
+    icon: "💬",
+    name: "Complete the sentence",
+    how: "Tap the word that is missing from the sentence.",
+    pairs: set => withSentence(set).filter(p => clean(p.sentence).includes(clean(p.word))),
+    min: 1,
+    start: g => quizGame(g, true),
+  },
+  unjumble: {
+    group: "Spell and build",
+    icon: "🔀",
+    name: "Unjumble",
+    how: "Tap the words in order to make a sentence.",
+    pairs: set => withSentence(set).filter(p => chunksOf(p.sentence).length > 1),
+    min: 1,
+    start: g => orderGame(g, sentenceParts, p => p.sentence),
+  },
 };
-const wordsIn = (set, mode) => GAMES[mode].pairs ? GAMES[mode].pairs(set) : set.pairs.filter(ready);
+const wordsIn = (set, mode) => (GAMES[mode].pairs ? GAMES[mode].pairs(set) : set.pairs.filter(ready));
 const gamesFor = set => Object.keys(GAMES).filter(m => wordsIn(set, m).length >= (GAMES[m].min || 2));
-const nextGame = (set, mode) => { const k = gamesFor(set); return k[(k.indexOf(mode) + 1) % k.length]; };
-const fmt = t => `${t / 60 | 0}:${String(t % 60 | 0).padStart(2, "0")}`;
-function stopGame() { if (G) { cancelAnimationFrame(G.raf); removeEventListener("resize", G.resize); } G = null; game.hidden = true;  app.hidden = false; game.replaceChildren(); window.speechSynthesis?.cancel(); }
+const nextGame = (set, mode) => {
+  const k = gamesFor(set);
+  return k[(k.indexOf(mode) + 1) % k.length];
+};
+const fmt = t => `${(t / 60) | 0}:${String(t % 60 | 0).padStart(2, "0")}`;
+function stopGame() {
+  if (G) {
+    cancelAnimationFrame(G.raf);
+    removeEventListener("resize", G.resize);
+  }
+  G = null;
+  game.hidden = true;
+  app.hidden = false;
+  game.replaceChildren();
+  window.speechSynthesis?.cancel();
+}
 function chunks(pairs, size) {
-  const n = Math.ceil(pairs.length / size), out = Array.from({ length: n }, () => []);
-  pairs.forEach((p, i) => out[i % n].push(p)); return out;
+  const n = Math.ceil(pairs.length / size),
+    out = Array.from({ length: n }, () => []);
+  pairs.forEach((p, i) => out[i % n].push(p));
+  return out;
 }
 function play(set, mode) {
-  stopGame(); editing = null; busySet = null; view = "game"; app.hidden = true;
+  stopGame();
+  editing = null;
+  busySet = null;
+  view = "game";
+  app.hidden = true;
   const pairs = shuffle(wordsIn(set, mode)).map(p => ({ ...p, word: clean(p.word), sentence: clean(p.sentence) }));
-  const iconBtn = (i, label, fn) => { const b = el("button", { class: "icon", "aria-label": label, title: label, onclick: () => fn(b) }); b.innerHTML = I[i]; return b; };
-  const g = G = { set, mode, total: pairs.length, rounds: chunks(pairs, GAMES[mode].size || set.perRound || 8), words: [...new Set(set.pairs.filter(ready).map(p => clean(p.word)))], round: 0, score: 0, time: 0, clock: false, paused: true, jobs: [], missed: new Set(), all: pairs, resize: () => { backdrop(); g.layout?.(); } };
-  g.timeEl = el("span", {}, "0:00"); g.msg = el("span", { role: "status" }); g.scoreEl = el("span");
+  const iconBtn = (i, label, fn) => {
+    const b = el("button", { class: "icon", "aria-label": label, title: label, onclick: () => fn(b) });
+    b.innerHTML = I[i];
+    return b;
+  };
+  const g = (G = {
+    set,
+    mode,
+    total: pairs.length,
+    rounds: chunks(pairs, GAMES[mode].size || set.perRound || 8),
+    words: [...new Set(set.pairs.filter(ready).map(p => clean(p.word)))],
+    round: 0,
+    score: 0,
+    time: 0,
+    clock: false,
+    paused: true,
+    jobs: [],
+    missed: new Set(),
+    all: pairs,
+    resize: () => {
+      backdrop();
+      g.layout?.();
+    },
+  });
+  g.timeEl = el("span", {}, "0:00");
+  g.msg = el("span", { role: "status" });
+  g.scoreEl = el("span");
   g.stage = el("div", { id: "stage" });
   g.submit = el("button", { class: "btn", id: "submit", disabled: true, hidden: mode !== "match" }, "Submit answers");
-  dress(); backdrop();
-  game.replaceChildren(g.stage, el("div", { class: "bar" }, g.timeEl, g.msg, g.scoreEl),
-    el("div", { class: "tools" }, iconBtn("pause", "Pause", pause), g.submit,
-      el("div", { class: "row" }, iconBtn(muted ? "off" : "on", "Sound on or off", b => { muted = !muted; prefs.set("muted", muted ? 1 : 0); if (muted) window.speechSynthesis?.cancel(); b.innerHTML = I[muted ? "off" : "on"]; }),
-        document.fullscreenEnabled || document.webkitFullscreenEnabled ? iconBtn("full", "Full screen", fullscreen) : null)));
+  dress();
+  backdrop();
+  game.replaceChildren(
+    g.stage,
+    el("div", { class: "bar" }, g.timeEl, g.msg, g.scoreEl),
+    el(
+      "div",
+      { class: "tools" },
+      iconBtn("pause", "Pause", pause),
+      g.submit,
+      el(
+        "div",
+        { class: "row" },
+        iconBtn(muted ? "off" : "on", "Sound on or off", b => {
+          muted = !muted;
+          prefs.set("muted", muted ? 1 : 0);
+          if (muted) window.speechSynthesis?.cancel();
+          b.innerHTML = I[muted ? "off" : "on"];
+        }),
+        document.fullscreenEnabled || document.webkitFullscreenEnabled
+          ? iconBtn("full", "Full screen", fullscreen)
+          : null,
+      ),
+    ),
+  );
   game.hidden = false;
   // Jobs run on game time, so pausing or leaving stops them too.
   g.after = (ms, fn) => g.jobs.push({ t: ms / 1000, fn });
   let last = performance.now();
   const loop = now => {
     if (G !== g) return;
-    const dt = Math.max(0, Math.min(.1, (now - last) / 1000)); last = now;
+    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
+    last = now;
     if (!g.paused) {
       if (g.clock) g.time += dt;
       g.timeEl.textContent = fmt(g.time);
-      const due = []; g.jobs = g.jobs.filter(j => (j.t -= dt) > 0 || (due.push(j), false));
-      due.forEach(j => j.fn()); g.step?.(dt);
+      const due = [];
+      g.jobs = g.jobs.filter(j => (j.t -= dt) > 0 || (due.push(j), false));
+      due.forEach(j => j.fn());
+      g.step?.(dt);
     }
     g.raf = requestAnimationFrame(loop);
   };
-  g.raf = requestAnimationFrame(loop); addEventListener("resize", g.resize);
-  const go = el("button", { class: "go", onclick: () => { v.remove(); unlockSpeech(); g.paused = false; GAMES[mode].start(g); } });
+  g.raf = requestAnimationFrame(loop);
+  addEventListener("resize", g.resize);
+  const go = el("button", {
+    class: "go",
+    onclick: () => {
+      v.remove();
+      unlockSpeech();
+      g.paused = false;
+      GAMES[mode].start(g);
+    },
+  });
   go.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>START';
-  const v = veil(el("div", { class: "start" }, el("div", {}, GAMES[mode].name), el("h2", {}, set.title), go,
-    el("p", {}, GAMES[mode].how.replace("owl", THEMES[theme].heroName)),
-    el("button", { class: "btn", onclick: () => menu(set) }, "All games")));
-  v.classList.add("intro"); go.focus();
+  const v = veil(
+    el(
+      "div",
+      { class: "start" },
+      el("div", {}, GAMES[mode].name),
+      el("h2", {}, set.title),
+      go,
+      el("p", {}, GAMES[mode].how.replace("{hero}", THEMES[theme].heroName)),
+      el("button", { class: "btn", onclick: () => menu(set) }, "All games"),
+    ),
+  );
+  v.classList.add("intro");
+  go.focus();
 }
-function veil(content) { const v = el("div", { class: "veil" }, content); game.append(v); return v; }
+function veil(content) {
+  const v = el("div", { class: "veil" }, content);
+  game.append(v);
+  return v;
+}
 function fullscreen() {
   const d = document;
   if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
   else (d.documentElement.requestFullscreen || d.documentElement.webkitRequestFullscreen).call(d.documentElement);
 }
 function pause() {
-  const g = G; if (!g || g.paused) return; g.paused = true;
-  const v = veil(el("div", { class: "panel" }, el("h2", {}, "Paused"),
-    el("button", { class: "btn main", onclick: () => { v.remove(); g.paused = false; } }, "Keep playing"),
-    el("button", { class: "btn", onclick: () => play(g.set, g.mode) }, "Start again"), el("button", { class: "btn", onclick: () => menu(g.set) }, "All games")));
+  const g = G;
+  if (!g || g.paused) return;
+  g.paused = true;
+  const v = veil(
+    el(
+      "div",
+      { class: "panel" },
+      el("h2", {}, "Paused"),
+      el(
+        "button",
+        {
+          class: "btn main",
+          onclick: () => {
+            v.remove();
+            g.paused = false;
+          },
+        },
+        "Keep playing",
+      ),
+      el("button", { class: "btn", onclick: () => play(g.set, g.mode) }, "Start again"),
+      el("button", { class: "btn", onclick: () => menu(g.set) }, "All games"),
+    ),
+  );
 }
 function finish(g) {
-  g.clock = false; g.paused = true; g.submit.hidden = true;
-  const cards = GAMES[g.mode].cards, next = nextGame(g.set, g.mode), perfect = g.score === g.total, key = g.mode; let line = cards ? `You went through all ${g.total} ${g.total === 1 ? "word" : "words"}.` : "";
+  g.clock = false;
+  g.paused = true;
+  g.submit.hidden = true;
+  const cards = GAMES[g.mode].cards,
+    next = nextGame(g.set, g.mode),
+    perfect = g.score === g.total,
+    key = g.mode;
+  let line = cards ? `You went through all ${g.total} ${g.total === 1 ? "word" : "words"}.` : "";
   if (cards) snd.win();
   else if (perfect) {
     // Best times only compare games with the same number of words.
     const best = g.set.best?.[key];
-    if (!best || best.n !== g.total || g.time < best.t) { (g.set.best ||= {})[key] = { n: g.total, t: g.time }; save(g.set, ["best"]); line = "New best time!"; }
-    else line = `Best time ${best.t.toFixed(1)}s`;
+    if (!best || best.n !== g.total || g.time < best.t) {
+      (g.set.best ||= {})[key] = { n: g.total, t: g.time };
+      save(g.set, ["best"]);
+      line = "New best time!";
+    } else line = `Best time ${best.t.toFixed(1)}s`;
     snd.win();
   }
-  const v = veil(el("div", { class: "panel" }, el("h2", {}, perfect || cards ? "잘했어요! Well done!" : g.lives === 0 ? "Good try!" : "Game complete"),
-    cards ? null : el("div", { class: "nums" }, g.tries ? el("span", {}, "Turns", el("strong", {}, String(g.tries))) : el("span", {}, "Score", el("strong", {}, `${g.score}/${g.total}`)), el("span", {}, "Time", el("strong", {}, g.time.toFixed(1) + "s"))),
-    line ? el("div", {}, line) : null,
-    el("button", { class: "btn main", onclick: () => play(g.set, g.mode) }, "Start again"),
-    el("button", { class: "btn", onclick: () => { v.hidden = true; const a = answers(g, () => { a.remove(); v.hidden = false; }); } }, "Show all the words"),
-    next !== g.mode ? el("button", { class: "btn", onclick: () => play(g.set, next) }, "Play " + GAMES[next].name) : null,
-    el("button", { class: "btn", onclick: () => menu(g.set) }, "All games")));
+  const v = veil(
+    el(
+      "div",
+      { class: "panel" },
+      el("h2", {}, perfect || cards ? "잘했어요! Well done!" : g.lives === 0 ? "Good try!" : "Game complete"),
+      cards
+        ? null
+        : el(
+            "div",
+            { class: "nums" },
+            g.tries
+              ? el("span", {}, "Turns", el("strong", {}, String(g.tries)))
+              : el("span", {}, "Score", el("strong", {}, `${g.score}/${g.total}`)),
+            el("span", {}, "Time", el("strong", {}, g.time.toFixed(1) + "s")),
+          ),
+      line ? el("div", {}, line) : null,
+      el("button", { class: "btn main", onclick: () => play(g.set, g.mode) }, "Start again"),
+      el(
+        "button",
+        {
+          class: "btn",
+          onclick: () => {
+            v.hidden = true;
+            const a = answers(g, () => {
+              a.remove();
+              v.hidden = false;
+            });
+          },
+        },
+        "Show all the words",
+      ),
+      next !== g.mode
+        ? el("button", { class: "btn", onclick: () => play(g.set, next) }, "Play " + GAMES[next].name)
+        : null,
+      el("button", { class: "btn", onclick: () => menu(g.set) }, "All games"),
+    ),
+  );
 }
-const answers = (g, back) => veil(el("div", { class: "start" }, el("p", {}, g.missed.size ? "Tap a card to hear the word. Red cards are ones to practise." : "Tap a card to hear the word."),
-  el("div", { class: "answers" }, ...g.all.map(p => el("button", { class: g.missed.has(p.id) ? "miss" : "", onclick: () => speak(p.word) }, hasPic(p) ? pic(p) : null, p.word))),
-  el("button", { class: "btn main", onclick: back }, "Back")));
+const answers = (g, back) =>
+  veil(
+    el(
+      "div",
+      { class: "start" },
+      el(
+        "p",
+        {},
+        g.missed.size ? "Tap a card to hear the word. Red cards are ones to practise." : "Tap a card to hear the word.",
+      ),
+      el(
+        "div",
+        { class: "answers" },
+        ...g.all.map(p =>
+          el(
+            "button",
+            { class: g.missed.has(p.id) ? "miss" : "", onclick: () => speak(p.word) },
+            hasPic(p) ? pic(p) : null,
+            p.word,
+          ),
+        ),
+      ),
+      el("button", { class: "btn main", onclick: back }, "Back"),
+    ),
+  );
 const cv = document.createElement("canvas").getContext("2d");
-const textSize = (word, w, h) => { cv.font = "500 100px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif"; return Math.min(h, w / cv.measureText(word).width * 100); };
-const setScore = g => g.scoreEl.textContent = (g.lives == null ? "" : "❤️".repeat(g.lives) + " ") + "✓ " + g.score;
+const textSize = (word, w, h) => {
+  cv.font = "500 100px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+  return Math.min(h, (w / cv.measureText(word).width) * 100);
+};
+const setScore = g => (g.scoreEl.textContent = (g.lives == null ? "" : "❤️".repeat(g.lives) + " ") + "✓ " + g.score);

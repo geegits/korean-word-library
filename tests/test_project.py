@@ -1,0 +1,211 @@
+"""Checks the build and the word editor's server, on a temporary copy with a stand-in for GitHub.
+
+Run from the project folder: python3 -m unittest discover tests
+"""
+import json
+import os
+import pathlib
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+import urllib.error
+import urllib.request
+
+PROJECT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT))
+sys.dont_write_bytecode = True
+import build as builder  # noqa: E402
+
+JPEG = b"\xff\xd8\xff\xe0 not a real picture, but it starts like one"
+
+
+def word(n, text, **picture):
+    return {"id": f"w{n}", "word": text, **(picture or {"emoji": "🍎"})}
+
+
+def word_set(*pairs, **more):
+    return {"id": "s1", "title": "Test", "perRound": 8, "speed": "slow", "pairs": list(pairs), **more}
+
+
+class ProjectCopy(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = pathlib.Path(self.temp.name).resolve() / "a project"  # the real folder's path has a space too
+        self.root.mkdir()
+        for name in ("src", "styles", "editor"):
+            shutil.copytree(PROJECT / name, self.root / name, ignore=shutil.ignore_patterns("__pycache__"))
+        for name in ("build.py", ".gitignore"):
+            shutil.copy(PROJECT / name, self.root / name)
+        (self.root / "docs").mkdir()
+        shutil.copy(PROJECT / "docs" / "icon.png", self.root / "docs" / "icon.png")
+        (self.root / "sets" / "pictures").mkdir(parents=True)
+        self.write_sets([word_set(word(1, "사과"), word(2, "포도"))])
+
+    def write_sets(self, sets):
+        (self.root / "sets" / "sets.json").write_text(builder.format_sets(sets), encoding="utf-8")
+
+    def page(self):
+        return (self.root / "docs" / "index.html").read_text(encoding="utf-8")
+
+
+class BuildTest(ProjectCopy):
+    def test_unfinished_words_and_sets_are_left_out(self):
+        sets = [
+            word_set(word(1, "사과"), word(2, "포도"), word(3, ""), word(4, "수박", emoji="")),
+            word_set(word(5, "하나"), id="s2"),
+        ]
+        result = builder.finished(sets)
+        self.assertEqual([[p["word"] for p in s["pairs"]] for s in result], [["사과", "포도"]])
+        self.assertEqual(len(sets[0]["pairs"]), 4, "the saved sets must not change")
+
+    def test_a_diagram_needs_two_named_places(self):
+        def points(*words):
+            return {"asset": "abc", "points": [{"x": 0, "y": 0, "word": w} for w in words]}
+
+        pairs = (word(1, "사과"), word(2, "포도"))
+        self.assertNotIn("diagram", builder.finished([word_set(*pairs, diagram=points("눈", ""))])[0])
+        self.assertEqual(len(builder.finished([word_set(*pairs, diagram=points("눈", "코", ""))])[0]["diagram"]["points"]), 2)
+
+    def test_saved_sets_read_back_the_same(self):
+        sets = [word_set(word(1, "사과", emoji='"\\<'), sentence="x"), word_set(id="empty")]
+        self.assertEqual(json.loads(builder.format_sets(sets)), sets)
+
+    def test_words_cannot_break_out_of_the_page(self):
+        self.write_sets([word_set(word(1, "</script><b>"), word(2, "포도"))])
+        builder.build(self.root)
+        self.assertNotIn("</script><b>", self.page())
+
+    def test_only_pictures_in_use_reach_the_page(self):
+        for name in ("used", "unused"):
+            (self.root / "sets" / "pictures" / f"{name}.jpg").write_bytes(JPEG)
+        self.write_sets([word_set(word(1, "사과", asset="used"), word(2, "포도"))])
+        builder.build(self.root)
+        self.assertEqual([f.name for f in (self.root / "docs" / "pictures").iterdir()], ["used.jpg"])
+        self.assertIn("pictures/used.jpg", self.page())
+
+    def test_old_files_are_cleared_from_docs(self):
+        folder = self.root / "docs" / "pictures"
+        (folder / "a folder").mkdir(parents=True)
+        (folder / "old.jpg").write_bytes(JPEG)
+        builder.build(self.root)
+        self.assertEqual([f.name for f in folder.iterdir()], ["a folder"])
+
+    def test_a_missing_picture_stops_the_build(self):
+        self.write_sets([word_set(word(1, "사과", asset="gone"), word(2, "포도"))])
+        with self.assertRaisesRegex(builder.BuildError, "사과"):
+            builder.build(self.root)
+
+    def test_a_file_left_off_the_list_stops_the_build(self):
+        (self.root / "src" / "games" / "new-game.js").write_text("")
+        with self.assertRaisesRegex(builder.BuildError, "games/new-game.js"):
+            builder.build(self.root)
+
+
+class EditorTest(ProjectCopy):
+    def git(self, *args, cwd=None):
+        return subprocess.run(["git", *args], cwd=cwd or self.root, check=True, capture_output=True, text=True).stdout
+
+    def setUp(self):
+        super().setUp()
+        self.remote = self.root.parent / "remote.git"
+        self.git("init", "-q", "--bare", "-b", "main", str(self.remote))
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.name", "Test")
+        self.git("config", "user.email", "test@example.com")
+        builder.build(self.root)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "Start")
+        self.git("remote", "add", "origin", str(self.remote))
+        self.git("push", "-q", "-u", "origin", "main")
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            self.port = s.getsockname()[1]
+        env = {**os.environ, "EDITOR_PORT": str(self.port), "EDITOR_QUIET": "1"}
+        server = subprocess.Popen([sys.executable, "editor/server.py"], cwd=self.root, env=env, stdout=subprocess.DEVNULL)
+        self.addCleanup(server.wait)
+        self.addCleanup(server.terminate)
+        for _ in range(100):
+            try:
+                return self.call("/api/state")
+            except urllib.error.URLError:
+                time.sleep(0.05)
+        self.fail("the editor didn't start")
+
+    def call(self, path, body=None, headers=None):
+        """Returns (status, answer)."""
+        headers = headers if headers is not None else ({"X-Editor": "1"} if body is not None else {})
+        request = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", data=body, headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=30) as reply:
+                code, data = reply.status, reply.read()
+        except urllib.error.HTTPError as e:
+            with e:
+                code, data = e.code, e.read()
+        try:
+            return code, json.loads(data)
+        except ValueError:
+            return code, data
+
+    def save(self, sets, rev=None):
+        rev = rev or self.call("/api/state")[1]["rev"]
+        return self.call("/api/sets", json.dumps({"rev": rev, "sets": sets}).encode())
+
+    def test_saving_and_publishing(self):
+        asset = self.call("/api/picture", JPEG)[1]["asset"]
+        self.call("/api/picture", JPEG + b"unused")
+        code, state = self.save([word_set(word(1, "수박", asset=asset), word(2, "포도"))])
+        self.assertEqual((code, state["changed"], state["newPictures"]), (200, True, 1))
+        (self.root / "notes.txt").write_text("not a word change")
+        code, state = self.call("/api/publish", b"")
+        self.assertEqual((code, state["changed"]), (200, False))
+        sent = self.git("show", "--name-only", "--format=", "main", cwd=self.remote).split()
+        self.assertEqual(sorted(sent), ["docs/index.html", f"docs/pictures/{asset}.jpg", f"sets/pictures/{asset}.jpg", "sets/sets.json"])
+
+    def test_unfinished_code_is_not_published(self):
+        with (self.root / "src" / "styles.css").open("a") as code:
+            code.write("/* half done */\n")
+        self.save([word_set(word(1, "하나"), word(2, "둘"))])
+        code, answer = self.call("/api/publish", b"")
+        self.assertEqual(code, 400)
+        self.assertIn("isn't finished", answer["error"])
+        self.assertEqual(self.git("log", "-1", "--format=%s", "main", cwd=self.remote).strip(), "Start")
+
+    def test_an_older_copy_cannot_overwrite_newer_words(self):
+        old = self.call("/api/state")[1]["rev"]
+        self.assertEqual(self.save([word_set(word(1, "하나"), word(2, "둘"))])[0], 200)
+        self.assertEqual(self.save([], rev=old)[0], 409)
+
+    def test_newer_changes_on_github_are_not_overwritten(self):
+        other = self.root.parent / "other"
+        self.git("clone", "-q", str(self.remote), str(other))
+        self.git("-c", "user.name=O", "-c", "user.email=o@example.com", "commit", "-q", "--allow-empty", "-m", "Newer", cwd=other)
+        self.git("push", "-q", cwd=other)
+        self.save([word_set(word(1, "하나"), word(2, "둘"))])
+        code, answer = self.call("/api/publish", b"")
+        self.assertEqual(code, 500)
+        self.assertIn("newer changes", answer["error"])
+        self.assertEqual(self.git("log", "-1", "--format=%s", "main", cwd=self.remote).strip(), "Newer")
+
+    def test_other_websites_are_refused(self):
+        self.assertEqual(self.call("/api/publish", b"", headers={})[0], 403)
+        self.assertEqual(self.call("/api/state", headers={"Host": "example.com"})[0], 403)
+
+    def test_only_its_own_files_are_served(self):
+        self.assertEqual(self.call("/")[0], 200)
+        self.assertEqual(self.call("/editor.js")[0], 200)
+        self.assertEqual(self.call("/preview/")[0], 200)
+        self.assertEqual(self.call("/preview/styles/puppy.webp")[0], 200)
+        for path in ("/../build.py", "/preview/../sets/sets.json", "/server.py", "/pictures/../sets", "/nothing"):
+            self.assertEqual(self.call(path)[0], 404, path)
+
+    def test_files_that_are_not_pictures_are_refused(self):
+        self.assertEqual(self.call("/api/picture", b"<html>")[0], 400)
+
+
+if __name__ == "__main__":
+    unittest.main()
