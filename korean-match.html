@@ -537,7 +537,7 @@ const makeSet = (title, pairs = []) => { const s = { id: uid(), created: Date.no
 // build.py makes the online page, which has data-mode="auto": visitors get the games ("play") with the words
 // published in #published, and people who can edit the page get the editor ("edit") with their drafts from the database.
 // data-mode on <html>: "auto" is the page on Claude (games, or the editor for its owner), "kids" is the games-only page on GitHub, none is the offline file.
-const AUTO = document.documentElement.dataset.mode === "auto";
+const AUTO = document.documentElement.dataset.mode === "auto", KIDS = document.documentElement.dataset.mode === "kids";
 let MODE = document.documentElement.dataset.mode ? "play" : "full", online = false, owner = false, preview = false, drafts = [], draftsReady = false;
 let cloud = null, assets = null, downloads = null, queue = Promise.resolve();
 const fresh = new WeakSet();
@@ -765,7 +765,7 @@ function card(s) {
     el("p", {}, can ? `${good.length} words` : "Needs at least 2 finished pairs to play"),
     MODE === "edit" ? null : el("button", { class: "btn main", style: "flex:none;margin-top:auto", disabled: !can, onclick: () => menu(s) }, "Play"),
     MODE === "play" ? null : el("button", { class: MODE === "edit" ? "btn main" : "btn", style: "flex:none" + (MODE === "edit" ? ";margin-top:auto" : ""), onclick: () => edit(s) }, "Edit words and pictures"),
-    MODE === "play" ? null : el("button", { class: "btn", style: "flex:none", disabled: !good.length, onclick: () => chooseSheet(s) }, "Worksheets"));
+    MODE === "play" && !KIDS ? null : el("button", { class: "btn", style: "flex:none", disabled: !good.length, onclick: () => chooseSheet(s) }, "Worksheets"));
 }
 function menu(s) {
   editing = null; busySet = null; view = "menu"; stopGame(); dress();
@@ -1729,7 +1729,7 @@ async function worksheet(set, kind, status) {
       if (!downloads) throw new Error("downloads unavailable");
       await downloads.save({ filename, data }).catch(e => console.warn(e)); // also rejects when the viewer cancels
     } else {
-      const a = el("a", { href: URL.createObjectURL(data), download: filename }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      const a = el("a", { href: URL.createObjectURL(data), download: filename }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 600000); // iPads ask before saving, so keep it available
     }
   } catch (e) { console.error(e); status.textContent = "The worksheet couldn't be made. Check your connection, then reload the page and try again."; }
 }
