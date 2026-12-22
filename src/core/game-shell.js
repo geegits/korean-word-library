@@ -156,7 +156,7 @@ function stopGame() {
   game.hidden = true;
   app.hidden = false;
   game.replaceChildren();
-  window.speechSynthesis?.cancel();
+  hush();
 }
 function chunks(pairs, size) {
   const n = Math.ceil(pairs.length / size),
@@ -213,7 +213,8 @@ function play(set, mode) {
         iconBtn(muted ? "off" : "on", "Sound on or off", b => {
           muted = !muted;
           prefs.set("muted", muted ? 1 : 0);
-          if (muted) window.speechSynthesis?.cancel();
+          if (muted) hush();
+          else unlockSpeech();
           b.innerHTML = I[muted ? "off" : "on"];
         }),
         document.fullscreenEnabled || document.webkitFullscreenEnabled

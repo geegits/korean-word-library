@@ -30,10 +30,41 @@ const snd = {
   },
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.32)),
 };
-function speak(word) {
-  if (muted || !window.speechSynthesis) return;
-  if (speechSynthesis.speaking) speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(word);
+// Each text has its own clip in #clips, so it sounds the same everywhere. Without one, the device's own voice is used.
+const CLIPS = JSON.parse($("#clips").textContent);
+const voice = new Audio();
+const loaded = {};
+let saying = 0;
+// Fetches a set's clips early, so that they play at once.
+function loadClips(set) {
+  for (const p of [...set.pairs, ...(set.diagram?.points || [])])
+    for (const text of [clean(p.word), clean(p.sentence)]) {
+      if (!CLIPS[text] || loaded[text]) continue;
+      loaded[text] = CLIPS[text];
+      fetch(CLIPS[text])
+        .then(r => (r.ok ? r.blob() : Promise.reject(new Error("clip " + r.status))))
+        .then(b => (loaded[text] = URL.createObjectURL(b)))
+        .catch(() => delete loaded[text]);
+    }
+}
+function hush() {
+  saying++;
+  voice.pause();
+  window.speechSynthesis?.cancel();
+}
+function speak(text) {
+  if (muted) return;
+  text = clean(text);
+  hush();
+  if (!CLIPS[text]) return deviceSpeak(text);
+  const mine = saying;
+  voice.src = loaded[text] || CLIPS[text];
+  // If something else was said in the meantime, a clip that didn't play no longer matters.
+  voice.play().catch(() => mine === saying && deviceSpeak(text));
+}
+function deviceSpeak(text) {
+  if (!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text);
   u.lang = "ko-KR";
   u.rate = 0.8;
   const ko = speechSynthesis.getVoices().filter(v => v.lang.startsWith("ko")),
@@ -42,9 +73,31 @@ function speak(word) {
   speechSynthesis.speak(u);
 }
 window.speechSynthesis?.getVoices();
-// iPads only allow speech after something is spoken during a tap, so say nothing, silently, on Start.
+// iPads only allow sound that starts during a tap, until the same player has been used in one. So on Start, play a moment of silence.
+const SILENCE = (() => {
+  const n = 800,
+    d = new DataView(new ArrayBuffer(44 + n)),
+    text = (at, s) => [...s].forEach((c, i) => d.setUint8(at + i, c.charCodeAt(0)));
+  text(0, "RIFF");
+  d.setUint32(4, 36 + n, true);
+  text(8, "WAVEfmt ");
+  d.setUint32(16, 16, true);
+  d.setUint16(20, 1, true);
+  d.setUint16(22, 1, true);
+  d.setUint32(24, 8000, true);
+  d.setUint32(28, 8000, true);
+  d.setUint16(32, 1, true);
+  d.setUint16(34, 8, true);
+  text(36, "data");
+  d.setUint32(40, n, true);
+  new Uint8Array(d.buffer, 44).fill(128);
+  return URL.createObjectURL(new Blob([d], { type: "audio/wav" }));
+})();
 const unlockSpeech = () => {
-  if (!muted && window.speechSynthesis) {
+  if (muted) return;
+  voice.src = SILENCE;
+  voice.play().catch(() => {});
+  if (window.speechSynthesis) {
     const u = new SpeechSynthesisUtterance(" ");
     u.volume = 0;
     speechSynthesis.speak(u);

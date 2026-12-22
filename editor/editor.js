@@ -428,13 +428,31 @@ function row(p) {
   show();
   return li;
 }
-function speak(text) {
-  const u = new SpeechSynthesisUtterance(clean(text));
+// Plays the clip students will hear, making it if needed. Without one, this uses the computer's own voice.
+const voice = new Audio();
+async function speak(text) {
+  text = clean(text);
+  if (!text) return;
+  voice.pause();
+  speechSynthesis.cancel();
+  try {
+    const res = await fetch("/api/speech", { method: "POST", headers: { "X-Editor": "1" }, body: text });
+    if (!res.ok) throw new Error((await res.json()).error);
+    voice.src = URL.createObjectURL(await res.blob());
+    voice.onended = () => URL.revokeObjectURL(voice.src);
+    await voice.play();
+  } catch (e) {
+    if (e.name === "AbortError") return; // another word was chosen
+    toast(`This is your computer's voice, not the one students hear. ${e.message}`);
+    deviceSpeak(text);
+  }
+}
+function deviceSpeak(text) {
+  const u = new SpeechSynthesisUtterance(text);
   u.lang = "ko-KR";
   u.rate = 0.8;
   const v = speechSynthesis.getVoices().filter(v => v.lang.replace("_", "-").startsWith("ko"));
   u.voice = v.find(v => /yuna|유나|google|sunhi/i.test(v.name)) || v[0] || null;
-  speechSynthesis.cancel();
   speechSynthesis.speak(u);
 }
 function addRow() {
@@ -733,7 +751,9 @@ $("#publish").onclick = async e => {
   b.textContent = "Publishing…";
   say("Sending to GitHub…");
   try {
-    took(await api("publish", ""));
+    const sent = await api("publish", "");
+    took(sent);
+    if (sent.audioProblem) toast(`New words will use each device's own voice for now. ${sent.audioProblem}`);
     say("Sent. Waiting for the students' page to update…");
     let live = false;
     for (let i = 0; i < 24 && !live; i++) {

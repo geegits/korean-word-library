@@ -27,8 +27,9 @@ function card(s) {
 function menu(s) {
   stopGame();
   dress();
-  // Fetch the pictures now, so they are ready when a game starts.
+  // Fetch the pictures and audio now, so they are ready when a game starts.
   for (const p of [...s.pairs, s.diagram || {}]) if (p.img) new Image().src = p.img;
+  loadClips(s);
   const can = gamesFor(s),
     groups = [...new Set(can.map(m => GAMES[m].group))];
   app.replaceChildren(

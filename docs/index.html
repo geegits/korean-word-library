@@ -1906,6 +1906,7 @@ dialog.wide {
 <main id="app"></main>
 <div id="game" hidden></div>
 <script type="application/json" id="sets">[{"id":"starter-moving","title":"Moving words","perRound":8,"speed":"slow","pairs":[{"id":"m1","word":"앞에","img":"pictures/c1de711603ad2f13ec262ec8773e9896.jpg"},{"id":"m2","word":"아래로","img":"pictures/b983eaa4e89aa83fbeae76a2a85e8779.jpg"},{"id":"m3","word":"약해요","img":"pictures/9d3130cf242fdb9e3403eecba6e92a07.jpg"},{"id":"m4","word":"강해요","img":"pictures/e29f6b6c4a639251355291fcfe403b28.jpg"},{"id":"m5","word":"당겨요","img":"pictures/56d50514c1cf40a38fd3f734cffa4634.jpg"},{"id":"m6","word":"위로","img":"pictures/dc5a39d7f437a0b136da9f0a88466fcc.jpg"},{"id":"m7","word":"뒤에","img":"pictures/9bc30488108bb2f431bfc00ca1f974dd.jpg"},{"id":"m8","word":"밀어요","img":"pictures/c1e901a4d02f70f3721486169e69300b.jpg"}]},{"id":"starter-animals","title":"Animals","perRound":8,"speed":"slow","pairs":[{"id":"a1","word":"강아지","emoji":"🐶"},{"id":"a2","word":"고양이","emoji":"🐱"},{"id":"a3","word":"토끼","emoji":"🐰"},{"id":"a4","word":"곰","emoji":"🐻"},{"id":"a5","word":"돼지","emoji":"🐷"},{"id":"a6","word":"호랑이","emoji":"🐯"},{"id":"a7","word":"원숭이","emoji":"🐵"},{"id":"a8","word":"물고기","emoji":"🐟"}]},{"id":"starter-fruit","title":"Fruit","perRound":8,"speed":"slow","pairs":[{"id":"f1","word":"사과","emoji":"🍎"},{"id":"f2","word":"바나나","emoji":"🍌"},{"id":"f3","word":"딸기","emoji":"🍓"},{"id":"f4","word":"포도","emoji":"🍇"},{"id":"f5","word":"수박","emoji":"🍉"},{"id":"f6","word":"복숭아","emoji":"🍑"}]}]</script>
+<script type="application/json" id="clips">{"앞에":"audio/4d49c3a472c7458911d830f9a13876ba.m4a","아래로":"audio/d7bd93117061fcee10dbf6eb67e53dad.m4a","약해요":"audio/59f9d3ae406c31a0812ce9f419f9b271.m4a","강해요":"audio/1b20423096c0084f63e7daf61abe58ab.m4a","당겨요":"audio/e31ad9b146e49377b79d102a534fb881.m4a","위로":"audio/9cc7132f5bbee0d860a90f13458378e2.m4a","뒤에":"audio/b2d27e85512194d24b052b6bccaa5117.m4a","밀어요":"audio/94961a4c215e9b81e232ad84167b945a.m4a","강아지":"audio/18821f7c0d5fa48636cc88eff93e513d.m4a","고양이":"audio/a6665cf13aafb478993fa01a0e709e4b.m4a","토끼":"audio/9d84ed900f634f4c4341a9e31d5cdb13.m4a","곰":"audio/6872220c9f83c97065fadbb5dabb961e.m4a","돼지":"audio/8a61d6b08beac73cbf2f68f727487600.m4a","호랑이":"audio/e7378747ec69e11675efd1f1f4af4847.m4a","원숭이":"audio/76fe3ab0fc58a5e2148ccdbd05181c1f.m4a","물고기":"audio/598d892845c88258203f38a0c81d747b.m4a","사과":"audio/03a79524f2cab1998d15c22c322978b0.m4a","바나나":"audio/c897a38aeb28d247193846f54ed61c61.m4a","딸기":"audio/c92f7335bf05b548593d9ca94aa02b7f.m4a","포도":"audio/6aa117c1f039dd00a8813fb2e6a52836.m4a","수박":"audio/ad3b61527934fdb5a50abe16abfc3d20.m4a","복숭아":"audio/da29655897b81fc545aa77398c355322.m4a"}</script>
 <script type="application/json" id="scenes">{"library": "styles/library.webp", "puppy": "styles/puppy.webp", "race": "styles/race.webp", "fairy": "styles/fairy.webp", "cat": "styles/cat.webp", "jungle": "styles/jungle.webp", "soccer": "styles/soccer.webp", "basketball": "styles/basketball.webp"}</script>
 <script id="code">
 "use strict";
@@ -2165,10 +2166,41 @@ const snd = {
   },
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.32)),
 };
-function speak(word) {
-  if (muted || !window.speechSynthesis) return;
-  if (speechSynthesis.speaking) speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(word);
+// Each text has its own clip in #clips, so it sounds the same everywhere. Without one, the device's own voice is used.
+const CLIPS = JSON.parse($("#clips").textContent);
+const voice = new Audio();
+const loaded = {};
+let saying = 0;
+// Fetches a set's clips early, so that they play at once.
+function loadClips(set) {
+  for (const p of [...set.pairs, ...(set.diagram?.points || [])])
+    for (const text of [clean(p.word), clean(p.sentence)]) {
+      if (!CLIPS[text] || loaded[text]) continue;
+      loaded[text] = CLIPS[text];
+      fetch(CLIPS[text])
+        .then(r => (r.ok ? r.blob() : Promise.reject(new Error("clip " + r.status))))
+        .then(b => (loaded[text] = URL.createObjectURL(b)))
+        .catch(() => delete loaded[text]);
+    }
+}
+function hush() {
+  saying++;
+  voice.pause();
+  window.speechSynthesis?.cancel();
+}
+function speak(text) {
+  if (muted) return;
+  text = clean(text);
+  hush();
+  if (!CLIPS[text]) return deviceSpeak(text);
+  const mine = saying;
+  voice.src = loaded[text] || CLIPS[text];
+  // If something else was said in the meantime, a clip that didn't play no longer matters.
+  voice.play().catch(() => mine === saying && deviceSpeak(text));
+}
+function deviceSpeak(text) {
+  if (!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text);
   u.lang = "ko-KR";
   u.rate = 0.8;
   const ko = speechSynthesis.getVoices().filter(v => v.lang.startsWith("ko")),
@@ -2177,9 +2209,31 @@ function speak(word) {
   speechSynthesis.speak(u);
 }
 window.speechSynthesis?.getVoices();
-// iPads only allow speech after something is spoken during a tap, so say nothing, silently, on Start.
+// iPads only allow sound that starts during a tap, until the same player has been used in one. So on Start, play a moment of silence.
+const SILENCE = (() => {
+  const n = 800,
+    d = new DataView(new ArrayBuffer(44 + n)),
+    text = (at, s) => [...s].forEach((c, i) => d.setUint8(at + i, c.charCodeAt(0)));
+  text(0, "RIFF");
+  d.setUint32(4, 36 + n, true);
+  text(8, "WAVEfmt ");
+  d.setUint32(16, 16, true);
+  d.setUint16(20, 1, true);
+  d.setUint16(22, 1, true);
+  d.setUint32(24, 8000, true);
+  d.setUint32(28, 8000, true);
+  d.setUint16(32, 1, true);
+  d.setUint16(34, 8, true);
+  text(36, "data");
+  d.setUint32(40, n, true);
+  new Uint8Array(d.buffer, 44).fill(128);
+  return URL.createObjectURL(new Blob([d], { type: "audio/wav" }));
+})();
 const unlockSpeech = () => {
-  if (!muted && window.speechSynthesis) {
+  if (muted) return;
+  voice.src = SILENCE;
+  voice.play().catch(() => {});
+  if (window.speechSynthesis) {
     const u = new SpeechSynthesisUtterance(" ");
     u.volume = 0;
     speechSynthesis.speak(u);
@@ -2214,8 +2268,9 @@ function card(s) {
 function menu(s) {
   stopGame();
   dress();
-  // Fetch the pictures now, so they are ready when a game starts.
+  // Fetch the pictures and audio now, so they are ready when a game starts.
   for (const p of [...s.pairs, s.diagram || {}]) if (p.img) new Image().src = p.img;
+  loadClips(s);
   const can = gamesFor(s),
     groups = [...new Set(can.map(m => GAMES[m].group))];
   app.replaceChildren(
@@ -2420,7 +2475,7 @@ function stopGame() {
   game.hidden = true;
   app.hidden = false;
   game.replaceChildren();
-  window.speechSynthesis?.cancel();
+  hush();
 }
 function chunks(pairs, size) {
   const n = Math.ceil(pairs.length / size),
@@ -2477,7 +2532,8 @@ function play(set, mode) {
         iconBtn(muted ? "off" : "on", "Sound on or off", b => {
           muted = !muted;
           prefs.set("muted", muted ? 1 : 0);
-          if (muted) window.speechSynthesis?.cancel();
+          if (muted) hush();
+          else unlockSpeech();
           b.innerHTML = I[muted ? "off" : "on"];
         }),
         document.fullscreenEnabled || document.webkitFullscreenEnabled

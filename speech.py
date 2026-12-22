@@ -1,0 +1,162 @@
+"""Makes the audio clips students hear, with Google Cloud Text-to-Speech.
+
+Usage: python3 speech.py makes any clips that are missing. The word editor does this by itself.
+
+Clips are saved in sets/audio/, so the website never contacts Google. A clip's name comes from its text, voice and speed,
+so after changing VOICE or RATE, run this again to make new ones. A word with no clip uses the device's own voice.
+
+The key is kept in this Mac's Keychain, never in the project. To save or replace it:
+security add-generic-password -U -a "$USER" -s korean-word-library-google-tts -w
+"""
+import array
+import base64
+import datetime
+import getpass
+import hashlib
+import io
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+import unicodedata
+import urllib.error
+import urllib.request
+import wave
+from concurrent.futures import ThreadPoolExecutor
+
+VOICE = "ko-KR-Chirp3-HD-Achernar"
+RATE = 0.85  # 1 is normal speed
+MONTHLY_LIMIT = 100_000  # characters; Google's free allowance for this voice is 1,000,000
+KEYCHAIN_NAME = "korean-word-library-google-tts"
+ADDRESS = "https://texttospeech.googleapis.com/v1/text:synthesize"
+
+
+class SpeechError(Exception):
+    """Why clips couldn't be made, in words for the person editing."""
+
+
+def clean(text):
+    return unicodedata.normalize("NFC", text or "").strip()
+
+
+def clip_name(text):
+    return hashlib.sha256(f"{VOICE}|{RATE}|{clean(text)}".encode()).hexdigest()[:32] + ".m4a"
+
+
+def spoken(sets):
+    """Everything the games can say, without repeats."""
+    texts = []
+    for word_set in sets:
+        for pair in word_set["pairs"]:
+            texts += [pair.get("word"), pair.get("sentence")]
+        texts += [point.get("word") for point in (word_set.get("diagram") or {}).get("points", [])]
+    return list(dict.fromkeys(filter(None, map(clean, texts))))
+
+
+def find_key():
+    if os.environ.get("SPEECH") == "off":  # for tests
+        return ""
+    command = ["security", "find-generic-password", "-a", getpass.getuser(), "-s", KEYCHAIN_NAME, "-w"]
+    try:
+        return subprocess.run(command, capture_output=True, text=True, timeout=60).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def count(root, characters):
+    """Adds to this month's total, and stops before the limit."""
+    file, month = root / ".speech-usage.json", datetime.date.today().strftime("%Y-%m")
+    used = json.loads(file.read_text()) if file.exists() else {}
+    total = (used.get("characters", 0) if used.get("month") == month else 0) + characters
+    if total > MONTHLY_LIMIT:
+        raise SpeechError("This month's safety limit for making audio has been reached.")
+    file.write_text(json.dumps({"month": month, "characters": total}))
+
+
+def trim(sound):
+    """Cuts the silence around the speech in a WAV, so a word is heard as soon as it's tapped, and evens out the volume."""
+    with wave.open(io.BytesIO(sound)) as source:
+        rate, samples = source.getframerate(), array.array("h", source.readframes(source.getnframes()))
+    if sys.byteorder == "big":
+        samples.byteswap()
+    peak = max(map(abs, samples), default=0)
+    if not peak:
+        raise SpeechError("Google sent an empty recording.")
+    loud = [i for i, s in enumerate(samples) if abs(s) > peak * 0.05]
+    # Leave a little on each side, so soft first and last sounds aren't clipped.
+    part = samples[max(0, loud[0] - rate // 8) : loud[-1] + rate // 8]
+    part = array.array("h", (round(s * 28000 / peak) for s in part))
+    if sys.byteorder == "big":
+        part.byteswap()
+    result = io.BytesIO()
+    with wave.open(result, "wb") as target:
+        target.setparams((1, 2, rate, 0, "NONE", ""))
+        target.writeframes(part.tobytes())
+    return result.getvalue()
+
+
+def compress(sound):
+    """A WAV as a small M4A, made by the Mac's own converter."""
+    with tempfile.TemporaryDirectory() as folder:
+        before, after = pathlib.Path(folder) / "clip.wav", pathlib.Path(folder) / "clip.m4a"
+        before.write_bytes(sound)
+        try:
+            subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", "48000", before, after], check=True, capture_output=True, timeout=30)
+        except (OSError, subprocess.SubprocessError):
+            raise SpeechError("This computer couldn't save the audio.")
+        return after.read_bytes()
+
+
+def synthesize(text, key):
+    body = {
+        "input": {"text": text},
+        "voice": {"languageCode": "ko-KR", "name": VOICE},
+        "audioConfig": {"audioEncoding": "LINEAR16", "speakingRate": RATE},
+    }
+    headers = {"X-Goog-Api-Key": key, "Content-Type": "application/json"}
+    request = urllib.request.Request(ADDRESS, data=json.dumps(body).encode(), headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=20) as reply:
+            sound = base64.b64decode(json.load(reply)["audioContent"])
+    except urllib.error.HTTPError as e:
+        raise SpeechError(f"Google wouldn't make the audio (error {e.code}).")
+    except (OSError, ValueError, KeyError):
+        raise SpeechError("Google couldn't be reached to make the audio.")
+    return compress(trim(sound))
+
+
+def make_clips(root, texts):
+    """Makes the clips that don't exist yet and returns how many. Clips made before a problem are kept."""
+    folder = root / "sets" / "audio"
+    missing = [t for t in texts if not (folder / clip_name(t)).exists()]
+    if not missing:
+        return 0
+    key = find_key()
+    if not key:
+        raise SpeechError("There's no Google key on this computer.")
+    count(root, sum(map(len, missing)))
+    folder.mkdir(parents=True, exist_ok=True)
+
+    def make(text):
+        data = synthesize(text, key)
+        temp = folder / (clip_name(text) + ".tmp")
+        temp.write_bytes(data)
+        os.replace(temp, folder / clip_name(text))
+
+    with ThreadPoolExecutor(4) as pool:
+        for job in [pool.submit(make, text) for text in missing]:
+            job.result()
+    return len(missing)
+
+
+if __name__ == "__main__":
+    import build
+
+    project = pathlib.Path(__file__).resolve().parent
+    try:
+        saved = json.loads((project / "sets" / "sets.json").read_text(encoding="utf-8"))
+        print("made", make_clips(project, spoken(build.finished(saved))), "clips")
+    except SpeechError as e:
+        raise SystemExit(str(e))

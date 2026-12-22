@@ -18,14 +18,15 @@ import webbrowser
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.dont_write_bytecode = True
-import build as builder  # noqa: E402  (build.py, in the folder above)
+import build as builder  # noqa: E402  (build.py and speech.py are in the folder above)
+import speech  # noqa: E402
 
 STORE, PICTURES = ROOT / "sets" / "sets.json", ROOT / "sets" / "pictures"
 PORT = int(os.environ.get("EDITOR_PORT", 8799))
 LIVE = "https://geegits.github.io/korean-word-library/"
-PAGE_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", **builder.PICTURE_TYPES}
+PAGE_TYPES = {".m4a": "audio/mp4", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", **builder.PICTURE_TYPES}
 PUBLISHED = ["sets", "docs"]  # the only folders publishing commits
-CODE = ["src", "styles", "build.py"]  # what docs/ is built from, besides the words
+CODE = ["src", "styles", "build.py", "speech.py"]  # what docs/ is built from, besides the words
 lock = threading.Lock()
 
 
@@ -55,7 +56,7 @@ def rev():
 
 
 def status():
-    changed = bool(git("status", "--porcelain", "--", "sets").strip())
+    changed = bool(git("status", "--porcelain", "--", "sets", ":(exclude)sets/audio").strip())  # listening to a word isn't a change
     waiting = run("git", "rev-list", "--count", "@{u}..HEAD").stdout.strip() not in ("", "0")
     new = git("ls-files", "--others", "--exclude-standard", "--", "sets/pictures").split()
     used = json.dumps(json.loads(STORE.read_text(encoding="utf-8")))
@@ -85,6 +86,26 @@ def picture(data):
     return {"asset": name}
 
 
+def make_audio():
+    """Makes the audio for new words. If it can't, students hear the device's voice, so it returns why instead of stopping."""
+    try:
+        speech.make_clips(ROOT, speech.spoken(builder.finished(json.loads(STORE.read_text(encoding="utf-8")))))
+        return ""
+    except speech.SpeechError as e:
+        return str(e)
+
+
+def clip(text):
+    text = speech.clean(text)
+    if not text or len(text) > 200:
+        raise Problem("There's nothing to say, or it's too long.")
+    try:
+        speech.make_clips(ROOT, [text])
+    except speech.SpeechError as e:
+        raise Problem(str(e), 503)
+    return (ROOT / "sets" / "audio" / speech.clip_name(text)).read_bytes()
+
+
 def build():
     try:
         builder.build(ROOT)
@@ -97,10 +118,15 @@ def publish():
         raise Problem("This project isn't on its main branch, so nothing was published. Ask Claude to check it.")
     if git("status", "--porcelain", "--", *CODE).strip():
         raise Problem("The games are being changed and that work isn't finished, so nothing was published. Your words are saved. Ask Claude to finish it.")
+    audio_problem = make_audio()
     build()
     used = STORE.read_text(encoding="utf-8")
     for f in PICTURES.glob("*.*"):  # pictures no word uses any more
         if f.suffix in builder.PICTURE_TYPES and f.stem not in used:
+            f.unlink()
+    said = {speech.clip_name(t) for t in speech.spoken(builder.finished(json.loads(used)))}
+    for f in (ROOT / "sets" / "audio").glob("*.*"):  # and audio for words that have changed
+        if f.name not in said:
             f.unlink()
     git("add", "-A", "--", *PUBLISHED)
     if git("status", "--porcelain", "--", *PUBLISHED).strip():
@@ -111,7 +137,7 @@ def publish():
         if "rejected" in text:
             raise Problem("GitHub has newer changes than this Mac, so nothing was sent. Ask Claude to bring them together.", 500)
         raise Problem("Your words are saved, but couldn't be sent to GitHub. Check your internet connection and try again. (" + text.strip()[-200:] + ")", 500)
-    return status()
+    return {**status(), "audioProblem": audio_problem}
 
 
 def live():
@@ -167,6 +193,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.reply(live())
         elif path == "/preview/":
             with lock:
+                make_audio()
                 build()
                 self.send_file(ROOT / "docs", "index.html")
         elif path.startswith("/preview/"):
@@ -191,6 +218,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self.reply(save(json.loads(data)))
             elif path == "/api/picture":
                 self.reply(picture(data))
+            elif path == "/api/speech":
+                self.reply(clip(data.decode("utf-8", "replace")), "audio/mp4")
             elif path == "/api/publish":
                 self.reply(publish())
             else:

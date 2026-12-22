@@ -1,4 +1,6 @@
 .DS_Store
 __pycache__/
+# How much audio has been made this month
+.speech-usage.json
 # Private maintenance notes
 NOTES.local.md

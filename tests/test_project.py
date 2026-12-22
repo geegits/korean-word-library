@@ -2,6 +2,8 @@
 
 Run from the project folder: python3 -m unittest discover tests
 """
+import array
+import io
 import json
 import os
 import pathlib
@@ -12,13 +14,16 @@ import sys
 import tempfile
 import time
 import unittest
+import unittest.mock
 import urllib.error
 import urllib.request
+import wave
 
 PROJECT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT))
 sys.dont_write_bytecode = True
 import build as builder  # noqa: E402
+import speech  # noqa: E402
 
 JPEG = b"\xff\xd8\xff\xe0 not a real picture, but it starts like one"
 
@@ -39,7 +44,7 @@ class ProjectCopy(unittest.TestCase):
         self.root.mkdir()
         for name in ("src", "styles", "editor"):
             shutil.copytree(PROJECT / name, self.root / name, ignore=shutil.ignore_patterns("__pycache__"))
-        for name in ("build.py", ".gitignore"):
+        for name in ("build.py", "speech.py", ".gitignore"):
             shutil.copy(PROJECT / name, self.root / name)
         (self.root / "docs").mkdir()
         shutil.copy(PROJECT / "docs" / "icon.png", self.root / "docs" / "icon.png")
@@ -106,6 +111,69 @@ class BuildTest(ProjectCopy):
             builder.build(self.root)
 
 
+class SpeechTest(ProjectCopy):
+    """Uses a stand-in for Google, so these cost nothing."""
+
+    def setUp(self):
+        super().setUp()
+        self.asked = []
+        for name, stand_in in (("find_key", lambda: "key"), ("synthesize", self.synthesize)):
+            patch = unittest.mock.patch.object(speech, name, stand_in)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def synthesize(self, text, key):
+        self.asked.append(text)
+        if text == "나쁜":
+            raise speech.SpeechError("no")
+        return b"sound of " + text.encode()
+
+    def test_each_text_is_made_once(self):
+        sets = [word_set(word(1, "사과"), {**word(2, "포도"), "sentence": "포도를 먹어요"}), word_set(word(3, "사과 "), id="s2")]
+        texts = speech.spoken(sets)
+        self.assertEqual(texts, ["사과", "포도", "포도를 먹어요"])
+        self.assertEqual(speech.make_clips(self.root, texts), 3)
+        self.assertEqual(speech.make_clips(self.root, texts), 0)
+        self.assertEqual(sorted(self.asked), sorted(texts))
+
+    def test_silence_around_a_word_is_cut(self):
+        def wav(samples):
+            file = io.BytesIO()
+            with wave.open(file, "wb") as w:
+                w.setparams((1, 2, 24000, 0, "NONE", ""))
+                w.writeframes(array.array("h", samples).tobytes())
+            return file.getvalue()
+
+        with wave.open(io.BytesIO(speech.trim(wav([0] * 24000 + [9000, -9000] * 6000 + [0] * 12000)))) as result:
+            seconds = result.getnframes() / 24000
+        self.assertAlmostEqual(seconds, 0.5 + 1 / 8 + 1 / 8, places=2)
+        with self.assertRaises(speech.SpeechError):
+            speech.trim(wav([0] * 100))
+
+    def test_a_new_voice_needs_new_clips(self):
+        before = speech.clip_name("사과")
+        with unittest.mock.patch.object(speech, "VOICE", "another"):
+            self.assertNotEqual(speech.clip_name("사과"), before)
+
+    def test_the_monthly_limit_stops_it(self):
+        with unittest.mock.patch.object(speech, "MONTHLY_LIMIT", 5):
+            speech.make_clips(self.root, ["사과", "포도"])
+            with self.assertRaisesRegex(speech.SpeechError, "limit"):
+                speech.make_clips(self.root, ["수박"])
+        self.assertNotIn("수박", self.asked)
+
+    def test_one_failure_keeps_the_other_clips(self):
+        with self.assertRaises(speech.SpeechError):
+            speech.make_clips(self.root, ["사과", "나쁜"])
+        self.assertTrue((self.root / "sets" / "audio" / speech.clip_name("사과")).exists())
+
+    def test_the_page_lists_only_clips_that_exist(self):
+        speech.make_clips(self.root, ["사과", "안 써요"])
+        builder.build(self.root)
+        self.assertEqual([f.name for f in (self.root / "docs" / "audio").iterdir()], [speech.clip_name("사과")])
+        self.assertIn(f'{{"사과":"audio/{speech.clip_name("사과")}"}}', self.page())
+
+
 class EditorTest(ProjectCopy):
     def git(self, *args, cwd=None):
         return subprocess.run(["git", *args], cwd=cwd or self.root, check=True, capture_output=True, text=True).stdout
@@ -125,7 +193,7 @@ class EditorTest(ProjectCopy):
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
             self.port = s.getsockname()[1]
-        env = {**os.environ, "EDITOR_PORT": str(self.port), "EDITOR_QUIET": "1"}
+        env = {**os.environ, "EDITOR_PORT": str(self.port), "EDITOR_QUIET": "1", "SPEECH": "off"}
         server = subprocess.Popen([sys.executable, "editor/server.py"], cwd=self.root, env=env, stdout=subprocess.DEVNULL)
         self.addCleanup(server.wait)
         self.addCleanup(server.terminate)
@@ -163,6 +231,7 @@ class EditorTest(ProjectCopy):
         (self.root / "notes.txt").write_text("not a word change")
         code, state = self.call("/api/publish", b"")
         self.assertEqual((code, state["changed"]), (200, False))
+        self.assertIn("key", state["audioProblem"], "without audio, the words are still published")
         sent = self.git("show", "--name-only", "--format=", "main", cwd=self.remote).split()
         self.assertEqual(sorted(sent), ["docs/index.html", f"docs/pictures/{asset}.jpg", f"sets/pictures/{asset}.jpg", "sets/sets.json"])
 
@@ -174,6 +243,21 @@ class EditorTest(ProjectCopy):
         self.assertEqual(code, 400)
         self.assertIn("isn't finished", answer["error"])
         self.assertEqual(self.git("log", "-1", "--format=%s", "main", cwd=self.remote).strip(), "Start")
+
+    def test_audio_is_published_and_cleared_with_its_word(self):
+        audio = self.root / "sets" / "audio"
+        audio.mkdir()
+        for text in ("하나", "둘", "사과"):
+            (audio / speech.clip_name(text)).write_bytes(b"sound")
+        self.assertFalse(self.call("/api/state")[1]["changed"], "audio alone isn't a change to publish")
+        self.assertEqual(self.call("/api/speech", "하나".encode()), (200, b"sound"))
+        self.assertEqual(self.call("/api/speech", "셋".encode())[0], 503)
+        self.save([word_set(word(1, "하나"), word(2, "둘"))])
+        self.assertEqual(self.call("/api/publish", b"")[1]["audioProblem"], "")
+        sent = self.git("ls-tree", "-r", "--name-only", "main", cwd=self.remote).split()
+        clips = sorted(speech.clip_name(t) for t in ("하나", "둘"))
+        for folder in ("sets/audio/", "docs/audio/"):
+            self.assertEqual(sorted(f[len(folder):] for f in sent if f.startswith(folder)), clips)
 
     def test_an_older_copy_cannot_overwrite_newer_words(self):
         old = self.call("/api/state")[1]["rev"]

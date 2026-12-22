@@ -10,6 +10,8 @@ import json
 import pathlib
 import re
 
+import speech
+
 ROOT = pathlib.Path(__file__).resolve().parent
 PICTURE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif"}
 
@@ -52,14 +54,14 @@ def find_picture(root, asset):
     return next((f for f in sorted((root / "sets" / "pictures").glob(asset + ".*")) if f.suffix.lower() in PICTURE_TYPES), None)
 
 
-def assemble(root, sets):
-    """Fills in src/page.html: {{file}} becomes that file, {{sets}} the word sets, and {{pictures: a b}} the addresses of styles a and b."""
+def assemble(root, sets, clips):
+    """Fills in src/page.html: {{file}} becomes that file, {{sets}} the word sets, {{clips}} the audio for each text, and {{pictures: a b}} the addresses of styles a and b."""
     src, used = root / "src", set()
 
     def fill(match):
         name = match.group(1)
-        if name == "sets":
-            return json.dumps(sets, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+        if name in ("sets", "clips"):
+            return json.dumps(sets if name == "sets" else clips, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
         if name.startswith("pictures:"):
             return json.dumps({style: f"styles/{style}.webp" for style in name.split()[1:]})
         used.add(name)
@@ -102,10 +104,13 @@ def build(root=ROOT):
             pictures[found.name] = found.read_bytes()
             item["img"] = f"pictures/{found.name}"
 
-    page = assemble(root, sets)
+    names = {text: speech.clip_name(text) for text in speech.spoken(sets)}
+    names = {text: name for text, name in names.items() if (root / "sets" / "audio" / name).exists()}
+    page = assemble(root, sets, {text: f"audio/{name}" for text, name in names.items()})
     docs = root / "docs"
     sync_folder(docs / "styles", {f.name: f.read_bytes() for f in (root / "styles").glob("*.webp")})
     sync_folder(docs / "pictures", pictures)
+    sync_folder(docs / "audio", {name: (root / "sets" / "audio" / name).read_bytes() for name in names.values()})
     (docs / "index.html").write_text(page, encoding="utf-8")
     return len(sets)
 

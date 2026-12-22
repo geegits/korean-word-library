@@ -4,7 +4,7 @@ Picture and word games that help primary school children learn Korean. Works on 
 
 **Play: https://geegits.github.io/korean-word-library/**
 
-There are 17 games, including flash cards, matching pairs, quizzes, balloon pop, a maze and spelling, and eight visual styles to choose from. Each set also has up to six printable worksheets: tracing, match up, word search, crossword, flash cards and bingo. Words are read aloud by the device's own Korean voice. There are no accounts: style choices and best times stay on the device.
+There are 17 games, including flash cards, matching pairs, quizzes, balloon pop, a maze and spelling, and eight visual styles to choose from. Each set also has up to six printable worksheets: tracing, match up, word search, crossword, flash cards and bingo. Words are read aloud from saved audio clips, so they sound the same on every device. There are no accounts: style choices and best times stay on the device.
 
 ## Files
 
@@ -14,9 +14,10 @@ There are 17 games, including flash cards, matching pairs, quizzes, balloon pop,
   - `core/`: everything shared, such as the home page, sound and scoring.
   - `styles.css`: colours and layout.
 - `Edit words.command`: double-click on a Mac to open the word editor (`editor/`). It runs only on that computer.
-- `sets/sets.json`: the word sets, with any uploaded pictures in `sets/pictures/`. The editor saves here.
+- `sets/sets.json`: the word sets, with any uploaded pictures in `sets/pictures/` and audio clips in `sets/audio/`. The editor saves here.
 - `docs/`: the website, served by GitHub Pages, which can use only the whole project or a folder with this name. Everything in it except `icon.png` is generated, so don't edit it by hand.
-- `build.py`: joins `src/`, `styles/` and the word sets into the website, with its pictures as separate files so each loads only when needed.
+- `build.py`: joins `src/`, `styles/` and the word sets into the website, with its pictures and audio as separate files so each loads only when needed.
+- `speech.py`: makes the audio clips with Google Cloud Text-to-Speech. The voice and speed are set at the top.
 - `styles/`: the pictures for the visual styles.
 - `tests/`: automatic checks for the build, the word editor and the games.
 
@@ -24,9 +25,11 @@ There are 17 games, including flash cards, matching pairs, quizzes, balloon pop,
 
 1. Double-click `Edit words.command`, or run `python3 editor/server.py`. It needs Python 3 and Git, and publishing needs permission to push to this project.
 2. Make your changes. They save automatically to `sets/`.
-3. Press **Publish to students**. This rebuilds the website, commits `sets/` and `docs/`, and pushes to GitHub. It refuses while there are uncommitted changes to the code.
+3. Press **Publish to students**. This makes audio for new words, rebuilds the website, commits `sets/` and `docs/`, and pushes to GitHub. It refuses while there are uncommitted changes to the code.
 
-To do this without the editor, change `sets/sets.json`, run `python3 build.py`, then commit and push.
+To do this without the editor, change `sets/sets.json`, run `python3 speech.py` and `python3 build.py`, then commit and push.
+
+Making audio needs a Google Cloud key in the Mac's Keychain, as explained in `speech.py`. Without one, everything else works, and new words use each device's own voice.
 
 Everything pushed here is public and stays in the project's history, so leave out names and photos of children.
 
@@ -40,7 +43,7 @@ Edit the files in `src/`, then run `python3 build.py`. All the files are joined 
 
 Before pushing, check your changes:
 
-1. Run `python3 -m unittest discover tests`. It tests the build and the word editor on a temporary copy.
+1. Run `python3 -m unittest discover tests`. It tests the build and the word editor on a temporary copy, without contacting Google.
 2. Open **Preview games** in the word editor and paste `tests/games.js` into the browser's console. It starts every game, makes every worksheet and lists any errors. Keep the page in view, as browsers slow down hidden ones.
 
 The JavaScript and CSS are laid out with [Prettier](https://prettier.io), using the settings in `.prettierrc.json`.
