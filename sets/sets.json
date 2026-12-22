@@ -21,6 +21,7 @@
     "perRound": 8,
     "speed": "slow",
     "pairs": [
+      {"id": "a1", "word": "강아지", "emoji": "🐶"},
       {"id": "a2", "word": "고양이", "emoji": "🐱"},
       {"id": "a3", "word": "토끼", "emoji": "🐰"},
       {"id": "a4", "word": "곰", "emoji": "🐻"},
