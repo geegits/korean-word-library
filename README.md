@@ -8,12 +8,16 @@ There are 17 games, including flash cards, matching pairs, quizzes, balloon pop,
 
 ## Files
 
-- `korean-match.html`: the source, with the games and the word editor in one file. Open it in a browser to try both offline. Sets made there are saved only in that browser.
+- `src/`: the code. `page.html` lists every file and the order they're joined in.
+  - `games/`: the games. Close relatives share a file, such as Anagram and Unjumble in `word-order.js`.
+  - `worksheets/`: the printable worksheets.
+  - `core/`: everything shared, such as the home page, sound and scoring.
+  - `styles.css`: colours and layout.
 - `Edit words.command`: double-click on a Mac to open the word editor (`editor/`). It runs only on that computer.
 - `sets/sets.json`: the word sets, with any uploaded pictures in `sets/pictures/`. The editor saves here.
-- `docs/`: the students' page, served by GitHub Pages. `docs/index.html` is generated, so don't edit it by hand.
-- `build.py`: generates the students' page from the source and the word sets.
-- `styles/`: the original pictures for the visual styles.
+- `docs/`: the students' page, served by GitHub Pages, which only allows a folder with this name. `docs/index.html` is generated, so don't edit it by hand.
+- `build.py`: joins `src/`, `styles/` and the word sets into that one page.
+- `styles/`: the pictures for the visual styles.
 
 ## Updating the students' page
 
@@ -27,7 +31,8 @@ Everything pushed here is public and stays in the project's history, so leave ou
 
 ## Changing the code
 
-Everything is in `korean-match.html`:
+Edit the files in `src/`, then run `python3 build.py`. All the files are joined into one script, so they share the same names and need no imports.
 
-- **Games** are listed in `GAMES`, and printable worksheets in `SHEETS`. A game appears for a set only when the set has what it needs, such as sentences for Unjumble.
-- **Styles** are listed in `THEMES`. To add one, add an entry there and its picture, as base64, to the `#scenes` script tag. Pictures are 1672 by 941, with the character on the left and open space on the right.
+- **To add a game:** create its file in `src/games/`, list it in `src/page.html`, and add it to `GAMES` in `src/core/game-shell.js`. A game appears for a set only when the set has what it needs, such as sentences for Unjumble.
+- **To add a worksheet:** create its file in `src/worksheets/`, list it in `src/page.html`, and add it to `SHEETS` in `src/worksheets/shared.js`.
+- **To add a style:** save its picture as `styles/<name>.webp`, add the name to the `pictures` line in `src/page.html`, and add an entry to `THEMES` in `src/core/styles.js`. Pictures are 1672 by 941, with the character on the left and open space on the right.

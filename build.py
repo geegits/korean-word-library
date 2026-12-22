@@ -1,4 +1,4 @@
-"""Builds both online pages from korean-match.html.
+"""Joins the files in src/ into one page, adds the word sets, and builds both online pages.
 
 Usage: python3 build.py               builds from sets/sets.json
        python3 build.py new-sets.json  replaces sets/sets.json with these sets first, then builds
@@ -12,9 +12,31 @@ sets/pictures/<id>.jpg (or .png, .webp, .gif) and it is put inside the GitHub pa
 import base64, copy, json, pathlib, re, sys
 
 here = pathlib.Path(__file__).parent
-source = (here / "korean-match.html").read_text()
 store = here / "sets" / "sets.json"
 TYPES = {".jpg": "jpeg", ".jpeg": "jpeg", ".png": "png", ".webp": "webp", ".gif": "gif"}
+
+
+def assemble():
+    """Fills in src/page.html: {{file}} becomes that file, and {{pictures: a b}} the style pictures styles/a.webp and b.webp."""
+    src, used = here / "src", set()
+
+    def fill(m):
+        name = m.group(1)
+        if name.startswith("pictures:"):
+            data = {p: "data:image/webp;base64," + base64.b64encode((here / "styles" / f"{p}.webp").read_bytes()).decode() for p in name.split()[1:]}
+            return json.dumps(data)
+        used.add(name)
+        text = (src / name).read_text()
+        for bad in ("</script", "<!--"):  # either would end the page's code early
+            if bad in text:
+                sys.exit(f"not built: src/{name} contains {bad}")
+        return text.rstrip("\n")
+
+    page = re.sub(r"\{\{([^{}]+)\}\}", fill, (src / "page.html").read_text())
+    unused = {f.relative_to(src).as_posix() for f in src.rglob("*") if f.suffix in (".js", ".css")} - used
+    if unused:
+        sys.exit("not built: add these to src/page.html: " + ", ".join(sorted(unused)))
+    return page
 
 
 def tidy(sets):
@@ -74,6 +96,7 @@ if len(sys.argv) > 1:
     store.parent.mkdir(exist_ok=True)
     store.write_text(tidy(new))
 sets = finished(json.loads(store.read_text()))
+source = assemble()
 write("online", build("auto", sets))
 
 kids = copy.deepcopy(sets)

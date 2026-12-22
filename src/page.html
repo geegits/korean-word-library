@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korean Word Library</title>
+<meta name="claude:search" content="A Korean vocabulary matching game set in a magic library. Children drag Korean words on books next to pictures, tap the word for a picture floating out of a portal, flip flash cards, turn over matching pairs, pop balloons, chase through a maze, spell words, build sentences and more. Teachers can print worksheets. Parents make their own sets of words, photos and emoji. Similar to Wordwall Match up and Find the match.">
+<style id="css">
+{{styles.css}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="game" hidden></div>
+<input type="file" id="file" hidden>
+<script type="application/json" id="published">[]</script>
+<script type="application/json" id="scenes">{{pictures: library puppy race fairy cat jungle soccer basketball}}</script>
+<script id="code">
+"use strict";
+{{core/helpers.js}}
+
+{{core/styles.js}}
+
+{{core/starter-sets.js}}
+
+{{core/storage.js}}
+
+{{core/pictures.js}}
+{{core/sound.js}}
+
+{{core/home.js}}
+
+{{core/set-editor.js}}
+
+{{core/game-shell.js}}
+
+{{games/match-up.js}}
+
+{{games/flash-cards.js}}
+
+{{games/matching-pairs.js}}
+
+{{core/game-tools.js}}
+
+{{games/quiz.js}}
+
+{{games/word-order.js}}
+
+{{games/spell-the-word.js}}
+
+{{games/wheel-and-box.js}}
+
+{{games/balloon-pop.js}}
+
+{{games/whack-a-mole.js}}
+
+{{games/maze-chase.js}}
+
+{{games/airplane.js}}
+
+{{games/group-sort.js}}
+
+{{games/labelled-diagram.js}}
+
+{{worksheets/shared.js}}
+{{worksheets/tracing.js}}
+{{worksheets/match-up.js}}
+{{worksheets/word-search.js}}
+{{worksheets/crossword.js}}
+{{worksheets/flash-cards.js}}
+{{worksheets/bingo.js}}
+{{worksheets/pdf.js}}
+
+{{games/find-the-match.js}}
+
+start();
+</script>
+</body>
+</html>
