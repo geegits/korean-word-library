@@ -87,9 +87,8 @@ const THEMES = {
 };
 let theme = "";
 const scene = id => `url("${SCENES[id]}")`;
-// The games and the editor both use the style picked on this device, or Puppy picnic.
+// Uses the style picked on this device, or Puppy picnic.
 function dress() {
-  document.documentElement.classList.toggle("safe", AUTO && !owner);
   const saved = prefs.get("theme"),
     root = document.documentElement;
   theme = Object.hasOwn(SCENES, saved || "") ? saved : "puppy";

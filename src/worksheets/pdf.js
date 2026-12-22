@@ -63,14 +63,9 @@ async function worksheet(set, kind, status) {
       data = await makePdf(sheet.make(title, rows));
     const filename = `${title.replace(/[^\p{L}\p{N} -]/gu, "").trim() || "Korean words"} ${sheet.name.toLowerCase()}.pdf`;
     status.textContent = "";
-    if (online) {
-      if (!downloads) throw new Error("downloads unavailable");
-      await downloads.save({ filename, data }).catch(e => console.warn(e)); // also rejects when the viewer cancels
-    } else {
-      const a = el("a", { href: URL.createObjectURL(data), download: filename });
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 600000); // iPads ask before saving, so keep it available
-    }
+    const a = el("a", { href: URL.createObjectURL(data), download: filename });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 600000); // iPads ask before saving, so keep it available
   } catch (e) {
     console.error(e);
     status.textContent = "The worksheet couldn't be made. Check your connection, then reload the page and try again.";

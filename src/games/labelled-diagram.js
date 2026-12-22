@@ -1,6 +1,6 @@
 /* ---------- Labelled diagram ---------- */
 function diagramPairs(set) {
-  return (set.diagram && srcOf(set.diagram) ? set.diagram.points : [])
+  return (set.diagram?.points || [])
     .filter(q => clean(q.word))
     .map((q, i) => ({ id: "d" + i, word: q.word, x: q.x, y: q.y }));
 }
@@ -85,5 +85,5 @@ function diagramGame(g) {
     img.style.height = img.naturalHeight * k + "px";
   };
   img.onload = () => G === g && g.layout();
-  img.src = srcOf(g.set.diagram);
+  img.src = g.set.diagram.img;
 }

@@ -11,18 +11,9 @@ const SHEETS = {
   bingo: { name: "Bingo", how: "24 different cards and a caller's list", min: 5, make: bingoSheet },
 };
 async function loadPic(p) {
-  const src = srcOf(p);
-  if (!src) return null;
-  const url = p.asset
-    ? URL.createObjectURL(
-        await fetch(src).then(r => {
-          if (!r.ok) throw new Error("picture " + r.status);
-          return r.blob();
-        }),
-      )
-    : src;
+  if (!p.img) return null;
   const im = new Image();
-  im.src = url;
+  im.src = p.img;
   await im.decode();
   return im;
 }

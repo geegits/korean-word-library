@@ -1,6 +1,4 @@
 .DS_Store
 __pycache__/
-# Built page for Claude, published there instead
-online/
 # Private maintenance notes
 NOTES.local.md

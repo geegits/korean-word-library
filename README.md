@@ -4,7 +4,7 @@ Picture and word games that help primary school children learn Korean. Works on 
 
 **Play: https://geegits.github.io/korean-word-library/**
 
-There are 17 games, including flash cards, matching pairs, quizzes, balloon pop, a maze and spelling, and eight visual styles to choose from. Each set also has six printable worksheets: tracing, match up, word search, crossword, flash cards and bingo. Words are read aloud by the device's own Korean voice. There are no accounts: style choices and best times stay on the device.
+There are 17 games, including flash cards, matching pairs, quizzes, balloon pop, a maze and spelling, and eight visual styles to choose from. Each set also has up to six printable worksheets: tracing, match up, word search, crossword, flash cards and bingo. Words are read aloud by the device's own Korean voice. There are no accounts: style choices and best times stay on the device.
 
 ## Files
 
@@ -15,24 +15,24 @@ There are 17 games, including flash cards, matching pairs, quizzes, balloon pop,
   - `styles.css`: colours and layout.
 - `Edit words.command`: double-click on a Mac to open the word editor (`editor/`). It runs only on that computer.
 - `sets/sets.json`: the word sets, with any uploaded pictures in `sets/pictures/`. The editor saves here.
-- `docs/`: the students' page, served by GitHub Pages, which only allows a folder with this name. Everything in it except `icon.png` is generated, so don't edit it by hand.
-- `build.py`: joins `src/`, `styles/` and the word sets into the students' page, with its pictures as separate files so each loads only when needed.
+- `docs/`: the website, served by GitHub Pages, which can use only the whole project or a folder with this name. Everything in it except `icon.png` is generated, so don't edit it by hand.
+- `build.py`: joins `src/`, `styles/` and the word sets into the website, with its pictures as separate files so each loads only when needed.
 - `styles/`: the pictures for the visual styles.
 - `tests/`: automatic checks for the build, the word editor and the games.
 
-## Updating the students' page
+## Changing the words
 
-1. Double-click `Edit words.command`, or run `python3 editor/server.py`. It needs Python 3 and Git, and nothing else.
+1. Double-click `Edit words.command`, or run `python3 editor/server.py`. It needs Python 3 and Git, and publishing needs permission to push to this project.
 2. Make your changes. They save automatically to `sets/`.
-3. Press **Publish to students**. This rebuilds the page, commits `sets/` and `docs/`, and pushes to GitHub. It refuses while there are uncommitted changes to the code.
+3. Press **Publish to students**. This rebuilds the website, commits `sets/` and `docs/`, and pushes to GitHub. It refuses while there are uncommitted changes to the code.
 
-To rebuild the page without the editor, run `python3 build.py`, then commit and push.
+To do this without the editor, change `sets/sets.json`, run `python3 build.py`, then commit and push.
 
 Everything pushed here is public and stays in the project's history, so leave out names and photos of children.
 
 ## Changing the code
 
-Edit the files in `src/`, then run `python3 build.py`. All the files are joined into one script, so they share the same names and need no imports.
+Edit the files in `src/`, then run `python3 build.py`. All the files are joined into one script, so they can use each other's functions without imports, and no two files can define the same name.
 
 - **To add a game:** create its file in `src/games/`, list it in `src/page.html`, and add it to `GAMES` in `src/core/game-shell.js`. A game appears for a set only when the set has what it needs, such as sentences for Unjumble.
 - **To add a worksheet:** create its file in `src/worksheets/`, list it in `src/page.html`, and add it to `SHEETS` in `src/worksheets/shared.js`.

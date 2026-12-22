@@ -166,9 +166,6 @@ function chunks(pairs, size) {
 }
 function play(set, mode) {
   stopGame();
-  editing = null;
-  busySet = null;
-  view = "game";
   app.hidden = true;
   const pairs = shuffle(wordsIn(set, mode)).map(p => ({ ...p, word: clean(p.word), sentence: clean(p.sentence) }));
   const iconBtn = (i, label, fn) => {
@@ -319,7 +316,7 @@ function finish(g) {
     const best = g.set.best?.[key];
     if (!best || best.n !== g.total || g.time < best.t) {
       (g.set.best ||= {})[key] = { n: g.total, t: g.time };
-      save(g.set, ["best"]);
+      saveBest();
       line = "New best time!";
     } else line = `Best time ${best.t.toFixed(1)}s`;
     snd.win();

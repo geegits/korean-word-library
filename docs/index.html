@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-mode="kids">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -153,32 +153,6 @@ h2 {
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
 }
-.note {
-  background: #5b1f2b;
-  border-radius: 10px;
-  padding: 12px 16px;
-  margin-bottom: 16px;
-}
-.publish {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-  background: #1d0d1ce0;
-  border: 1px solid #ffffff40;
-  border-radius: 14px;
-  padding: 14px 18px;
-  margin-bottom: 20px;
-}
-.publish > span {
-  flex: 1 1 280px;
-}
-.foot {
-  margin-top: 28px;
-  font-size: 14px;
-  color: #e5d3dc;
-}
 .pic {
   position: relative;
   background: #fff;
@@ -207,106 +181,6 @@ h2 {
 .thumbs .pic {
   aspect-ratio: 1;
   border: 1px solid #35202c22;
-}
-
-/* editor */
-.sheet {
-  background: var(--paper);
-  color: var(--ink);
-  border-radius: 16px;
-  padding: clamp(16px, 3vw, 28px);
-}
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 14px;
-  color: var(--muted);
-}
-.field input,
-.field select,
-.pair input {
-  background: #fff;
-  color: var(--ink);
-  border: 1px solid #35202c44;
-  border-radius: 8px;
-  padding: 9px 12px;
-  min-height: 44px;
-  font-size: 17px;
-  width: 100%;
-}
-.opts {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-.hint {
-  color: var(--muted);
-  font-size: 14px;
-  margin: 0 0 14px;
-}
-.pairs {
-  display: grid;
-  gap: 10px;
-  list-style: none;
-  padding: 0;
-  margin: 0 0 16px;
-}
-.pair {
-  display: grid;
-  grid-template-columns: 104px 1fr 92px auto;
-  gap: 12px;
-  align-items: start;
-  background: #fffaf0;
-  border: 2px solid var(--paper2);
-  border-radius: 12px;
-  padding: 10px;
-}
-.pair.over {
-  border-color: #7a2f58;
-  background: #fff;
-}
-.pair .choose {
-  border: 2px dashed #35202c55;
-  background: #fff;
-  border-radius: 10px;
-  width: 104px;
-  height: 104px;
-  padding: 0;
-  color: var(--muted);
-  font-size: 14px;
-  overflow: hidden;
-}
-.pair .choose.has {
-  border-style: solid;
-  border-color: #35202c22;
-}
-.pair .choose .pic {
-  width: 100%;
-  height: 100%;
-}
-.pair .word {
-  font: 600 22px var(--kr);
-}
-.pair > .btn {
-  margin-top: 24px;
-}
-.pair input::placeholder {
-  color: #35202c;
-  opacity: 0.28;
-}
-.pair .emoji {
-  text-align: center;
-  font-size: 22px;
-}
-.pair.todo .field:first-of-type::after {
-  content: attr(data-todo);
-  color: #a03324;
-}
-#status {
-  color: var(--muted);
-  font-size: 14px;
 }
 
 dialog {
@@ -820,21 +694,6 @@ dialog .list small {
   font-weight: 400;
   color: var(--muted);
 }
-.pair .sentence {
-  grid-column: 2/-1;
-}
-.pair .sentence input {
-  font-family: var(--kr);
-}
-.diagram {
-  border-top: 2px solid var(--paper2);
-  margin-top: 22px;
-  padding-top: 18px;
-}
-.diagram h2 {
-  font-size: 20px;
-  margin-bottom: 6px;
-}
 .dots {
   position: relative;
   width: fit-content;
@@ -862,33 +721,6 @@ dialog .list small {
   place-items: center;
   padding: 0;
   box-shadow: 0 1px 5px #0008;
-}
-.labels {
-  display: grid;
-  gap: 8px;
-  list-style: none;
-  padding: 0;
-  margin: 0 0 14px;
-}
-.labels li {
-  display: grid;
-  grid-template-columns: 30px 1fr auto;
-  gap: 10px;
-  align-items: center;
-}
-.labels .dot {
-  position: static;
-  transform: none;
-}
-.labels input {
-  background: #fff;
-  color: var(--ink);
-  border: 1px solid #35202c44;
-  border-radius: 8px;
-  padding: 9px 12px;
-  min-height: 44px;
-  font: 600 18px var(--kr);
-  width: 100%;
 }
 
 /* more games */
@@ -1035,7 +867,7 @@ dialog .list small {
 }
 .wheel .disc {
   position: relative;
-  width: min(100%, 100vh - 190px - var(--safe));
+  width: min(100%, 100vh - 190px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -1397,16 +1229,7 @@ dialog .list small {
   opacity: 0.88;
   pointer-events: none;
 }
-@media (min-width: 641px) {
-  .pair .choose {
-    grid-row: 1/3;
-    height: 128px;
-  }
-}
 @media (max-width: 640px) {
-  .pair .sentence {
-    grid-column: 1/-1;
-  }
   .bit {
     min-width: 54px;
     min-height: 54px;
@@ -1513,20 +1336,6 @@ dialog .list small {
 .answers .miss {
   box-shadow: 0 0 0 4px var(--bad);
 }
-@media (max-width: 640px) {
-  .opts {
-    grid-template-columns: 1fr 1fr;
-  }
-  .opts > :first-child {
-    grid-column: 1/-1;
-  }
-  .pair {
-    grid-template-columns: 104px 1fr;
-  }
-  .pair .field:nth-of-type(2) {
-    grid-column: 1;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .zoom,
   .shake,
@@ -1538,62 +1347,22 @@ dialog .list small {
   }
 }
 
-/* Claude shows signed-out visitors a "Sign in" message at the bottom of the window. The page can't see or move it, so
-   --safe keeps that area clear (measured: 69px tall, 108px on phones, 129px on very narrow ones, margins included). It isn't there in full screen. */
-:root {
-  --safe: 0px;
-}
-:root.safe {
-  --safe: 78px;
-}
-@media (max-width: 480px) {
-  :root.safe {
-    --safe: 116px;
-  }
-}
-@media (max-width: 360px) {
-  :root.safe {
-    --safe: 137px;
-  }
-}
-:root.safe:fullscreen {
-  --safe: 0px;
-}
-:root.safe:-webkit-full-screen {
-  --safe: 0px;
-}
 .page {
-  padding-bottom: calc(64px + var(--safe));
+  padding-bottom: 64px;
 }
 dialog {
-  bottom: var(--safe);
-  max-height: calc(100% - var(--safe) - 24px);
+  bottom: 0;
+  max-height: calc(100% - 24px);
   overflow: auto;
 }
 #stage {
-  bottom: calc(64px + var(--safe));
+  bottom: 64px;
 }
 .tools {
-  bottom: calc(10px + var(--safe));
+  bottom: 10px;
 }
 .veil {
-  padding-bottom: calc(16px + var(--safe));
-}
-/* sideways phones: the corner buttons fit beside the message, and Submit goes to the top */
-@media (max-height: 500px) and (min-width: 600px) {
-  .safe:not(:fullscreen) #stage {
-    bottom: var(--safe);
-  }
-  .safe:not(:fullscreen) .tools {
-    bottom: 10px;
-  }
-  .safe:not(:fullscreen) #submit {
-    position: fixed;
-    top: 3px;
-    right: 96px;
-    min-height: 38px;
-    padding: 4px 14px;
-  }
+  padding-bottom: 16px;
 }
 /* short phones */
 @media (max-width: 480px) and (max-height: 660px) {
@@ -1621,7 +1390,7 @@ dialog {
   }
 }
 
-/* sideways phones, with or without the message */
+/* sideways phones */
 @media (max-height: 500px) and (min-width: 600px) {
   [data-theme] #game .intro .start {
     grid-template-columns: auto 1fr;
@@ -1674,7 +1443,7 @@ dialog {
   }
   #game .veil:not(.intro) {
     padding-top: 6px;
-    padding-bottom: calc(6px + var(--safe));
+    padding-bottom: 6px;
   }
   .order {
     grid-template-columns: 30% minmax(0, 1fr);
@@ -1838,7 +1607,6 @@ dialog.wide {
 [data-theme] .thumbs .pic {
   border: 2px solid #111;
 }
-[data-theme] .foot,
 [data-theme] .menu h2 {
   color: var(--ink);
 }
@@ -1851,48 +1619,6 @@ dialog.wide {
 }
 [data-theme] dialog {
   border: 4px solid #111;
-}
-/* editor */
-[data-theme] .head.slim {
-  min-height: max(190px, min(30vh, 52vw));
-}
-[data-theme] .publish {
-  background: #fffdf7;
-  color: var(--ink);
-  border: 4px solid #111;
-  border-radius: 20px;
-}
-[data-theme] .note {
-  background: #ffe1dc;
-  color: #7a1712;
-  border: var(--line);
-  border-radius: 14px;
-}
-[data-theme] .sheet {
-  border: 4px solid #111;
-  border-radius: 22px;
-}
-[data-theme] .pair {
-  background: #fff;
-  border: 2px solid #111;
-  border-radius: 16px;
-}
-[data-theme] .pair.over {
-  border-color: var(--accent);
-  background: #fff6cf;
-}
-[data-theme] .field input,
-[data-theme] .field select,
-[data-theme] .pair input,
-[data-theme] .labels input {
-  border: 2px solid #555;
-  border-radius: 10px;
-}
-[data-theme] .pair .choose {
-  border-color: #555;
-}
-[data-theme] .pair .choose.has {
-  border-color: #111;
 }
 /* in a game */
 [data-theme] #game {
@@ -1956,9 +1682,9 @@ dialog.wide {
   width: min(46vw, 440px);
   position: absolute;
   right: 3vw;
-  top: calc(50% - var(--safe) / 2);
+  top: 50%;
   transform: translateY(-50%);
-  max-height: calc(96% - var(--safe));
+  max-height: 96%;
   overflow: auto;
 }
 [data-theme] .intro .start h2 {
@@ -2196,9 +1922,9 @@ dialog.wide {
     left: 12px;
     right: 12px;
     top: auto;
-    bottom: calc(12px + var(--safe));
+    bottom: 12px;
     transform: none;
-    max-height: min(62%, 100% - var(--safe) - 24px);
+    max-height: min(62%, 100% - 24px);
   }
 }
 </style>
@@ -2206,8 +1932,7 @@ dialog.wide {
 <body>
 <main id="app"></main>
 <div id="game" hidden></div>
-<input type="file" id="file" hidden>
-<script type="application/json" id="published">[{"id":"starter-moving","title":"Moving words","perRound":8,"speed":"slow","pairs":[{"id":"m1","word":"앞에","img":"pictures/c1de711603ad2f13ec262ec8773e9896.jpg"},{"id":"m2","word":"아래로","img":"pictures/b983eaa4e89aa83fbeae76a2a85e8779.jpg"},{"id":"m3","word":"약해요","img":"pictures/9d3130cf242fdb9e3403eecba6e92a07.jpg"},{"id":"m4","word":"강해요","img":"pictures/e29f6b6c4a639251355291fcfe403b28.jpg"},{"id":"m5","word":"당겨요","img":"pictures/56d50514c1cf40a38fd3f734cffa4634.jpg"},{"id":"m6","word":"위로","img":"pictures/dc5a39d7f437a0b136da9f0a88466fcc.jpg"},{"id":"m7","word":"뒤에","img":"pictures/9bc30488108bb2f431bfc00ca1f974dd.jpg"},{"id":"m8","word":"밀어요","img":"pictures/c1e901a4d02f70f3721486169e69300b.jpg"}]},{"id":"starter-animals","title":"Animals","perRound":8,"speed":"slow","pairs":[{"id":"a1","word":"강아지","emoji":"🐶"},{"id":"a2","word":"고양이","emoji":"🐱"},{"id":"a3","word":"토끼","emoji":"🐰"},{"id":"a4","word":"곰","emoji":"🐻"},{"id":"a5","word":"돼지","emoji":"🐷"},{"id":"a6","word":"호랑이","emoji":"🐯"},{"id":"a7","word":"원숭이","emoji":"🐵"},{"id":"a8","word":"물고기","emoji":"🐟"}]},{"id":"starter-fruit","title":"Fruit","perRound":8,"speed":"slow","pairs":[{"id":"f1","word":"사과","emoji":"🍎"},{"id":"f2","word":"바나나","emoji":"🍌"},{"id":"f3","word":"딸기","emoji":"🍓"},{"id":"f4","word":"포도","emoji":"🍇"},{"id":"f5","word":"수박","emoji":"🍉"},{"id":"f6","word":"복숭아","emoji":"🍑"}]}]</script>
+<script type="application/json" id="sets">[{"id":"starter-moving","title":"Moving words","perRound":8,"speed":"slow","pairs":[{"id":"m1","word":"앞에","img":"pictures/c1de711603ad2f13ec262ec8773e9896.jpg"},{"id":"m2","word":"아래로","img":"pictures/b983eaa4e89aa83fbeae76a2a85e8779.jpg"},{"id":"m3","word":"약해요","img":"pictures/9d3130cf242fdb9e3403eecba6e92a07.jpg"},{"id":"m4","word":"강해요","img":"pictures/e29f6b6c4a639251355291fcfe403b28.jpg"},{"id":"m5","word":"당겨요","img":"pictures/56d50514c1cf40a38fd3f734cffa4634.jpg"},{"id":"m6","word":"위로","img":"pictures/dc5a39d7f437a0b136da9f0a88466fcc.jpg"},{"id":"m7","word":"뒤에","img":"pictures/9bc30488108bb2f431bfc00ca1f974dd.jpg"},{"id":"m8","word":"밀어요","img":"pictures/c1e901a4d02f70f3721486169e69300b.jpg"}]},{"id":"starter-animals","title":"Animals","perRound":8,"speed":"slow","pairs":[{"id":"a1","word":"강아지","emoji":"🐶"},{"id":"a2","word":"고양이","emoji":"🐱"},{"id":"a3","word":"토끼","emoji":"🐰"},{"id":"a4","word":"곰","emoji":"🐻"},{"id":"a5","word":"돼지","emoji":"🐷"},{"id":"a6","word":"호랑이","emoji":"🐯"},{"id":"a7","word":"원숭이","emoji":"🐵"},{"id":"a8","word":"물고기","emoji":"🐟"}]},{"id":"starter-fruit","title":"Fruit","perRound":8,"speed":"slow","pairs":[{"id":"f1","word":"사과","emoji":"🍎"},{"id":"f2","word":"바나나","emoji":"🍌"},{"id":"f3","word":"딸기","emoji":"🍓"},{"id":"f4","word":"포도","emoji":"🍇"},{"id":"f5","word":"수박","emoji":"🍉"},{"id":"f6","word":"복숭아","emoji":"🍑"}]}]</script>
 <script type="application/json" id="scenes">{"library": "styles/library.webp", "puppy": "styles/puppy.webp", "race": "styles/race.webp", "fairy": "styles/fairy.webp", "cat": "styles/cat.webp", "jungle": "styles/jungle.webp", "soccer": "styles/soccer.webp", "basketball": "styles/basketball.webp"}</script>
 <script id="code">
 "use strict";
@@ -2237,7 +1962,6 @@ const shuffle = a => {
   }
   return a;
 };
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const svgUrl = s => "data:image/svg+xml," + encodeURIComponent(s);
 const clean = s =>
   String(s || "")
@@ -2259,37 +1983,12 @@ const prefs = {
 };
 function pic(pair) {
   const d = el("div", { class: "pic" });
-  const src = srcOf(pair);
-  if (src) d.append(el("img", { src, alt: "", draggable: false }));
+  if (pair.img) d.append(el("img", { src: pair.img, alt: "", draggable: false }));
   else if (pair.emoji) d.append(el("span", {}, pair.emoji));
   return d;
 }
-const srcOf = p => p.img || (p.asset ? "/_blob/" + p.asset : "");
-const hasPic = p => !!(srcOf(p) || clean(p.emoji));
+const hasPic = p => !!(p.img || clean(p.emoji));
 const ready = p => clean(p.word) && hasPic(p);
-// In-page dialogs: the browser's own pop-ups are blocked in the online version.
-function ask(message, yes) {
-  return new Promise(done => {
-    const d = el(
-      "dialog",
-      { class: "light" },
-      el("p", {}, message),
-      el(
-        "div",
-        { class: "row" },
-        yes ? el("button", { class: "btn", onclick: () => d.close("") }, "Cancel") : null,
-        el("button", { class: "btn main", onclick: () => d.close("yes") }, yes || "OK"),
-      ),
-    );
-    d.addEventListener("close", () => {
-      d.remove();
-      done(d.returnValue === "yes");
-    });
-    document.body.append(d);
-    d.showModal();
-  });
-}
-
 /* ---------- visual styles and icons ---------- */
 const COLORS = ["#a8322f", "#138552", "#c06a14", "#1c35a8", "#2a7fc4", "#7434b0", "#a32a62", "#0f7f86"];
 // Styles students can pick. page and accent colour the pages, colors the tiles, hero is the one to steer in Maze chase,
@@ -2379,9 +2078,8 @@ const THEMES = {
 };
 let theme = "";
 const scene = id => `url("${SCENES[id]}")`;
-// The games and the editor both use the style picked on this device, or Puppy picnic.
+// Uses the style picked on this device, or Puppy picnic.
 function dress() {
-  document.documentElement.classList.toggle("safe", AUTO && !owner);
   const saved = prefs.get("theme"),
     root = document.documentElement;
   theme = Object.hasOwn(SCENES, saved || "") ? saved : "puppy";
@@ -2448,319 +2146,18 @@ const I = {
   cross: '<svg viewBox="0 0 30 30"><path d="M7 7l16 16M23 7L7 23"/></svg>',
 };
 const mark = ok => svgEl(ok ? I.tick : I.cross, "mark " + (ok ? "ok" : "no"));
-
-/* ---------- storage ---------- */
-// data-mode on <html> says which page this is. build.py sets it.
-//   "kids"  the students' page on GitHub. Games only.
-//   "auto"  the page on Claude. Visitors get the games; people who can edit the page get its editor, with drafts from the database.
-// Both take their words from #published. MODE is what's on screen now: "play" for the games, "edit" for the editor.
-const AUTO = document.documentElement.dataset.mode === "auto",
-  KIDS = document.documentElement.dataset.mode === "kids";
-let MODE = "play",
-  online = false,
-  owner = false,
-  preview = false,
-  drafts = [],
-  draftsReady = false;
-let cloud = null,
-  assets = null,
-  downloads = null,
-  queue = Promise.resolve();
-const fresh = new WeakSet();
-let sets = [],
-  storageOk = true;
-const makePair = () => ({ id: uid(), word: "", img: "", asset: "", emoji: "", sentence: "" });
-const makeSet = (title, pairs = []) => {
-  const s = {
-    id: uid(),
-    created: Date.now() + sets.length,
-    title,
-    perRound: 8,
-    speed: "slow",
-    best: {},
-    pairs,
-    diagram: null,
-  };
-  fresh.add(s);
-  return s;
+/* ---------- saved data ---------- */
+// The word sets come with the page. Best times and choices are kept on this device.
+const loadBest = () => {
+  try {
+    return JSON.parse(prefs.get("best")) || {};
+  } catch {
+    return {};
+  }
 };
-const published = () => JSON.parse($("#published").textContent);
-function loadPublished() {
-  let best = {};
-  try {
-    best = JSON.parse(prefs.get("best")) || {};
-  } catch {}
-  sets = published().map(s => ({ ...s, best: best[s.id] || {} }));
-}
-// What visitors may see: finished pairs only, always in the same key order so two versions can be compared.
-const publishable = list =>
-  list
-    .map(s => ({
-      id: s.id,
-      title: s.title,
-      perRound: s.perRound,
-      speed: s.speed,
-      pairs: s.pairs.filter(ready).map(p => ({
-        id: p.id,
-        word: clean(p.word),
-        ...(p.asset ? { asset: p.asset } : { emoji: p.emoji }),
-        ...(clean(p.sentence) ? { sentence: clean(p.sentence) } : {}),
-      })),
-      ...(diagramPairs(s).length > 1
-        ? {
-            diagram: {
-              asset: s.diagram.asset,
-              points: diagramPairs(s).map(({ x, y, word }) => ({ x, y, word: clean(word) })),
-            },
-          }
-        : {}),
-    }))
-    .filter(s => s.pairs.length > 1);
-const assetsIn = list => new Set(list.flatMap(s => [...s.pairs.map(p => p.asset), s.diagram?.asset]).filter(Boolean));
-// The page saves itself by rebuilding its own source with the new words in it.
-function pageSource(list) {
-  const esc = t => t.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"),
-    end = "<" + "/script>";
-  return `<!DOCTYPE html>
-<html lang="en" data-mode="auto">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Korean Word Library</title>
-<meta name="claude:search" content="${esc($('meta[name="claude:search"]').content)}">
-<style id="css">${$("#css").textContent}</style>
-</head>
-<body>
-<main id="app"></main>
-<div id="game" hidden></div>
-<input type="file" id="file" hidden>
-<script type="application/json" id="published">${JSON.stringify(list).replace(/</g, "\\u003c")}${end}
-<script type="application/json" id="scenes">${$("#scenes").textContent}${end}
-<script id="code">${$("#code").textContent}${end}
-</body>
-</html>
-`;
-}
-async function publishSets(button) {
-  button.disabled = true;
-  button.textContent = "Saving…";
-  try {
-    await queue;
-    const list = publishable(sets),
-      old = assetsIn(published()),
-      keep = new Set([...assetsIn(list), ...assetsIn(sets)]);
-    const artifact = await claude.use("artifact");
-    if (!artifact) throw { code: "capability_disabled" };
-    try {
-      sessionStorage.setItem("kwl-published", "1");
-    } catch {}
-    await artifact.publish(pageSource(list)); // this page then reloads to the new version
-    $("#published").textContent = JSON.stringify(list);
-    old.forEach(id => keep.has(id) || assets?.delete(id).catch(() => {}));
-    if (view === "home") home(true);
-  } catch (e) {
-    console.error(e);
-    try {
-      sessionStorage.removeItem("kwl-published");
-    } catch {}
-    if (e?.code === "conflict") return;
-    if (view === "home") home(true);
-    ask(
-      e?.code === "rate_limited"
-        ? "That was too soon after the last time. Wait a minute, then try again."
-        : `Your words couldn't be marked as ready, but they're still saved here. Try again, or ask Claude for help. (${e?.code || "unknown error"})`,
-    );
-  }
-}
-async function openEditor() {
-  preview = false;
-  MODE = "edit";
-  online = true;
-  view = "loading";
-  if (draftsReady) sets = drafts;
-  else {
-    sets = [];
-    await loadCloud();
-  }
-  home();
-}
-function openPreview() {
-  drafts = sets;
-  preview = true;
-  MODE = "play";
-  online = false;
-  loadPublished();
-  home();
-}
-async function canEdit() {
-  try {
-    const [user, a] = await Promise.all([claude.use("user"), claude.use("assets")]);
-    return !!a || !!(await user?.canEdit());
-  } catch (e) {
-    console.error(e);
-    return false;
-  }
-}
-async function start() {
-  dress();
-  const known = AUTO && prefs.get("owner") === "1";
-  loadPublished();
-  if (!known) home();
-  else app.replaceChildren(el("div", { class: "page" }, el("p", { role: "status" }, "Opening your library…")));
-  if (!AUTO || !window.claude?.use) return known && home();
-  const slow = known && setTimeout(() => view === "loading" && home(), 10000);
-  owner = await canEdit();
-  clearTimeout(slow);
-  prefs.set("owner", owner ? 1 : 0);
-  if (owner && view !== "game") openEditor();
-  else if (view === "loading") home();
-}
-async function loadCloud() {
-  const wait = msg =>
-    app.replaceChildren(
-      el("div", { class: "page" }, el("h1", {}, "Korean Word Library"), el("p", { role: "status" }, msg)),
-    );
-  wait("Opening your library…");
-  const slow = setTimeout(
-    () => wait("Still opening your library. Check that you're online and signed in to Claude."),
-    10000,
-  );
-  claude.use("assets").then(a => (assets = a));
-  claude.use("downloads").then(d => (downloads = d));
-  cloud = await claude.use("db");
-  if (!cloud) {
-    clearTimeout(slow);
-    storageOk = false;
-    return;
-  }
-  return new Promise(done =>
-    cloud.collection("sets").onSnapshot(
-      snap => {
-        if (!snap.docs.length && snap.metadata?.fromCache) return;
-        clearTimeout(slow);
-        const list = snap.docs.map(d =>
-          busySet?.id === d.id
-            ? busySet
-            : {
-                title: "",
-                created: 0,
-                perRound: 8,
-                speed: "slow",
-                best: {},
-                pairs: [],
-                ...JSON.parse(JSON.stringify(d.data())),
-                id: d.id,
-              },
-        );
-        // Saved pairs may leave out the parts they don't use.
-        list.forEach(s =>
-          s.pairs.forEach(p =>
-            Object.assign(p, {
-              word: p.word || "",
-              img: p.img || "",
-              asset: p.asset || "",
-              emoji: p.emoji || "",
-              sentence: p.sentence || "",
-            }),
-          ),
-        );
-        (preview ? drafts : sets)
-          .filter(s => (fresh.has(s) || s === busySet) && !list.some(l => l.id === s.id))
-          .forEach(s => list.push(s));
-        list.sort((a, b) => a.created - b.created);
-        draftsReady = true;
-        if (preview) drafts = list;
-        else sets = list;
-        if (view === "home" && !preview) home(true);
-        done();
-      },
-      e => {
-        console.error(e);
-        clearTimeout(slow);
-        storageOk = false;
-        done();
-      },
-    ),
-  );
-}
-// Each save sends only the parts it changed, so a best time from the iPad can't overwrite edits made on the Mac.
-function save(set, keys = ["title", "perRound", "speed", "pairs", "diagram"]) {
-  if (MODE === "play") return prefs.set("best", JSON.stringify(Object.fromEntries(sets.map(s => [s.id, s.best]))));
-  const run = async () => {
-    if (!cloud) return false;
-    try {
-      const isNew = fresh.has(set),
-        all = isNew ? ["title", "perRound", "speed", "pairs", "diagram", "best", "created"] : keys;
-      const data = JSON.parse(JSON.stringify(Object.fromEntries(all.map(k => [k, set[k] ?? null])))),
-        doc = cloud.doc("sets/" + set.id);
-      await (isNew ? doc.set(data) : doc.update(data));
-      fresh.delete(set);
-      return (storageOk = true);
-    } catch (e) {
-      console.error(e);
-      storageOk = false;
-      return false;
-    }
-  };
-  return (queue = queue.then(run));
-}
-const dropAsset = id => {
-  if (id && !assetsIn(published()).has(id)) assets?.delete(id).catch(() => {});
-};
-async function drop(set) {
-  sets = sets.filter(s => s !== set);
-  const isNew = fresh.has(set);
-  fresh.delete(set);
-  return (queue = queue.then(async () => {
-    try {
-      if (!isNew) await cloud.doc("sets/" + set.id).delete();
-      assetsIn([set]).forEach(dropAsset);
-    } catch (e) {
-      console.error(e);
-      storageOk = false;
-    }
-  }));
-}
-
-/* ---------- pictures & files ---------- */
-async function readPicture(file, max = 640) {
-  const url = URL.createObjectURL(file);
-  try {
-    const im = new Image();
-    im.src = url;
-    await im.decode();
-    const w0 = im.naturalWidth || 500,
-      h0 = im.naturalHeight || 500,
-      k = Math.min(1, max / Math.max(w0, h0));
-    const c = el("canvas", { width: Math.max(1, Math.round(w0 * k)), height: Math.max(1, Math.round(h0 * k)) }),
-      x = c.getContext("2d");
-    x.fillStyle = "#fff";
-    x.fillRect(0, 0, c.width, c.height);
-    x.drawImage(im, 0, 0, c.width, c.height);
-    return c.toDataURL("image/jpeg", 0.88);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-const toBlob = url => {
-  const [h, b] = url.split(","),
-    t = h.slice(5).split(";")[0];
-  return new Blob([h.endsWith("base64") ? Uint8Array.from(atob(b), c => c.charCodeAt(0)) : decodeURIComponent(b)], {
-    type: t,
-  });
-};
-async function setPicData(pair, url) {
-  if (!assets) throw new Error("uploads unavailable");
-  Object.assign(pair, { img: "", asset: (await assets.upload(toBlob(url))).id, emoji: "" });
-}
-function pickFiles(accept, multiple, cb) {
-  const f = $("#file");
-  f.value = "";
-  f.accept = accept;
-  f.multiple = multiple;
-  f.onchange = () => f.files.length && cb([...f.files]);
-  f.click();
-}
+const best = loadBest();
+const sets = JSON.parse($("#sets").textContent).map(s => ({ ...s, best: best[s.id] || {} }));
+const saveBest = () => prefs.set("best", JSON.stringify(Object.fromEntries(sets.map(s => [s.id, s.best]))));
 /* ---------- sound ---------- */
 let muted = prefs.get("muted") === "1",
   ac;
@@ -2813,157 +2210,37 @@ const unlockSpeech = () => {
     speechSynthesis.speak(u);
   }
 };
-
 /* ---------- home ---------- */
-const app = $("#app"),
-  warn = () =>
-    storageOk
-      ? null
-      : el(
-          "p",
-          { class: "note" },
-          "Your latest changes couldn't be saved online. Check your connection and that you're signed in to Claude.",
-        );
-let editing = null,
-  view = "loading",
-  busySet = null;
-function home(refresh) {
-  editing = null;
-  busySet = null;
-  view = "home";
+const app = $("#app");
+function home() {
   stopGame();
   dress();
   app.replaceChildren(
     el(
       "div",
       { class: "page" },
-      el(
-        "div",
-        { class: "head" },
-        el("h1", {}, MODE === "edit" ? "Korean Word Library editor" : "Korean Word Library"),
-        el(
-          "div",
-          { class: "side" },
-          styleButton(),
-          MODE === "play"
-            ? null
-            : el(
-                "button",
-                {
-                  class: "btn main",
-                  onclick: () => {
-                    const s = makeSet("New set", [makePair(), makePair(), makePair(), makePair()]);
-                    sets.push(s);
-                    save(s);
-                    edit(s);
-                  },
-                },
-                "New set",
-              ),
-        ),
-      ),
-      warn(),
-      MODE === "edit" ? publishBar() : null,
-      sets.length
-        ? el("div", { class: "sets" }, ...sets.map(card))
-        : el(
-            "p",
-            {},
-            MODE === "play"
-              ? "There are no words here yet."
-              : "No sets yet. Choose “New set” to add your first words and pictures.",
-          ),
-      MODE === "play"
-        ? owner
-          ? el(
-              "div",
-              { class: "row foot" },
-              el("button", { class: "btn", onclick: openEditor }, "Back to the editor"),
-              el("span", {}, "These are the words you last marked as ready."),
-            )
-          : null
-        : el(
-            "div",
-            { class: "row foot" },
-            el("span", {}, "Sets are saved to your Claude account and appear on all your devices."),
-            el("claude-share"),
-          ),
+      el("div", { class: "head" }, el("h1", {}, "Korean Word Library"), el("div", { class: "side" }, styleButton())),
+      el("div", { class: "sets" }, ...sets.map(card)),
     ),
   );
-  if (refresh !== true) scrollTo(0, 0);
-}
-function publishBar() {
-  if (!draftsReady) return null;
-  const list = publishable(sets),
-    same = JSON.stringify(list) === JSON.stringify(published());
-  let just = false;
-  try {
-    just = sessionStorage.getItem("kwl-published") === "1";
-    if (same) sessionStorage.removeItem("kwl-published");
-  } catch {}
-  const text = !list.length
-    ? "Finish a set with at least 2 words, then mark it as ready."
-    : same
-      ? just
-        ? "Marked as ready. Now ask Claude to update the students' page."
-        : "Nothing has changed since you last marked your words as ready."
-      : "You have changes that aren't marked as ready. Words you mark as ready are public.";
-  return el(
-    "div",
-    { class: "publish", role: "status" },
-    el("span", {}, text),
-    el(
-      "div",
-      { class: "row" },
-      el("button", { class: "btn", onclick: openPreview }, "Preview ready words"),
-      el(
-        "button",
-        { class: "btn main", disabled: same || !list.length, onclick: e => publishSets(e.currentTarget) },
-        "Mark as ready",
-      ),
-    ),
-  );
+  scrollTo(0, 0);
 }
 function card(s) {
-  const good = s.pairs.filter(ready),
-    can = good.length > 1;
   return el(
     "section",
     { class: "set light" },
-    el("h2", {}, s.title || "Untitled set"),
-    el("div", { class: "thumbs" }, ...good.slice(0, 4).map(pic)),
-    el("p", {}, can ? `${good.length} words` : "Needs at least 2 finished pairs to play"),
-    MODE === "edit"
-      ? null
-      : el(
-          "button",
-          { class: "btn main", style: "flex:none;margin-top:auto", disabled: !can, onclick: () => menu(s) },
-          "Play",
-        ),
-    MODE === "play"
-      ? null
-      : el(
-          "button",
-          { class: "btn main", style: "flex:none;margin-top:auto", onclick: () => edit(s) },
-          "Edit words and pictures",
-        ),
-    MODE === "play" && !KIDS
-      ? null
-      : el(
-          "button",
-          { class: "btn", style: "flex:none", disabled: !good.length, onclick: () => chooseSheet(s) },
-          "Worksheets",
-        ),
+    el("h2", {}, s.title),
+    el("div", { class: "thumbs" }, ...s.pairs.slice(0, 4).map(pic)),
+    el("p", {}, `${s.pairs.length} words`),
+    el("button", { class: "btn main", style: "flex:none;margin-top:auto", onclick: () => menu(s) }, "Play"),
+    el("button", { class: "btn", style: "flex:none", onclick: () => chooseSheet(s) }, "Worksheets"),
   );
 }
 function menu(s) {
-  editing = null;
-  busySet = null;
-  view = "menu";
   stopGame();
   dress();
   // Fetch the pictures now, so they are ready when a game starts.
-  for (const p of [...s.pairs, s.diagram || {}]) if (srcOf(p)) new Image().src = srcOf(p);
+  for (const p of [...s.pairs, s.diagram || {}]) if (p.img) new Image().src = p.img;
   const can = gamesFor(s),
     groups = [...new Set(can.map(m => GAMES[m].group))];
   app.replaceChildren(
@@ -2973,7 +2250,7 @@ function menu(s) {
       el(
         "div",
         { class: "head" },
-        el("h1", {}, s.title || "Untitled set"),
+        el("h1", {}, s.title),
         el(
           "div",
           { class: "side" },
@@ -3010,417 +2287,6 @@ function menu(s) {
   );
   scrollTo(0, 0);
 }
-
-/* ---------- editor ---------- */
-function edit(set) {
-  view = "edit";
-  busySet = set;
-  let active = null,
-    timer,
-    trash = [];
-  const status = el("span", { id: "status", role: "status" }, "Changes save automatically");
-  const flush = async () => {
-    clearTimeout(timer);
-    const ok = await save(set);
-    status.textContent = ok ? "Saved" : "Not saved. Check your connection.";
-    if (ok) trash.splice(0).forEach(dropAsset);
-  };
-  const touch = () => {
-    status.textContent = "Saving…";
-    clearTimeout(timer);
-    timer = setTimeout(flush, 250);
-  };
-  const list = el("ul", { class: "pairs" });
-  const setPic = async (pair, file, max) => {
-    let url;
-    const old = pair.asset;
-    try {
-      url = await readPicture(file, max);
-    } catch {
-      ask(`“${file.name}” couldn't be opened as a picture. Try a JPG or PNG.`);
-      return false;
-    }
-    status.textContent = "Adding picture…";
-    try {
-      await setPicData(pair, url);
-      if (old) trash.push(old);
-      return true;
-    } catch (e) {
-      console.error(e);
-      status.textContent = "Picture not added";
-      ask("The picture couldn't be uploaded. Check your connection and try again.");
-      return false;
-    }
-  };
-  async function addMany(files) {
-    set.pairs = set.pairs.filter(p => p.word || hasPic(p));
-    for (const f of files) {
-      const p = makePair(),
-        nm = clean(f.name.replace(/\.[^.]+$/, ""));
-      if (/[가-힣]/.test(nm)) p.word = nm;
-      if (await setPic(p, f)) set.pairs.push(p);
-    }
-    draw();
-    touch();
-  }
-  function rowFor(pair) {
-    const li = el("li", { class: "pair" });
-    const choose = el("button", {
-      class: "choose",
-      type: "button",
-      "aria-label": "Choose picture",
-      onclick: () =>
-        pickFiles("image/*", false, async ([f]) => {
-          if (await setPic(pair, f)) refresh(true);
-        }),
-    });
-    const word = el("input", {
-      class: "word",
-      value: pair.word,
-      lang: "ko",
-      placeholder: "사과",
-      autocomplete: "off",
-      oninput: e => {
-        pair.word = e.target.value;
-        state();
-        check();
-        touch();
-      },
-    });
-    const emoji = el("input", {
-      class: "emoji",
-      value: pair.emoji,
-      autocomplete: "off",
-      oninput: e => {
-        pair.emoji = e.target.value.trim();
-        if (pair.emoji) {
-          if (pair.asset) trash.push(pair.asset);
-          pair.img = pair.asset = "";
-        }
-        show();
-        touch();
-      },
-    });
-    const wf = el("label", { class: "field" }, "Korean word", word);
-    const state = () => {
-      const started = clean(pair.word) || hasPic(pair);
-      li.classList.toggle("todo", !!started && !ready(pair));
-      wf.setAttribute("data-todo", clean(pair.word) ? "Add a picture or emoji" : "Add the word");
-    };
-    const show = () => {
-      const has = hasPic(pair);
-      choose.classList.toggle("has", !!has);
-      choose.replaceChildren(has ? pic(pair) : "Add picture");
-      state();
-    };
-    const sentence = el("input", {
-        value: pair.sentence || "",
-        lang: "ko",
-        placeholder: "저는 사과를 먹어요",
-        autocomplete: "off",
-        oninput: e => {
-          pair.sentence = e.target.value;
-          check();
-          touch();
-        },
-      }),
-      hint = el("span");
-    const check = () => {
-      const w = clean(pair.word),
-        t = clean(pair.sentence);
-      hint.textContent =
-        "Sentence (optional)" +
-        (t && w && !t.includes(w) ? `. Include “${w}” exactly as written to use it in Complete the sentence.` : "");
-    };
-    const refresh = s => {
-      emoji.value = pair.emoji;
-      show();
-      if (s) touch();
-    };
-    li.append(
-      choose,
-      wf,
-      el("label", { class: "field" }, "or emoji", emoji),
-      el(
-        "button",
-        {
-          class: "btn",
-          type: "button",
-          "aria-label": "Remove this pair",
-          onclick: () => {
-            if (pair.asset) trash.push(pair.asset);
-            set.pairs = set.pairs.filter(p => p !== pair);
-            li.remove();
-            touch();
-          },
-        },
-        "Remove",
-      ),
-      el("label", { class: "field sentence" }, hint, sentence),
-    );
-    check();
-    const me = (li.me = { pair, refresh });
-    li.addEventListener("focusin", () => (active = me));
-    li.addEventListener("pointerdown", () => (active = me));
-    li.addEventListener("dragover", e => {
-      e.preventDefault();
-      li.classList.add("over");
-    });
-    li.addEventListener("dragleave", () => li.classList.remove("over"));
-    li.addEventListener("drop", async e => {
-      e.preventDefault();
-      e.stopPropagation();
-      li.classList.remove("over");
-      const f = [...e.dataTransfer.files];
-      if (f.length > 1) addMany(f);
-      else if (f[0] && (await setPic(pair, f[0]))) refresh(true);
-    });
-    refresh();
-    return li;
-  }
-  const draw = () => list.replaceChildren(...set.pairs.map(rowFor));
-  editing = {
-    paste: async f => {
-      active = document.activeElement?.closest(".pair")?.me || active;
-      if (active && set.pairs.includes(active.pair)) {
-        const a = active;
-        if (await setPic(a.pair, f)) a.refresh(true);
-      } else addMany([f]);
-    },
-  };
-  const diagram = el("section", { class: "diagram" });
-  function drawDiagram() {
-    const d = set.diagram,
-      has = d && srcOf(d);
-    const choose = () =>
-      pickFiles("image/*", false, async ([f]) => {
-        const n = { points: d?.points || [] };
-        if (await setPic(n, f, 1200)) {
-          if (d?.asset) trash.push(d.asset);
-          set.diagram = { img: n.img, asset: n.asset, points: n.points };
-          drawDiagram();
-          touch();
-        }
-      });
-    diagram.replaceChildren(
-      el("h2", {}, "Labelled diagram (optional)"),
-      el(
-        "p",
-        { class: "hint" },
-        has
-          ? "Tap the picture to mark a place, then type its Korean word. The game needs at least 2 places."
-          : "Add one picture, such as a body or a classroom, and mark the places to name.",
-      ),
-    );
-    if (!has) return diagram.append(el("button", { class: "btn", onclick: choose }, "Add diagram picture"));
-    const box = el(
-      "div",
-      {
-        class: "dots",
-        onclick: e => {
-          const r = box.getBoundingClientRect();
-          d.points.push({
-            x: +((e.clientX - r.x) / r.width).toFixed(4),
-            y: +((e.clientY - r.y) / r.height).toFixed(4),
-            word: "",
-          });
-          drawDiagram();
-          touch();
-          diagram.querySelector("li:last-child input").focus();
-        },
-      },
-      el("img", { src: srcOf(d), alt: "Diagram picture", draggable: false }),
-    );
-    d.points.forEach((q, i) => {
-      const t = el("span", { class: "dot" }, String(i + 1));
-      t.style.left = q.x * 100 + "%";
-      t.style.top = q.y * 100 + "%";
-      box.append(t);
-    });
-    diagram.append(
-      box,
-      el(
-        "ul",
-        { class: "labels" },
-        ...d.points.map((q, i) =>
-          el(
-            "li",
-            {},
-            el("span", { class: "dot" }, String(i + 1)),
-            el("input", {
-              value: q.word,
-              lang: "ko",
-              "aria-label": "Word for place " + (i + 1),
-              autocomplete: "off",
-              oninput: e => {
-                q.word = e.target.value;
-                touch();
-              },
-            }),
-            el(
-              "button",
-              {
-                class: "btn",
-                onclick: () => {
-                  d.points.splice(i, 1);
-                  drawDiagram();
-                  touch();
-                },
-              },
-              "Remove",
-            ),
-          ),
-        ),
-      ),
-      el(
-        "div",
-        { class: "row" },
-        el("button", { class: "btn", onclick: choose }, "Change picture"),
-        el(
-          "button",
-          {
-            class: "btn",
-            onclick: async () => {
-              if (!(await ask("Remove the diagram picture and its words?", "Remove"))) return;
-              if (d.asset) trash.push(d.asset);
-              set.diagram = null;
-              drawDiagram();
-              touch();
-            },
-          },
-          "Remove diagram",
-        ),
-      ),
-    );
-  }
-  drawDiagram();
-  const opt = (label, key, choices) =>
-    el(
-      "label",
-      { class: "field" },
-      label,
-      el(
-        "select",
-        {
-          onchange: e => {
-            set[key] = key === "perRound" ? +e.target.value : e.target.value;
-            touch();
-          },
-        },
-        ...choices.map(([v, t]) => el("option", { value: v, selected: set[key] == v }, t)),
-      ),
-    );
-  const leave = fn => async () => {
-    await flush();
-    fn();
-  };
-  draw();
-  app.replaceChildren(
-    el(
-      "div",
-      { class: "page" },
-      el(
-        "div",
-        { class: "head slim" },
-        el("h1", {}, "Edit set"),
-        el(
-          "div",
-          { class: "side" },
-          styleButton(),
-          el("button", { class: "btn main", onclick: leave(() => home()) }, "Done"),
-        ),
-      ),
-      warn(),
-      el(
-        "div",
-        { class: "sheet light" },
-        el(
-          "div",
-          { class: "opts" },
-          el(
-            "label",
-            { class: "field" },
-            "Set name",
-            el("input", {
-              value: set.title,
-              oninput: e => {
-                set.title = e.target.value;
-                touch();
-              },
-            }),
-          ),
-          opt("Words per round", "perRound", [
-            [4, "4"],
-            [6, "6"],
-            [8, "8"],
-          ]),
-          opt("Game speed", "speed", [
-            ["slow", "Slow"],
-            ["medium", "Medium"],
-            ["fast", "Fast"],
-          ]),
-        ),
-        el(
-          "p",
-          { class: "hint" },
-          "Tap a picture box to choose or take a photo. On a computer you can also drag or paste a picture onto a row. Pictures named in Korean, like 사과.jpg, fill in their own word.",
-        ),
-        list,
-        el(
-          "div",
-          { class: "row" },
-          el(
-            "button",
-            {
-              class: "btn main",
-              onclick: () => {
-                const p = makePair();
-                set.pairs.push(p);
-                const li = rowFor(p);
-                list.append(li);
-                $(".word", li).focus();
-                touch();
-              },
-            },
-            "Add pair",
-          ),
-          el("button", { class: "btn", onclick: () => pickFiles("image/*", true, addMany) }, "Add several pictures"),
-          el(
-            "button",
-            {
-              class: "btn",
-              onclick: async () => {
-                if (
-                  await ask(
-                    `Delete “${set.title}” and its ${set.pairs.length} pairs? This can't be undone.`,
-                    "Delete set",
-                  )
-                ) {
-                  clearTimeout(timer);
-                  await drop(set);
-                  home();
-                }
-              },
-            },
-            "Delete set",
-          ),
-          status,
-        ),
-        diagram,
-      ),
-    ),
-  );
-  scrollTo(0, 0);
-}
-addEventListener("paste", e => {
-  const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith("image/"));
-  if (editing && f) {
-    e.preventDefault();
-    editing.paste(f);
-  }
-});
-for (const t of ["dragover", "drop"]) addEventListener(t, e => e.preventDefault());
-
 /* ---------- game shell ---------- */
 const game = $("#game");
 let G = null;
@@ -3589,9 +2455,6 @@ function chunks(pairs, size) {
 }
 function play(set, mode) {
   stopGame();
-  editing = null;
-  busySet = null;
-  view = "game";
   app.hidden = true;
   const pairs = shuffle(wordsIn(set, mode)).map(p => ({ ...p, word: clean(p.word), sentence: clean(p.sentence) }));
   const iconBtn = (i, label, fn) => {
@@ -3742,7 +2605,7 @@ function finish(g) {
     const best = g.set.best?.[key];
     if (!best || best.n !== g.total || g.time < best.t) {
       (g.set.best ||= {})[key] = { n: g.total, t: g.time };
-      save(g.set, ["best"]);
+      saveBest();
       line = "New best time!";
     } else line = `Best time ${best.t.toFixed(1)}s`;
     snd.win();
@@ -3816,7 +2679,6 @@ const textSize = (word, w, h) => {
   return Math.min(h, (w / cv.measureText(word).width) * 100);
 };
 const setScore = g => (g.scoreEl.textContent = (g.lives == null ? "" : "❤️".repeat(g.lives) + " ") + "✓ " + g.score);
-
 /* ---------- shared by several games ---------- */
 const PACE = { slow: 1, medium: 1.4, fast: 1.9 };
 const pace = g => PACE[g.set.speed] || 1;
@@ -3918,7 +2780,6 @@ function draggable(b, { free, target, drop, tap }) {
     if (e.detail === 0) tap?.();
   });
 }
-
 /* ---------- Match up ---------- */
 function matchRound(g) {
   const pairs = g.rounds[g.round],
@@ -4120,7 +2981,6 @@ function matchRound(g) {
     g.after(done + 1200, () => nextRound(g, matchRound));
   };
 }
-
 /* ---------- Flash cards ---------- */
 function flipCard(front, back) {
   const c = el("button", { class: "flip" }, el("i", {}, front, back));
@@ -4186,7 +3046,6 @@ function flashStart(g) {
   };
   show();
 }
-
 /* ---------- Matching pairs ---------- */
 function pairsRound(g) {
   const pairs = g.rounds[g.round];
@@ -4273,7 +3132,6 @@ function pairsRound(g) {
       });
   }
 }
-
 /* ---------- Quiz and Complete the sentence ---------- */
 function quizGame(g, sentence) {
   run(g, p => {
@@ -4314,7 +3172,6 @@ function quizGame(g, sentence) {
     }
   });
 }
-
 /* ---------- Anagram and Unjumble ---------- */
 const syllables = w => [...w.replace(/\s/g, "")];
 const chunksOf = s => clean(s).split(/\s+/);
@@ -4369,7 +3226,6 @@ function orderGame(g, split, say) {
 }
 const syllableParts = p => syllables(p.word),
   sentenceParts = p => chunksOf(p.sentence);
-
 /* ---------- Spell the word ---------- */
 const JAMO = [
   [..."ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"],
@@ -4448,7 +3304,6 @@ function spellGame(g) {
     }
   });
 }
-
 /* ---------- Random wheel and Open the box ---------- */
 function reveal(g, p, wordFirst, next) {
   const word = el("b", {}, p.word),
@@ -4593,7 +3448,6 @@ function wheelGame(g) {
   };
   draw();
 }
-
 /* ---------- Balloon pop ---------- */
 function balloonGame(g) {
   g.lives = 3;
@@ -4640,7 +3494,6 @@ function balloonGame(g) {
     }
   });
 }
-
 /* ---------- Whack-a-mole ---------- */
 const MOLE =
   '<svg viewBox="0 0 100 90"><path d="M14 90V48a36 40 0 0 1 72 0v42z" fill="#8a5a3c"/><ellipse cx="50" cy="66" rx="24" ry="19" fill="#e9c7a4"/><circle cx="36" cy="38" r="5.5" fill="#22130c"/><circle cx="64" cy="38" r="5.5" fill="#22130c"/><circle cx="38" cy="36" r="1.8" fill="#fff"/><circle cx="66" cy="36" r="1.8" fill="#fff"/><ellipse cx="50" cy="54" rx="9" ry="6.5" fill="#e0607a"/><path d="M50 61v7M42 72q8 6 16 0" stroke="#22130c" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
@@ -4715,7 +3568,6 @@ function moleGame(g) {
     }
   });
 }
-
 /* ---------- Maze chase ---------- */
 // Corridors run along every even row and every third column. Some are then walled off, never cutting a part of the maze off.
 function makeMaze(C, R) {
@@ -4960,7 +3812,6 @@ function mazeGame(g) {
 addEventListener("keydown", e => {
   if (G && !G.paused && G.key?.(e.key)) e.preventDefault();
 });
-
 /* ---------- Airplane ---------- */
 const PLANE =
   '<svg viewBox="0 0 100 56"><path d="M8 10l14 14h34L40 2h11l24 22h10q12 4 12 8t-12 7H20Q6 36 8 10z" fill="#f3f6fb"/><path d="M34 34h26L40 54H29z" fill="#2ba4ea"/><path d="M8 10l14 14H11z" fill="#2ba4ea"/><circle cx="82" cy="31" r="3.4" fill="#35202c"/><path d="M38 30h30" stroke="#8fa6c4" stroke-width="3" stroke-dasharray="4 4"/></svg>';
@@ -5052,7 +3903,6 @@ function planeGame(g) {
     g.step(0);
   });
 }
-
 /* ---------- Group sort ---------- */
 // The groups are this set and up to two others. A word that is in more than one of them is left out.
 function groupsFor(set) {
@@ -5112,10 +3962,9 @@ function sortGame(g) {
     g.layout();
   });
 }
-
 /* ---------- Labelled diagram ---------- */
 function diagramPairs(set) {
-  return (set.diagram && srcOf(set.diagram) ? set.diagram.points : [])
+  return (set.diagram?.points || [])
     .filter(q => clean(q.word))
     .map((q, i) => ({ id: "d" + i, word: q.word, x: q.x, y: q.y }));
 }
@@ -5200,9 +4049,8 @@ function diagramGame(g) {
     img.style.height = img.naturalHeight * k + "px";
   };
   img.onload = () => G === g && g.layout();
-  img.src = srcOf(g.set.diagram);
+  img.src = g.set.diagram.img;
 }
-
 /* ---------- Find the match ---------- */
 const CROSSING = { slow: 16, medium: 10, fast: 6 }; // seconds a picture takes to cross the screen
 function findStart(g) {
@@ -5316,7 +4164,6 @@ function findRound(g) {
     });
   }
 }
-
 /* ---------- worksheets ---------- */
 // Pages are drawn on a canvas at 200 dots per inch, so Hangul prints without embedding a font, then wrapped in a PDF.
 const MM = 200 / 25.4,
@@ -5330,18 +4177,9 @@ const SHEETS = {
   bingo: { name: "Bingo", how: "24 different cards and a caller's list", min: 5, make: bingoSheet },
 };
 async function loadPic(p) {
-  const src = srcOf(p);
-  if (!src) return null;
-  const url = p.asset
-    ? URL.createObjectURL(
-        await fetch(src).then(r => {
-          if (!r.ok) throw new Error("picture " + r.status);
-          return r.blob();
-        }),
-      )
-    : src;
+  if (!p.img) return null;
   const im = new Image();
-  im.src = url;
+  im.src = p.img;
   await im.decode();
   return im;
 }
@@ -5783,14 +4621,9 @@ async function worksheet(set, kind, status) {
       data = await makePdf(sheet.make(title, rows));
     const filename = `${title.replace(/[^\p{L}\p{N} -]/gu, "").trim() || "Korean words"} ${sheet.name.toLowerCase()}.pdf`;
     status.textContent = "";
-    if (online) {
-      if (!downloads) throw new Error("downloads unavailable");
-      await downloads.save({ filename, data }).catch(e => console.warn(e)); // also rejects when the viewer cancels
-    } else {
-      const a = el("a", { href: URL.createObjectURL(data), download: filename });
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 600000); // iPads ask before saving, so keep it available
-    }
+    const a = el("a", { href: URL.createObjectURL(data), download: filename });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 600000); // iPads ask before saving, so keep it available
   } catch (e) {
     console.error(e);
     status.textContent = "The worksheet couldn't be made. Check your connection, then reload the page and try again.";
@@ -5827,8 +4660,8 @@ function chooseSheet(set) {
   document.body.append(d);
   d.showModal();
 }
-
-start();
+dress();
+home();
 </script>
 </body>
 </html>

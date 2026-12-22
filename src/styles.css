@@ -139,32 +139,6 @@ h2 {
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
 }
-.note {
-  background: #5b1f2b;
-  border-radius: 10px;
-  padding: 12px 16px;
-  margin-bottom: 16px;
-}
-.publish {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-  background: #1d0d1ce0;
-  border: 1px solid #ffffff40;
-  border-radius: 14px;
-  padding: 14px 18px;
-  margin-bottom: 20px;
-}
-.publish > span {
-  flex: 1 1 280px;
-}
-.foot {
-  margin-top: 28px;
-  font-size: 14px;
-  color: #e5d3dc;
-}
 .pic {
   position: relative;
   background: #fff;
@@ -193,106 +167,6 @@ h2 {
 .thumbs .pic {
   aspect-ratio: 1;
   border: 1px solid #35202c22;
-}
-
-/* editor */
-.sheet {
-  background: var(--paper);
-  color: var(--ink);
-  border-radius: 16px;
-  padding: clamp(16px, 3vw, 28px);
-}
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 14px;
-  color: var(--muted);
-}
-.field input,
-.field select,
-.pair input {
-  background: #fff;
-  color: var(--ink);
-  border: 1px solid #35202c44;
-  border-radius: 8px;
-  padding: 9px 12px;
-  min-height: 44px;
-  font-size: 17px;
-  width: 100%;
-}
-.opts {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-.hint {
-  color: var(--muted);
-  font-size: 14px;
-  margin: 0 0 14px;
-}
-.pairs {
-  display: grid;
-  gap: 10px;
-  list-style: none;
-  padding: 0;
-  margin: 0 0 16px;
-}
-.pair {
-  display: grid;
-  grid-template-columns: 104px 1fr 92px auto;
-  gap: 12px;
-  align-items: start;
-  background: #fffaf0;
-  border: 2px solid var(--paper2);
-  border-radius: 12px;
-  padding: 10px;
-}
-.pair.over {
-  border-color: #7a2f58;
-  background: #fff;
-}
-.pair .choose {
-  border: 2px dashed #35202c55;
-  background: #fff;
-  border-radius: 10px;
-  width: 104px;
-  height: 104px;
-  padding: 0;
-  color: var(--muted);
-  font-size: 14px;
-  overflow: hidden;
-}
-.pair .choose.has {
-  border-style: solid;
-  border-color: #35202c22;
-}
-.pair .choose .pic {
-  width: 100%;
-  height: 100%;
-}
-.pair .word {
-  font: 600 22px var(--kr);
-}
-.pair > .btn {
-  margin-top: 24px;
-}
-.pair input::placeholder {
-  color: #35202c;
-  opacity: 0.28;
-}
-.pair .emoji {
-  text-align: center;
-  font-size: 22px;
-}
-.pair.todo .field:first-of-type::after {
-  content: attr(data-todo);
-  color: #a03324;
-}
-#status {
-  color: var(--muted);
-  font-size: 14px;
 }
 
 dialog {
@@ -806,21 +680,6 @@ dialog .list small {
   font-weight: 400;
   color: var(--muted);
 }
-.pair .sentence {
-  grid-column: 2/-1;
-}
-.pair .sentence input {
-  font-family: var(--kr);
-}
-.diagram {
-  border-top: 2px solid var(--paper2);
-  margin-top: 22px;
-  padding-top: 18px;
-}
-.diagram h2 {
-  font-size: 20px;
-  margin-bottom: 6px;
-}
 .dots {
   position: relative;
   width: fit-content;
@@ -848,33 +707,6 @@ dialog .list small {
   place-items: center;
   padding: 0;
   box-shadow: 0 1px 5px #0008;
-}
-.labels {
-  display: grid;
-  gap: 8px;
-  list-style: none;
-  padding: 0;
-  margin: 0 0 14px;
-}
-.labels li {
-  display: grid;
-  grid-template-columns: 30px 1fr auto;
-  gap: 10px;
-  align-items: center;
-}
-.labels .dot {
-  position: static;
-  transform: none;
-}
-.labels input {
-  background: #fff;
-  color: var(--ink);
-  border: 1px solid #35202c44;
-  border-radius: 8px;
-  padding: 9px 12px;
-  min-height: 44px;
-  font: 600 18px var(--kr);
-  width: 100%;
 }
 
 /* more games */
@@ -1021,7 +853,7 @@ dialog .list small {
 }
 .wheel .disc {
   position: relative;
-  width: min(100%, 100vh - 190px - var(--safe));
+  width: min(100%, 100vh - 190px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -1383,16 +1215,7 @@ dialog .list small {
   opacity: 0.88;
   pointer-events: none;
 }
-@media (min-width: 641px) {
-  .pair .choose {
-    grid-row: 1/3;
-    height: 128px;
-  }
-}
 @media (max-width: 640px) {
-  .pair .sentence {
-    grid-column: 1/-1;
-  }
   .bit {
     min-width: 54px;
     min-height: 54px;
@@ -1499,20 +1322,6 @@ dialog .list small {
 .answers .miss {
   box-shadow: 0 0 0 4px var(--bad);
 }
-@media (max-width: 640px) {
-  .opts {
-    grid-template-columns: 1fr 1fr;
-  }
-  .opts > :first-child {
-    grid-column: 1/-1;
-  }
-  .pair {
-    grid-template-columns: 104px 1fr;
-  }
-  .pair .field:nth-of-type(2) {
-    grid-column: 1;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .zoom,
   .shake,
@@ -1524,62 +1333,22 @@ dialog .list small {
   }
 }
 
-/* Claude shows signed-out visitors a "Sign in" message at the bottom of the window. The page can't see or move it, so
-   --safe keeps that area clear (measured: 69px tall, 108px on phones, 129px on very narrow ones, margins included). It isn't there in full screen. */
-:root {
-  --safe: 0px;
-}
-:root.safe {
-  --safe: 78px;
-}
-@media (max-width: 480px) {
-  :root.safe {
-    --safe: 116px;
-  }
-}
-@media (max-width: 360px) {
-  :root.safe {
-    --safe: 137px;
-  }
-}
-:root.safe:fullscreen {
-  --safe: 0px;
-}
-:root.safe:-webkit-full-screen {
-  --safe: 0px;
-}
 .page {
-  padding-bottom: calc(64px + var(--safe));
+  padding-bottom: 64px;
 }
 dialog {
-  bottom: var(--safe);
-  max-height: calc(100% - var(--safe) - 24px);
+  bottom: 0;
+  max-height: calc(100% - 24px);
   overflow: auto;
 }
 #stage {
-  bottom: calc(64px + var(--safe));
+  bottom: 64px;
 }
 .tools {
-  bottom: calc(10px + var(--safe));
+  bottom: 10px;
 }
 .veil {
-  padding-bottom: calc(16px + var(--safe));
-}
-/* sideways phones: the corner buttons fit beside the message, and Submit goes to the top */
-@media (max-height: 500px) and (min-width: 600px) {
-  .safe:not(:fullscreen) #stage {
-    bottom: var(--safe);
-  }
-  .safe:not(:fullscreen) .tools {
-    bottom: 10px;
-  }
-  .safe:not(:fullscreen) #submit {
-    position: fixed;
-    top: 3px;
-    right: 96px;
-    min-height: 38px;
-    padding: 4px 14px;
-  }
+  padding-bottom: 16px;
 }
 /* short phones */
 @media (max-width: 480px) and (max-height: 660px) {
@@ -1607,7 +1376,7 @@ dialog {
   }
 }
 
-/* sideways phones, with or without the message */
+/* sideways phones */
 @media (max-height: 500px) and (min-width: 600px) {
   [data-theme] #game .intro .start {
     grid-template-columns: auto 1fr;
@@ -1660,7 +1429,7 @@ dialog {
   }
   #game .veil:not(.intro) {
     padding-top: 6px;
-    padding-bottom: calc(6px + var(--safe));
+    padding-bottom: 6px;
   }
   .order {
     grid-template-columns: 30% minmax(0, 1fr);
@@ -1824,7 +1593,6 @@ dialog.wide {
 [data-theme] .thumbs .pic {
   border: 2px solid #111;
 }
-[data-theme] .foot,
 [data-theme] .menu h2 {
   color: var(--ink);
 }
@@ -1837,48 +1605,6 @@ dialog.wide {
 }
 [data-theme] dialog {
   border: 4px solid #111;
-}
-/* editor */
-[data-theme] .head.slim {
-  min-height: max(190px, min(30vh, 52vw));
-}
-[data-theme] .publish {
-  background: #fffdf7;
-  color: var(--ink);
-  border: 4px solid #111;
-  border-radius: 20px;
-}
-[data-theme] .note {
-  background: #ffe1dc;
-  color: #7a1712;
-  border: var(--line);
-  border-radius: 14px;
-}
-[data-theme] .sheet {
-  border: 4px solid #111;
-  border-radius: 22px;
-}
-[data-theme] .pair {
-  background: #fff;
-  border: 2px solid #111;
-  border-radius: 16px;
-}
-[data-theme] .pair.over {
-  border-color: var(--accent);
-  background: #fff6cf;
-}
-[data-theme] .field input,
-[data-theme] .field select,
-[data-theme] .pair input,
-[data-theme] .labels input {
-  border: 2px solid #555;
-  border-radius: 10px;
-}
-[data-theme] .pair .choose {
-  border-color: #555;
-}
-[data-theme] .pair .choose.has {
-  border-color: #111;
 }
 /* in a game */
 [data-theme] #game {
@@ -1942,9 +1668,9 @@ dialog.wide {
   width: min(46vw, 440px);
   position: absolute;
   right: 3vw;
-  top: calc(50% - var(--safe) / 2);
+  top: 50%;
   transform: translateY(-50%);
-  max-height: calc(96% - var(--safe));
+  max-height: 96%;
   overflow: auto;
 }
 [data-theme] .intro .start h2 {
@@ -2182,8 +1908,8 @@ dialog.wide {
     left: 12px;
     right: 12px;
     top: auto;
-    bottom: calc(12px + var(--safe));
+    bottom: 12px;
     transform: none;
-    max-height: min(62%, 100% - var(--safe) - 24px);
+    max-height: min(62%, 100% - 24px);
   }
 }

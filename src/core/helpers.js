@@ -24,7 +24,6 @@ const shuffle = a => {
   }
   return a;
 };
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const svgUrl = s => "data:image/svg+xml," + encodeURIComponent(s);
 const clean = s =>
   String(s || "")
@@ -46,33 +45,9 @@ const prefs = {
 };
 function pic(pair) {
   const d = el("div", { class: "pic" });
-  const src = srcOf(pair);
-  if (src) d.append(el("img", { src, alt: "", draggable: false }));
+  if (pair.img) d.append(el("img", { src: pair.img, alt: "", draggable: false }));
   else if (pair.emoji) d.append(el("span", {}, pair.emoji));
   return d;
 }
-const srcOf = p => p.img || (p.asset ? "/_blob/" + p.asset : "");
-const hasPic = p => !!(srcOf(p) || clean(p.emoji));
+const hasPic = p => !!(p.img || clean(p.emoji));
 const ready = p => clean(p.word) && hasPic(p);
-// In-page dialogs: the browser's own pop-ups are blocked in the online version.
-function ask(message, yes) {
-  return new Promise(done => {
-    const d = el(
-      "dialog",
-      { class: "light" },
-      el("p", {}, message),
-      el(
-        "div",
-        { class: "row" },
-        yes ? el("button", { class: "btn", onclick: () => d.close("") }, "Cancel") : null,
-        el("button", { class: "btn main", onclick: () => d.close("yes") }, yes || "OK"),
-      ),
-    );
-    d.addEventListener("close", () => {
-      d.remove();
-      done(d.returnValue === "yes");
-    });
-    document.body.append(d);
-    d.showModal();
-  });
-}
