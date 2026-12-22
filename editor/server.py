@@ -2,6 +2,7 @@
 
 It edits sets/sets.json and sets/pictures/. "Publish to students" rebuilds docs/, then commits and pushes both.
 """
+import base64
 import hashlib
 import http.client
 import http.server
@@ -28,6 +29,7 @@ PAGE_TYPES = {".m4a": "audio/mp4", ".html": "text/html; charset=utf-8", ".css": 
 PUBLISHED = ["sets", "docs"]  # the only folders publishing commits
 CODE = ["src", "styles", "build.py", "speech.py"]  # what docs/ is built from, besides the words
 lock = threading.Lock()
+takes = {}  # recordings offered for each text while the editor is open: {text: {id: data}}
 
 
 class Problem(Exception):
@@ -55,11 +57,21 @@ def rev():
     return hashlib.sha256(STORE.read_bytes()).hexdigest()[:16]
 
 
+def saved_sets():
+    return json.loads(STORE.read_text(encoding="utf-8"))
+
+
+def new_audio():
+    """Whether students would hear anything new. Clips for words that aren't in a finished set don't count."""
+    said = {speech.clip_name(t) for t in speech.spoken(builder.finished(saved_sets()))}
+    return any(pathlib.Path(line[3:]).name in said for line in git("status", "--porcelain", "-uall", "--", "sets/audio").splitlines())
+
+
 def status():
-    changed = bool(git("status", "--porcelain", "--", "sets", ":(exclude)sets/audio").strip())  # listening to a word isn't a change
+    changed = bool(git("status", "--porcelain", "--", "sets", ":(exclude)sets/audio").strip()) or new_audio()
     waiting = run("git", "rev-list", "--count", "@{u}..HEAD").stdout.strip() not in ("", "0")
     new = git("ls-files", "--others", "--exclude-standard", "--", "sets/pictures").split()
-    used = json.dumps(json.loads(STORE.read_text(encoding="utf-8")))
+    used = json.dumps(saved_sets())
     return {"rev": rev(), "changed": changed or waiting, "newPictures": sum(pathlib.Path(n).stem in used for n in new)}
 
 
@@ -89,21 +101,52 @@ def picture(data):
 def make_audio():
     """Makes the audio for new words. If it can't, students hear the device's voice, so it returns why instead of stopping."""
     try:
-        speech.make_clips(ROOT, speech.spoken(builder.finished(json.loads(STORE.read_text(encoding="utf-8")))))
+        speech.make_clips(ROOT, speech.spoken(builder.finished(saved_sets())))
         return ""
     except speech.SpeechError as e:
         return str(e)
 
 
-def clip(text):
+def sayable(text):
     text = speech.clean(text)
     if not text or len(text) > 200:
         raise Problem("There's nothing to say, or it's too long.")
+    return text
+
+
+def clip(text):
+    text = sayable(text)
     try:
         speech.make_clips(ROOT, [text])
     except speech.SpeechError as e:
         raise Problem(str(e), 503)
     return (ROOT / "sets" / "audio" / speech.clip_name(text)).read_bytes()
+
+
+def offer_takes(text):
+    """The clip in use and four new takes. Each is remembered here, so choosing one only needs its id."""
+    text = sayable(text)
+    current = clip(text)
+    try:
+        new = speech.make_takes(ROOT, text)
+    except speech.SpeechError as e:
+        raise Problem(str(e), 503)
+
+    def remember(data):
+        name = hashlib.sha256(data).hexdigest()[:16]
+        takes.setdefault(text, {})[name] = data
+        return {"id": name, "audio": base64.b64encode(data).decode()}
+
+    return {"current": remember(current), "takes": [{**remember(data), "slow": slow} for slow, data in new]}
+
+
+def choose_take(body):
+    text = sayable(body.get("text"))
+    data = takes.get(text, {}).get(body.get("id"))
+    if not data:
+        raise Problem("That take is no longer available. Close this and try again.")
+    speech.save_clip(ROOT, text, data)
+    return status()
 
 
 def build():
@@ -124,7 +167,7 @@ def publish():
     for f in PICTURES.glob("*.*"):  # pictures no word uses any more
         if f.suffix in builder.PICTURE_TYPES and f.stem not in used:
             f.unlink()
-    said = {speech.clip_name(t) for t in speech.spoken(builder.finished(json.loads(used)))}
+    said = {speech.clip_name(t) for t in speech.spoken(json.loads(used))}
     for f in (ROOT / "sets" / "audio").glob("*.*"):  # and audio for words that have changed
         if f.name not in said:
             f.unlink()
@@ -188,7 +231,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def get(self, path):
         if path == "/api/state":
             with lock:
-                self.reply({**status(), "sets": json.loads(STORE.read_text(encoding="utf-8"))})
+                self.reply({**status(), "sets": saved_sets()})
         elif path == "/api/live":
             self.reply(live())
         elif path == "/preview/":
@@ -220,6 +263,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self.reply(picture(data))
             elif path == "/api/speech":
                 self.reply(clip(data.decode("utf-8", "replace")), "audio/mp4")
+            elif path == "/api/takes":
+                self.reply(offer_takes(data.decode("utf-8", "replace")))
+            elif path == "/api/take":
+                self.reply(choose_take(json.loads(data)))
             elif path == "/api/publish":
                 self.reply(publish())
             else:

@@ -27,7 +27,7 @@ import wave
 from concurrent.futures import ThreadPoolExecutor
 
 VOICE = "ko-KR-Chirp3-HD-Achernar"
-RATE = 0.85  # 1 is normal speed
+RATE = 0.85  # 1 is normal speed, which is also offered in the word editor's takes
 MONTHLY_LIMIT = 100_000  # characters; Google's free allowance for this voice is 1,000,000
 KEYCHAIN_NAME = "korean-word-library-google-tts"
 ADDRESS = "https://texttospeech.googleapis.com/v1/text:synthesize"
@@ -109,11 +109,11 @@ def compress(sound):
         return after.read_bytes()
 
 
-def synthesize(text, key):
+def synthesize(text, key, rate):
     body = {
         "input": {"text": text},
         "voice": {"languageCode": "ko-KR", "name": VOICE},
-        "audioConfig": {"audioEncoding": "LINEAR16", "speakingRate": RATE},
+        "audioConfig": {"audioEncoding": "LINEAR16", "speakingRate": rate},
     }
     headers = {"X-Goog-Api-Key": key, "Content-Type": "application/json"}
     request = urllib.request.Request(ADDRESS, data=json.dumps(body).encode(), headers=headers)
@@ -127,26 +127,43 @@ def synthesize(text, key):
     return compress(trim(sound))
 
 
+def start(root, texts):
+    """Counts the characters about to be sent, and returns the key to send them with."""
+    key = find_key()
+    if not key:
+        raise SpeechError("There's no Google key on this computer.")
+    count(root, sum(map(len, texts)))
+    return key
+
+
+def save_clip(root, text, data):
+    file = root / "sets" / "audio" / clip_name(text)
+    file.parent.mkdir(parents=True, exist_ok=True)
+    temp = file.with_suffix(".tmp")
+    temp.write_bytes(data)
+    os.replace(temp, file)
+
+
+def make_takes(root, text):
+    """Four new recordings to choose from, as (is it slow?, data). The voice says a word differently each time, and a full
+    stop often changes the ending."""
+    text = clean(text)
+    stopped = text if text[-1] in ".!?…" else text + "."
+    wanted = [(text, RATE), (stopped, RATE), (text, 1), (stopped, 1)]
+    key = start(root, [t for t, _ in wanted])
+    with ThreadPoolExecutor(4) as pool:
+        return list(pool.map(lambda take: (take[1] != 1, synthesize(take[0], key, take[1])), wanted))
+
+
 def make_clips(root, texts):
     """Makes the clips that don't exist yet and returns how many. Clips made before a problem are kept."""
     folder = root / "sets" / "audio"
     missing = [t for t in texts if not (folder / clip_name(t)).exists()]
     if not missing:
         return 0
-    key = find_key()
-    if not key:
-        raise SpeechError("There's no Google key on this computer.")
-    count(root, sum(map(len, missing)))
-    folder.mkdir(parents=True, exist_ok=True)
-
-    def make(text):
-        data = synthesize(text, key)
-        temp = folder / (clip_name(text) + ".tmp")
-        temp.write_bytes(data)
-        os.replace(temp, folder / clip_name(text))
-
+    key = start(root, missing)
     with ThreadPoolExecutor(4) as pool:
-        for job in [pool.submit(make, text) for text in missing]:
+        for job in [pool.submit(lambda t: save_clip(root, t, synthesize(t, key, RATE)), text) for text in missing]:
             job.result()
     return len(missing)
 

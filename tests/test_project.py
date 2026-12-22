@@ -3,6 +3,8 @@
 Run from the project folder: python3 -m unittest discover tests
 """
 import array
+import hashlib
+import importlib.util
 import io
 import json
 import os
@@ -111,22 +113,27 @@ class BuildTest(ProjectCopy):
             builder.build(self.root)
 
 
-class SpeechTest(ProjectCopy):
-    """Uses a stand-in for Google, so these cost nothing."""
+class StandInForGoogle:
+    """Makes different sounds each time, like the real voice, and costs nothing."""
 
-    def setUp(self):
-        super().setUp()
+    def stand_in(self):
         self.asked = []
         for name, stand_in in (("find_key", lambda: "key"), ("synthesize", self.synthesize)):
             patch = unittest.mock.patch.object(speech, name, stand_in)
             patch.start()
             self.addCleanup(patch.stop)
 
-    def synthesize(self, text, key):
+    def synthesize(self, text, key, rate):
         self.asked.append(text)
         if text == "나쁜":
             raise speech.SpeechError("no")
-        return b"sound of " + text.encode()
+        return f"sound {len(self.asked)} of {text} at {rate}".encode()
+
+
+class SpeechTest(StandInForGoogle, ProjectCopy):
+    def setUp(self):
+        super().setUp()
+        self.stand_in()
 
     def test_each_text_is_made_once(self):
         sets = [word_set(word(1, "사과"), {**word(2, "포도"), "sentence": "포도를 먹어요"}), word_set(word(3, "사과 "), id="s2")]
@@ -170,11 +177,22 @@ class SpeechTest(ProjectCopy):
     def test_the_page_lists_only_clips_that_exist(self):
         speech.make_clips(self.root, ["사과", "안 써요"])
         builder.build(self.root)
-        self.assertEqual([f.name for f in (self.root / "docs" / "audio").iterdir()], [speech.clip_name("사과")])
-        self.assertIn(f'{{"사과":"audio/{speech.clip_name("사과")}"}}', self.page())
+        [file] = (self.root / "docs" / "audio").iterdir()
+        self.assertEqual(file.read_bytes(), (self.root / "sets" / "audio" / speech.clip_name("사과")).read_bytes())
+        self.assertIn(f'{{"사과":"audio/{file.name}"}}', self.page())
+
+    def test_takes_vary_in_speed_and_ending(self):
+        takes = speech.make_takes(self.root, " 사과 ")
+        self.assertEqual([slow for slow, _ in takes], [True, True, False, False])
+        self.assertEqual(sorted(self.asked), ["사과", "사과", "사과.", "사과."])
+        self.asked.clear()
+        speech.make_takes(self.root, "뭐예요?")
+        self.assertEqual(self.asked, ["뭐예요?"] * 4)
 
 
-class EditorTest(ProjectCopy):
+class PublishedCopy(ProjectCopy):
+    """A project with its own stand-in for GitHub."""
+
     def git(self, *args, cwd=None):
         return subprocess.run(["git", *args], cwd=cwd or self.root, check=True, capture_output=True, text=True).stdout
 
@@ -190,6 +208,52 @@ class EditorTest(ProjectCopy):
         self.git("commit", "-q", "-m", "Start")
         self.git("remote", "add", "origin", str(self.remote))
         self.git("push", "-q", "-u", "origin", "main")
+
+    def published(self):
+        return self.git("ls-tree", "-r", "--name-only", "main", cwd=self.remote).split()
+
+
+class TakesTest(StandInForGoogle, PublishedCopy):
+    """Runs the editor's own functions here, so that they use the stand-in for Google."""
+
+    def setUp(self):
+        super().setUp()
+        self.stand_in()
+        spec = importlib.util.spec_from_file_location("editor_server", self.root / "editor" / "server.py")
+        self.server = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.server)
+        self.server.publish()
+
+    def test_a_chosen_take_is_published_and_kept(self):
+        self.assertFalse(self.server.status()["changed"])
+        before = self.page()
+        offer = self.server.offer_takes("사과")
+        self.assertEqual(len(offer["takes"]), 4)
+        self.assertFalse(self.server.status()["changed"], "only choosing a take is a change")
+        state = self.server.choose_take({"text": "사과", "id": offer["takes"][1]["id"]})
+        self.assertTrue(state["changed"])
+        chosen = (self.root / "sets" / "audio" / speech.clip_name("사과")).read_bytes()
+        self.assertFalse(self.server.publish()["changed"])
+        self.assertNotEqual(self.page(), before, "or the editor couldn't tell when it's live")
+        name = hashlib.sha256(chosen).hexdigest()[:32] + ".m4a"
+        self.assertIn(f"docs/audio/{name}", self.published())
+        self.server.publish()
+        self.assertEqual((self.root / "sets" / "audio" / speech.clip_name("사과")).read_bytes(), chosen)
+
+    def test_going_back_to_the_first_clip_leaves_nothing_to_publish(self):
+        offer = self.server.offer_takes("사과")
+        self.server.choose_take({"text": "사과", "id": offer["takes"][0]["id"]})
+        self.assertFalse(self.server.choose_take({"text": "사과", "id": offer["current"]["id"]})["changed"])
+
+    def test_a_take_for_another_word_is_refused(self):
+        offer = self.server.offer_takes("사과")
+        with self.assertRaises(self.server.Problem):
+            self.server.choose_take({"text": "포도", "id": offer["takes"][0]["id"]})
+
+
+class EditorTest(PublishedCopy):
+    def setUp(self):
+        super().setUp()
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
             self.port = s.getsockname()[1]
@@ -247,17 +311,17 @@ class EditorTest(ProjectCopy):
     def test_audio_is_published_and_cleared_with_its_word(self):
         audio = self.root / "sets" / "audio"
         audio.mkdir()
-        for text in ("하나", "둘", "사과"):
+        for text, matters in (("하나", False), ("둘", False), ("사과", True)):
             (audio / speech.clip_name(text)).write_bytes(b"sound")
-        self.assertFalse(self.call("/api/state")[1]["changed"], "audio alone isn't a change to publish")
+            self.assertEqual(self.call("/api/state")[1]["changed"], matters, "only audio for a word in a set is worth publishing")
         self.assertEqual(self.call("/api/speech", "하나".encode()), (200, b"sound"))
         self.assertEqual(self.call("/api/speech", "셋".encode())[0], 503)
         self.save([word_set(word(1, "하나"), word(2, "둘"))])
         self.assertEqual(self.call("/api/publish", b"")[1]["audioProblem"], "")
-        sent = self.git("ls-tree", "-r", "--name-only", "main", cwd=self.remote).split()
-        clips = sorted(speech.clip_name(t) for t in ("하나", "둘"))
-        for folder in ("sets/audio/", "docs/audio/"):
-            self.assertEqual(sorted(f[len(folder):] for f in sent if f.startswith(folder)), clips)
+        sent = self.published()
+        clips = sorted("sets/audio/" + speech.clip_name(t) for t in ("하나", "둘"))
+        self.assertEqual(sorted(f for f in sent if f.startswith("sets/audio/")), clips)
+        self.assertEqual(len([f for f in sent if f.startswith("docs/audio/")]), 1, "these two sound the same")
 
     def test_an_older_copy_cannot_overwrite_newer_words(self):
         old = self.call("/api/state")[1]["rev"]

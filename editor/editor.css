@@ -366,6 +366,41 @@ dialog div {
   justify-content: flex-end;
   gap: 10px;
 }
+dialog.takes {
+  width: min(460px, 92vw);
+  max-height: 86vh;
+  overflow: auto;
+}
+.takes h2 {
+  font: 700 26px var(--kr);
+  margin: 0 0 8px;
+}
+.takes section + section {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.takes ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.takes li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+.takes .end {
+  margin: 8px 0 0;
+}
+.takes .hint {
+  margin: 8px 0;
+}
+.takes .hint:empty {
+  display: none;
+}
 .toast {
   position: fixed;
   left: 50%;
@@ -397,10 +432,14 @@ dialog div {
     grid-template-columns: 1fr;
   }
   .rows > li {
-    grid-template-columns: 72px 1fr 76px auto;
+    grid-template-columns: 72px 1fr 76px;
   }
   .rows .sentence {
     grid-column: 2/-1;
     grid-row: 2;
+  }
+  .rows > li > .actions {
+    grid-column: 2/-1;
+    grid-row: 3;
   }
 }

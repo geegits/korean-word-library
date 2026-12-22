@@ -6,6 +6,7 @@ Uploaded pictures are only named in sets/sets.json, by their "asset" id. Each on
 sets/pictures/<id>.jpg (or .png, .webp, .gif).
 """
 import copy
+import hashlib
 import json
 import pathlib
 import re
@@ -104,13 +105,15 @@ def build(root=ROOT):
             pictures[found.name] = found.read_bytes()
             item["img"] = f"pictures/{found.name}"
 
-    names = {text: speech.clip_name(text) for text in speech.spoken(sets)}
-    names = {text: name for text, name in names.items() if (root / "sets" / "audio" / name).exists()}
+    # A clip is published under a name made from its sound, so that devices fetch it again when another take is chosen.
+    files = {text: root / "sets" / "audio" / speech.clip_name(text) for text in speech.spoken(sets)}
+    sounds = {text: file.read_bytes() for text, file in files.items() if file.exists()}
+    names = {text: hashlib.sha256(data).hexdigest()[:32] + ".m4a" for text, data in sounds.items()}
     page = assemble(root, sets, {text: f"audio/{name}" for text, name in names.items()})
     docs = root / "docs"
     sync_folder(docs / "styles", {f.name: f.read_bytes() for f in (root / "styles").glob("*.webp")})
     sync_folder(docs / "pictures", pictures)
-    sync_folder(docs / "audio", {name: (root / "sets" / "audio" / name).read_bytes() for name in names.values()})
+    sync_folder(docs / "audio", {names[text]: data for text, data in sounds.items()})
     (docs / "index.html").write_text(page, encoding="utf-8")
     return len(sets)
 

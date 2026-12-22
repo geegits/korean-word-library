@@ -27,6 +27,8 @@ There are 17 games, including flash cards, matching pairs, quizzes, balloon pop,
 2. Make your changes. They save automatically to `sets/`.
 3. Press **Publish to students**. This makes audio for new words, rebuilds the website, commits `sets/` and `docs/`, and pushes to GitHub. It refuses while there are uncommitted changes to the code.
 
+If a word sounds odd, press **Try other takes** beside it. The editor makes four new recordings to choose from, and your choice is kept until the voice or speed changes.
+
 To do this without the editor, change `sets/sets.json`, run `python3 speech.py` and `python3 build.py`, then commit and push.
 
 Making audio needs a Google Cloud key in the Mac's Keychain, as explained in `speech.py`. Without one, everything else works, and new words use each device's own voice.
