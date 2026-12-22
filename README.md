@@ -1,35 +1,30 @@
 # Korean Word Library
 
-- `korean-match.html`: the game and editor in one file. Works offline; its sets stay in that browser. This is the source for the online page.
-- `build.py`: makes both online pages, `online/index.html` (Claude) and `docs/index.html` (GitHub Pages).
-- Kids' page on GitHub Pages: https://geegits.github.io/korean-word-library/. Games only, no Claude banner. **Publish to kids** does not reach it: see "Updating the GitHub page".
-- Online page: https://claude.ai/artifact/5TMxYw7doQqGK3yt13BNj6. Visitors see the games. People who can edit the page see the editor, whose drafts are in the page's database (collection `sets`, readable by editors only) and whose pictures are its assets. "Publish to kids" makes the page save itself with the finished sets inside `<script id="published">`.
+Picture and word games that help primary school children learn Korean. Works on tablets, phones and computers.
 
-## Games and worksheets
+**Play: https://geegits.github.io/korean-word-library/**
 
-- All games are listed in `GAMES`, all worksheets in `SHEETS`. A game only appears in a set's menu when the set has what it needs.
-- Complete the sentence and Unjumble use a pair's optional `sentence`. Labelled diagram uses the set's optional `diagram` (one picture with marked `points`). Group sort uses the set plus up to two others as groups.
-- Worksheets are made in the editor as PDFs, which needs the page's `downloads` capability.
+There are 17 games, including flash cards, matching pairs, quizzes, balloon pop, a maze and spelling, and eight visual styles to choose from. Words are read aloud by the device's own Korean voice. There are no accounts: style choices and best times stay on the device.
 
-## Changing the online page's code
+## Files
 
-The owner's Publish button changes the live page, so never overwrite it with a stale copy.
+- `korean-match.html`: the source, with the games and the word editor in one file. Open it in a browser to try both offline. Sets made there are saved only in that browser.
+- `sets/sets.json`: the word sets, with any uploaded pictures in `sets/pictures/`. This is a copy of what the teacher last published from the editor, so changes made directly here are replaced at the next update.
+- `docs/`: the students' page, served by GitHub Pages. `docs/index.html` is generated, so don't edit it by hand.
+- `build.py`: generates the students' page from the source and the word sets.
+- `styles/`: the original pictures for the visual styles.
 
-1. Read the live page and save the JSON inside `<script id="published">` to a file.
-2. Edit `korean-match.html`, then run `python3 build.py that-file.json`.
-3. Publish `online/index.html` as `index.html`, using the live version as the base.
+## Updating the students' page
 
-## Updating the GitHub page
+1. Put any uploaded pictures the new sets name in `sets/pictures/`, as `<asset id>.jpg` (or `.png`, `.webp`, `.gif`).
+2. Run `python3 build.py new-sets.json` to replace `sets/sets.json` and rebuild the page. To rebuild without new words, run `python3 build.py`.
+3. Commit and push.
 
-1. Read the Claude page and save the JSON inside `<script id="published">` to a file outside this folder.
-2. Save any uploaded pictures it names (`asset`) into `pictures/`. Everything pushed is public and stays in the history, so check with the owner before adding photos of people.
-3. Run `python3 build.py that-file.json`, then commit and push. GitHub Pages serves `docs/` on `main`.
+Everything pushed here is public and stays in the project's history, so leave out names and photos of children.
 
-## Styles
-Students pick a look with **Choose your style** (saved per device as the `theme` pref; the editor uses the same style; Puppy picnic is the default).
-- `THEMES` in `korean-match.html` lists the styles. The CSS is the `[data-theme]` block at the end of the stylesheet.
-- The pictures came from the user. Originals are in `styles/`; the page holds copies as base64 in the `#scenes` script tag, and `pageSource()` carries them over when publishing.
-- To add a style: add its picture to `#scenes` (character on the left, open space on the right, 1672 by 941) and an entry to `THEMES`.
+## Changing the code
 
-## Space for Claude's sign-in message
-Signed-out visitors get a "Sign in to see this artifact's data" message at the bottom of the window. The page can't detect or remove it, so `--safe` (set by the `safe` class on `<html>`, added in `dress()`) keeps that area empty. Anything new that sits at the bottom of the screen must add `var(--safe)`.
+Everything is in `korean-match.html`:
+
+- **Games** are listed in `GAMES`, and printable worksheets in `SHEETS`. A game appears for a set only when the set has what it needs, such as sentences for Unjumble.
+- **Styles** are listed in `THEMES`. To add one, add an entry there and its picture, as base64, to the `#scenes` script tag. Pictures are 1672 by 941, with the character on the left and open space on the right.

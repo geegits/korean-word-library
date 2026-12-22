@@ -1,0 +1,47 @@
+[
+  {
+    "id": "starter-moving",
+    "title": "Moving words",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "m1", "word": "RAT", "art": "front"},
+      {"id": "m2", "word": "아래로", "art": "down"},
+      {"id": "m3", "word": "약해요", "art": "weak"},
+      {"id": "m4", "word": "강해요", "art": "strong"},
+      {"id": "m5", "word": "당겨요", "art": "pull"},
+      {"id": "m6", "word": "위로", "art": "up"},
+      {"id": "m7", "word": "뒤에", "art": "behind"},
+      {"id": "m8", "word": "밀어요", "art": "push"}
+    ]
+  },
+  {
+    "id": "starter-animals",
+    "title": "Animals",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "a2", "word": "고양이", "emoji": "🐱"},
+      {"id": "a3", "word": "토끼", "emoji": "🐰"},
+      {"id": "a4", "word": "곰", "emoji": "🐻"},
+      {"id": "a5", "word": "돼지", "emoji": "🐷"},
+      {"id": "a6", "word": "호랑이", "emoji": "🐯"},
+      {"id": "a7", "word": "원숭이", "emoji": "🐵"},
+      {"id": "a8", "word": "물고기", "emoji": "🐟"}
+    ]
+  },
+  {
+    "id": "starter-fruit",
+    "title": "Fruit",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "f1", "word": "사과", "emoji": "🍎"},
+      {"id": "f2", "word": "바나나", "emoji": "🍌"},
+      {"id": "f3", "word": "딸기", "emoji": "🍓"},
+      {"id": "f4", "word": "포도", "emoji": "🍇"},
+      {"id": "f5", "word": "수박", "emoji": "🍉"},
+      {"id": "f6", "word": "복숭아", "emoji": "🍑"}
+    ]
+  }
+]

@@ -1,20 +1,31 @@
 """Builds both online pages from korean-match.html.
 
-Usage: python3 build.py published.json
-  online/index.html  the page on Claude (games for visitors, editor for its owner)
-  docs/index.html    the games-only page for GitHub Pages
+Usage: python3 build.py               builds from sets/sets.json
+       python3 build.py new-sets.json  replaces sets/sets.json with these sets first, then builds
 
-published.json is the list of sets that visitors see. When updating a live page, take it from
-the Claude page's <script id="published"> so that nothing the owner published is lost.
-Pictures the owner uploaded are only named in it, by their "asset" id. For the GitHub page, save
-each one as pictures/<id>.jpg (or .png, .webp, .gif) and they are put inside the page.
+  docs/index.html    the games-only page for GitHub Pages
+  online/index.html  the page on Claude (games for visitors, editor for its owner)
+
+Uploaded pictures are only named in the sets, by their "asset" id. Save each one as
+sets/pictures/<id>.jpg (or .png, .webp, .gif) and it is put inside the GitHub page.
 """
 import base64, copy, json, pathlib, re, sys
 
 here = pathlib.Path(__file__).parent
 source = (here / "korean-match.html").read_text()
-sets = json.loads(pathlib.Path(sys.argv[1]).read_text())
+store = here / "sets" / "sets.json"
 TYPES = {".jpg": "jpeg", ".jpeg": "jpeg", ".png": "png", ".webp": "webp", ".gif": "gif"}
+
+
+def tidy(sets):
+    """The sets as JSON with one word per line, so that changes are easy to read."""
+    line = lambda v: json.dumps(v, ensure_ascii=False)
+    out = []
+    for s in sets:
+        fields = [f"    {line(k)}: {line(v)}" for k, v in s.items() if k != "pairs"]
+        words = ",\n".join("      " + line(p) for p in s["pairs"])
+        out.append("  {\n" + ",\n".join(fields + [f'    "pairs": [\n{words}\n    ]']) + "\n  }")
+    return "[\n" + ",\n".join(out) + "\n]\n"
 
 
 def swap(page, old, new):
@@ -32,9 +43,9 @@ def embed(item):
     """Puts an uploaded picture inside the page, because GitHub can't reach pictures stored on Claude."""
     if not item.get("asset") or item.get("img"):
         return
-    found = [f for f in (here / "pictures").glob(item["asset"] + ".*") if f.suffix.lower() in TYPES]
+    found = [f for f in (here / "sets" / "pictures").glob(item["asset"] + ".*") if f.suffix.lower() in TYPES]
     if not found:
-        sys.exit(f"docs/index.html not built: save picture {item['asset']} ({item.get('word', 'diagram')}) in pictures/ first")
+        sys.exit(f"docs/index.html not built: save picture {item['asset']} ({item.get('word', 'diagram')}) in sets/pictures/ first")
     item["img"] = f"data:image/{TYPES[found[0].suffix.lower()]};base64," + base64.b64encode(found[0].read_bytes()).decode()
     del item["asset"]
 
@@ -44,6 +55,11 @@ def write(folder, page):
     (here / folder / "index.html").write_text(page)
 
 
+if len(sys.argv) > 1:
+    new = json.loads(pathlib.Path(sys.argv[1]).read_text())
+    store.parent.mkdir(exist_ok=True)
+    store.write_text(tidy(new))
+sets = json.loads(store.read_text())
 write("online", build("auto", sets))
 
 kids = copy.deepcopy(sets)
