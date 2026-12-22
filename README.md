@@ -9,16 +9,19 @@ There are 17 games, including flash cards, matching pairs, quizzes, balloon pop,
 ## Files
 
 - `korean-match.html`: the source, with the games and the word editor in one file. Open it in a browser to try both offline. Sets made there are saved only in that browser.
-- `sets/sets.json`: the word sets, with any uploaded pictures in `sets/pictures/`. This is a copy of what the teacher last published from the editor, so changes made directly here are replaced at the next update.
+- `Edit words.command`: double-click on a Mac to open the word editor (`editor/`). It runs only on that computer.
+- `sets/sets.json`: the word sets, with any uploaded pictures in `sets/pictures/`. The editor saves here.
 - `docs/`: the students' page, served by GitHub Pages. `docs/index.html` is generated, so don't edit it by hand.
 - `build.py`: generates the students' page from the source and the word sets.
 - `styles/`: the original pictures for the visual styles.
 
 ## Updating the students' page
 
-1. Put any uploaded pictures the new sets name in `sets/pictures/`, as `<asset id>.jpg` (or `.png`, `.webp`, `.gif`).
-2. Run `python3 build.py new-sets.json` to replace `sets/sets.json` and rebuild the page. To rebuild without new words, run `python3 build.py`.
-3. Commit and push.
+1. Double-click `Edit words.command`, or run `python3 editor/server.py`. It needs Python 3 and Git, and nothing else.
+2. Make your changes. They save automatically to `sets/`.
+3. Press **Publish to students**. This rebuilds the page, commits `sets/` and `docs/index.html`, and pushes to GitHub.
+
+To rebuild the page without the editor, run `python3 build.py`, then commit and push.
 
 Everything pushed here is public and stays in the project's history, so leave out names and photos of children.
 

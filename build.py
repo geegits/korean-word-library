@@ -28,6 +28,20 @@ def tidy(sets):
     return "[\n" + ",\n".join(out) + "\n]\n"
 
 
+def finished(sets):
+    """Only what students can use: words with a picture, and sets with at least two of them."""
+    out = []
+    for s in copy.deepcopy(sets):
+        s["pairs"] = [p for p in s["pairs"] if p.get("word", "").strip() and (p.get("emoji") or p.get("asset") or p.get("art") or p.get("img"))]
+        if s.get("diagram"):
+            s["diagram"]["points"] = [q for q in s["diagram"]["points"] if q.get("word", "").strip()]
+        if not s.get("diagram") or len(s["diagram"]["points"]) < 2:
+            s.pop("diagram", None)
+        if len(s["pairs"]) > 1:
+            out.append(s)
+    return out
+
+
 def swap(page, old, new):
     assert page.count(old) == 1, f"expected one match for: {old[:80]}"
     return page.replace(old, new)
@@ -59,7 +73,7 @@ if len(sys.argv) > 1:
     new = json.loads(pathlib.Path(sys.argv[1]).read_text())
     store.parent.mkdir(exist_ok=True)
     store.write_text(tidy(new))
-sets = json.loads(store.read_text())
+sets = finished(json.loads(store.read_text()))
 write("online", build("auto", sets))
 
 kids = copy.deepcopy(sets)
