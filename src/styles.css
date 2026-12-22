@@ -50,11 +50,22 @@ h2 {
   text-wrap: balance;
 }
 
+/* When the site is opened from an iPad or iPhone Home Screen, the system blurs a strip just below the clock.
+   --top moves everything down past it. A phone on its side has no clock, so needs no gap. */
+:root {
+  --top: 0px;
+}
+@media (min-height: 501px) {
+  .home-screen {
+    --top: 28px;
+  }
+}
+
 /* pages */
 .page {
   max-width: 920px;
   margin: 0 auto;
-  padding: 32px 16px 64px;
+  padding: calc(32px + var(--top)) 16px 64px;
 }
 .head {
   display: flex;
@@ -201,7 +212,7 @@ dialog .row {
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
+  top: var(--top);
   height: 44px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -257,7 +268,7 @@ dialog .row {
 #stage {
   touch-action: none;
   position: absolute;
-  inset: 44px 0 64px;
+  inset: calc(44px + var(--top)) 0 64px;
 }
 .zoom {
   animation: zoom 0.8s cubic-bezier(0.2, 0.8, 0.3, 1);
@@ -456,22 +467,6 @@ dialog .row {
   75% {
     transform: translateX(-5px);
   }
-}
-.portal {
-  position: absolute;
-  left: 1%;
-  top: 1%;
-  height: 41%;
-  aspect-ratio: 0.42;
-  filter: drop-shadow(0 0 10px #a58bff);
-  z-index: 1;
-}
-.portal svg {
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: #c9bcff;
-  stroke-width: 2;
 }
 .pic.fly {
   position: absolute;
@@ -853,7 +848,7 @@ dialog .list small {
 }
 .wheel .disc {
   position: relative;
-  width: min(100%, 100vh - 190px);
+  width: min(100%, 100vh - 190px - var(--top));
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -1237,7 +1232,7 @@ dialog .list small {
   place-items: center;
   z-index: 40;
   overflow: auto;
-  padding: 16px;
+  padding: calc(16px + var(--top)) 16px 16px;
 }
 .panel {
   text-align: center;
@@ -1333,22 +1328,10 @@ dialog .list small {
   }
 }
 
-.page {
-  padding-bottom: 64px;
-}
 dialog {
   bottom: 0;
   max-height: calc(100% - 24px);
   overflow: auto;
-}
-#stage {
-  bottom: 64px;
-}
-.tools {
-  bottom: 10px;
-}
-.veil {
-  padding-bottom: 16px;
 }
 /* short phones */
 @media (max-width: 480px) and (max-height: 660px) {
@@ -1772,16 +1755,6 @@ dialog.wide {
   top: 4%;
   bottom: 12%;
   text-shadow: none;
-}
-[data-theme] .portal {
-  filter: none;
-}
-[data-theme] .portal svg {
-  stroke: #111;
-  stroke-width: 3;
-}
-[data-theme] .portal svg ellipse:first-child {
-  fill: var(--gold);
 }
 [data-theme] .turn {
   background: var(--accent);

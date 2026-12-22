@@ -85,6 +85,8 @@ const THEMES = {
     colors: [ORANGE, PURPLE, RED, PURPLE, GREEN, ORANGE, BLUE, PINK],
   },
 };
+// Only iPads and iPhones have navigator.standalone.
+document.documentElement.classList.toggle("home-screen", !!navigator.standalone);
 let theme = "";
 const scene = id => `url("${SCENES[id]}")`;
 // Uses the style picked on this device, or Puppy picnic.

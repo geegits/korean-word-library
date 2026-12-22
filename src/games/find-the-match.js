@@ -23,10 +23,6 @@ function findRound(g) {
     pos = 0,
     moving = false;
   setScore(g);
-  const portal = svgEl(
-    '<svg viewBox="0 0 84 200" preserveAspectRatio="none"><ellipse cx="42" cy="100" rx="39" ry="96"/><ellipse cx="42" cy="100" rx="33" ry="82"/><path d="M42 18L70 142L12 64H72L14 142ZM42 182L14 58L72 136H12L70 58Z"/><ellipse cx="42" cy="100" rx="9" ry="22" fill="#c9bcff"/></svg>',
-    "portal",
-  );
   const tilesEl = el("div", { class: "tiles" });
   const tiles = shuffle(pairs).map((p, i) => {
     const t = el("button", { class: "tile", onclick: () => tap(t) }, p.word);
@@ -36,7 +32,7 @@ function findRound(g) {
   });
   tilesEl.append(...tiles);
   g.stage.className = "find wait zoom";
-  g.stage.replaceChildren(portal, tilesEl);
+  g.stage.replaceChildren(tilesEl);
   g.layout = () => {
     const c = innerWidth < innerHeight ? 2 : n <= 4 ? n : Math.ceil(n / 2);
     tilesEl.style.gridTemplateColumns = `repeat(${c},1fr)`;
