@@ -594,7 +594,7 @@ function pageSource(list) {
 `;
 }
 async function publishSets(button) {
-  button.disabled = true; button.textContent = "Publishing…";
+  button.disabled = true; button.textContent = "Saving…";
   try {
     await queue;
     const list = publishable(sets), old = assetsIn(published()), keep = new Set([...assetsIn(list), ...assetsIn(sets)]);
@@ -608,7 +608,7 @@ async function publishSets(button) {
     console.error(e); try { sessionStorage.removeItem("kwl-published"); } catch {}
     if (e?.code === "conflict") return;
     if (view === "home") home(true);
-    ask(e?.code === "rate_limited" ? "That was too soon after the last publish. Wait a minute, then try again." : `The kids' page wasn't updated, but your words are still saved here. Try again, or ask Claude to update it. (${e?.code || "unknown error"})`);
+    ask(e?.code === "rate_limited" ? "That was too soon after the last time. Wait a minute, then try again." : `Your words couldn't be marked as ready, but they're still saved here. Try again, or ask Claude for help. (${e?.code || "unknown error"})`);
   }
 }
 async function openEditor() {
@@ -743,7 +743,7 @@ function home(refresh) {
         MODE === "play" ? null : el("button", { class: "btn main", onclick: () => { const s = makeSet("New set", [makePair(), makePair(), makePair(), makePair()]); sets.push(s); save(s); edit(s); } }, "New set"))),
     warn(), MODE === "edit" ? publishBar() : null,
     sets.length ? el("div", { class: "sets" }, ...sets.map(card)) : el("p", {}, MODE === "play" ? "There are no words here yet." : "No sets yet. Choose “New set” to add your first words and pictures."),
-    MODE === "play" ? (owner ? el("div", { class: "row foot" }, el("button", { class: "btn", onclick: openEditor }, "Back to the editor"), el("span", {}, "This is what the kids see.")) : null) : el("div", { class: "row foot" },
+    MODE === "play" ? (owner ? el("div", { class: "row foot" }, el("button", { class: "btn", onclick: openEditor }, "Back to the editor"), el("span", {}, "These are the words you last marked as ready.")) : null) : el("div", { class: "row foot" },
       el("span", {}, online ? "Sets are saved to your Claude account and appear on all your devices." : "Sets are saved in this browser."),
       online ? el("claude-share") : null)));
   if (refresh !== true) scrollTo(0, 0);
@@ -752,11 +752,11 @@ function publishBar() {
   if (!draftsReady) return null;
   const list = publishable(sets), same = JSON.stringify(list) === JSON.stringify(published());
   let just = false; try { just = sessionStorage.getItem("kwl-published") === "1"; if (same) sessionStorage.removeItem("kwl-published"); } catch {}
-  const text = !list.length ? "Finish a set with at least 2 words, then publish it for the kids." : same ? (just ? "Published. The kids' page has your latest words." : "The kids' page has your latest words.")
-    : "You have changes the kids can't see yet. Anyone with the link can see what you publish.";
+  const text = !list.length ? "Finish a set with at least 2 words, then mark it as ready." : same ? (just ? "Marked as ready. Now ask Claude to update the students' page." : "Nothing has changed since you last marked your words as ready.")
+    : "You have changes that aren't marked as ready. Words you mark as ready are public.";
   return el("div", { class: "publish", role: "status" }, el("span", {}, text), el("div", { class: "row" },
-    el("button", { class: "btn", onclick: openPreview }, "See the kids' page"),
-    el("button", { class: "btn main", disabled: same || !list.length, onclick: e => publishSets(e.currentTarget) }, "Publish to kids")));
+    el("button", { class: "btn", onclick: openPreview }, "Preview ready words"),
+    el("button", { class: "btn main", disabled: same || !list.length, onclick: e => publishSets(e.currentTarget) }, "Mark as ready")));
 }
 function card(s) {
   const good = s.pairs.filter(ready), can = good.length > 1;

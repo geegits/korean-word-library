@@ -5,14 +5,14 @@
     "perRound": 8,
     "speed": "slow",
     "pairs": [
-      {"id": "m1", "word": "RAT", "art": "front"},
-      {"id": "m2", "word": "아래로", "art": "down"},
-      {"id": "m3", "word": "약해요", "art": "weak"},
-      {"id": "m4", "word": "강해요", "art": "strong"},
-      {"id": "m5", "word": "당겨요", "art": "pull"},
-      {"id": "m6", "word": "위로", "art": "up"},
-      {"id": "m7", "word": "뒤에", "art": "behind"},
-      {"id": "m8", "word": "밀어요", "art": "push"}
+      {"id": "m1", "word": "앞에", "asset": "c1de711603ad2f13ec262ec8773e9896"},
+      {"id": "m2", "word": "아래로", "asset": "b983eaa4e89aa83fbeae76a2a85e8779"},
+      {"id": "m3", "word": "약해요", "asset": "9d3130cf242fdb9e3403eecba6e92a07"},
+      {"id": "m4", "word": "강해요", "asset": "e29f6b6c4a639251355291fcfe403b28"},
+      {"id": "m5", "word": "당겨요", "asset": "56d50514c1cf40a38fd3f734cffa4634"},
+      {"id": "m6", "word": "위로", "asset": "dc5a39d7f437a0b136da9f0a88466fcc"},
+      {"id": "m7", "word": "뒤에", "asset": "9bc30488108bb2f431bfc00ca1f974dd"},
+      {"id": "m8", "word": "밀어요", "asset": "c1e901a4d02f70f3721486169e69300b"}
     ]
   },
   {
