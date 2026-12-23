@@ -202,6 +202,7 @@ const fmt = t => `${(t / 60) | 0}:${String(t % 60 | 0).padStart(2, "0")}`;
 function stopGame() {
   if (G) {
     cancelAnimationFrame(G.raf);
+    G.watcher.disconnect();
     removeEventListener("resize", G.resize);
   }
   G = null;
@@ -295,6 +296,9 @@ function play(set, mode) {
   };
   g.raf = requestAnimationFrame(loop);
   addEventListener("resize", g.resize);
+  // When an iPad is turned, "resize" can come before the new size is known. This comes once the stage really has it.
+  g.watcher = new ResizeObserver(g.resize);
+  g.watcher.observe(g.stage);
   const go = el("button", {
     class: "go",
     onclick: () => {

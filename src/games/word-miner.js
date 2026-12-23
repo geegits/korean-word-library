@@ -8,14 +8,13 @@ const CLAW =
 function minerGame(g) {
   g.lives = 3;
   run(g, p => {
-    const low = innerHeight < 500, // a phone held sideways
-      clue = clueWord(p),
+    const clue = clueWord(p),
       arena = arcade(g, p, clue),
       miner = gamePicture("miner", "miner"),
       soil = el("div", { class: "soil" }),
       claw = svgEl(CLAW, "claw"),
       rope = el("div", { class: "rope" }, claw, el("i"));
-    let cards = pickPairs(g, p, low || innerWidth < innerHeight ? 4 : 6).map(pair => {
+    let cards = pickPairs(g, p, innerWidth > innerHeight && innerHeight >= 500 ? 6 : 4).map(pair => {
       const e = pic(pair);
       e.classList.add("flier");
       return { e, pair, tilt: Math.random() * 0.2 - 0.1 };
@@ -36,19 +35,23 @@ function minerGame(g) {
       rope.style.height = length + "px";
       rope.style.transform = `translate(${W / 2 - 4}px,${top}px) rotate(${-angle}rad)`;
     };
+    // Also when the screen is turned: the pictures are buried again, and the claw lets go of anything it holds.
     g.layout = () => {
       fitClue(clue);
       if (W === arena.clientWidth && H === arena.clientHeight) return;
       W = arena.clientWidth;
       H = arena.clientHeight;
       top = Math.max(44, Math.min(140, H * 0.25));
-      size = Math.min(W / (W < H ? 3.4 : 6), (H - top) * (low ? 0.58 : 0.38), 165);
+      size = Math.min(W / (W < H ? 3.4 : 6), (H - top) * (H < 300 ? 0.58 : 0.38), 165);
       miner.style.height = soil.style.top = top + "px";
       bury();
       const wide = Math.max(34, Math.min(62, size * 0.42));
       claw.style.width = wide + "px";
       reach = wide * 0.75;
       length = short = top * 0.12;
+      $(".found", arena)?.remove();
+      hang();
+      if (state === "done") return cards.forEach(draw);
       widest = Math.min(1.4, Math.max(...cards.map(c => Math.abs(c.angle))) + 0.15);
       angle = Math.max(-widest, Math.min(widest, angle));
       state = "swing";
