@@ -281,5 +281,90 @@
       {"id": "ysnd8", "word": "해", "asset": "249dd2a00a29b7e48a5474a1b0005027"},
       {"id": "ysnd9", "word": "호랑이", "asset": "197938dac7ff4e4de73ae34d83cafd80"}
     ]
+  },
+  {
+    "id": "set-y2-zgo",
+    "title": "Getting around",
+    "level": "3",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "zgo1", "word": "기차", "asset": "356ea06c73853f9c224327f087a77207", "sentence": "지수는 기차로 가요."},
+      {"id": "zgo2", "word": "버스", "asset": "4bd321c782533a5e922525274bb85f62", "sentence": "지수는 버스로 가요."},
+      {"id": "zgo3", "word": "택시", "asset": "dad674fbf3e93848161861d695de5d59", "sentence": "지수는 택시로 가요."},
+      {"id": "zgo4", "word": "자동차", "asset": "1d24e2de3265bbb11ac5cc6105162aec", "sentence": "지수는 자동차로 가요."},
+      {"id": "zgo5", "word": "비행기", "asset": "8aebc01080016d7ac7db7cf260c839a0", "sentence": "지수는 비행기로 가요."},
+      {"id": "zgo6", "word": "배", "asset": "869a14311bcbc752afb005a2ed13d843", "sentence": "지수는 배로 가요."},
+      {"id": "zgo7", "word": "자전거", "asset": "b14928fb5e0d9cc076d1be868b2cb8c2", "sentence": "지수는 자전거로 가요."},
+      {"id": "zgo8", "word": "헬리콥터", "asset": "09a8e2123970601eda318f70d1677687", "sentence": "지수는 헬리콥터로 가요."}
+    ]
+  },
+  {
+    "id": "set-y2-zpl",
+    "title": "Places I go",
+    "level": "3",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "zpl1", "word": "학교", "asset": "4f1b1bbe158b76e1ebe0074c42f56457", "sentence": "지수는 학교에 가요."},
+      {"id": "zpl2", "word": "집", "asset": "2cee3176048782d833695766cc1ef0fd", "sentence": "지수는 집에 가요."},
+      {"id": "zpl3", "word": "식당", "asset": "62281631e251147ba6d4821f9455ad2f", "sentence": "지수는 식당에 가요."},
+      {"id": "zpl4", "word": "가게", "asset": "1d9b68dbba7bb4f7acf3c1df935ad55c", "sentence": "지수는 가게에 가요."},
+      {"id": "zpl5", "word": "병원", "asset": "1de5225d858cd3a0742d114f998175c4", "sentence": "지수는 병원에 가요."},
+      {"id": "zpl6", "word": "공원", "asset": "e521da21122f8ef7ae4d8d8b3f5e84b0", "sentence": "지수는 공원에 가요."},
+      {"id": "zpl7", "word": "도서관", "asset": "bf898934faf4b7d9ab277fe024d1ac58", "sentence": "지수는 도서관에 가요."},
+      {"id": "zpl8", "word": "화장실", "asset": "71bdb63642701466ef9a88f21083e7a1", "sentence": "지수는 화장실에 가요."}
+    ]
+  },
+  {
+    "id": "set-y2-zfo",
+    "title": "Food I like",
+    "level": "3",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "zfo1", "word": "밥", "asset": "eed0317023da879615f7cac40418c1f0", "sentence": "밥 주세요."},
+      {"id": "zfo2", "word": "김치", "asset": "facbc518fb2f946c3aa4d547275adc51", "sentence": "김치 주세요."},
+      {"id": "zfo3", "word": "빵", "asset": "6bed20e7670b9eaa500ee3026e304bd5", "sentence": "빵 주세요."},
+      {"id": "zfo4", "word": "과자", "asset": "43d00f0c0fc3224406e23f7a488c6bfa", "sentence": "과자 주세요."},
+      {"id": "zfo5", "word": "아이스크림", "asset": "764a215680878566580fac8a3ec63161", "sentence": "아이스크림 주세요."},
+      {"id": "zfo6", "word": "떡국", "asset": "b28664fb9e1b9001ae5a843b0a7d6385", "sentence": "떡국 주세요."},
+      {"id": "zfo7", "word": "물", "asset": "205440811da1d53c1466f488148532c5", "sentence": "물 주세요."},
+      {"id": "zfo8", "word": "우유", "asset": "52e9be63d958312e5e008657c304badf", "sentence": "우유 주세요."}
+    ]
+  },
+  {
+    "id": "set-y2-zan",
+    "title": "Animal sounds",
+    "level": "3",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "zan1", "word": "음메", "asset": "63693a955d349accf7b2027195e2e73a"},
+      {"id": "zan2", "word": "멍멍", "asset": "e45ae46980dda11dd732022367e68072"},
+      {"id": "zan3", "word": "꿀꿀", "asset": "8bdf0ea86c374aacdd71a8d3113feed9"},
+      {"id": "zan4", "word": "어흥", "asset": "b2049b910deca10ed89ee7e0a55f68ea"},
+      {"id": "zan5", "word": "야옹", "asset": "67d05a5cda6f82d7cca14be554ad5b22"},
+      {"id": "zan6", "word": "개굴개굴", "asset": "de338737fa8cf49d502455d1c0df9e0d"},
+      {"id": "zan7", "word": "꽥꽥", "asset": "d0a7a044bf56a5968bc06cf0d858d750"},
+      {"id": "zan8", "word": "삐약삐약", "asset": "5ea531e56ced8f3ac7857b220c7f49a1"}
+    ]
+  },
+  {
+    "id": "set-y2-zpa",
+    "title": "One sound different",
+    "level": "3",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "zpa1", "word": "소", "asset": "6eacffe42d790f798daaf3db82944ad6"},
+      {"id": "zpa2", "word": "손", "asset": "43ac6f0fb373569db81810f62b0413b3"},
+      {"id": "zpa3", "word": "사", "asset": "9d41507de3d7efd5be5ecac5d4bc2b24"},
+      {"id": "zpa4", "word": "삼", "asset": "bb36e0a33dc411b33898f81adc1e5ba3"},
+      {"id": "zpa5", "word": "파", "asset": "f0a62705bcca40a7ed48cbee07a0bbc3"},
+      {"id": "zpa6", "word": "팔", "asset": "1de940b17ceea49fa6308b34ad18b75f"},
+      {"id": "zpa7", "word": "코", "asset": "8110947809ea392b304c6407cff74e6a"},
+      {"id": "zpa8", "word": "콩", "asset": "83474eb9b193a7e09abf9a7050c939a9"}
+    ]
   }
 ]
