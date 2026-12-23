@@ -44,6 +44,7 @@ function stylePage(level) {
 function setList(level) {
   stopGame();
   dress();
+  new Image().src = mapPicture(); // so the map is ready when a set is chosen
   app.replaceChildren(
     el("nav", { class: "top-bar" }, el("div", {}, backButton("All levels", home), styleButton())),
     el(
@@ -72,60 +73,4 @@ function backButton(text, go) {
   b.innerHTML = I.prev;
   b.append(text);
   return b;
-}
-function menu(s) {
-  const played = G?.set === s ? G.mode : null;
-  stopGame();
-  dress();
-  // Fetch the pictures and audio now, so they are ready when a game starts.
-  for (const p of [...s.pairs, ...(s.distractors || []), s.diagram || {}]) if (p.img) new Image().src = p.img;
-  for (const src of [friendPicture(), ...GAME_PICTURES]) new Image().src = src;
-  loadClips(s);
-  const can = gamesFor(s),
-    groups = [...new Set(can.map(m => GAMES[m].group))];
-  app.replaceChildren(
-    el(
-      "nav",
-      { class: "top-bar" },
-      el(
-        "div",
-        {},
-        backButton("All sets", () => setList(s.level)),
-        styleButton(),
-      ),
-    ),
-    el(
-      "div",
-      { class: "page" },
-      el("div", { class: "head" }, el("h1", {}, s.title)),
-      el(
-        "div",
-        { class: "menu" },
-        ...groups.map(name =>
-          el(
-            "section",
-            {},
-            el("h2", {}, name),
-            el(
-              "div",
-              { class: "grid" },
-              ...can
-                .filter(m => GAMES[m].group === name)
-                .map(m =>
-                  el(
-                    "button",
-                    { onclick: () => play(s, m), id: "play-" + m },
-                    el("span", { "aria-hidden": "true" }, GAMES[m].icon),
-                    GAMES[m].name,
-                  ),
-                ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
-  scrollTo(0, 0);
-  // Coming back from a game, stay where it is in the list.
-  if (played) $("#play-" + played)?.scrollIntoView({ block: "center" });
 }

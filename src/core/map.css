@@ -1,0 +1,120 @@
+.page.wide {
+  max-width: 1200px;
+}
+/* As large as fits on the screen without scrolling. The picture is 3 wide by 2 high. */
+.map {
+  position: relative;
+  aspect-ratio: 3/2;
+  width: min(100%, (100dvh - var(--top) - var(--above, 160px)) * 1.5);
+  margin: 0 auto;
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  border: 4px solid #111;
+  border-radius: 22px;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.map > img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.place {
+  position: relative;
+  min-width: 0;
+  padding: 1.2cqw;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.place > span {
+  position: relative; /* in front of the character */
+  max-width: 100%;
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 14px;
+  padding: 0.5cqw 1.6cqw 0.7cqw;
+  line-height: 1.2;
+}
+.place:hover > span {
+  background: #fff6cf;
+}
+.place:active > span {
+  transform: scale(0.96);
+}
+.place b {
+  display: block;
+  font-size: clamp(13px, 2.3cqw, 25px);
+}
+.place small {
+  font-size: clamp(11px, 1.6cqw, 17px);
+  color: var(--muted);
+}
+.place:focus-visible {
+  outline: none;
+}
+.place:focus-visible > span {
+  outline: 4px solid var(--sky);
+  outline-offset: 2px;
+}
+.here {
+  position: absolute;
+  left: 2%;
+  bottom: 3%;
+  width: 24%;
+  height: 40%;
+  object-fit: contain;
+  object-position: left bottom;
+  pointer-events: none;
+}
+/* On phones there is only room for the kind of game, so the picture shows. */
+@container (max-width: 500px) {
+  .place > span {
+    border-width: 2px;
+    border-radius: 9px;
+    padding: 1px 7px 2px;
+  }
+  .place small {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  .page.wide {
+    --above: 112px;
+    padding-top: 6px;
+    padding-bottom: 8px;
+  }
+  .page.wide .step-title {
+    margin-bottom: 5px;
+    font-size: 20px;
+  }
+}
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.games button {
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 18px;
+  min-height: 92px;
+  padding: 12px 8px;
+  font-weight: 600;
+  display: grid;
+  gap: 4px;
+  place-items: center;
+  align-content: center;
+}
+.games button:hover {
+  background: #fff6cf;
+}
+.games span {
+  font-size: 32px;
+  line-height: 1.1;
+}

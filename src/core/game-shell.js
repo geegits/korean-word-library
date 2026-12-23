@@ -156,7 +156,7 @@ function play(set, mode, only) {
     ),
   );
   v.classList.add("intro");
-  v.append(backButton("All games", () => menu(set)));
+  v.append(backButton("Back to the map", () => menu(set)));
   go.focus();
 }
 function veil(content) {
@@ -190,7 +190,7 @@ function pause() {
         "Keep playing",
       ),
       el("button", { class: "btn", onclick: () => play(g.set, g.mode, g.only) }, "Start again"),
-      el("button", { class: "btn", onclick: () => menu(g.set) }, "All games"),
+      el("button", { class: "btn", onclick: () => menu(g.set) }, "Back to the map"),
     ),
   );
 }
@@ -260,7 +260,7 @@ function finish(g) {
       next !== g.mode
         ? el("button", { class: "btn", onclick: () => play(g.set, next, g.only) }, "Play " + GAMES[next].name)
         : null,
-      el("button", { class: "btn", onclick: () => menu(g.set) }, "All games"),
+      el("button", { class: "btn", onclick: () => menu(g.set) }, "Back to the map"),
     ),
   );
 }

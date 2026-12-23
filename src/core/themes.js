@@ -1,6 +1,7 @@
 /* ---------- visual styles and icons ---------- */
 const COLORS = ["#a8322f", "#138552", "#c06a14", "#1c35a8", "#2a7fc4", "#7434b0", "#a32a62", "#0f7f86"];
 // Styles students can pick. page and accent colour the pages, colors the tiles, heroName is what the character is called,
+// places are the four places on its map,
 // and y says which part of the picture to show in a wide banner. The pictures are in #scenes.
 const SCENES = JSON.parse($("#scenes").textContent);
 const RED = "#d3222a",
@@ -14,6 +15,7 @@ const RED = "#d3222a",
 const THEMES = {
   puppy: {
     name: "Puppy picnic",
+    places: ["Picnic blanket", "Toy shop", "Kennel workshop", "Agility park"],
     heroName: "puppy",
     page: "#cdeeff",
     accent: RED,
@@ -22,6 +24,7 @@ const THEMES = {
   },
   library: {
     name: "Magic library",
+    places: ["Book tower", "Potion shop", "Spell workshop", "Broom field"],
     heroName: "owl",
     page: "#ecdcff",
     accent: PURPLE,
@@ -30,6 +33,7 @@ const THEMES = {
   },
   race: {
     name: "Race day",
+    places: ["Petrol station", "Garage", "Mechanic's workshop", "Race track"],
     heroName: "race car",
     page: "#ffe58a",
     accent: RED,
@@ -38,6 +42,7 @@ const THEMES = {
   },
   fairy: {
     name: "Fairy garden",
+    places: ["Flower school", "Mushroom market", "Fairy workshop", "Butterfly races"],
     heroName: "fairy",
     page: "#d3d6ff",
     accent: PINK,
@@ -46,6 +51,7 @@ const THEMES = {
   },
   cat: {
     name: "Star cat",
+    places: ["Star school", "Moon market", "Rocket workshop", "Comet slide"],
     heroName: "cat",
     page: "#ffd6ec",
     accent: PURPLE,
@@ -54,6 +60,7 @@ const THEMES = {
   },
   jungle: {
     name: "Jungle adventure",
+    places: ["Treehouse", "River", "Stone cave", "Waterfall"],
     heroName: "monkey",
     page: "#ffe9c2",
     accent: GREEN,
@@ -62,6 +69,7 @@ const THEMES = {
   },
   soccer: {
     name: "Soccer stadium",
+    places: ["Changing room", "Team shop", "Training ground", "Stadium"],
     heroName: "soccer ball",
     page: "#c9f2bb",
     accent: BLUE,
@@ -70,6 +78,7 @@ const THEMES = {
   },
   basketball: {
     name: "Basketball court",
+    places: ["Clubhouse", "Sneaker shop", "Hoop workshop", "Arena"],
     heroName: "basketball",
     page: "#ffd3bf",
     accent: PURPLE,
@@ -88,6 +97,7 @@ const GAME_PICTURES = ["alien", "ghost", "gift", "hammer", "miner", "mole", "mou
 );
 const artwork = (src, cls = "") => el("img", { class: cls, src, alt: "", draggable: false });
 const gamePicture = (name, cls) => artwork(`art/games/${name}.webp`, cls);
+const mapPicture = () => `art/maps/${theme}.webp`;
 const scene = id => `url("${SCENES[id]}")`;
 // Uses the style picked on this device, or Puppy picnic.
 function dress() {
@@ -133,19 +143,23 @@ const styleTiles = done =>
       );
     }),
   );
-function chooseStyle() {
+function chooseStyle(then) {
   const d = el(
     "dialog",
     { class: "light wide" },
     el("h2", {}, "Choose your style"),
-    styleTiles(() => d.close()),
+    styleTiles(() => {
+      d.close();
+      then?.();
+    }),
     el("div", { class: "row" }, el("button", { class: "btn", onclick: () => d.close() }, "Close")),
   );
   d.addEventListener("close", () => d.remove());
   document.body.append(d);
   d.showModal();
 }
-const styleButton = () => el("button", { class: "btn", onclick: chooseStyle }, "🎨 Choose your style");
+// then: what to do once a style is picked, for pages that need drawing again.
+const styleButton = then => el("button", { class: "btn", onclick: () => chooseStyle(then) }, "🎨 Choose your style");
 const bookBg = c =>
   `url("${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 100"><rect x="4" y="10" width="242" height="87" rx="18" fill="#111"/><rect x="4" y="3" width="242" height="86" rx="18" fill="${c}" stroke="#111" stroke-width="6"/></svg>`)}")`;
 const I = {

@@ -296,41 +296,6 @@ dialog {
   aspect-ratio: 1;
   border: 1px solid #35202c22;
 }
-.menu {
-  display: grid;
-  gap: 22px;
-}
-.menu h2 {
-  font-size: 18px;
-  margin-bottom: 10px;
-  color: #e5d3dc;
-}
-.menu .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
-}
-.menu .grid button {
-  background: var(--paper);
-  color: var(--ink);
-  border: 0;
-  border-radius: 12px;
-  min-height: 92px;
-  padding: 12px 8px;
-  font-weight: 600;
-  font-size: 16px;
-  display: grid;
-  gap: 4px;
-  place-items: center;
-  align-content: center;
-}
-.menu .grid button:hover {
-  background: #fff;
-}
-.menu .grid span {
-  font-size: 32px;
-  line-height: 1.1;
-}
 dialog .list {
   display: grid;
   gap: 8px;
@@ -380,6 +345,126 @@ dialog .list small {
 dialog.wide {
   width: min(760px, 94vw);
   max-width: none;
+}
+.page.wide {
+  max-width: 1200px;
+}
+/* As large as fits on the screen without scrolling. The picture is 3 wide by 2 high. */
+.map {
+  position: relative;
+  aspect-ratio: 3/2;
+  width: min(100%, (100dvh - var(--top) - var(--above, 160px)) * 1.5);
+  margin: 0 auto;
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  border: 4px solid #111;
+  border-radius: 22px;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.map > img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.place {
+  position: relative;
+  min-width: 0;
+  padding: 1.2cqw;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.place > span {
+  position: relative; /* in front of the character */
+  max-width: 100%;
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 14px;
+  padding: 0.5cqw 1.6cqw 0.7cqw;
+  line-height: 1.2;
+}
+.place:hover > span {
+  background: #fff6cf;
+}
+.place:active > span {
+  transform: scale(0.96);
+}
+.place b {
+  display: block;
+  font-size: clamp(13px, 2.3cqw, 25px);
+}
+.place small {
+  font-size: clamp(11px, 1.6cqw, 17px);
+  color: var(--muted);
+}
+.place:focus-visible {
+  outline: none;
+}
+.place:focus-visible > span {
+  outline: 4px solid var(--sky);
+  outline-offset: 2px;
+}
+.here {
+  position: absolute;
+  left: 2%;
+  bottom: 3%;
+  width: 24%;
+  height: 40%;
+  object-fit: contain;
+  object-position: left bottom;
+  pointer-events: none;
+}
+/* On phones there is only room for the kind of game, so the picture shows. */
+@container (max-width: 500px) {
+  .place > span {
+    border-width: 2px;
+    border-radius: 9px;
+    padding: 1px 7px 2px;
+  }
+  .place small {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  .page.wide {
+    --above: 112px;
+    padding-top: 6px;
+    padding-bottom: 8px;
+  }
+  .page.wide .step-title {
+    margin-bottom: 5px;
+    font-size: 20px;
+  }
+}
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.games button {
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 18px;
+  min-height: 92px;
+  padding: 12px 8px;
+  font-weight: 600;
+  display: grid;
+  gap: 4px;
+  place-items: center;
+  align-content: center;
+}
+.games button:hover {
+  background: #fff6cf;
+}
+.games span {
+  font-size: 32px;
+  line-height: 1.1;
 }
 .intro > .back {
   position: absolute;
@@ -2382,16 +2467,6 @@ dialog.wide {
 [data-theme] .thumbs .pic {
   border: 2px solid #111;
 }
-[data-theme] .menu h2 {
-  color: var(--ink);
-}
-[data-theme] .menu .grid button {
-  border: var(--line);
-  border-radius: 18px;
-}
-[data-theme] .menu .grid button:hover {
-  background: #fff6cf;
-}
 [data-theme] dialog {
   border: 4px solid #111;
 }
@@ -2769,6 +2844,7 @@ function compose(keys) {
 /* ---------- visual styles and icons ---------- */
 const COLORS = ["#a8322f", "#138552", "#c06a14", "#1c35a8", "#2a7fc4", "#7434b0", "#a32a62", "#0f7f86"];
 // Styles students can pick. page and accent colour the pages, colors the tiles, heroName is what the character is called,
+// places are the four places on its map,
 // and y says which part of the picture to show in a wide banner. The pictures are in #scenes.
 const SCENES = JSON.parse($("#scenes").textContent);
 const RED = "#d3222a",
@@ -2782,6 +2858,7 @@ const RED = "#d3222a",
 const THEMES = {
   puppy: {
     name: "Puppy picnic",
+    places: ["Picnic blanket", "Toy shop", "Kennel workshop", "Agility park"],
     heroName: "puppy",
     page: "#cdeeff",
     accent: RED,
@@ -2790,6 +2867,7 @@ const THEMES = {
   },
   library: {
     name: "Magic library",
+    places: ["Book tower", "Potion shop", "Spell workshop", "Broom field"],
     heroName: "owl",
     page: "#ecdcff",
     accent: PURPLE,
@@ -2798,6 +2876,7 @@ const THEMES = {
   },
   race: {
     name: "Race day",
+    places: ["Petrol station", "Garage", "Mechanic's workshop", "Race track"],
     heroName: "race car",
     page: "#ffe58a",
     accent: RED,
@@ -2806,6 +2885,7 @@ const THEMES = {
   },
   fairy: {
     name: "Fairy garden",
+    places: ["Flower school", "Mushroom market", "Fairy workshop", "Butterfly races"],
     heroName: "fairy",
     page: "#d3d6ff",
     accent: PINK,
@@ -2814,6 +2894,7 @@ const THEMES = {
   },
   cat: {
     name: "Star cat",
+    places: ["Star school", "Moon market", "Rocket workshop", "Comet slide"],
     heroName: "cat",
     page: "#ffd6ec",
     accent: PURPLE,
@@ -2822,6 +2903,7 @@ const THEMES = {
   },
   jungle: {
     name: "Jungle adventure",
+    places: ["Treehouse", "River", "Stone cave", "Waterfall"],
     heroName: "monkey",
     page: "#ffe9c2",
     accent: GREEN,
@@ -2830,6 +2912,7 @@ const THEMES = {
   },
   soccer: {
     name: "Soccer stadium",
+    places: ["Changing room", "Team shop", "Training ground", "Stadium"],
     heroName: "soccer ball",
     page: "#c9f2bb",
     accent: BLUE,
@@ -2838,6 +2921,7 @@ const THEMES = {
   },
   basketball: {
     name: "Basketball court",
+    places: ["Clubhouse", "Sneaker shop", "Hoop workshop", "Arena"],
     heroName: "basketball",
     page: "#ffd3bf",
     accent: PURPLE,
@@ -2856,6 +2940,7 @@ const GAME_PICTURES = ["alien", "ghost", "gift", "hammer", "miner", "mole", "mou
 );
 const artwork = (src, cls = "") => el("img", { class: cls, src, alt: "", draggable: false });
 const gamePicture = (name, cls) => artwork(`art/games/${name}.webp`, cls);
+const mapPicture = () => `art/maps/${theme}.webp`;
 const scene = id => `url("${SCENES[id]}")`;
 // Uses the style picked on this device, or Puppy picnic.
 function dress() {
@@ -2901,19 +2986,23 @@ const styleTiles = done =>
       );
     }),
   );
-function chooseStyle() {
+function chooseStyle(then) {
   const d = el(
     "dialog",
     { class: "light wide" },
     el("h2", {}, "Choose your style"),
-    styleTiles(() => d.close()),
+    styleTiles(() => {
+      d.close();
+      then?.();
+    }),
     el("div", { class: "row" }, el("button", { class: "btn", onclick: () => d.close() }, "Close")),
   );
   d.addEventListener("close", () => d.remove());
   document.body.append(d);
   d.showModal();
 }
-const styleButton = () => el("button", { class: "btn", onclick: chooseStyle }, "🎨 Choose your style");
+// then: what to do once a style is picked, for pages that need drawing again.
+const styleButton = then => el("button", { class: "btn", onclick: () => chooseStyle(then) }, "🎨 Choose your style");
 const bookBg = c =>
   `url("${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 100"><rect x="4" y="10" width="242" height="87" rx="18" fill="#111"/><rect x="4" y="3" width="242" height="86" rx="18" fill="${c}" stroke="#111" stroke-width="6"/></svg>`)}")`;
 const I = {
@@ -3148,6 +3237,7 @@ function stylePage(level) {
 function setList(level) {
   stopGame();
   dress();
+  new Image().src = mapPicture(); // so the map is ready when a set is chosen
   app.replaceChildren(
     el("nav", { class: "top-bar" }, el("div", {}, backButton("All levels", home), styleButton())),
     el(
@@ -3177,16 +3267,27 @@ function backButton(text, go) {
   b.append(text);
   return b;
 }
+/* ---------- the map of games ---------- */
+// Each kind of game is a place on the map, in the order of the picture's quarters: top left, top right, bottom left, bottom right.
+const GROUPS = ["Learn the words", "Match and choose", "Spell and build", "Action games"];
 function menu(s) {
-  const played = G?.set === s ? G.mode : null;
+  const played = G?.set === s ? GROUPS.indexOf(GAMES[G.mode].group) : -1;
   stopGame();
   dress();
   // Fetch the pictures and audio now, so they are ready when a game starts.
   for (const p of [...s.pairs, ...(s.distractors || []), s.diagram || {}]) if (p.img) new Image().src = p.img;
   for (const src of [friendPicture(), ...GAME_PICTURES]) new Image().src = src;
   loadClips(s);
-  const can = gamesFor(s),
-    groups = [...new Set(can.map(m => GAMES[m].group))];
+  const places = GROUPS.map((group, i) => {
+    const place = THEMES[theme].places[i];
+    return el(
+      "button",
+      { class: "place", onclick: () => openPlace(s, group, place) },
+      // The style's character waits where the student last played.
+      i === played ? artwork(friendPicture(), "here") : null,
+      el("span", {}, el("b", {}, group), el("small", {}, place)),
+    );
+  });
   app.replaceChildren(
     el(
       "nav",
@@ -3195,43 +3296,52 @@ function menu(s) {
         "div",
         {},
         backButton("All sets", () => setList(s.level)),
-        styleButton(),
+        styleButton(() => menu(s)),
       ),
     ),
     el(
       "div",
-      { class: "page" },
-      el("div", { class: "head" }, el("h1", {}, s.title)),
-      el(
-        "div",
-        { class: "menu" },
-        ...groups.map(name =>
-          el(
-            "section",
-            {},
-            el("h2", {}, name),
-            el(
-              "div",
-              { class: "grid" },
-              ...can
-                .filter(m => GAMES[m].group === name)
-                .map(m =>
-                  el(
-                    "button",
-                    { onclick: () => play(s, m), id: "play-" + m },
-                    el("span", { "aria-hidden": "true" }, GAMES[m].icon),
-                    GAMES[m].name,
-                  ),
-                ),
-            ),
-          ),
-        ),
-      ),
+      { class: "page wide" },
+      el("h1", { class: "step-title" }, s.title),
+      el("div", { class: "map" }, artwork(mapPicture()), ...places),
     ),
   );
   scrollTo(0, 0);
-  // Coming back from a game, stay where it is in the list.
-  if (played) $("#play-" + played)?.scrollIntoView({ block: "center" });
+  places[played]?.focus({ preventScroll: true });
+}
+// The games at one place, on top of the map.
+function openPlace(s, group, place) {
+  const d = el(
+    "dialog",
+    { class: "light wide" },
+    el("h2", {}, group),
+    el("p", {}, place),
+    el(
+      "div",
+      { class: "games" },
+      ...gamesFor(s)
+        .filter(m => GAMES[m].group === group)
+        .map(m =>
+          el(
+            "button",
+            {
+              onclick: () => {
+                d.close();
+                play(s, m);
+              },
+            },
+            el("span", { "aria-hidden": "true" }, GAMES[m].icon),
+            GAMES[m].name,
+          ),
+        ),
+    ),
+    el("div", { class: "row" }, el("button", { class: "btn", onclick: () => d.close() }, "Back to the map")),
+  );
+  // Tapping the map around it closes it too.
+  d.addEventListener("click", e => e.target === d && d.close());
+  d.addEventListener("close", () => d.remove());
+  document.body.append(d);
+  d.showModal();
 }
 /* ---------- the list of games ---------- */
 const withSentence = set => set.pairs.filter(p => ready(p) && clean(p.sentence));
@@ -3594,7 +3704,7 @@ function play(set, mode, only) {
     ),
   );
   v.classList.add("intro");
-  v.append(backButton("All games", () => menu(set)));
+  v.append(backButton("Back to the map", () => menu(set)));
   go.focus();
 }
 function veil(content) {
@@ -3628,7 +3738,7 @@ function pause() {
         "Keep playing",
       ),
       el("button", { class: "btn", onclick: () => play(g.set, g.mode, g.only) }, "Start again"),
-      el("button", { class: "btn", onclick: () => menu(g.set) }, "All games"),
+      el("button", { class: "btn", onclick: () => menu(g.set) }, "Back to the map"),
     ),
   );
 }
@@ -3698,7 +3808,7 @@ function finish(g) {
       next !== g.mode
         ? el("button", { class: "btn", onclick: () => play(g.set, next, g.only) }, "Play " + GAMES[next].name)
         : null,
-      el("button", { class: "btn", onclick: () => menu(g.set) }, "All games"),
+      el("button", { class: "btn", onclick: () => menu(g.set) }, "Back to the map"),
     ),
   );
 }

@@ -114,6 +114,7 @@ class BuildTest(ProjectCopy):
         [names] = re.findall(r"\{\{themes: (.+?)\}\}", (PROJECT / "src" / "page.html").read_text(encoding="utf-8"))
         for name in names.split():
             self.assertTrue((PROJECT / "art" / "themes" / f"{name}-friend.webp").exists(), name)
+            self.assertTrue((PROJECT / "art" / "maps" / f"{name}.webp").exists(), name)
 
     def test_every_game_picture_exists(self):
         [names] = re.findall(r"GAME_PICTURES = \[(.+?)\]", (PROJECT / "src" / "core" / "themes.js").read_text(encoding="utf-8"))

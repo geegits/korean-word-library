@@ -111,41 +111,6 @@
   aspect-ratio: 1;
   border: 1px solid #35202c22;
 }
-.menu {
-  display: grid;
-  gap: 22px;
-}
-.menu h2 {
-  font-size: 18px;
-  margin-bottom: 10px;
-  color: #e5d3dc;
-}
-.menu .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
-}
-.menu .grid button {
-  background: var(--paper);
-  color: var(--ink);
-  border: 0;
-  border-radius: 12px;
-  min-height: 92px;
-  padding: 12px 8px;
-  font-weight: 600;
-  font-size: 16px;
-  display: grid;
-  gap: 4px;
-  place-items: center;
-  align-content: center;
-}
-.menu .grid button:hover {
-  background: #fff;
-}
-.menu .grid span {
-  font-size: 32px;
-  line-height: 1.1;
-}
 dialog .list {
   display: grid;
   gap: 8px;

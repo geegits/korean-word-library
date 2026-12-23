@@ -138,7 +138,7 @@ def build(root=ROOT):
     names = {text: hashlib.sha256(data).hexdigest()[:32] + ".m4a" for text, data in sounds.items()}
     page = assemble(root, sets, {text: f"audio/{name}" for text, name in names.items()})
     docs = root / "docs"
-    for kind in ("themes", "games"):
+    for kind in ("themes", "maps", "games"):
         sync_folder(docs / "art" / kind, {f.name: f.read_bytes() for f in (root / "art" / kind).glob("*.webp")})
     sync_folder(docs / "pictures", pictures)
     sync_folder(docs / "audio", {names[text]: data for text, data in sounds.items()})
