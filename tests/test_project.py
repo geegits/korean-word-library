@@ -114,7 +114,17 @@ class BuildTest(ProjectCopy):
         [names] = re.findall(r"\{\{themes: (.+?)\}\}", (PROJECT / "src" / "page.html").read_text(encoding="utf-8"))
         for name in names.split():
             self.assertTrue((PROJECT / "art" / "themes" / f"{name}-friend.webp").exists(), name)
-            self.assertTrue((PROJECT / "art" / "maps" / f"{name}.webp").exists(), name)
+            for place in range(1, 5):
+                self.assertTrue((PROJECT / "art" / "maps" / f"{name}-{place}.webp").exists(), f"{name} {place}")
+        listed = re.findall(r"scenery: \[(.+?)\]", (PROJECT / "src" / "core" / "themes.js").read_text(encoding="utf-8"))
+        self.assertEqual(len(listed), len(names.split()))
+        for name in re.findall(r'"([\w-]+)"', " ".join(listed)):
+            self.assertTrue((PROJECT / "art" / "scenery" / f"{name}.webp").exists(), name)
+
+    def test_every_style_has_a_colour_for_each_level(self):
+        lists = re.findall(r"colors: \[(.+?)\]", (PROJECT / "src" / "core" / "themes.js").read_text(encoding="utf-8"))
+        for colours in lists:
+            self.assertEqual(len(set(re.findall(r'\w+', colours))), len(builder.LEVELS), colours)
 
     def test_every_game_picture_exists(self):
         [names] = re.findall(r"GAME_PICTURES = \[(.+?)\]", (PROJECT / "src" / "core" / "themes.js").read_text(encoding="utf-8"))

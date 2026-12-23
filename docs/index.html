@@ -347,37 +347,74 @@ dialog.wide {
   max-width: none;
 }
 .page.wide {
-  max-width: 1200px;
+  max-width: none;
 }
-/* As large as fits on the screen without scrolling. The picture is 3 wide by 2 high. */
+.top-bar + .page.wide {
+  padding-bottom: 16px;
+}
+/* Fills the rest of the screen. data-shape is set by drawMap(). */
 .map {
   position: relative;
-  aspect-ratio: 3/2;
-  width: min(100%, (100dvh - var(--top) - var(--above, 160px)) * 1.5);
-  margin: 0 auto;
+  height: max(230px, 100dvh - var(--top) - var(--above, 157px));
   display: grid;
   grid-template: 1fr 1fr / 1fr 1fr;
   border: 4px solid #111;
   border-radius: 22px;
   overflow: hidden;
-  container-type: inline-size;
+  background: var(--ground);
+  container-type: size;
 }
-.map > img {
+.map[data-shape="tall"] {
+  grid-template: repeat(4, 1fr) / 1fr;
+}
+.map[data-shape="wide"] {
+  grid-template: 1fr / repeat(4, 1fr);
+}
+.under,
+.under > * {
   position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  inset: 0;
+  pointer-events: none;
+}
+.under > img {
+  inset: auto;
+  object-fit: contain;
+}
+.under path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.under .edge {
+  stroke: #111;
+}
+.under .road {
+  stroke: var(--path);
 }
 .place {
   position: relative;
   min-width: 0;
-  padding: 1.2cqw;
+  min-height: 0;
+  padding: 1.4cqmin;
   border: 0;
   background: none;
   color: var(--ink);
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
+}
+.map[data-shape="tall"] .place {
+  width: 66%;
+}
+.map[data-shape="tall"] .place:nth-of-type(even) {
+  justify-self: end;
+}
+.building {
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 94%;
+  object-fit: contain;
 }
 .place > span {
   position: relative; /* in front of the character */
@@ -385,7 +422,9 @@ dialog.wide {
   background: var(--paper);
   border: var(--line);
   border-radius: 14px;
-  padding: 0.5cqw 1.6cqw 0.7cqw;
+  padding: 5px 14px 6px;
+  margin-top: -14px;
+  flex: none;
   line-height: 1.2;
 }
 .place:hover > span {
@@ -396,10 +435,10 @@ dialog.wide {
 }
 .place b {
   display: block;
-  font-size: clamp(13px, 2.3cqw, 25px);
+  font-size: clamp(14px, 3cqmin, 24px);
 }
 .place small {
-  font-size: clamp(11px, 1.6cqw, 17px);
+  font-size: clamp(11px, 2.1cqmin, 16px);
   color: var(--muted);
 }
 .place:focus-visible {
@@ -420,19 +459,20 @@ dialog.wide {
   pointer-events: none;
 }
 /* On phones there is only room for the kind of game, so the picture shows. */
-@container (max-width: 500px) {
+@container (max-width: 500px) or (max-height: 400px) {
   .place > span {
     border-width: 2px;
     border-radius: 9px;
-    padding: 1px 7px 2px;
+    padding: 1px 9px 2px;
+    margin-top: -8px;
   }
   .place small {
     display: none;
   }
 }
 @media (max-height: 500px) {
-  .page.wide {
-    --above: 112px;
+  .top-bar + .page.wide {
+    --above: 113px;
     padding-top: 6px;
     padding-bottom: 8px;
   }
@@ -2843,8 +2883,8 @@ function compose(keys) {
 }
 /* ---------- visual styles and icons ---------- */
 const COLORS = ["#a8322f", "#138552", "#c06a14", "#1c35a8", "#2a7fc4", "#7434b0", "#a32a62", "#0f7f86"];
-// Styles students can pick. page and accent colour the pages, colors the tiles, heroName is what the character is called,
-// places are the four places on its map,
+// Styles students can pick. page and accent colour the pages, colors the tiles (all eight different, one for each level), heroName is what the character is called,
+// places are the four places on its map, ground and path are its colours, scenery is what grows between the places,
 // and y says which part of the picture to show in a wide banner. The pictures are in #scenes.
 const SCENES = JSON.parse($("#scenes").textContent);
 const RED = "#d3222a",
@@ -2859,6 +2899,9 @@ const THEMES = {
   puppy: {
     name: "Puppy picnic",
     places: ["Picnic blanket", "Toy shop", "Kennel workshop", "Agility park"],
+    ground: "#b5ee51",
+    path: "#f7d99a",
+    scenery: ["tree", "flowers", "daisies"],
     heroName: "puppy",
     page: "#cdeeff",
     accent: RED,
@@ -2868,6 +2911,9 @@ const THEMES = {
   library: {
     name: "Magic library",
     places: ["Book tower", "Potion shop", "Spell workshop", "Broom field"],
+    ground: "#cc9af8",
+    path: "#fdf0d0",
+    scenery: ["purple-bush", "books", "mushrooms"],
     heroName: "owl",
     page: "#ecdcff",
     accent: PURPLE,
@@ -2877,56 +2923,74 @@ const THEMES = {
   race: {
     name: "Race day",
     places: ["Petrol station", "Garage", "Mechanic's workshop", "Race track"],
+    ground: "#9be853",
+    path: "#f5cf95",
+    scenery: ["tree", "tyres", "flowers"],
     heroName: "race car",
     page: "#ffe58a",
     accent: RED,
     y: "72%",
-    colors: [RED, BLUE, "#2b2b2b", RED, GREEN, ORANGE, BLUE, PURPLE],
+    colors: [RED, BLUE, "#2b2b2b", PINK, GREEN, ORANGE, TEAL, PURPLE],
   },
   fairy: {
     name: "Fairy garden",
     places: ["Flower school", "Mushroom market", "Fairy workshop", "Butterfly races"],
+    ground: "#86c955",
+    path: "#fbe9c6",
+    scenery: ["tulip", "mushrooms", "daisies"],
     heroName: "fairy",
     page: "#d3d6ff",
     accent: PINK,
     y: "28%",
-    colors: [PINK, PURPLE, GREEN, PINK, BLUE, PURPLE, RED, TEAL],
+    colors: [PINK, PURPLE, GREEN, ORANGE, BLUE, BROWN, RED, TEAL],
   },
   cat: {
     name: "Star cat",
     places: ["Star school", "Moon market", "Rocket workshop", "Comet slide"],
+    ground: "#b490f6",
+    path: "#ffffff",
+    scenery: ["planet", "star", "cloud", "crater"],
     heroName: "cat",
     page: "#ffd6ec",
     accent: PURPLE,
     y: "20%",
-    colors: [PURPLE, ORANGE, PINK, PURPLE, TEAL, BLUE, PINK, GREEN],
+    colors: [PURPLE, ORANGE, PINK, BROWN, TEAL, BLUE, RED, GREEN],
   },
   jungle: {
     name: "Jungle adventure",
     places: ["Treehouse", "River", "Stone cave", "Waterfall"],
+    ground: "#b4ea55",
+    path: "#edc98a",
+    scenery: ["leaves", "rock", "tree"],
     heroName: "monkey",
     page: "#ffe9c2",
     accent: GREEN,
     y: "30%",
-    colors: [GREEN, BROWN, RED, GREEN, TEAL, ORANGE, BLUE, PURPLE],
+    colors: [GREEN, BROWN, RED, PINK, TEAL, ORANGE, BLUE, PURPLE],
   },
   soccer: {
     name: "Soccer stadium",
     places: ["Changing room", "Team shop", "Training ground", "Stadium"],
+    ground: "#66d646",
+    path: "#f7dc7c",
+    scenery: ["flag", "park-bush", "ball"],
     heroName: "soccer ball",
     page: "#c9f2bb",
     accent: BLUE,
     y: "50%",
-    colors: [BLUE, GREEN, PURPLE, BLUE, "#2b2b2b", RED, ORANGE, TEAL],
+    colors: [BLUE, GREEN, PURPLE, PINK, "#2b2b2b", RED, ORANGE, TEAL],
   },
   basketball: {
     name: "Basketball court",
     places: ["Clubhouse", "Sneaker shop", "Hoop workshop", "Arena"],
+    ground: "#8fbf5c",
+    path: "#f0b896",
+    scenery: ["park-bush", "basketball", "tree"],
     heroName: "basketball",
     page: "#ffd3bf",
     accent: PURPLE,
     y: "38%",
-    colors: [ORANGE, PURPLE, RED, PURPLE, GREEN, ORANGE, BLUE, PINK],
+    colors: [ORANGE, PURPLE, RED, TEAL, GREEN, BROWN, BLUE, PINK],
   },
 };
 // Only iPads and iPhones have navigator.standalone.
@@ -2940,7 +3004,9 @@ const GAME_PICTURES = ["alien", "ghost", "gift", "hammer", "miner", "mole", "mou
 );
 const artwork = (src, cls = "") => el("img", { class: cls, src, alt: "", draggable: false });
 const gamePicture = (name, cls) => artwork(`art/games/${name}.webp`, cls);
-const mapPicture = () => `art/maps/${theme}.webp`;
+const placePicture = i => `art/maps/${theme}-${i + 1}.webp`;
+const sceneryPicture = name => `art/scenery/${name}.webp`;
+const mapPictures = () => [0, 1, 2, 3].map(placePicture).concat(THEMES[theme].scenery.map(sceneryPicture));
 const scene = id => `url("${SCENES[id]}")`;
 // Uses the style picked on this device, or Puppy picnic.
 function dress() {
@@ -3237,7 +3303,7 @@ function stylePage(level) {
 function setList(level) {
   stopGame();
   dress();
-  new Image().src = mapPicture(); // so the map is ready when a set is chosen
+  for (const src of mapPictures()) new Image().src = src; // so the map is ready when a set is chosen
   app.replaceChildren(
     el("nav", { class: "top-bar" }, el("div", {}, backButton("All levels", home), styleButton())),
     el(
@@ -3268,7 +3334,7 @@ function backButton(text, go) {
   return b;
 }
 /* ---------- the map of games ---------- */
-// Each kind of game is a place on the map, in the order of the picture's quarters: top left, top right, bottom left, bottom right.
+// Each kind of game is a place on the map, in this order along the path.
 const GROUPS = ["Learn the words", "Match and choose", "Spell and build", "Action games"];
 function menu(s) {
   const played = G?.set === s ? GROUPS.indexOf(GAMES[G.mode].group) : -1;
@@ -3283,11 +3349,13 @@ function menu(s) {
     return el(
       "button",
       { class: "place", onclick: () => openPlace(s, group, place) },
+      artwork(placePicture(i), "building"),
       // The style's character waits where the student last played.
       i === played ? artwork(friendPicture(), "here") : null,
       el("span", {}, el("b", {}, group), el("small", {}, place)),
     );
   });
+  const map = el("div", { class: "map" }, ...places);
   app.replaceChildren(
     el(
       "nav",
@@ -3299,15 +3367,81 @@ function menu(s) {
         styleButton(() => menu(s)),
       ),
     ),
-    el(
-      "div",
-      { class: "page wide" },
-      el("h1", { class: "step-title" }, s.title),
-      el("div", { class: "map" }, artwork(mapPicture()), ...places),
-    ),
+    el("div", { class: "page wide" }, el("h1", { class: "step-title" }, s.title), map),
   );
   scrollTo(0, 0);
+  drawMap(map, places);
   places[played]?.focus({ preventScroll: true });
+}
+// Fills the map's space, whatever its shape: the places in a square, or a zigzag on a tall phone, or a row on a wide one.
+// Then it draws the path between them, and puts scenery in the gaps.
+function drawMap(map, places) {
+  const { ground, path, scenery } = THEMES[theme],
+    under = el("div", { class: "under" });
+  map.prepend(under);
+  map.style.setProperty("--ground", ground);
+  map.style.setProperty("--path", path);
+  const draw = () => {
+    const w = map.clientWidth,
+      h = map.clientHeight;
+    if (!w || !h) return;
+    map.dataset.shape = w / h < 0.72 ? "tall" : w / h > 2.2 ? "wide" : "square";
+    // Where each drawing really is, as it can be narrower than its image, and its label.
+    const spots = places.map(p => {
+      const im = $(".building", p),
+        label = $("span", p),
+        k = Math.min(im.offsetWidth / (im.naturalWidth || 1), im.offsetHeight / (im.naturalHeight || 1)),
+        iw = im.naturalWidth * k,
+        top = p.offsetTop + im.offsetTop;
+      return {
+        x: p.offsetLeft + (p.offsetWidth - iw) / 2,
+        y: top,
+        w: iw,
+        h: p.offsetTop + label.offsetTop + label.offsetHeight - top,
+      };
+    });
+    const unit = Math.sqrt(w * h) / 100,
+      points = spots.map(b => [b.x + b.w / 2, b.y + b.h * 0.6]);
+    // The path stops at the near side of the last place, as some have gaps it would show through.
+    const reach = spots[3].w * 0.28;
+    points[3][0] += Math.max(-reach, Math.min(reach, points[2][0] - points[3][0]));
+    const line = roadThrough(points);
+    under.innerHTML = `<svg width="${w}" height="${h}"><path class="edge" d="${line}" stroke-width="${4.6 * unit}"/><path class="road" d="${line}" stroke-width="${3.7 * unit}"/></svg>`;
+    const road = $("path", under),
+      length = road.getTotalLength(),
+      steps = Array.from({ length: 80 }, (_, i) => road.getPointAtLength((length * i) / 79)),
+      taken = [...spots];
+    const size = 10 * unit;
+    let n = 0;
+    // Always the same scatter for the same shape, so nothing jumps about.
+    let seed = 7;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let tries = 0; tries < 600 && n < 16; tries++) {
+      const s = size * (tries < 200 ? 0.8 + random() * 0.3 : 0.6), // smaller ones fit the gaps that are left
+        x = random() * (w - s),
+        y = random() * (h - s),
+        apart = b => x > b.x + b.w || x + s < b.x || y > b.y + b.h || y + s < b.y;
+      if (!taken.every(apart)) continue;
+      if (steps.some(q => Math.hypot(q.x - x - s / 2, q.y - y - s / 2) < s / 2 + 3 * unit)) continue;
+      const im = artwork(sceneryPicture(scenery[n++ % scenery.length]));
+      im.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px`;
+      under.append(im);
+      taken.push({ x: x - s * 0.4, y: y - s * 0.4, w: s * 1.8, h: s * 1.8 });
+    }
+  };
+  new ResizeObserver(draw).observe(map);
+  Promise.allSettled([...map.querySelectorAll(".building")].map(im => im.decode())).then(draw);
+}
+// A smooth line through the middle of each place, for an SVG path.
+function roadThrough(points) {
+  return points
+    .map(([x, y], i) => {
+      if (!i) return `M${x} ${y}`;
+      const [a, b] = points[i - 1];
+      if (Math.abs(y - b) < 40) return `C${a + (x - a) / 3} ${b + 40} ${a + ((x - a) * 2) / 3} ${y - 40} ${x} ${y}`;
+      return `C${a} ${(b + y) / 2} ${x} ${(b + y) / 2} ${x} ${y}`;
+    })
+    .join("");
 }
 // The games at one place, on top of the map.
 function openPlace(s, group, place) {

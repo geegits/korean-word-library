@@ -1,35 +1,72 @@
 .page.wide {
-  max-width: 1200px;
+  max-width: none;
 }
-/* As large as fits on the screen without scrolling. The picture is 3 wide by 2 high. */
+.top-bar + .page.wide {
+  padding-bottom: 16px;
+}
+/* Fills the rest of the screen. data-shape is set by drawMap(). */
 .map {
   position: relative;
-  aspect-ratio: 3/2;
-  width: min(100%, (100dvh - var(--top) - var(--above, 160px)) * 1.5);
-  margin: 0 auto;
+  height: max(230px, 100dvh - var(--top) - var(--above, 157px));
   display: grid;
   grid-template: 1fr 1fr / 1fr 1fr;
   border: 4px solid #111;
   border-radius: 22px;
   overflow: hidden;
-  container-type: inline-size;
+  background: var(--ground);
+  container-type: size;
 }
-.map > img {
+.map[data-shape="tall"] {
+  grid-template: repeat(4, 1fr) / 1fr;
+}
+.map[data-shape="wide"] {
+  grid-template: 1fr / repeat(4, 1fr);
+}
+.under,
+.under > * {
   position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  inset: 0;
+  pointer-events: none;
+}
+.under > img {
+  inset: auto;
+  object-fit: contain;
+}
+.under path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.under .edge {
+  stroke: #111;
+}
+.under .road {
+  stroke: var(--path);
 }
 .place {
   position: relative;
   min-width: 0;
-  padding: 1.2cqw;
+  min-height: 0;
+  padding: 1.4cqmin;
   border: 0;
   background: none;
   color: var(--ink);
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
+}
+.map[data-shape="tall"] .place {
+  width: 66%;
+}
+.map[data-shape="tall"] .place:nth-of-type(even) {
+  justify-self: end;
+}
+.building {
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 94%;
+  object-fit: contain;
 }
 .place > span {
   position: relative; /* in front of the character */
@@ -37,7 +74,9 @@
   background: var(--paper);
   border: var(--line);
   border-radius: 14px;
-  padding: 0.5cqw 1.6cqw 0.7cqw;
+  padding: 5px 14px 6px;
+  margin-top: -14px;
+  flex: none;
   line-height: 1.2;
 }
 .place:hover > span {
@@ -48,10 +87,10 @@
 }
 .place b {
   display: block;
-  font-size: clamp(13px, 2.3cqw, 25px);
+  font-size: clamp(14px, 3cqmin, 24px);
 }
 .place small {
-  font-size: clamp(11px, 1.6cqw, 17px);
+  font-size: clamp(11px, 2.1cqmin, 16px);
   color: var(--muted);
 }
 .place:focus-visible {
@@ -72,19 +111,20 @@
   pointer-events: none;
 }
 /* On phones there is only room for the kind of game, so the picture shows. */
-@container (max-width: 500px) {
+@container (max-width: 500px) or (max-height: 400px) {
   .place > span {
     border-width: 2px;
     border-radius: 9px;
-    padding: 1px 7px 2px;
+    padding: 1px 9px 2px;
+    margin-top: -8px;
   }
   .place small {
     display: none;
   }
 }
 @media (max-height: 500px) {
-  .page.wide {
-    --above: 112px;
+  .top-bar + .page.wide {
+    --above: 113px;
     padding-top: 6px;
     padding-bottom: 8px;
   }

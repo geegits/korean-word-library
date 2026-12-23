@@ -1,7 +1,7 @@
 /* ---------- visual styles and icons ---------- */
 const COLORS = ["#a8322f", "#138552", "#c06a14", "#1c35a8", "#2a7fc4", "#7434b0", "#a32a62", "#0f7f86"];
-// Styles students can pick. page and accent colour the pages, colors the tiles, heroName is what the character is called,
-// places are the four places on its map,
+// Styles students can pick. page and accent colour the pages, colors the tiles (all eight different, one for each level), heroName is what the character is called,
+// places are the four places on its map, ground and path are its colours, scenery is what grows between the places,
 // and y says which part of the picture to show in a wide banner. The pictures are in #scenes.
 const SCENES = JSON.parse($("#scenes").textContent);
 const RED = "#d3222a",
@@ -16,6 +16,9 @@ const THEMES = {
   puppy: {
     name: "Puppy picnic",
     places: ["Picnic blanket", "Toy shop", "Kennel workshop", "Agility park"],
+    ground: "#b5ee51",
+    path: "#f7d99a",
+    scenery: ["tree", "flowers", "daisies"],
     heroName: "puppy",
     page: "#cdeeff",
     accent: RED,
@@ -25,6 +28,9 @@ const THEMES = {
   library: {
     name: "Magic library",
     places: ["Book tower", "Potion shop", "Spell workshop", "Broom field"],
+    ground: "#cc9af8",
+    path: "#fdf0d0",
+    scenery: ["purple-bush", "books", "mushrooms"],
     heroName: "owl",
     page: "#ecdcff",
     accent: PURPLE,
@@ -34,56 +40,74 @@ const THEMES = {
   race: {
     name: "Race day",
     places: ["Petrol station", "Garage", "Mechanic's workshop", "Race track"],
+    ground: "#9be853",
+    path: "#f5cf95",
+    scenery: ["tree", "tyres", "flowers"],
     heroName: "race car",
     page: "#ffe58a",
     accent: RED,
     y: "72%",
-    colors: [RED, BLUE, "#2b2b2b", RED, GREEN, ORANGE, BLUE, PURPLE],
+    colors: [RED, BLUE, "#2b2b2b", PINK, GREEN, ORANGE, TEAL, PURPLE],
   },
   fairy: {
     name: "Fairy garden",
     places: ["Flower school", "Mushroom market", "Fairy workshop", "Butterfly races"],
+    ground: "#86c955",
+    path: "#fbe9c6",
+    scenery: ["tulip", "mushrooms", "daisies"],
     heroName: "fairy",
     page: "#d3d6ff",
     accent: PINK,
     y: "28%",
-    colors: [PINK, PURPLE, GREEN, PINK, BLUE, PURPLE, RED, TEAL],
+    colors: [PINK, PURPLE, GREEN, ORANGE, BLUE, BROWN, RED, TEAL],
   },
   cat: {
     name: "Star cat",
     places: ["Star school", "Moon market", "Rocket workshop", "Comet slide"],
+    ground: "#b490f6",
+    path: "#ffffff",
+    scenery: ["planet", "star", "cloud", "crater"],
     heroName: "cat",
     page: "#ffd6ec",
     accent: PURPLE,
     y: "20%",
-    colors: [PURPLE, ORANGE, PINK, PURPLE, TEAL, BLUE, PINK, GREEN],
+    colors: [PURPLE, ORANGE, PINK, BROWN, TEAL, BLUE, RED, GREEN],
   },
   jungle: {
     name: "Jungle adventure",
     places: ["Treehouse", "River", "Stone cave", "Waterfall"],
+    ground: "#b4ea55",
+    path: "#edc98a",
+    scenery: ["leaves", "rock", "tree"],
     heroName: "monkey",
     page: "#ffe9c2",
     accent: GREEN,
     y: "30%",
-    colors: [GREEN, BROWN, RED, GREEN, TEAL, ORANGE, BLUE, PURPLE],
+    colors: [GREEN, BROWN, RED, PINK, TEAL, ORANGE, BLUE, PURPLE],
   },
   soccer: {
     name: "Soccer stadium",
     places: ["Changing room", "Team shop", "Training ground", "Stadium"],
+    ground: "#66d646",
+    path: "#f7dc7c",
+    scenery: ["flag", "park-bush", "ball"],
     heroName: "soccer ball",
     page: "#c9f2bb",
     accent: BLUE,
     y: "50%",
-    colors: [BLUE, GREEN, PURPLE, BLUE, "#2b2b2b", RED, ORANGE, TEAL],
+    colors: [BLUE, GREEN, PURPLE, PINK, "#2b2b2b", RED, ORANGE, TEAL],
   },
   basketball: {
     name: "Basketball court",
     places: ["Clubhouse", "Sneaker shop", "Hoop workshop", "Arena"],
+    ground: "#8fbf5c",
+    path: "#f0b896",
+    scenery: ["park-bush", "basketball", "tree"],
     heroName: "basketball",
     page: "#ffd3bf",
     accent: PURPLE,
     y: "38%",
-    colors: [ORANGE, PURPLE, RED, PURPLE, GREEN, ORANGE, BLUE, PINK],
+    colors: [ORANGE, PURPLE, RED, TEAL, GREEN, BROWN, BLUE, PINK],
   },
 };
 // Only iPads and iPhones have navigator.standalone.
@@ -97,7 +121,9 @@ const GAME_PICTURES = ["alien", "ghost", "gift", "hammer", "miner", "mole", "mou
 );
 const artwork = (src, cls = "") => el("img", { class: cls, src, alt: "", draggable: false });
 const gamePicture = (name, cls) => artwork(`art/games/${name}.webp`, cls);
-const mapPicture = () => `art/maps/${theme}.webp`;
+const placePicture = i => `art/maps/${theme}-${i + 1}.webp`;
+const sceneryPicture = name => `art/scenery/${name}.webp`;
+const mapPictures = () => [0, 1, 2, 3].map(placePicture).concat(THEMES[theme].scenery.map(sceneryPicture));
 const scene = id => `url("${SCENES[id]}")`;
 // Uses the style picked on this device, or Puppy picnic.
 function dress() {

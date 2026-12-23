@@ -19,7 +19,7 @@ There are 24 games, including flash cards, matching pairs, quizzes, a listening 
 - `docs/`: the website, served by GitHub Pages, which can use only the whole project or a folder with this name. Everything in it except `icon.png` is generated, so don't edit it by hand.
 - `build.py`: joins `src/`, `art/` and the word sets into the website, with its pictures and audio as separate files so each loads only when needed.
 - `speech.py`: makes the audio clips with Google Cloud Text-to-Speech. The voice and speed are set at the top.
-- `art/`: the drawings. `themes/` has the picture for each visual style, and its character on its own (`<name>-friend.webp`). `maps/` has each style's map, with one place in each quarter for the four kinds of game. `games/` has the pictures used by single games, such as the alien, listed under `GAME_PICTURES` in `src/core/themes.js`.
+- `art/`: the drawings. `themes/` has the picture for each visual style, and its character on its own (`<name>-friend.webp`). `maps/` has each style's four places on the map of games, numbered in the order of `GROUPS` in `src/core/map.js`, and `scenery/` has what goes between them. `games/` has the pictures used by single games, such as the alien, listed under `GAME_PICTURES` in `src/core/themes.js`.
 - `tests/`: automatic checks for the build, the word editor and the games.
 
 ## Changing the words
@@ -48,7 +48,7 @@ Edit the files in `src/`, then run `python3 build.py`. All the files are joined 
 
 - **To add a game:** create its file in `src/games/`, list it in `src/page.html`, and add it to `GAMES` in `src/core/game-list.js`. Any styling goes in a `.css` file with the same name, also listed in `page.html`. A game appears for a set only when the set has what it needs, such as sentences for Unjumble.
 - **To add a worksheet:** create its file in `src/worksheets/`, list it in `src/page.html`, and add it to `SHEETS` in `src/worksheets/shared.js`.
-- **To add a style:** save its picture as `art/themes/<name>.webp`, add the name to the `themes` line in `src/page.html`, and add an entry to `THEMES` in `src/core/themes.js`. Pictures are 1672 by 941, with the character on the left and open space on the right. Also save the character by itself, on a transparent background, as `art/themes/<name>-friend.webp`, and a map 1536 by 1024 as `art/maps/<name>.webp`, with a place in the middle of each quarter. Name the places in `THEMES`.
+- **To add a style:** save its picture as `art/themes/<name>.webp`, add the name to the `themes` line in `src/page.html`, and add an entry to `THEMES` in `src/core/themes.js`. Pictures are 1672 by 941, with the character on the left and open space on the right. Also save the character by itself, on a transparent background, as `art/themes/<name>-friend.webp`, and the four places on its map, also on transparent backgrounds, as `art/maps/<name>-1.webp` to `-4.webp`. Name the places in `THEMES`, and choose the map's colours and scenery there. The page arranges the map to fit any screen.
 
 Before pushing, check your changes:
 

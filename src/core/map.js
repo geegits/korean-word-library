@@ -1,5 +1,5 @@
 /* ---------- the map of games ---------- */
-// Each kind of game is a place on the map, in the order of the picture's quarters: top left, top right, bottom left, bottom right.
+// Each kind of game is a place on the map, in this order along the path.
 const GROUPS = ["Learn the words", "Match and choose", "Spell and build", "Action games"];
 function menu(s) {
   const played = G?.set === s ? GROUPS.indexOf(GAMES[G.mode].group) : -1;
@@ -14,11 +14,13 @@ function menu(s) {
     return el(
       "button",
       { class: "place", onclick: () => openPlace(s, group, place) },
+      artwork(placePicture(i), "building"),
       // The style's character waits where the student last played.
       i === played ? artwork(friendPicture(), "here") : null,
       el("span", {}, el("b", {}, group), el("small", {}, place)),
     );
   });
+  const map = el("div", { class: "map" }, ...places);
   app.replaceChildren(
     el(
       "nav",
@@ -30,15 +32,81 @@ function menu(s) {
         styleButton(() => menu(s)),
       ),
     ),
-    el(
-      "div",
-      { class: "page wide" },
-      el("h1", { class: "step-title" }, s.title),
-      el("div", { class: "map" }, artwork(mapPicture()), ...places),
-    ),
+    el("div", { class: "page wide" }, el("h1", { class: "step-title" }, s.title), map),
   );
   scrollTo(0, 0);
+  drawMap(map, places);
   places[played]?.focus({ preventScroll: true });
+}
+// Fills the map's space, whatever its shape: the places in a square, or a zigzag on a tall phone, or a row on a wide one.
+// Then it draws the path between them, and puts scenery in the gaps.
+function drawMap(map, places) {
+  const { ground, path, scenery } = THEMES[theme],
+    under = el("div", { class: "under" });
+  map.prepend(under);
+  map.style.setProperty("--ground", ground);
+  map.style.setProperty("--path", path);
+  const draw = () => {
+    const w = map.clientWidth,
+      h = map.clientHeight;
+    if (!w || !h) return;
+    map.dataset.shape = w / h < 0.72 ? "tall" : w / h > 2.2 ? "wide" : "square";
+    // Where each drawing really is, as it can be narrower than its image, and its label.
+    const spots = places.map(p => {
+      const im = $(".building", p),
+        label = $("span", p),
+        k = Math.min(im.offsetWidth / (im.naturalWidth || 1), im.offsetHeight / (im.naturalHeight || 1)),
+        iw = im.naturalWidth * k,
+        top = p.offsetTop + im.offsetTop;
+      return {
+        x: p.offsetLeft + (p.offsetWidth - iw) / 2,
+        y: top,
+        w: iw,
+        h: p.offsetTop + label.offsetTop + label.offsetHeight - top,
+      };
+    });
+    const unit = Math.sqrt(w * h) / 100,
+      points = spots.map(b => [b.x + b.w / 2, b.y + b.h * 0.6]);
+    // The path stops at the near side of the last place, as some have gaps it would show through.
+    const reach = spots[3].w * 0.28;
+    points[3][0] += Math.max(-reach, Math.min(reach, points[2][0] - points[3][0]));
+    const line = roadThrough(points);
+    under.innerHTML = `<svg width="${w}" height="${h}"><path class="edge" d="${line}" stroke-width="${4.6 * unit}"/><path class="road" d="${line}" stroke-width="${3.7 * unit}"/></svg>`;
+    const road = $("path", under),
+      length = road.getTotalLength(),
+      steps = Array.from({ length: 80 }, (_, i) => road.getPointAtLength((length * i) / 79)),
+      taken = [...spots];
+    const size = 10 * unit;
+    let n = 0;
+    // Always the same scatter for the same shape, so nothing jumps about.
+    let seed = 7;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let tries = 0; tries < 600 && n < 16; tries++) {
+      const s = size * (tries < 200 ? 0.8 + random() * 0.3 : 0.6), // smaller ones fit the gaps that are left
+        x = random() * (w - s),
+        y = random() * (h - s),
+        apart = b => x > b.x + b.w || x + s < b.x || y > b.y + b.h || y + s < b.y;
+      if (!taken.every(apart)) continue;
+      if (steps.some(q => Math.hypot(q.x - x - s / 2, q.y - y - s / 2) < s / 2 + 3 * unit)) continue;
+      const im = artwork(sceneryPicture(scenery[n++ % scenery.length]));
+      im.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px`;
+      under.append(im);
+      taken.push({ x: x - s * 0.4, y: y - s * 0.4, w: s * 1.8, h: s * 1.8 });
+    }
+  };
+  new ResizeObserver(draw).observe(map);
+  Promise.allSettled([...map.querySelectorAll(".building")].map(im => im.decode())).then(draw);
+}
+// A smooth line through the middle of each place, for an SVG path.
+function roadThrough(points) {
+  return points
+    .map(([x, y], i) => {
+      if (!i) return `M${x} ${y}`;
+      const [a, b] = points[i - 1];
+      if (Math.abs(y - b) < 40) return `C${a + (x - a) / 3} ${b + 40} ${a + ((x - a) * 2) / 3} ${y - 40} ${x} ${y}`;
+      return `C${a} ${(b + y) / 2} ${x} ${(b + y) / 2} ${x} ${y}`;
+    })
+    .join("");
 }
 // The games at one place, on top of the map.
 function openPlace(s, group, place) {

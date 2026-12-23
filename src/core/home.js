@@ -44,7 +44,7 @@ function stylePage(level) {
 function setList(level) {
   stopGame();
   dress();
-  new Image().src = mapPicture(); // so the map is ready when a set is chosen
+  for (const src of mapPictures()) new Image().src = src; // so the map is ready when a set is chosen
   app.replaceChildren(
     el("nav", { class: "top-bar" }, el("div", {}, backButton("All levels", home), styleButton())),
     el(
