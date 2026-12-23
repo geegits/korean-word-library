@@ -385,39 +385,81 @@ async function addPictures(files) {
 }
 
 /* ---------- the page ---------- */
+// The list of sets. Levels fold away, and the level of the set being edited opens by itself. A search looks through every
+// level, at set names and words.
+const unfolded = new Set();
+let lastShown = "";
 function drawNav() {
-  $("#sets").replaceChildren(
-    ...LEVELS.flatMap(level => {
-      const list = sets.filter(s => s.level === level);
-      return list.length ? [el("li", { class: "level" }, levelName(level)), ...list.map(navItem)] : [];
-    }),
-  );
-  function navItem(s) {
-    const n = s.pairs.filter(ready).length,
-      t = todo(s);
-    return el(
-      "li",
-      {},
-      el(
-        "button",
-        {
-          "aria-current": String(s.id === current),
-          onclick: () => {
-            current = s.id;
-            lastKey = "";
-            draw();
-            scrollTo(0, 0);
-          },
+  const nav = $("#sets"),
+    find = clean($("#find").value).toLowerCase(),
+    focused = nav.contains(document.activeElement) ? document.activeElement.dataset.key : "",
+    shown = set() ? current + set().level : "",
+    moved = shown !== lastShown;
+  if (moved && shown) unfolded.add(set().level);
+  lastShown = shown;
+  const groups = LEVELS.flatMap(level => {
+    const all = sets.filter(s => s.level === level),
+      list = all.filter(s => !find || clean(s.title).toLowerCase().includes(find) || wordsFound(s, find).length);
+    return list.length ? [levelGroup(level, list, find)] : [];
+  });
+  nav.replaceChildren(...groups);
+  $("#none").hidden = !find || groups.length > 0;
+  if (focused) nav.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+  if (moved) nav.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
+}
+const wordsFound = (s, find) =>
+  [...s.pairs, ...extras(s)].map(p => clean(p.word)).filter(w => w.toLowerCase().includes(find));
+function levelGroup(level, list, find) {
+  const open = !!find || unfolded.has(level),
+    needsWork = list.some(s => todo(s) || s.pairs.filter(ready).length < 2);
+  return el(
+    "li",
+    {},
+    el(
+      "button",
+      {
+        class: "level",
+        "data-key": "level-" + level,
+        "aria-expanded": String(open),
+        disabled: !!find,
+        onclick: () => {
+          unfolded.has(level) ? unfolded.delete(level) : unfolded.add(level);
+          drawNav();
         },
-        s.title || "Untitled set",
-        el(
-          "small",
-          { class: t || n < 2 ? "todo" : "" },
-          n < 2 ? "Needs at least 2 finished words" : `${n} words` + (t ? `, ${t} unfinished` : ""),
-        ),
-      ),
-    );
-  }
+      },
+      el("span", {}, levelName(level)),
+      needsWork && !open ? el("small", { class: "todo" }, "Unfinished") : null,
+      el("small", { title: list.length === 1 ? "1 set" : list.length + " sets" }, String(list.length)),
+    ),
+    open ? el("ul", {}, ...list.map(s => navItem(s, find))) : null,
+  );
+}
+function navItem(s, find) {
+  const n = s.pairs.filter(ready).length,
+    t = todo(s),
+    found = find ? wordsFound(s, find) : [],
+    problem = n < 2 ? "Needs at least 2 finished words" : t ? `${t} unfinished` : "";
+  return el(
+    "li",
+    {},
+    el(
+      "button",
+      {
+        "data-key": s.id,
+        "aria-current": String(s.id === current),
+        onclick: () => {
+          current = s.id;
+          lastKey = "";
+          draw();
+          scrollTo(0, 0);
+        },
+      },
+      el("span", {}, s.title || "Untitled set"),
+      el("small", { title: n === 1 ? "1 word" : n + " words" }, String(n)),
+      problem ? el("small", { class: "todo line" }, problem) : null,
+      found.length ? el("small", { class: "line" }, found.slice(0, 4).join(", ")) : null,
+    ),
+  );
 }
 // key: the list this word is in, "pairs" or "distractors".
 function row(p, key = "pairs") {
@@ -1130,7 +1172,20 @@ function diagram(s) {
 }
 
 /* ---------- buttons, drag and paste ---------- */
+$("#find").oninput = drawNav;
+$("#find").onkeydown = e => {
+  if (e.key === "Enter") $("#sets ul button")?.click();
+  if (e.key === "Escape") {
+    e.target.value = "";
+    drawNav();
+  }
+};
+// The list of sets scrolls by itself, below the header, however tall that is.
+new ResizeObserver(() => document.documentElement.style.setProperty("--head", $("header").offsetHeight + "px")).observe(
+  $("header"),
+);
 $("#new").onclick = () => {
+  $("#find").value = "";
   remember();
   const s = {
     id: "set-" + uid(),

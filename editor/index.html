@@ -22,7 +22,14 @@
   <p>In Finder, open your korean-word-library folder and double-click “Edit words”. If macOS asks whether it can access your Documents folder, choose Allow.</p>
 </main>
 <div class="cols">
-  <nav aria-label="Word sets"><ul id="sets"></ul><button class="btn" id="new">New set</button></nav>
+  <nav aria-label="Word sets">
+    <div class="tools">
+      <input type="search" id="find" placeholder="Find a set or word" aria-label="Find a set or word" autocomplete="off">
+      <button class="btn" id="new">New set</button>
+    </div>
+    <p id="none" hidden>No sets or words match.</p>
+    <ul id="sets"></ul>
+  </nav>
   <main id="main"></main>
 </div>
 <script>
