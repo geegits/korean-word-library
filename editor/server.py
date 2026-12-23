@@ -276,14 +276,24 @@ class Handler(http.server.BaseHTTPRequestHandler):
         pass
 
 
+def stop_with_app():
+    """The Mac app holds this server's input open. When it closes, finish what's being done, such as a publish, then stop."""
+    sys.stdin.buffer.read()
+    with lock:
+        os._exit(0)
+
+
 if __name__ == "__main__":
     address = f"http://127.0.0.1:{PORT}/"
     try:
         server = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     except OSError:
-        print("The word editor is already open. Showing it in your browser.")
-        webbrowser.open(address)
+        print("The word editor is already open.")
+        if not os.environ.get("EDITOR_QUIET"):
+            webbrowser.open(address)
         sys.exit()
+    if os.environ.get("EDITOR_APP"):
+        threading.Thread(target=stop_with_app, daemon=True).start()
     print(f"\n  The word editor is open in your browser: {address}\n\n  Keep this window open while you edit. Close it when you've finished.\n")
     if not os.environ.get("EDITOR_QUIET"):
         webbrowser.open(address)

@@ -279,6 +279,15 @@ class EditorTest(PublishedCopy):
                 time.sleep(0.05)
         self.fail("the editor didn't start")
 
+    def test_it_stops_when_the_mac_app_closes(self):
+        env = {**os.environ, "EDITOR_PORT": "0", "EDITOR_QUIET": "1", "EDITOR_APP": "1", "SPEECH": "off"}
+        server = subprocess.Popen([sys.executable, "editor/server.py"], cwd=self.root, env=env, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
+        self.addCleanup(server.kill)
+        with self.assertRaises(subprocess.TimeoutExpired):
+            server.wait(timeout=1)
+        server.stdin.close()
+        self.assertEqual(server.wait(timeout=5), 0)
+
     def call(self, path, body=None, headers=None):
         """Returns (status, answer)."""
         headers = headers if headers is not None else ({"X-Editor": "1"} if body is not None else {})

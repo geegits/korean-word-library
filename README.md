@@ -13,7 +13,7 @@ There are 21 games, including flash cards, matching pairs, quizzes, a listening 
   - `worksheets/`: the printable worksheets.
   - `core/`: everything shared, such as the home page, sound and scoring.
   - `styles.css`: colours and layout.
-- `Edit words.command`: double-click on a Mac to open the word editor (`editor/`). It runs only on that computer.
+- `editor/`: the word editor, which runs only on your own computer. `editor/app/` makes it into a Mac app, `Edit words.app`, which isn't kept in Git.
 - `sets/sets.json`: the word sets, with any uploaded pictures in `sets/pictures/` and audio clips in `sets/audio/`. The editor saves here.
 - `docs/`: the website, served by GitHub Pages, which can use only the whole project or a folder with this name. Everything in it except `icon.png` is generated, so don't edit it by hand.
 - `build.py`: joins `src/`, `styles/` and the word sets into the website, with its pictures and audio as separate files so each loads only when needed.
@@ -23,7 +23,7 @@ There are 21 games, including flash cards, matching pairs, quizzes, a listening 
 
 ## Changing the words
 
-1. Double-click `Edit words.command`, or run `python3 editor/server.py`. It needs Python 3 and Git, and publishing needs permission to push to this project.
+1. Double-click `Edit words.app`. The first time on a Mac, make it by running `editor/app/build.sh`. On other computers, run `python3 editor/server.py` to use the editor in a browser. Both need Python 3 and Git, and publishing needs permission to push to this project.
 2. Make your changes. They save automatically to `sets/`.
 3. Press **Publish to students**. This makes audio for new words, rebuilds the website, commits `sets/` and `docs/`, and pushes to GitHub. It refuses while there are uncommitted changes to the code.
 
@@ -46,6 +46,6 @@ Edit the files in `src/`, then run `python3 build.py`. All the files are joined 
 Before pushing, check your changes:
 
 1. Run `python3 -m unittest discover tests`. It tests the build and the word editor on a temporary copy, without contacting Google.
-2. Open **Preview games** in the word editor and paste `tests/games.js` into the browser's console. It starts every game, makes every worksheet and lists any errors. Keep the page in view, as browsers slow down hidden ones.
+2. Open **Preview games** in the word editor and paste `tests/games.js` into its console (in the app, right-click the page and choose **Inspect Element**). It starts every game, makes every worksheet and lists any errors. Keep the page in view, as browsers slow down hidden ones.
 
 The JavaScript and CSS are laid out with [Prettier](https://prettier.io), using the settings in `.prettierrc.json`.
