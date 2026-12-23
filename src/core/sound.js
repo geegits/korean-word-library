@@ -75,6 +75,11 @@ const snd = {
     tone(90, 0, 1, "triangle", 0.12, 260);
   },
   swoosh: () => wind(500, 2600, 0, 0.32, 0.4),
+  // A blade: a quick rush of air with a bright ring.
+  slice: () => {
+    wind(2200, 9000, 0, 0.14, 0.6);
+    tone(3400, 0.02, 0.12, "triangle", 0.07, 1500);
+  },
   // Bumping into a cloud.
   puff: () => {
     wind(1400, 250, 0, 0.3, 0.4);

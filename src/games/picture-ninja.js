@@ -1,7 +1,8 @@
 /* ---------- Picture ninja ---------- */
 const AIR = 3.6, // seconds a picture spends in the air
   LAUNCH_GAP = 1, // seconds between pictures
-  MOST_WRONG_UP = 5; // the right picture always comes after this many others
+  MOST_WRONG_UP = 5, // the right picture always comes after this many others
+  CUT = 0.12; // seconds of slicing sound before the chime
 function ninjaGame(g) {
   g.lives = 3;
   run(g, p => {
@@ -134,17 +135,17 @@ function ninjaGame(g) {
       m.style.cssText = `left:${c.x - size * 0.3}px;top:${c.y - size * 0.3}px;width:${size * 0.6}px;height:${size * 0.6}px`;
       arena.append(m);
       g.after(800, () => m.remove());
-      snd.swoosh();
-      sayAfter(g, c.pair.word, right);
+      snd.slice();
+      sayAfter(g, c.pair.word, right, right ? 300 : 550);
       if (!right) {
-        if (miss(g, p, EFFECT)) {
+        if (miss(g, p, CUT)) {
           trail = [];
           drawBlade();
         }
         return;
       }
       done = true;
-      hit(g, p, EFFECT);
+      hit(g, p, CUT);
       cards.forEach(x => x.e.classList.add("gone"));
       showClue(clue, p);
       g.after(1900, g.nextWord);

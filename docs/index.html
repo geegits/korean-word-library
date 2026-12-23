@@ -2926,6 +2926,11 @@ const snd = {
     tone(90, 0, 1, "triangle", 0.12, 260);
   },
   swoosh: () => wind(500, 2600, 0, 0.32, 0.4),
+  // A blade: a quick rush of air with a bright ring.
+  slice: () => {
+    wind(2200, 9000, 0, 0.14, 0.6);
+    tone(3400, 0.02, 0.12, "triangle", 0.07, 1500);
+  },
   // Bumping into a cloud.
   puff: () => {
     wind(1400, 250, 0, 0.3, 0.4);
@@ -3594,9 +3599,9 @@ function loseHeart(g, soundAt = 0) {
 }
 // For games with a sound of their own when a word is chosen. It gets EFFECT seconds, then right or wrong plays, then the word.
 const EFFECT = 0.33;
-function sayAfter(g, word, right) {
+function sayAfter(g, word, right, wait = right ? 650 : 750) {
   const mine = (g.saying = {}); // only the newest word is said
-  g.after(right ? 650 : 750, () => g.saying === mine && speak(word));
+  g.after(wait, () => g.saying === mine && speak(word));
 }
 // Plays a CSS animation from its start, even if it's already playing.
 const replay = (e, name) => {
@@ -4600,7 +4605,8 @@ function moleGame(g) {
 /* ---------- Picture ninja ---------- */
 const AIR = 3.6, // seconds a picture spends in the air
   LAUNCH_GAP = 1, // seconds between pictures
-  MOST_WRONG_UP = 5; // the right picture always comes after this many others
+  MOST_WRONG_UP = 5, // the right picture always comes after this many others
+  CUT = 0.12; // seconds of slicing sound before the chime
 function ninjaGame(g) {
   g.lives = 3;
   run(g, p => {
@@ -4733,17 +4739,17 @@ function ninjaGame(g) {
       m.style.cssText = `left:${c.x - size * 0.3}px;top:${c.y - size * 0.3}px;width:${size * 0.6}px;height:${size * 0.6}px`;
       arena.append(m);
       g.after(800, () => m.remove());
-      snd.swoosh();
-      sayAfter(g, c.pair.word, right);
+      snd.slice();
+      sayAfter(g, c.pair.word, right, right ? 300 : 550);
       if (!right) {
-        if (miss(g, p, EFFECT)) {
+        if (miss(g, p, CUT)) {
           trail = [];
           drawBlade();
         }
         return;
       }
       done = true;
-      hit(g, p, EFFECT);
+      hit(g, p, CUT);
       cards.forEach(x => x.e.classList.add("gone"));
       showClue(clue, p);
       g.after(1900, g.nextWord);

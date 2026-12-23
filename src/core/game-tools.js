@@ -44,9 +44,9 @@ function loseHeart(g, soundAt = 0) {
 }
 // For games with a sound of their own when a word is chosen. It gets EFFECT seconds, then right or wrong plays, then the word.
 const EFFECT = 0.33;
-function sayAfter(g, word, right) {
+function sayAfter(g, word, right, wait = right ? 650 : 750) {
   const mine = (g.saying = {}); // only the newest word is said
-  g.after(right ? 650 : 750, () => g.saying === mine && speak(word));
+  g.after(wait, () => g.saying === mine && speak(word));
 }
 // Plays a CSS animation from its start, even if it's already playing.
 const replay = (e, name) => {
