@@ -191,6 +191,24 @@
     ]
   },
   {
+    "id": "set-k-kcol",
+    "title": "Colours",
+    "level": "1",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "kcol1", "word": "빨강", "asset": "1bd71888748d694bf52b1e07afe5f9f4"},
+      {"id": "kcol2", "word": "주황", "asset": "c364b802ebea5bf1032d5d672355346e"},
+      {"id": "kcol3", "word": "노랑", "asset": "a6c2064b161852e56dd9c37157b68141"},
+      {"id": "kcol4", "word": "초록", "asset": "3a2337f688a4936a9a991cedebbaad4e"},
+      {"id": "kcol5", "word": "파랑", "asset": "cfc00c96a7e81af1a9e84ecabdb24f74"},
+      {"id": "kcol6", "word": "보라", "asset": "217757156d44cedb91251801dd5a1eff"},
+      {"id": "kcol7", "word": "분홍", "asset": "e913040a18fa88c37d569b6a38ae4870"},
+      {"id": "kcol8", "word": "검정", "asset": "3e03cb37c749c0807f7b2a40e9828ab9"},
+      {"id": "kcol9", "word": "하양", "asset": "715438cbd48468eed03858c89df1761a"}
+    ]
+  },
+  {
     "id": "set-y1-yfee",
     "title": "My feelings",
     "level": "2",

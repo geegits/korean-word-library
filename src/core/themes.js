@@ -138,6 +138,12 @@ function dress() {
   }
   for (const k of ["page", "accent", "y"]) root.style.setProperty("--" + k, t[k] || "");
 }
+// Sets that teach colours get plain tiles, so 빨강 (red) is never written on a blue one.
+const COLOUR_WORDS =
+  /^(빨강|주황|노랑|초록|파랑|보라|분홍|검정|하양|갈색|회색|(빨간|주황|노란|초록|파란|보라|분홍|검은|검정|하얀|흰)색)$/;
+function plainTiles(set) {
+  if (set.pairs.filter(p => COLOUR_WORDS.test(clean(p.word))).length > 2) COLORS.fill("#6b6259");
+}
 // Behind a game goes only the open right side of the picture (1672 by 941, open from about 870), so words are easy to read.
 function backdrop() {
   const s = game.style,

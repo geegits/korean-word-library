@@ -68,6 +68,7 @@ function play(set, mode, only) {
   g.stage = el("div", { id: "stage" });
   g.submit = el("button", { class: "btn", id: "submit", disabled: true, hidden: mode !== "match" }, "Submit answers");
   dress();
+  plainTiles(set);
   backdrop();
   game.replaceChildren(
     g.stage,
