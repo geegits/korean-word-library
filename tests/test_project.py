@@ -75,6 +75,7 @@ class BuildTest(ProjectCopy):
         [names] = re.findall(r"\{\{pictures: (.+?)\}\}", (PROJECT / "src" / "page.html").read_text(encoding="utf-8"))
         for name in names.split():
             self.assertTrue((PROJECT / "styles" / f"{name}-friend.webp").exists(), name)
+        self.assertTrue((PROJECT / "styles" / "alien.webp").exists())
 
     def test_a_diagram_needs_two_named_places(self):
         def points(*words):

@@ -111,6 +111,13 @@ const GAMES = {
     how: "Swipe or use the arrow keys to take the {hero} to the right word. Keep away from the ghosts!",
     start: g => mazeGame(g),
   },
+  alien: {
+    group: "Action games",
+    icon: "👽",
+    name: "Alien escape",
+    how: "An alien is chasing the {hero}! Look at the clue on the screen, then tap the door with the right word. You can also use the arrow keys: up and down to pick a door, right to go through it.",
+    start: g => alienGame(g),
+  },
   plane: {
     group: "Action games",
     icon: "✈️",

@@ -1359,6 +1359,193 @@ dialog .list small {
 .road .note.show {
   opacity: 1;
 }
+/* The clue looks like a screen on the wall of the maze. */
+.escape {
+  gap: 12px;
+  padding-top: 4px;
+}
+#game #stage.escape > .pic {
+  border: 7px solid #23263a;
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 3px #6ef0ff,
+    0 0 20px #6ef0ffaa;
+}
+.maze-run {
+  background: #23263a;
+  border: 4px solid #111;
+  border-radius: 14px;
+}
+.world,
+.runner {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.world {
+  width: 100%;
+  height: 100%;
+}
+/* The floor is a maze pattern, 120px square. */
+.maze-room {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: #3b4a8f
+    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke="%236f83d6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 0v40h40M60 0v20M100 0v60H60v40M20 120V80h40M0 60h20M100 60h20M100 120V90"/></svg>')
+    0 0 / 120px;
+}
+.doors {
+  position: absolute;
+  inset: 0 4% 0 57%;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 14px;
+  padding: 10px 14px;
+  background: #6d7183
+    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 60" fill="none" stroke="%23494c5b" stroke-width="4"><path d="M0 2h80M0 32h80M20 2v30M60 32v30"/></svg>')
+    0 0 / 80px;
+}
+/* Wooden castle doors: planks, two iron bands, a ring handle and a stone arch. */
+.door {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 44vh);
+  min-width: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, #0000 calc(100% - 3px), #3b1f0c 0) 0 0 / 12.5% 100%,
+    linear-gradient(#94592a, #744019);
+  color: #fff6df;
+  border: 7px solid #b9bcc9;
+  border-bottom-width: 0;
+  border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+  box-shadow: 0 0 0 3px #111;
+  touch-action: manipulation;
+}
+.door b {
+  position: relative;
+  z-index: 1;
+  text-shadow:
+    0 0 5px #2a1406,
+    0 2px 3px #2a1406;
+}
+.door::before {
+  content: "";
+  position: absolute;
+  inset: 13% 0 9%;
+  border: solid #33353f;
+  border-width: clamp(4px, 1.1vh, 9px) 0;
+}
+.door::after {
+  content: "";
+  position: absolute;
+  right: 5%;
+  bottom: 17%;
+  width: clamp(12px, 2.4vh, 22px);
+  aspect-ratio: 1;
+  border: clamp(3px, 0.6vh, 5px) solid #23242c;
+  border-radius: 50%;
+}
+@media (max-height: 500px) {
+  .door {
+    border-width: 4px 4px 0;
+  }
+  .door::after {
+    display: none;
+  }
+}
+.door.now {
+  box-shadow:
+    0 0 0 3px #111,
+    0 0 0 7px #ffd84a;
+}
+.door.open {
+  background: radial-gradient(#fffbe0, #ffd84a);
+  color: #1d1b1a;
+}
+.door.shut {
+  background:
+    linear-gradient(#0000 calc(100% - 3px), #0006 0) 0 0 / 100% 18px,
+    linear-gradient(90deg, #0000 calc(100% - 3px), #0006 0) 0 0 / 36px 100%,
+    #9c4a35;
+}
+.door.open b {
+  text-shadow: none;
+}
+.door.open::before,
+.door.open::after,
+.door.shut::before,
+.door.shut::after {
+  display: none;
+}
+.exit {
+  position: absolute;
+  inset: 0 0 0 45%;
+  display: grid;
+  place-items: center;
+  font-size: min(30vh, 26vw);
+  background: radial-gradient(#ffe88a, #ffe88a00 65%);
+}
+.runner {
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 4px #0007);
+}
+.runner.alien {
+  animation: waddle 0.28s ease-in-out infinite alternate;
+}
+#game:has(.veil) .runner.alien {
+  animation-play-state: paused;
+}
+@keyframes waddle {
+  from {
+    rotate: -6deg;
+  }
+  to {
+    rotate: 6deg;
+  }
+}
+.runner.close {
+  filter: drop-shadow(0 0 12px #ff5a4a);
+}
+.runner.dizzy {
+  animation: dizzy 0.6s ease-in-out;
+}
+@keyframes dizzy {
+  50% {
+    rotate: 360deg;
+  }
+}
+.maze-run .note {
+  position: absolute;
+  top: 10px;
+  left: 1%;
+  right: 52%;
+  width: fit-content;
+  margin: 0 auto;
+  background: #111;
+  color: #fff;
+  border-radius: 14px;
+  padding: 6px 14px;
+  font-size: clamp(14px, 2.2vw, 20px);
+  font-weight: 700;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+}
+.maze-run .note.pop-up {
+  animation: pop-up 1.8s;
+}
+@keyframes pop-up {
+  10%,
+  80% {
+    opacity: 1;
+  }
+}
 .sort {
   display: grid;
   grid-template-rows: minmax(0, 1fr) minmax(0, 0.75fr);
@@ -1584,6 +1771,8 @@ dialog .list small {
   .shake,
   .friend.talk,
   .friend.cheer,
+  .runner.dizzy,
+  .runner.alien,
   .mark path {
     animation: none;
   }
@@ -1596,6 +1785,16 @@ dialog {
   bottom: 0;
   max-height: calc(100% - 24px);
   overflow: auto;
+}
+@media (max-width: 480px) {
+  .doors {
+    inset: 0 0 0 50%;
+    padding: 8px;
+    gap: 10px;
+  }
+  .door {
+    border-width: 5px 5px 0;
+  }
 }
 /* short phones */
 @media (max-width: 480px) and (max-height: 660px) {
@@ -2305,6 +2504,7 @@ document.documentElement.classList.toggle("home-screen", !!navigator.standalone)
 let theme = "";
 // The style's character, for games where it talks to the student.
 const friendPicture = () => `styles/${theme}-friend.webp`;
+const ALIEN_PICTURE = "styles/alien.webp"; // for Alien escape
 const scene = id => `url("${SCENES[id]}")`;
 // Uses the style picked on this device, or Puppy picnic.
 function dress() {
@@ -2522,7 +2722,7 @@ function menu(s) {
   dress();
   // Fetch the pictures and audio now, so they are ready when a game starts.
   for (const p of [...s.pairs, s.diagram || {}]) if (p.img) new Image().src = p.img;
-  new Image().src = friendPicture();
+  for (const src of [friendPicture(), ALIEN_PICTURE]) new Image().src = src;
   loadClips(s);
   const can = gamesFor(s),
     groups = [...new Set(can.map(m => GAMES[m].group))];
@@ -2682,6 +2882,13 @@ const GAMES = {
     name: "Maze chase",
     how: "Swipe or use the arrow keys to take the {hero} to the right word. Keep away from the ghosts!",
     start: g => mazeGame(g),
+  },
+  alien: {
+    group: "Action games",
+    icon: "👽",
+    name: "Alien escape",
+    how: "An alien is chasing the {hero}! Look at the clue on the screen, then tap the door with the right word. You can also use the arrow keys: up and down to pick a door, right to go through it.",
+    start: g => alienGame(g),
   },
   plane: {
     group: "Action games",
@@ -4456,6 +4663,172 @@ function raceGame(g) {
     addRow(p);
     g.step = drive;
     drive(0);
+  });
+}
+/* ---------- Alien escape ---------- */
+// The maze is a row of rooms, each as wide as the screen, with word doors on the right. The alien closes in from the left.
+const ALIEN_TIME = 12, // seconds the alien takes to catch someone who waits
+  WRONG_DOOR = 0.3, // how much of that a wrong door costs
+  HEAD_START = 0.6, // how much a right door wins back
+  HOME = 0.39, // where the student's character waits, in room widths
+  FAR = 0.285, // how far behind the alien starts, just inside the room, and where it catches up
+  NEAR = 0.12;
+function alienGame(g) {
+  g.lives = 3;
+  const world = el("div", { class: "world" }),
+    hero = el("img", { class: "runner", src: friendPicture(), alt: "", draggable: false }),
+    alien = el("img", { class: "runner alien", src: ALIEN_PICTURE, alt: "", draggable: false }),
+    note = el("div", { class: "note", role: "status" });
+  let W, H, body;
+  let rooms = [], // the room on screen, and the next one while running into it
+    room = null, // the room the character is in
+    count = 0,
+    at = { x: HOME, y: 0.5 }, // the character's place, in rooms from the start and room heights
+    chased = 0.5, // the alien's height
+    gap = 1, // 1 when the alien is far behind, 0 when it catches up
+    row = 0, // the door picked with the arrow keys
+    move = null; // the run in progress. Doors can only be picked between runs.
+  const doorY = i => (i + 0.5) / room.doors.length;
+  const addRoom = p => {
+    const words = p ? shuffle(pickWords(g, p, Math.min(3, g.words.length))) : [];
+    const doors = words.map((word, i) => {
+      const d = el("button", { class: "door", onclick: () => choose(i) }, el("b", { lang: "ko" }, word));
+      d.word = word;
+      return d;
+    });
+    const r = { n: count++, p, doors, e: el("div", { class: "maze-room" }) };
+    r.e.append(p ? el("div", { class: "doors" }, ...doors) : el("div", { class: "exit" }, "🚀"));
+    world.append(r.e);
+    place(r);
+    return r;
+  };
+  const place = r => {
+    Object.assign(r.e.style, { left: r.n * W + "px", width: W + "px" });
+    r.doors.forEach(d => {
+      d.firstChild.style.fontSize = textSize(d.word, d.clientWidth * 0.8, d.clientHeight * 0.5) + "px";
+    });
+  };
+  const size = () => {
+    const arena = world.parentNode;
+    W = arena.clientWidth;
+    H = arena.clientHeight;
+    body = Math.min(H * 0.36, W * 0.2);
+    hero.style.width = hero.style.height = alien.style.width = alien.style.height = body + "px";
+    for (const r of rooms) place(r);
+    draw();
+  };
+  const draw = () => {
+    // The translate property, unlike transform, lets the CSS animations turn the characters on the spot.
+    const view = move?.view ?? room.n,
+      put = (e, x, y) => (e.style.translate = `${(x - view) * W - body / 2}px ${y * H - body / 2}px`);
+    world.style.transform = `translateX(${-view * W}px)`;
+    put(hero, at.x, at.y);
+    put(alien, at.x - NEAR - (FAR - NEAR) * gap, chased);
+  };
+  const say = text => {
+    note.textContent = text;
+    replay(note, "pop-up");
+  };
+  // Runs the character through a list of places, then calls then().
+  const go = (places, then) => {
+    const [to, ...rest] = places;
+    move = { from: { ...at }, to, t: 0, view: move?.view ?? room.n, start: move?.view ?? room.n };
+    move.then = () => (rest.length ? go(rest, then) : then());
+  };
+  const point = i => {
+    row = i;
+    room.doors.forEach((d, k) => d.classList.toggle("now", k === i));
+  };
+  const choose = i => {
+    const d = room.doors[i];
+    if (g.paused || move || !g.lives || d.disabled) return;
+    point(i);
+    const y = doorY(i),
+      front = { x: room.n + 0.45, y, time: 0.35 };
+    go([front], () => {
+      speak(d.word);
+      if (d.word === room.p.word) open(d, y);
+      else bump(d);
+    });
+  };
+  const open = (d, y) => {
+    d.classList.add("open");
+    hit(g, room.p);
+    gap = Math.min(1, gap + HEAD_START);
+    const next = addRoom(g.left[1]),
+      last = !next.p;
+    rooms.push(next);
+    say(last ? "🚀 You escaped!" : "✨ This way!");
+    const inside = { x: next.n + (last ? 0.62 : HOME), y: 0.5, time: 0.7, view: next.n };
+    go([{ x: room.n + 1, y, time: 0.6 }, inside], () => {
+      move = null;
+      room.e.remove();
+      rooms = [next];
+      room = next;
+      if (last) {
+        g.step = null;
+        draw();
+        g.after(900, g.nextWord);
+      } else g.nextWord();
+    });
+  };
+  const bump = d => {
+    d.classList.add("shut");
+    d.disabled = true;
+    g.missed.add(room.p.id);
+    snd.no();
+    shake(d);
+    gap -= WRONG_DOOR;
+    say("🧱 Dead end! Try again.");
+    go([{ x: room.n + HOME, y: 0.5, time: 0.45 }], () => (move = null));
+  };
+  const caught = () => {
+    move = null;
+    gap = 0;
+    draw();
+    replay(hero, "dizzy");
+    say("👽 Got you!");
+    if (miss(g, room.p)) return;
+    gap = 1;
+    go([{ x: room.n + HOME, y: 0.5, time: 0.6 }], () => (move = null));
+  };
+  const chase = dt => {
+    if (move) {
+      const { from, to } = move;
+      move.t = Math.min(1, move.t + dt / to.time);
+      at = { x: from.x + (to.x - from.x) * move.t, y: from.y + (to.y - from.y) * move.t };
+      if (to.view != null) move.view = move.start + (to.view - move.start) * move.t;
+      if (move.t === 1) move.then();
+    } else gap -= (dt / ALIEN_TIME) * pace(g);
+    if (!g.step) return;
+    chased += (at.y - chased) * Math.min(1, dt * 4);
+    if (!move && gap <= 0) return caught();
+    alien.classList.toggle("close", gap < 0.35);
+    draw();
+  };
+  g.key = k => {
+    const step = { ArrowUp: -1, ArrowDown: 1 }[k];
+    if (step) point(Math.max(0, Math.min(room.doors.length - 1, row + step)));
+    else if (k === "ArrowRight") choose(row);
+    else return false;
+    return true;
+  };
+  run(g, p => {
+    // The maze carries on from word to word, so only the clue changes.
+    if (room) g.stage.firstChild.replaceWith(pic(p));
+    else {
+      const arena = arcade(g, p);
+      arena.classList.add("maze-run");
+      arena.append(world, alien, hero, note);
+      g.stage.classList.add("escape");
+      W = arena.clientWidth;
+      H = arena.clientHeight;
+      rooms = [(room = addRoom(p))];
+      g.layout = size;
+      size();
+    }
+    point(Math.min(1, room.doors.length - 1));
+    g.step = chase;
   });
 }
 /* ---------- Group sort ---------- */

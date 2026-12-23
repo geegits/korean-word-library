@@ -90,6 +90,7 @@ document.documentElement.classList.toggle("home-screen", !!navigator.standalone)
 let theme = "";
 // The style's character, for games where it talks to the student.
 const friendPicture = () => `styles/${theme}-friend.webp`;
+const ALIEN_PICTURE = "styles/alien.webp"; // for Alien escape
 const scene = id => `url("${SCENES[id]}")`;
 // Uses the style picked on this device, or Puppy picnic.
 function dress() {
