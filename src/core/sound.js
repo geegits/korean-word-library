@@ -1,12 +1,15 @@
 /* ---------- sound ---------- */
 let muted = prefs.get("muted") === "1",
   ac;
+function startAudio() {
+  ac ||= new (window.AudioContext || window.webkitAudioContext)();
+  ac.resume();
+}
 // Plays frequency f after t seconds, for d seconds, sliding to another frequency if one is given.
 function tone(f, t = 0, d = 0.14, type = "sine", v = 0.14, to = f) {
   if (muted) return;
   try {
-    ac ||= new (window.AudioContext || window.webkitAudioContext)();
-    ac.resume();
+    startAudio();
     const o = ac.createOscillator(),
       g = ac.createGain(),
       at = ac.currentTime + t;
@@ -18,6 +21,34 @@ function tone(f, t = 0, d = 0.14, type = "sine", v = 0.14, to = f) {
     o.connect(g).connect(ac.destination);
     o.start(at);
     o.stop(at + d);
+  } catch {}
+}
+// Rushing air: hiss, with only the part around one frequency let through. It swells, then fades. f to `to` is how it slides.
+let hiss;
+function wind(f, to, t = 0, d = 0.3, v = 0.3) {
+  if (muted) return;
+  try {
+    startAudio();
+    if (!hiss) {
+      hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+      const data = hiss.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    const s = ac.createBufferSource(),
+      band = ac.createBiquadFilter(),
+      g = ac.createGain(),
+      at = ac.currentTime + t;
+    s.buffer = hiss;
+    s.loop = true;
+    band.type = "bandpass";
+    band.frequency.setValueAtTime(f, at);
+    band.frequency.exponentialRampToValueAtTime(to, at + d);
+    g.gain.setValueAtTime(0.001, at);
+    g.gain.exponentialRampToValueAtTime(v, at + d * 0.35);
+    g.gain.exponentialRampToValueAtTime(0.001, at + d);
+    s.connect(band).connect(g).connect(ac.destination);
+    s.start(at);
+    s.stop(at + d);
   } catch {}
 }
 // ok and no can start a little later, to follow another sound.
@@ -35,6 +66,16 @@ const snd = {
   squeak: () => {
     tone(700, 0.09, 0.09, "triangle", 0.2, 1700);
     tone(1500, 0.19, 0.13, "triangle", 0.14, 800);
+  },
+  takeoff: () => {
+    wind(250, 1800, 0, 1.1, 0.35);
+    tone(90, 0, 1, "triangle", 0.12, 260);
+  },
+  swoosh: () => wind(500, 2600, 0, 0.32, 0.4),
+  // Bumping into a cloud.
+  puff: () => {
+    wind(1400, 250, 0, 0.3, 0.4);
+    tone(260, 0, 0.2, "sine", 0.2, 90);
   },
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.32)),
 };

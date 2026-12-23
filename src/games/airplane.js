@@ -3,6 +3,7 @@ function planeGame(g) {
   g.lives = 3;
   let py = 0.5,
     target = 0.5;
+  snd.takeoff();
   run(g, p => {
     const arena = arcade(g, p),
       plane = gamePicture("plane", "plane"),
@@ -70,17 +71,20 @@ function planeGame(g) {
         }
         if (c.x * W > px + pw * 0.9 || c.x * W + cw < px + pw * 0.2 || Math.abs(cy - py * H) > lane * 0.4) continue;
         c.gone = true;
-        speak(c.word);
-        if (c.word === p.word) {
+        const right = c.word === p.word;
+        sayAfter(g, c.word, right);
+        if (right) {
+          snd.swoosh();
           c.e.classList.add("ok");
           g.step = null;
-          hit(g, p);
-          g.after(1100, g.nextWord);
+          hit(g, p, EFFECT);
+          g.after(1800, g.nextWord);
           return;
         }
+        snd.puff();
         c.e.classList.add("no");
         g.after(350, () => c.e.remove());
-        if (miss(g, p)) return;
+        if (miss(g, p, EFFECT)) return;
       }
       if (clouds.every(c => c.gone)) wave(); // the right word got past, so they all come round again
     };

@@ -1804,6 +1804,9 @@ dialog .list small {
   font-size: 19px;
   max-width: 30em;
 }
+.best {
+  font-weight: 700;
+}
 .go {
   width: 132px;
   height: 132px;
@@ -1923,7 +1926,7 @@ dialog {
   }
   #game .intro .start .go {
     grid-column: 1;
-    grid-row: 1/5;
+    grid-row: 1/6;
     width: 96px;
     height: 96px;
     font-size: 16px;
@@ -2382,11 +2385,6 @@ dialog.wide {
   border: 4px solid #111;
   box-shadow: none;
 }
-[data-theme] .plane svg path:nth-child(-n + 3) {
-  stroke: #111;
-  stroke-width: 3;
-  stroke-linejoin: round;
-}
 [data-theme] .bucket {
   border: 4px solid #111;
   border-radius: 20px;
@@ -2419,7 +2417,7 @@ dialog.wide {
     top: auto;
     bottom: 12px;
     transform: none;
-    max-height: min(62%, 100% - 24px);
+    max-height: min(82%, 100% - 24px);
   }
 }
 </style>
@@ -2645,7 +2643,7 @@ const I = {
 };
 const mark = ok => svgEl(ok ? I.tick : I.cross, "mark " + (ok ? "ok" : "no"));
 /* ---------- saved data ---------- */
-// The word sets come with the page. Best times and choices are kept on this device.
+// The word sets come with the page. Best results and choices are kept on this device.
 const loadBest = () => {
   try {
     return JSON.parse(prefs.get("best")) || {};
@@ -2659,12 +2657,15 @@ const saveBest = () => prefs.set("best", JSON.stringify(Object.fromEntries(sets.
 /* ---------- sound ---------- */
 let muted = prefs.get("muted") === "1",
   ac;
+function startAudio() {
+  ac ||= new (window.AudioContext || window.webkitAudioContext)();
+  ac.resume();
+}
 // Plays frequency f after t seconds, for d seconds, sliding to another frequency if one is given.
 function tone(f, t = 0, d = 0.14, type = "sine", v = 0.14, to = f) {
   if (muted) return;
   try {
-    ac ||= new (window.AudioContext || window.webkitAudioContext)();
-    ac.resume();
+    startAudio();
     const o = ac.createOscillator(),
       g = ac.createGain(),
       at = ac.currentTime + t;
@@ -2676,6 +2677,34 @@ function tone(f, t = 0, d = 0.14, type = "sine", v = 0.14, to = f) {
     o.connect(g).connect(ac.destination);
     o.start(at);
     o.stop(at + d);
+  } catch {}
+}
+// Rushing air: hiss, with only the part around one frequency let through. It swells, then fades. f to `to` is how it slides.
+let hiss;
+function wind(f, to, t = 0, d = 0.3, v = 0.3) {
+  if (muted) return;
+  try {
+    startAudio();
+    if (!hiss) {
+      hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+      const data = hiss.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    const s = ac.createBufferSource(),
+      band = ac.createBiquadFilter(),
+      g = ac.createGain(),
+      at = ac.currentTime + t;
+    s.buffer = hiss;
+    s.loop = true;
+    band.type = "bandpass";
+    band.frequency.setValueAtTime(f, at);
+    band.frequency.exponentialRampToValueAtTime(to, at + d);
+    g.gain.setValueAtTime(0.001, at);
+    g.gain.exponentialRampToValueAtTime(v, at + d * 0.35);
+    g.gain.exponentialRampToValueAtTime(0.001, at + d);
+    s.connect(band).connect(g).connect(ac.destination);
+    s.start(at);
+    s.stop(at + d);
   } catch {}
 }
 // ok and no can start a little later, to follow another sound.
@@ -2693,6 +2722,16 @@ const snd = {
   squeak: () => {
     tone(700, 0.09, 0.09, "triangle", 0.2, 1700);
     tone(1500, 0.19, 0.13, "triangle", 0.14, 800);
+  },
+  takeoff: () => {
+    wind(250, 1800, 0, 1.1, 0.35);
+    tone(90, 0, 1, "triangle", 0.12, 260);
+  },
+  swoosh: () => wind(500, 2600, 0, 0.32, 0.4),
+  // Bumping into a cloud.
+  puff: () => {
+    wind(1400, 250, 0, 0.3, 0.4);
+    tone(260, 0, 0.2, "sine", 0.2, 90);
   },
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.32)),
 };
@@ -2886,6 +2925,7 @@ const GAMES = {
     group: "Match and choose",
     icon: "🧠",
     name: "Matching pairs",
+    timeOnly: true, // every pair is found in the end, so the score is always full
     how: "Turn over two cards at a time. Find each word and its picture.",
     start: g => pairsRound(g),
   },
@@ -3132,6 +3172,7 @@ function play(set, mode) {
     },
   });
   go.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>START';
+  const best = bestText(g);
   const v = veil(
     el(
       "div",
@@ -3139,6 +3180,7 @@ function play(set, mode) {
       el("div", {}, GAMES[mode].name),
       el("h2", {}, set.title),
       go,
+      best ? el("div", { class: "best" }, "⭐ " + best) : null,
       el("p", {}, GAMES[mode].how.replace("{hero}", THEMES[theme].heroName)),
       el("button", { class: "btn", onclick: () => menu(set) }, "All games"),
     ),
@@ -3181,25 +3223,36 @@ function pause() {
     ),
   );
 }
+// The best result on this device, if it was with the same number of words. The oldest ones have no score, as only perfect games were kept.
+function bestOf(g) {
+  const best = g.set.best?.[g.mode];
+  return best?.n === g.total ? { s: best.n, ...best } : null;
+}
+// A time only means something once every word is right.
+function bestText(g) {
+  const best = bestOf(g);
+  if (!best) return "";
+  const time = best.t.toFixed(1) + "s";
+  if (GAMES[g.mode].timeOnly) return `Best time: ${time}`;
+  return `Best score: ${best.s}/${best.n}` + (best.s === best.n ? ` in ${time}` : "");
+}
 function finish(g) {
   g.clock = false;
   g.paused = true;
   g.submit.hidden = true;
   const cards = GAMES[g.mode].cards,
     next = nextGame(g.set, g.mode),
-    perfect = g.score === g.total,
-    key = g.mode;
+    perfect = g.score === g.total;
   let line = cards ? `You went through all ${g.total} ${g.total === 1 ? "word" : "words"}.` : "";
-  if (cards) snd.win();
-  else if (perfect) {
-    // Best times only compare games with the same number of words.
-    const best = g.set.best?.[key];
-    if (!best || best.n !== g.total || g.time < best.t) {
-      (g.set.best ||= {})[key] = { n: g.total, t: g.time };
+  if (cards || perfect) snd.win();
+  if (!cards && g.score) {
+    const best = bestOf(g),
+      faster = perfect && best?.s === g.score && g.time < best.t;
+    if (!best || g.score > best.s || faster) {
+      (g.set.best ||= {})[g.mode] = { n: g.total, s: g.score, t: g.time };
       saveBest();
-      line = "New best time!";
-    } else line = `Best time ${best.t.toFixed(1)}s`;
-    snd.win();
+      line = faster || g.tries ? "New best time!" : "New best score!";
+    } else line = bestText(g);
   }
   const v = veil(
     el(
@@ -3313,6 +3366,12 @@ function loseHeart(g, soundAt = 0) {
   g.left.forEach(q => g.missed.add(q.id));
   g.after(1000 + soundAt * 1000, () => finish(g));
   return true;
+}
+// For games with a sound of their own when a word is chosen. It gets EFFECT seconds, then right or wrong plays, then the word.
+const EFFECT = 0.33;
+function sayAfter(g, word, right) {
+  const mine = (g.saying = {}); // only the newest word is said
+  g.after(right ? 650 : 750, () => g.saying === mine && speak(word));
 }
 // Plays a CSS animation from its start, even if it's already playing.
 const replay = (e, name) => {
@@ -4209,6 +4268,7 @@ function balloonGame(g) {
   });
 }
 /* ---------- Whack-a-mole ---------- */
+const MOST_WRONG = 8;
 function moleGame(g) {
   g.lives = 3;
   run(g, p => {
@@ -4216,8 +4276,7 @@ function moleGame(g) {
       words = pickWords(g, p, 6),
       tall = innerWidth < innerHeight;
     let wait = 0.4,
-      since = 0,
-      tapped;
+      since = 0;
     arena.classList.add("holes");
     arena.style.setProperty("--hc", tall ? 2 : 3);
     const moles = Array.from({ length: 6 }, () => {
@@ -4247,15 +4306,13 @@ function moleGame(g) {
         free = moles.filter(m => !m.life && !m.rest),
         right = up.some(m => m.word === p.word);
       if (!free.length || up.length > 3) return;
+      // Every word is equally likely, but the right one always comes after MOST_WRONG others.
       const others = words.filter(w => w !== p.word && !up.some(m => m.word === w)),
-        w =
-          !right && (since >= 1 || !others.length || Math.random() < 0.4)
-            ? p.word
-            : others.length
-              ? shuffle(others)[0]
-              : null;
+        lucky = since >= MOST_WRONG || !others.length || Math.random() < 1 / words.length,
+        w = !right && lucky ? p.word : shuffle(others)[0];
       if (!w) return;
-      since = w === p.word ? 0 : since + 1;
+      if (w === p.word) since = 0;
+      else if (!right) since++;
       const m = shuffle(free)[0];
       m.word = w;
       $("b", m).textContent = w;
@@ -4282,20 +4339,17 @@ function moleGame(g) {
     function tap(m) {
       if (g.paused || !g.step || !(m.life > 0) || m.classList.contains("bonked")) return;
       whack(m);
-      // One sound at a time: the squeak, then right or wrong, then the word.
-      const word = m.word,
-        right = word === p.word;
-      tapped = m;
-      g.after(right ? 650 : 750, () => tapped === m && speak(word));
+      const right = m.word === p.word;
+      sayAfter(g, m.word, right);
       if (!right) {
         m.classList.add("no");
         m.life = 0.6;
-        miss(g, p, 0.33);
+        miss(g, p, EFFECT);
         return;
       }
       m.classList.add("ok");
       g.step = null;
-      hit(g, p, 0.33);
+      hit(g, p, EFFECT);
       moles.forEach(x => x !== m && down(x));
       g.after(1800, g.nextWord);
     }
@@ -4549,6 +4603,7 @@ function planeGame(g) {
   g.lives = 3;
   let py = 0.5,
     target = 0.5;
+  snd.takeoff();
   run(g, p => {
     const arena = arcade(g, p),
       plane = gamePicture("plane", "plane"),
@@ -4616,17 +4671,20 @@ function planeGame(g) {
         }
         if (c.x * W > px + pw * 0.9 || c.x * W + cw < px + pw * 0.2 || Math.abs(cy - py * H) > lane * 0.4) continue;
         c.gone = true;
-        speak(c.word);
-        if (c.word === p.word) {
+        const right = c.word === p.word;
+        sayAfter(g, c.word, right);
+        if (right) {
+          snd.swoosh();
           c.e.classList.add("ok");
           g.step = null;
-          hit(g, p);
-          g.after(1100, g.nextWord);
+          hit(g, p, EFFECT);
+          g.after(1800, g.nextWord);
           return;
         }
+        snd.puff();
         c.e.classList.add("no");
         g.after(350, () => c.e.remove());
-        if (miss(g, p)) return;
+        if (miss(g, p, EFFECT)) return;
       }
       if (clouds.every(c => c.gone)) wave(); // the right word got past, so they all come round again
     };

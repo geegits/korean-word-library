@@ -1,5 +1,5 @@
 /* ---------- saved data ---------- */
-// The word sets come with the page. Best times and choices are kept on this device.
+// The word sets come with the page. Best results and choices are kept on this device.
 const loadBest = () => {
   try {
     return JSON.parse(prefs.get("best")) || {};

@@ -36,6 +36,7 @@ const GAMES = {
     group: "Match and choose",
     icon: "🧠",
     name: "Matching pairs",
+    timeOnly: true, // every pair is found in the end, so the score is always full
     how: "Turn over two cards at a time. Find each word and its picture.",
     start: g => pairsRound(g),
   },
@@ -282,6 +283,7 @@ function play(set, mode) {
     },
   });
   go.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>START';
+  const best = bestText(g);
   const v = veil(
     el(
       "div",
@@ -289,6 +291,7 @@ function play(set, mode) {
       el("div", {}, GAMES[mode].name),
       el("h2", {}, set.title),
       go,
+      best ? el("div", { class: "best" }, "⭐ " + best) : null,
       el("p", {}, GAMES[mode].how.replace("{hero}", THEMES[theme].heroName)),
       el("button", { class: "btn", onclick: () => menu(set) }, "All games"),
     ),
@@ -331,25 +334,36 @@ function pause() {
     ),
   );
 }
+// The best result on this device, if it was with the same number of words. The oldest ones have no score, as only perfect games were kept.
+function bestOf(g) {
+  const best = g.set.best?.[g.mode];
+  return best?.n === g.total ? { s: best.n, ...best } : null;
+}
+// A time only means something once every word is right.
+function bestText(g) {
+  const best = bestOf(g);
+  if (!best) return "";
+  const time = best.t.toFixed(1) + "s";
+  if (GAMES[g.mode].timeOnly) return `Best time: ${time}`;
+  return `Best score: ${best.s}/${best.n}` + (best.s === best.n ? ` in ${time}` : "");
+}
 function finish(g) {
   g.clock = false;
   g.paused = true;
   g.submit.hidden = true;
   const cards = GAMES[g.mode].cards,
     next = nextGame(g.set, g.mode),
-    perfect = g.score === g.total,
-    key = g.mode;
+    perfect = g.score === g.total;
   let line = cards ? `You went through all ${g.total} ${g.total === 1 ? "word" : "words"}.` : "";
-  if (cards) snd.win();
-  else if (perfect) {
-    // Best times only compare games with the same number of words.
-    const best = g.set.best?.[key];
-    if (!best || best.n !== g.total || g.time < best.t) {
-      (g.set.best ||= {})[key] = { n: g.total, t: g.time };
+  if (cards || perfect) snd.win();
+  if (!cards && g.score) {
+    const best = bestOf(g),
+      faster = perfect && best?.s === g.score && g.time < best.t;
+    if (!best || g.score > best.s || faster) {
+      (g.set.best ||= {})[g.mode] = { n: g.total, s: g.score, t: g.time };
       saveBest();
-      line = "New best time!";
-    } else line = `Best time ${best.t.toFixed(1)}s`;
-    snd.win();
+      line = faster || g.tries ? "New best time!" : "New best score!";
+    } else line = bestText(g);
   }
   const v = veil(
     el(
