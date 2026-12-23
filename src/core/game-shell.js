@@ -105,6 +105,13 @@ const GAMES = {
     how: "Tap the mole holding the word for the picture.",
     start: g => moleGame(g),
   },
+  ninja: {
+    group: "Action games",
+    icon: "🥷",
+    name: "Picture ninja",
+    how: "Read the word, then swipe across the matching picture to slice it. Don't slice the wrong ones!",
+    start: g => ninjaGame(g),
+  },
   maze: {
     group: "Action games",
     icon: "👻",

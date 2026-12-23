@@ -55,10 +55,10 @@ const replay = (e, name) => {
   e.classList.add(name);
 };
 const shake = e => replay(e, "shake");
-function arcade(g, p) {
+function arcade(g, p, clue = pic(p)) {
   const arena = el("div", { class: "arena" });
   g.stage.className = "arcade";
-  g.stage.replaceChildren(pic(p), arena);
+  g.stage.replaceChildren(clue, arena);
   return arena;
 }
 // Drag with a finger or mouse, or tap.

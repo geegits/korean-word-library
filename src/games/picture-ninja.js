@@ -1,0 +1,178 @@
+/* ---------- Picture ninja ---------- */
+const AIR = 3.6, // seconds a picture spends in the air
+  LAUNCH_GAP = 1, // seconds between pictures
+  MOST_WRONG_UP = 5; // the right picture always comes after this many others
+function ninjaGame(g) {
+  g.lives = 3;
+  run(g, p => {
+    const clue = el("div", { class: "clue-word", lang: "ko" }, el("b", {}, p.word)),
+      arena = arcade(g, p, clue),
+      blade = el("canvas", { class: "blade" }),
+      pool = pickWords(g, p, 6).map(w => (w === p.word ? p : g.all.find(q => q.word === w))),
+      lanes = innerWidth < innerHeight ? 3 : 5;
+    let W,
+      H,
+      size,
+      cards = [],
+      trail = [],
+      swipe = null,
+      wait = 0.6,
+      since = 0,
+      done = false;
+    arena.append(blade);
+    g.layout = () => {
+      W = arena.clientWidth;
+      H = arena.clientHeight;
+      size = Math.min((W / lanes) * 0.92, H * 0.46, 210);
+      blade.width = W * devicePixelRatio;
+      blade.height = H * devicePixelRatio;
+      $("b", clue).style.fontSize = textSize(p.word, clue.clientWidth * 0.6, clue.clientHeight * 0.62) + "px";
+      cards.forEach(place);
+    };
+    // Up and down again, like a ball. t goes from 0 to 1 over the whole throw.
+    const place = c => {
+      const rise = H * (1 - c.peak) - size * 0.05;
+      c.x = (W / lanes) * (c.lane + 0.5 + c.drift * (c.t - 0.5));
+      c.y = H + size / 2 - 4 * rise * c.t * (1 - c.t);
+      c.a = c.spin * (c.t - 0.5);
+      c.e.style.width = c.e.style.height = size + "px";
+      c.e.style.transform = at(c.x, c.y, c.a);
+    };
+    const at = (x, y, a) => `translate(${x - size / 2}px,${y - size / 2}px) rotate(${a}rad)`;
+    const throwOne = () => {
+      const free = shuffle([...Array(lanes).keys()]).filter(i => !cards.some(c => c.lane === i)),
+        up = cards.some(c => c.pair === p);
+      if (!free.length || cards.length > 3) return;
+      // Every picture is equally likely, but the right one never takes too long.
+      const others = pool.filter(q => q !== p && !cards.some(c => c.pair === q)),
+        lucky = since >= MOST_WRONG_UP || !others.length || Math.random() < 1 / pool.length,
+        pair = !up && lucky ? p : shuffle(others)[0];
+      if (!pair) return;
+      if (pair === p) since = 0;
+      else if (!up) since++;
+      const e = pic(pair);
+      e.classList.add("flier");
+      const c = { e, pair, lane: free[0], t: 0, peak: Math.random() * 0.2, drift: Math.random() * 0.5 - 0.25 };
+      c.spin = Math.random() * 1.2 - 0.6;
+      cards.push(c);
+      arena.append(e);
+      place(c);
+    };
+    g.step = dt => {
+      cards = cards.filter(c => {
+        c.t += (dt * pace(g)) / AIR;
+        if (c.t >= 1) c.e.remove();
+        else place(c);
+        return c.t < 1;
+      });
+      trail.forEach(q => (q.age += dt));
+      trail = trail.filter(q => q.age < 0.16);
+      drawBlade();
+      if (done || (wait -= dt) > 0) return;
+      wait = LAUNCH_GAP / pace(g);
+      throwOne();
+    };
+    // The blade is thickest at the finger and fades to a point behind it.
+    function drawBlade() {
+      const c = blade.getContext("2d");
+      c.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      c.clearRect(0, 0, W, H);
+      c.lineCap = "round";
+      for (const [colour, wide] of [
+        ["#111", 18],
+        ["#fff", 10],
+      ]) {
+        c.strokeStyle = colour;
+        for (let i = 1; i < trail.length; i++) {
+          if (trail[i].first) continue;
+          c.lineWidth = (wide * i) / trail.length;
+          c.beginPath();
+          c.moveTo(trail[i - 1].x, trail[i - 1].y);
+          c.lineTo(trail[i].x, trail[i].y);
+          c.stroke();
+        }
+      }
+    }
+    const point = e => {
+      const r = arena.getBoundingClientRect();
+      return { x: e.clientX - r.x, y: e.clientY - r.y, age: 0 };
+    };
+    arena.onpointerdown = e => {
+      if (g.paused || done || swipe || e.button) return;
+      arena.setPointerCapture(e.pointerId);
+      const q = point(e);
+      swipe = { id: e.pointerId, last: q, far: 0 };
+      trail.push({ ...q, first: true });
+    };
+    arena.onpointermove = e => {
+      if (swipe?.id !== e.pointerId || g.paused || done || !g.step) return;
+      const a = swipe.last,
+        b = point(e);
+      swipe.far += Math.hypot(b.x - a.x, b.y - a.y);
+      swipe.last = b;
+      trail.push(b);
+      // Resting a finger isn't slicing: it has to move, and pass near the middle of the picture.
+      const c = swipe.far > 24 && cards.find(c => c.y < H && awayFrom(c, a, b) < size * 0.4);
+      if (c) slice(c, b.x - a.x, b.y - a.y);
+    };
+    arena.onpointerup = arena.onpointercancel = e => {
+      if (swipe?.id === e.pointerId) swipe = null;
+    };
+    // How far the middle of a picture is from the line between two points.
+    function awayFrom(c, a, b) {
+      const dx = b.x - a.x,
+        dy = b.y - a.y,
+        k = Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(a.x + dx * k - c.x, a.y + dy * k - c.y);
+    }
+    function slice(c, dx, dy) {
+      const right = c.pair.word === p.word;
+      swipe = null; // each swipe slices one picture, so it can't cost more than one heart
+      cards = cards.filter(x => x !== c);
+      halve(c, Math.atan2(dy, dx));
+      const m = mark(right);
+      m.style.cssText = `left:${c.x - size * 0.3}px;top:${c.y - size * 0.3}px;width:${size * 0.6}px;height:${size * 0.6}px`;
+      arena.append(m);
+      g.after(800, () => m.remove());
+      snd.swoosh();
+      sayAfter(g, c.pair.word, right);
+      if (!right) {
+        if (miss(g, p, EFFECT)) {
+          trail = [];
+          drawBlade();
+        }
+        return;
+      }
+      done = true;
+      hit(g, p, EFFECT);
+      cards.forEach(x => x.e.classList.add("gone"));
+      clue.classList.add("good");
+      clue.append(pic(p));
+      g.after(1900, g.nextWord);
+    }
+    // Swaps a picture for two copies, each showing the part on one side of the cut, and lets them fall.
+    function halve(c, angle) {
+      const local = angle - c.a,
+        corner = (along, side) =>
+          `${size / 2 + (Math.cos(local) * along - Math.sin(local) * side) * size * 2}px ` +
+          `${size / 2 + (Math.sin(local) * along + Math.cos(local) * side) * size * 2}px`;
+      for (const side of [1, -1]) {
+        const half = c.e.cloneNode(true),
+          x = c.x - Math.sin(angle) * side * size * 0.3,
+          y = c.y + Math.cos(angle) * side * size * 0.3;
+        half.style.clipPath = `polygon(${corner(-1, 0)},${corner(1, 0)},${corner(1, side)},${corner(-1, side)})`;
+        arena.append(half);
+        half.animate(
+          [
+            { transform: at(c.x, c.y, c.a), easing: "ease-out" },
+            { transform: at(x, y, c.a + side * 0.15), offset: 0.35, easing: "ease-in" },
+            { transform: at(x + (x - c.x), H + size, c.a + side * 0.8) },
+          ],
+          { duration: 1100, fill: "forwards" },
+        ).onfinish = () => half.remove();
+      }
+      c.e.remove();
+    }
+    g.layout();
+  });
+}
