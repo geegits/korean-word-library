@@ -67,6 +67,9 @@ const snd = {
     tone(700, 0.09, 0.09, "triangle", 0.2, 1700);
     tone(1500, 0.19, 0.13, "triangle", 0.14, 800);
   },
+  // A miner's claw: the rope running out, then the claw closing.
+  unwind: () => tone(620, 0, 0.25, "triangle", 0.12, 240),
+  grab: () => tone(190, 0, 0.09, "square", 0.07, 120),
   takeoff: () => {
     wind(250, 1800, 0, 1.1, 0.35);
     tone(90, 0, 1, "triangle", 0.12, 260);

@@ -61,6 +61,17 @@ function arcade(g, p, clue = pic(p)) {
   g.stage.replaceChildren(clue, arena);
   return arena;
 }
+// For games that show the word and ask for its picture. The picture joins the word once it's found.
+const pickPairs = (g, p, n) => pickWords(g, p, n).map(w => (w === p.word ? p : g.all.find(q => q.word === w)));
+const clueWord = p => el("div", { class: "clue-word", lang: "ko" }, el("b", {}, p.word));
+function fitClue(clue) {
+  const b = $("b", clue);
+  b.style.fontSize = textSize(b.textContent, clue.clientWidth * 0.6, clue.clientHeight * 0.62) + "px";
+}
+function showClue(clue, p) {
+  clue.classList.add("good");
+  clue.append(pic(p));
+}
 // Drag with a finger or mouse, or tap.
 function draggable(b, { free, target, drop, tap }) {
   let s = null,

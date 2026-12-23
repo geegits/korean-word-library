@@ -1164,6 +1164,101 @@ dialog .list small {
   opacity: 0;
   transition: opacity 0.25s;
 }
+.miner {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50%;
+  max-width: none;
+  pointer-events: none;
+}
+.miner.cheer {
+  animation: cheer 0.45s ease-out 3;
+}
+.soil {
+  position: absolute;
+  inset: 0;
+  border-top: 5px solid #111;
+  background: radial-gradient(circle at 12% 30%, #7b4f2a 0 14px, transparent 15px),
+    radial-gradient(circle at 34% 84%, #7b4f2a 0 20px, transparent 21px),
+    radial-gradient(circle at 47% 46%, #ffd23f 0 5px, transparent 6px),
+    radial-gradient(circle at 66% 22%, #7b4f2a 0 11px, transparent 12px),
+    radial-gradient(circle at 78% 70%, #ffd23f 0 7px, transparent 8px),
+    radial-gradient(circle at 92% 44%, #7b4f2a 0 17px, transparent 18px),
+    radial-gradient(circle at 20% 66%, #ffd23f 0 6px, transparent 7px),
+    linear-gradient(#5aa845 0 12px, #111 12px 15px, #a9713f 15px);
+}
+.arena:has(.miner) {
+  touch-action: none;
+  cursor: pointer;
+}
+.rope {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 8px;
+  background: #e9c98f;
+  border: solid #111;
+  border-width: 0 2px;
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+.claw {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 3px);
+  translate: -50%;
+}
+.claw svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.claw path {
+  fill: none;
+  stroke: #111;
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+.claw path + path {
+  stroke: #dfe5ec;
+  stroke-width: 4;
+}
+.claw circle {
+  fill: #f6b73c;
+  stroke: #111;
+  stroke-width: 3;
+}
+.claw g {
+  transform: rotate(18deg);
+  transition: transform 0.12s;
+}
+.claw g + g {
+  transform: rotate(-18deg);
+}
+.rope.shut .claw g {
+  transform: none;
+}
+/* Shows where the claw will go. */
+.rope i {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 56px);
+  height: 90px;
+  border-left: 4px dotted #ffffffc0;
+}
+.rope.busy i {
+  display: none;
+}
+.flier.found {
+  z-index: 3;
+}
+.flier.found .mark {
+  inset: 15%;
+  width: auto;
+  height: auto;
+}
 .arena > .mark {
   inset: auto;
   z-index: 3;
@@ -1911,6 +2006,7 @@ dialog .list small {
   .runner.dizzy,
   .runner.alien,
   .mole.bonked img,
+  .miner.cheer,
   .mark path {
     animation: none;
   }
@@ -2622,7 +2718,7 @@ let theme = "";
 // The style's character, for games where it talks to the student or is the one to steer.
 const friendPicture = () => `styles/${theme}-friend.webp`;
 // Pictures used by single games, whatever the style.
-const GAME_PICTURES = ["alien", "ghost", "gift", "hammer", "mole", "mound", "plane", "rocket"].map(
+const GAME_PICTURES = ["alien", "ghost", "gift", "hammer", "miner", "mole", "mound", "plane", "rocket"].map(
   name => `styles/${name}.webp`,
 );
 const artwork = (src, cls = "") => el("img", { class: cls, src, alt: "", draggable: false });
@@ -2777,6 +2873,9 @@ const snd = {
     tone(700, 0.09, 0.09, "triangle", 0.2, 1700);
     tone(1500, 0.19, 0.13, "triangle", 0.14, 800);
   },
+  // A miner's claw: the rope running out, then the claw closing.
+  unwind: () => tone(620, 0, 0.25, "triangle", 0.12, 240),
+  grab: () => tone(190, 0, 0.09, "square", 0.07, 120),
   takeoff: () => {
     wind(250, 1800, 0, 1.1, 0.35);
     tone(90, 0, 1, "triangle", 0.12, 260);
@@ -3054,6 +3153,13 @@ const GAMES = {
     name: "Picture ninja",
     how: "Read the word, then swipe across the matching picture to slice it. Don't slice the wrong ones!",
     start: g => ninjaGame(g),
+  },
+  miner: {
+    group: "Action games",
+    icon: "⛏️",
+    name: "Word miner",
+    how: "Read the word. When the swinging claw points at the matching picture, tap to drop it. You can also press the space bar.",
+    start: g => minerGame(g),
   },
   maze: {
     group: "Action games",
@@ -3454,6 +3560,17 @@ function arcade(g, p, clue = pic(p)) {
   g.stage.className = "arcade";
   g.stage.replaceChildren(clue, arena);
   return arena;
+}
+// For games that show the word and ask for its picture. The picture joins the word once it's found.
+const pickPairs = (g, p, n) => pickWords(g, p, n).map(w => (w === p.word ? p : g.all.find(q => q.word === w)));
+const clueWord = p => el("div", { class: "clue-word", lang: "ko" }, el("b", {}, p.word));
+function fitClue(clue) {
+  const b = $("b", clue);
+  b.style.fontSize = textSize(b.textContent, clue.clientWidth * 0.6, clue.clientHeight * 0.62) + "px";
+}
+function showClue(clue, p) {
+  clue.classList.add("good");
+  clue.append(pic(p));
 }
 // Drag with a finger or mouse, or tap.
 function draggable(b, { free, target, drop, tap }) {
@@ -4437,10 +4554,10 @@ const AIR = 3.6, // seconds a picture spends in the air
 function ninjaGame(g) {
   g.lives = 3;
   run(g, p => {
-    const clue = el("div", { class: "clue-word", lang: "ko" }, el("b", {}, p.word)),
+    const clue = clueWord(p),
       arena = arcade(g, p, clue),
       blade = el("canvas", { class: "blade" }),
-      pool = pickWords(g, p, 6).map(w => (w === p.word ? p : g.all.find(q => q.word === w))),
+      pool = pickPairs(g, p, 6),
       lanes = innerWidth < innerHeight ? 3 : 5;
     let W,
       H,
@@ -4458,7 +4575,7 @@ function ninjaGame(g) {
       size = Math.min((W / lanes) * 0.92, H * 0.46, 210);
       blade.width = W * devicePixelRatio;
       blade.height = H * devicePixelRatio;
-      $("b", clue).style.fontSize = textSize(p.word, clue.clientWidth * 0.6, clue.clientHeight * 0.62) + "px";
+      fitClue(clue);
       cards.forEach(place);
     };
     // Up and down again, like a ball. t goes from 0 to 1 over the whole throw.
@@ -4578,8 +4695,7 @@ function ninjaGame(g) {
       done = true;
       hit(g, p, EFFECT);
       cards.forEach(x => x.e.classList.add("gone"));
-      clue.classList.add("good");
-      clue.append(pic(p));
+      showClue(clue, p);
       g.after(1900, g.nextWord);
     }
     // Swaps a picture for two copies, each showing the part on one side of the cut, and lets them fall.
@@ -4604,6 +4720,159 @@ function ninjaGame(g) {
         ).onfinish = () => half.remove();
       }
       c.e.remove();
+    }
+    g.layout();
+  });
+}
+/* ---------- Word miner ---------- */
+const SWING = 0.5, // how fast the claw swings, in radians a second
+  // How far the claw's rope runs in a second, as a part of the arena's height.
+  ROPE_SPEED = { down: 0.95, empty: 1.6, full: 0.7 };
+const CLAW =
+  '<svg viewBox="-24 -4 48 46"><g><path d="M0 2C-20 8-20 28-4 38"/><path d="M0 2C-20 8-20 28-4 38"/></g>' +
+  '<g><path d="M0 2C20 8 20 28 4 38"/><path d="M0 2C20 8 20 28 4 38"/></g><circle r="6" cy="2"/></svg>';
+function minerGame(g) {
+  g.lives = 3;
+  run(g, p => {
+    const low = innerHeight < 500, // a phone held sideways
+      clue = clueWord(p),
+      arena = arcade(g, p, clue),
+      miner = gamePicture("miner", "miner"),
+      soil = el("div", { class: "soil" }),
+      claw = svgEl(CLAW, "claw"),
+      rope = el("div", { class: "rope" }, claw, el("i"));
+    let cards = pickPairs(g, p, low || innerWidth < innerHeight ? 4 : 6).map(pair => {
+      const e = pic(pair);
+      e.classList.add("flier");
+      return { e, pair, tilt: Math.random() * 0.2 - 0.1 };
+    });
+    let W, H, top, size, reach, short, widest, length;
+    let state = "swing",
+      angle = 0,
+      way = Math.random() < 0.5 ? 1 : -1,
+      held = null;
+    arena.append(miner, soil, ...cards.map(c => c.e), rope);
+    const draw = c => {
+      c.e.style.width = c.e.style.height = size + "px";
+      c.e.style.transform = `translate(${c.x - size / 2}px,${c.y - size / 2}px) rotate(${c.tilt}rad)`;
+    };
+    // The point this far along the rope's line. The rope hangs from the winch, in the middle of the surface.
+    const along = far => ({ x: W / 2 + Math.sin(angle) * far, y: top + Math.cos(angle) * far });
+    const hang = () => {
+      rope.style.height = length + "px";
+      rope.style.transform = `translate(${W / 2 - 4}px,${top}px) rotate(${-angle}rad)`;
+    };
+    g.layout = () => {
+      fitClue(clue);
+      if (W === arena.clientWidth && H === arena.clientHeight) return;
+      W = arena.clientWidth;
+      H = arena.clientHeight;
+      top = Math.max(44, Math.min(140, H * 0.25));
+      size = Math.min(W / (W < H ? 3.4 : 6), (H - top) * (low ? 0.58 : 0.38), 165);
+      miner.style.height = soil.style.top = top + "px";
+      bury();
+      const wide = Math.max(34, Math.min(62, size * 0.42));
+      claw.style.width = wide + "px";
+      reach = wide * 0.75;
+      length = short = top * 0.12;
+      widest = Math.min(1.4, Math.max(...cards.map(c => Math.abs(c.angle))) + 0.15);
+      angle = Math.max(-widest, Math.min(widest, angle));
+      state = "swing";
+      held = null;
+      rope.className = "rope";
+      cards.forEach(draw);
+      hang();
+    };
+    // Finds random places where no picture is even partly behind another, making them smaller if it must.
+    function bury() {
+      for (let tries = 1; !tryToBury(); tries++) if (tries % 40 === 0) size *= 0.94;
+    }
+    function tryToBury() {
+      const done = [];
+      for (const c of cards) {
+        let ok = false;
+        for (let i = 0; i < 40 && !ok; i++) {
+          c.x = size * 0.56 + Math.random() * (W - size * 1.12);
+          c.y = top + size * 0.62 + Math.random() * (H - top - size * 1.2);
+          c.far = Math.hypot(c.x - W / 2, c.y - top);
+          c.angle = Math.atan2(c.x - W / 2, c.y - top);
+          c.half = Math.asin(Math.min(1, (size * 0.5) / c.far)); // the claw catches it within this angle of its middle
+          ok =
+            c.far > size * 0.95 &&
+            Math.abs(c.angle) < 1.25 &&
+            done.every(
+              d =>
+                Math.max(Math.abs(c.x - d.x), Math.abs(c.y - d.y)) > size * 1.12 &&
+                Math.abs(c.angle - d.angle) > c.half + d.half,
+            );
+        }
+        if (!ok) return false;
+        done.push(c);
+      }
+      return true;
+    }
+    const drop = () => {
+      if (g.paused || !g.step || state !== "swing") return;
+      state = "down";
+      rope.classList.add("busy");
+      snd.unwind();
+    };
+    arena.onpointerdown = e => e.button || drop();
+    g.key = k => {
+      if (k !== " " && k !== "ArrowDown" && k !== "Enter") return false;
+      drop();
+      return true;
+    };
+    g.step = dt => {
+      if (state === "swing") {
+        // Slows down near each end, like a real swing.
+        const room = Math.min(1, (widest - Math.abs(angle)) / 0.25);
+        angle += way * dt * SWING * pace(g) * (0.3 + 0.7 * Math.max(0, room));
+        if (Math.abs(angle) >= widest) {
+          angle = Math.sign(angle) * widest;
+          way = -Math.sign(angle);
+        }
+      } else if (state === "down") {
+        length += dt * H * ROPE_SPEED.down;
+        const tip = along(length + reach);
+        held = cards.find(c => Math.hypot(c.x - tip.x, c.y - tip.y) < size * 0.5);
+        if (held || tip.x < 0 || tip.x > W || tip.y > H) {
+          state = "up";
+          rope.classList.add("shut");
+          if (held) snd.grab();
+        }
+      } else if (state === "up") {
+        length = Math.max(short, length - dt * H * (held ? ROPE_SPEED.full : ROPE_SPEED.empty));
+        if (held) {
+          Object.assign(held, along(length + reach + size * 0.35));
+          draw(held);
+        }
+        if (length === short) arrive();
+      }
+      hang();
+    };
+    function arrive() {
+      const c = held;
+      state = "swing";
+      held = null;
+      rope.className = "rope";
+      if (!c) return;
+      const right = c.pair.word === p.word;
+      cards = cards.filter(x => x !== c);
+      c.e.append(mark(right));
+      c.e.classList.add("found");
+      g.after(700, () => c.e.remove());
+      sayAfter(g, c.pair.word, right);
+      if (!right) {
+        miss(g, p);
+        return;
+      }
+      state = "done";
+      rope.classList.add("busy");
+      hit(g, p);
+      showClue(clue, p);
+      miner.classList.add("cheer");
+      g.after(1900, g.nextWord);
     }
     g.layout();
   });

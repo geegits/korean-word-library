@@ -112,6 +112,13 @@ const GAMES = {
     how: "Read the word, then swipe across the matching picture to slice it. Don't slice the wrong ones!",
     start: g => ninjaGame(g),
   },
+  miner: {
+    group: "Action games",
+    icon: "⛏️",
+    name: "Word miner",
+    how: "Read the word. When the swinging claw points at the matching picture, tap to drop it. You can also press the space bar.",
+    start: g => minerGame(g),
+  },
   maze: {
     group: "Action games",
     icon: "👻",

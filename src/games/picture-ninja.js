@@ -5,10 +5,10 @@ const AIR = 3.6, // seconds a picture spends in the air
 function ninjaGame(g) {
   g.lives = 3;
   run(g, p => {
-    const clue = el("div", { class: "clue-word", lang: "ko" }, el("b", {}, p.word)),
+    const clue = clueWord(p),
       arena = arcade(g, p, clue),
       blade = el("canvas", { class: "blade" }),
-      pool = pickWords(g, p, 6).map(w => (w === p.word ? p : g.all.find(q => q.word === w))),
+      pool = pickPairs(g, p, 6),
       lanes = innerWidth < innerHeight ? 3 : 5;
     let W,
       H,
@@ -26,7 +26,7 @@ function ninjaGame(g) {
       size = Math.min((W / lanes) * 0.92, H * 0.46, 210);
       blade.width = W * devicePixelRatio;
       blade.height = H * devicePixelRatio;
-      $("b", clue).style.fontSize = textSize(p.word, clue.clientWidth * 0.6, clue.clientHeight * 0.62) + "px";
+      fitClue(clue);
       cards.forEach(place);
     };
     // Up and down again, like a ball. t goes from 0 to 1 over the whole throw.
@@ -146,8 +146,7 @@ function ninjaGame(g) {
       done = true;
       hit(g, p, EFFECT);
       cards.forEach(x => x.e.classList.add("gone"));
-      clue.classList.add("good");
-      clue.append(pic(p));
+      showClue(clue, p);
       g.after(1900, g.nextWord);
     }
     // Swaps a picture for two copies, each showing the part on one side of the cut, and lets them fall.
