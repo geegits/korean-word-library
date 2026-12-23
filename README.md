@@ -4,7 +4,7 @@ Picture and word games that help primary school children learn Korean. Works on 
 
 **Play: https://geegits.github.io/korean-word-library/**
 
-There are 18 games, including flash cards, matching pairs, quizzes, a car race, balloon pop, a maze and spelling, and eight visual styles to choose from. Each set also has up to six printable worksheets: tracing, match up, word search, crossword, flash cards and bingo. Words are read aloud from saved audio clips, so they sound the same on every device. There are no accounts: style choices and best times stay on the device.
+There are 19 games, including flash cards, matching pairs, quizzes, a listening game, a car race, balloon pop, a maze and spelling, and eight visual styles to choose from. Each set also has up to six printable worksheets: tracing, match up, word search, crossword, flash cards and bingo. Words are read aloud from saved audio clips, so they sound the same on every device. There are no accounts: style choices and best times stay on the device.
 
 ## Files
 
@@ -18,7 +18,7 @@ There are 18 games, including flash cards, matching pairs, quizzes, a car race, 
 - `docs/`: the website, served by GitHub Pages, which can use only the whole project or a folder with this name. Everything in it except `icon.png` is generated, so don't edit it by hand.
 - `build.py`: joins `src/`, `styles/` and the word sets into the website, with its pictures and audio as separate files so each loads only when needed.
 - `speech.py`: makes the audio clips with Google Cloud Text-to-Speech. The voice and speed are set at the top.
-- `styles/`: the pictures for the visual styles.
+- `styles/`: the picture for each visual style, and its character on its own (`<name>-friend.webp`).
 - `tests/`: automatic checks for the build, the word editor and the games.
 
 ## Changing the words
@@ -41,7 +41,7 @@ Edit the files in `src/`, then run `python3 build.py`. All the files are joined 
 
 - **To add a game:** create its file in `src/games/`, list it in `src/page.html`, and add it to `GAMES` in `src/core/game-shell.js`. A game appears for a set only when the set has what it needs, such as sentences for Unjumble.
 - **To add a worksheet:** create its file in `src/worksheets/`, list it in `src/page.html`, and add it to `SHEETS` in `src/worksheets/shared.js`.
-- **To add a style:** save its picture as `styles/<name>.webp`, add the name to the `pictures` line in `src/page.html`, and add an entry to `THEMES` in `src/core/styles.js`. Pictures are 1672 by 941, with the character on the left and open space on the right.
+- **To add a style:** save its picture as `styles/<name>.webp`, add the name to the `pictures` line in `src/page.html`, and add an entry to `THEMES` in `src/core/styles.js`. Pictures are 1672 by 941, with the character on the left and open space on the right. Also save the character by itself, on a transparent background, as `styles/<name>-friend.webp`.
 
 Before pushing, check your changes:
 

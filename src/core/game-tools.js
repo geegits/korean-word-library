@@ -41,11 +41,13 @@ function loseHeart(g) {
   g.after(1000, () => finish(g));
   return true;
 }
-const shake = e => {
-  e.classList.remove("shake");
+// Plays a CSS animation from its start, even if it's already playing.
+const replay = (e, name) => {
+  e.classList.remove(name);
   void e.offsetWidth;
-  e.classList.add("shake");
+  e.classList.add(name);
 };
+const shake = e => replay(e, "shake");
 function arcade(g, p) {
   const arena = el("div", { class: "arena" });
   g.stage.className = "arcade";

@@ -773,6 +773,90 @@ dialog .list small {
 .tile.right {
   outline: 4px solid var(--good);
 }
+.listen {
+  display: grid;
+  grid-template-rows: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 14px;
+  padding: 6px 14px 0;
+}
+.chat {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+  min-height: 0;
+}
+.friend {
+  height: 100%;
+  max-width: 46%;
+  min-width: 0;
+  object-fit: contain;
+  object-position: 100% 50%;
+  transform-origin: 50% 100%;
+}
+.friend.talk {
+  animation: talk 0.28s ease-in-out 5;
+}
+.friend.cheer {
+  animation: cheer 0.45s ease-out 2;
+}
+@keyframes talk {
+  50% {
+    transform: scale(1.04, 0.96) rotate(-1.5deg);
+  }
+}
+@keyframes cheer {
+  40% {
+    transform: translateY(-9%) rotate(3deg);
+  }
+}
+.bubble {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  width: min(400px, 52%);
+  padding: 18px 16px;
+  background: #fff;
+  color: #1d1b1a;
+  border: 4px solid #111;
+  border-radius: 26px;
+  text-align: center;
+}
+.bubble::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  background: #fff;
+  border: solid #111;
+  border-width: 0 0 4px 4px;
+  transform: rotate(45deg);
+}
+.bubble.yes,
+.bubble.yes::before {
+  background: #d9f7e4;
+}
+.bubble p {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+.bubble b {
+  font: 700 clamp(20px, 3.4vw, 34px) / 1.25 var(--kr);
+  word-break: keep-all;
+}
+@media (max-height: 500px) {
+  .bubble {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    width: min(460px, 62%);
+    padding: 10px 14px;
+  }
+}
 .order {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto auto;
@@ -1422,6 +1506,8 @@ dialog .list small {
 @media (prefers-reduced-motion: reduce) {
   .zoom,
   .shake,
+  .friend.talk,
+  .friend.cheer,
   .mark path {
     animation: none;
   }
@@ -2141,6 +2227,8 @@ const THEMES = {
 // Only iPads and iPhones have navigator.standalone.
 document.documentElement.classList.toggle("home-screen", !!navigator.standalone);
 let theme = "";
+// The style's character, for games where it talks to the student.
+const friendPicture = () => `styles/${theme}-friend.webp`;
 const scene = id => `url("${SCENES[id]}")`;
 // Uses the style picked on this device, or Puppy picnic.
 function dress() {
@@ -2358,6 +2446,7 @@ function menu(s) {
   dress();
   // Fetch the pictures and audio now, so they are ready when a game starts.
   for (const p of [...s.pairs, s.diagram || {}]) if (p.img) new Image().src = p.img;
+  new Image().src = friendPicture();
   loadClips(s);
   const can = gamesFor(s),
     groups = [...new Set(can.map(m => GAMES[m].group))];
@@ -2466,6 +2555,13 @@ const GAMES = {
     name: "Quiz",
     how: "Look at the picture and tap the right word.",
     start: g => quizGame(g),
+  },
+  listen: {
+    group: "Match and choose",
+    icon: "👂",
+    name: "Listen and choose",
+    how: "Listen to your friend, then tap the word you hear. Turn your sound on!",
+    start: g => listenGame(g),
   },
   sort: {
     group: "Match and choose",
@@ -2624,13 +2720,13 @@ function play(set, mode) {
       el(
         "div",
         { class: "row" },
-        iconBtn(muted ? "off" : "on", "Sound on or off", b => {
+        (g.sound = iconBtn(muted ? "off" : "on", "Sound on or off", b => {
           muted = !muted;
           prefs.set("muted", muted ? 1 : 0);
           if (muted) hush();
           else unlockSpeech();
           b.innerHTML = I[muted ? "off" : "on"];
-        }),
+        })),
         document.fullscreenEnabled || document.webkitFullscreenEnabled
           ? iconBtn("full", "Full screen", fullscreen)
           : null,
@@ -2848,11 +2944,13 @@ function loseHeart(g) {
   g.after(1000, () => finish(g));
   return true;
 }
-const shake = e => {
-  e.classList.remove("shake");
+// Plays a CSS animation from its start, even if it's already playing.
+const replay = (e, name) => {
+  e.classList.remove(name);
   void e.offsetWidth;
-  e.classList.add("shake");
+  e.classList.add(name);
 };
+const shake = e => replay(e, "shake");
 function arcade(g, p) {
   const arena = el("div", { class: "arena" });
   g.stage.className = "arcade";
@@ -3295,6 +3393,77 @@ function quizGame(g, sentence) {
       blank.textContent = p.word;
       speak(sentence ? p.sentence : p.word);
       g.after(sentence ? 3200 : ok ? 1200 : 2300, g.nextWord);
+    }
+  });
+}
+/* ---------- Listen and choose ---------- */
+// The style's character says a word, and the student answers. Nothing on the screen gives the word away.
+function listenGame(g) {
+  const friend = el("img", { class: "friend", src: friendPicture(), alt: "", draggable: false }),
+    line = el("p", { role: "status" }),
+    again = el("button", { class: "btn main", onclick: () => !g.paused && say() }),
+    bubble = el("div", { class: "bubble" }, line, again),
+    choices = el("div", { class: "opts4" });
+  let word = "";
+  const show = (korean, english) => {
+    line.replaceChildren(el("b", { lang: "ko" }, korean), el("span", {}, english));
+    again.textContent = muted ? "🔊 Turn on the sound" : "🔊 Listen again";
+  };
+  // The button also turns the sound back on, as the game can't be played without it.
+  const say = () => {
+    if (muted) {
+      g.sound.click();
+      show("잘 들어 보세요!", "Listen carefully.");
+    }
+    speak(word);
+    friend.classList.remove("cheer");
+    replay(friend, "talk");
+  };
+  g.stage.className = "listen";
+  g.stage.replaceChildren(el("div", { class: "chat" }, friend, bubble), choices);
+  run(g, p => {
+    word = p.word;
+    let done = false;
+    const tiles = pickWords(g, p, 4).map((w, i) => {
+      const t = el("button", { class: "tile", onclick: () => tap(t) }, w);
+      t.word = w;
+      t.style.setProperty("--c", COLORS[[3, 1, 2, 5][i]]);
+      return t;
+    });
+    choices.replaceChildren(...tiles);
+    bubble.classList.remove("yes");
+    again.hidden = false;
+    if (muted) show("소리를 켜 주세요!", "I can't be heard while the sound is off.");
+    else {
+      show("잘 들어 보세요!", "Listen carefully.");
+      g.after(400, () => done || say());
+    }
+    g.layout = () =>
+      tiles.forEach(
+        t => (t.style.fontSize = textSize(t.word, t.clientWidth * 0.74, Math.min(t.clientHeight * 0.5, 64)) + "px"),
+      );
+    g.layout();
+    function tap(t) {
+      if (done || g.paused || t.classList.contains("dim")) return;
+      const ok = t.word === p.word;
+      t.append(mark(ok));
+      if (!ok) {
+        miss(g, p);
+        shake(t);
+        t.classList.add("dim");
+        show("다시 들어 보세요!", "Not that one. Listen again.");
+        g.after(700, () => done || muted || say());
+        return;
+      }
+      done = true;
+      tiles.forEach(x => x.classList.add(x === t ? "right" : "dim"));
+      hit(g, p);
+      bubble.classList.add("yes");
+      again.hidden = true;
+      show(p.word + "!", "맞아요! That's right.");
+      if (!muted) say();
+      replay(friend, "cheer");
+      g.after(1700, g.nextWord);
     }
   });
 }

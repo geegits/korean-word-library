@@ -60,6 +60,13 @@ const GAMES = {
     how: "Look at the picture and tap the right word.",
     start: g => quizGame(g),
   },
+  listen: {
+    group: "Match and choose",
+    icon: "👂",
+    name: "Listen and choose",
+    how: "Listen to your friend, then tap the word you hear. Turn your sound on!",
+    start: g => listenGame(g),
+  },
   sort: {
     group: "Match and choose",
     icon: "🧺",
@@ -217,13 +224,13 @@ function play(set, mode) {
       el(
         "div",
         { class: "row" },
-        iconBtn(muted ? "off" : "on", "Sound on or off", b => {
+        (g.sound = iconBtn(muted ? "off" : "on", "Sound on or off", b => {
           muted = !muted;
           prefs.set("muted", muted ? 1 : 0);
           if (muted) hush();
           else unlockSpeech();
           b.innerHTML = I[muted ? "off" : "on"];
-        }),
+        })),
         document.fullscreenEnabled || document.webkitFullscreenEnabled
           ? iconBtn("full", "Full screen", fullscreen)
           : null,

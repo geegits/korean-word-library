@@ -9,6 +9,7 @@ import io
 import json
 import os
 import pathlib
+import re
 import shutil
 import socket
 import subprocess
@@ -69,6 +70,11 @@ class BuildTest(ProjectCopy):
         result = builder.finished(sets)
         self.assertEqual([[p["word"] for p in s["pairs"]] for s in result], [["사과", "포도"]])
         self.assertEqual(len(sets[0]["pairs"]), 4, "the saved sets must not change")
+
+    def test_every_style_has_its_character(self):
+        [names] = re.findall(r"\{\{pictures: (.+?)\}\}", (PROJECT / "src" / "page.html").read_text(encoding="utf-8"))
+        for name in names.split():
+            self.assertTrue((PROJECT / "styles" / f"{name}-friend.webp").exists(), name)
 
     def test_a_diagram_needs_two_named_places(self):
         def points(*words):

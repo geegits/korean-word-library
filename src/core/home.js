@@ -29,6 +29,7 @@ function menu(s) {
   dress();
   // Fetch the pictures and audio now, so they are ready when a game starts.
   for (const p of [...s.pairs, s.diagram || {}]) if (p.img) new Image().src = p.img;
+  new Image().src = friendPicture();
   loadClips(s);
   const can = gamesFor(s),
     groups = [...new Set(can.map(m => GAMES[m].group))];
