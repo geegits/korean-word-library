@@ -1,0 +1,200 @@
+/* The clue looks like a screen on the wall of the maze. */
+.escape {
+  gap: 12px;
+  padding-top: 4px;
+}
+#game #stage.escape > .pic {
+  border: 7px solid #23263a;
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 3px #6ef0ff,
+    0 0 20px #6ef0ffaa;
+}
+.maze-run {
+  background: #23263a;
+  border: 4px solid #111;
+  border-radius: 14px;
+}
+.world,
+.runner {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.world {
+  width: 100%;
+  height: 100%;
+}
+/* The floor is a maze pattern, 120px square. */
+.maze-room {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: #3b4a8f
+    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke="%236f83d6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 0v40h40M60 0v20M100 0v60H60v40M20 120V80h40M0 60h20M100 60h20M100 120V90"/></svg>')
+    0 0 / 120px;
+}
+.doors {
+  position: absolute;
+  inset: 0 4% 0 57%;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 14px;
+  padding: 10px 14px;
+  background: #6d7183
+    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 60" fill="none" stroke="%23494c5b" stroke-width="4"><path d="M0 2h80M0 32h80M20 2v30M60 32v30"/></svg>')
+    0 0 / 80px;
+}
+/* Wooden castle doors: planks, two iron bands, a ring handle and a stone arch. */
+.door {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 44vh);
+  min-width: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, #0000 calc(100% - 3px), #3b1f0c 0) 0 0 / 12.5% 100%,
+    linear-gradient(#94592a, #744019);
+  color: #fff6df;
+  border: 7px solid #b9bcc9;
+  border-bottom-width: 0;
+  border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+  box-shadow: 0 0 0 3px #111;
+  touch-action: manipulation;
+}
+.door b {
+  position: relative;
+  z-index: 1;
+  text-shadow:
+    0 0 5px #2a1406,
+    0 2px 3px #2a1406;
+}
+.door::before {
+  content: "";
+  position: absolute;
+  inset: 13% 0 9%;
+  border: solid #33353f;
+  border-width: clamp(4px, 1.1vh, 9px) 0;
+}
+.door::after {
+  content: "";
+  position: absolute;
+  right: 5%;
+  bottom: 17%;
+  width: clamp(12px, 2.4vh, 22px);
+  aspect-ratio: 1;
+  border: clamp(3px, 0.6vh, 5px) solid #23242c;
+  border-radius: 50%;
+}
+@media (max-height: 500px) {
+  .door {
+    border-width: 4px 4px 0;
+  }
+  .door::after {
+    display: none;
+  }
+}
+.door.now {
+  box-shadow:
+    0 0 0 3px #111,
+    0 0 0 7px #ffd84a;
+}
+.door.open {
+  background: radial-gradient(#fffbe0, #ffd84a);
+  color: #1d1b1a;
+}
+.door.shut {
+  background:
+    linear-gradient(#0000 calc(100% - 3px), #0006 0) 0 0 / 100% 18px,
+    linear-gradient(90deg, #0000 calc(100% - 3px), #0006 0) 0 0 / 36px 100%,
+    #9c4a35;
+}
+.door.open b {
+  text-shadow: none;
+}
+.door.open::before,
+.door.open::after,
+.door.shut::before,
+.door.shut::after {
+  display: none;
+}
+.exit {
+  position: absolute;
+  inset: 0 0 0 45%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#ffe88a, #ffe88a00 65%);
+}
+.exit img {
+  height: min(62%, 60vw);
+  rotate: 25deg;
+}
+.runner {
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 4px #0007);
+}
+.runner.alien {
+  animation: waddle 0.28s ease-in-out infinite alternate;
+}
+#game:has(.veil) .runner.alien {
+  animation-play-state: paused;
+}
+@keyframes waddle {
+  from {
+    rotate: -6deg;
+  }
+  to {
+    rotate: 6deg;
+  }
+}
+.runner.close {
+  filter: drop-shadow(0 0 12px #ff5a4a);
+}
+.runner.dizzy {
+  animation: dizzy 0.6s ease-in-out;
+}
+@keyframes dizzy {
+  50% {
+    rotate: 360deg;
+  }
+}
+.maze-run .note {
+  position: absolute;
+  top: 10px;
+  left: 1%;
+  right: 52%;
+  width: fit-content;
+  margin: 0 auto;
+  background: #111;
+  color: #fff;
+  border-radius: 14px;
+  padding: 6px 14px;
+  font-size: clamp(14px, 2.2vw, 20px);
+  font-weight: 700;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+}
+.maze-run .note.pop-up {
+  animation: pop-up 1.8s;
+}
+@keyframes pop-up {
+  10%,
+  80% {
+    opacity: 1;
+  }
+}
+@media (max-width: 480px) {
+  .doors {
+    inset: 0 0 0 50%;
+    padding: 8px;
+    gap: 10px;
+  }
+  .door {
+    border-width: 5px 5px 0;
+  }
+}

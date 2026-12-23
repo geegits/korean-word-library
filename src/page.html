@@ -12,7 +12,29 @@
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <style id="css">
-{{styles.css}}
+{{core/base.css}}
+{{core/home.css}}
+{{core/game.css}}
+{{games/match-up.css}}
+{{games/find-the-match.css}}
+{{games/flash-cards.css}}
+{{games/matching-pairs.css}}
+{{games/labelled-diagram.css}}
+{{games/quiz.css}}
+{{games/listening.css}}
+{{games/spell-the-word.css}}
+{{games/wheel-and-box.css}}
+{{games/picture-ninja.css}}
+{{games/word-miner.css}}
+{{games/balloon-pop.css}}
+{{games/whack-a-mole.css}}
+{{games/maze-chase.css}}
+{{games/airplane.css}}
+{{games/word-race.css}}
+{{games/alien-escape.css}}
+{{games/group-sort.css}}
+{{core/small-screens.css}}
+{{core/themes.css}}
 </style>
 </head>
 <body>
@@ -20,14 +42,16 @@
 <div id="game" hidden></div>
 <script type="application/json" id="sets">{{sets}}</script>
 <script type="application/json" id="clips">{{clips}}</script>
-<script type="application/json" id="scenes">{{pictures: library puppy race fairy cat jungle soccer basketball}}</script>
+<script type="application/json" id="scenes">{{themes: library puppy race fairy cat jungle soccer basketball}}</script>
 <script id="code">
 "use strict";
 {{core/helpers.js}}
-{{core/styles.js}}
+{{core/hangul.js}}
+{{core/themes.js}}
 {{core/storage.js}}
 {{core/sound.js}}
 {{core/home.js}}
+{{core/game-list.js}}
 {{core/game-shell.js}}
 {{core/game-tools.js}}
 {{games/match-up.js}}

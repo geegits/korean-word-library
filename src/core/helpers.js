@@ -24,6 +24,13 @@ const shuffle = a => {
   }
   return a;
 };
+// Splits a list into parts of about the same size.
+function chunks(pairs, size) {
+  const n = Math.ceil(pairs.length / size),
+    out = Array.from({ length: n }, () => []);
+  pairs.forEach((p, i) => out[i % n].push(p));
+  return out;
+}
 const svgUrl = s => "data:image/svg+xml," + encodeURIComponent(s);
 const clean = s =>
   String(s || "")

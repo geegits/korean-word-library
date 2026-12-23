@@ -27,7 +27,7 @@ PORT = int(os.environ.get("EDITOR_PORT", 8799))
 LIVE = "https://geegits.github.io/korean-word-library/"
 PAGE_TYPES = {".m4a": "audio/mp4", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", **builder.PICTURE_TYPES}
 PUBLISHED = ["sets", "docs"]  # the only folders publishing commits
-CODE = ["src", "styles", "build.py", "speech.py"]  # what docs/ is built from, besides the words
+CODE = ["src", "art", "build.py", "speech.py"]  # what docs/ is built from, besides the words
 lock = threading.Lock()
 stage = ""  # what publishing is doing now: "audio", "build", "send", or nothing
 takes = {}  # recordings offered for each text while the editor is open: {text: {id: data}}

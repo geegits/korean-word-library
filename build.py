@@ -83,15 +83,15 @@ def find_picture(root, asset):
 
 
 def assemble(root, sets, clips):
-    """Fills in src/page.html: {{file}} becomes that file, {{sets}} the word sets, {{clips}} the audio for each text, and {{pictures: a b}} the addresses of styles a and b."""
+    """Fills in src/page.html: {{file}} becomes that file, {{sets}} the word sets, {{clips}} the audio for each text, and {{themes: a b}} the addresses of the pictures for styles a and b."""
     src, used = root / "src", set()
 
     def fill(match):
         name = match.group(1)
         if name in ("sets", "clips"):
             return json.dumps(sets if name == "sets" else clips, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-        if name.startswith("pictures:"):
-            return json.dumps({style: f"styles/{style}.webp" for style in name.split()[1:]})
+        if name.startswith("themes:"):
+            return json.dumps({style: f"art/themes/{style}.webp" for style in name.split()[1:]})
         used.add(name)
         text = (src / name).read_text(encoding="utf-8")
         for bad in ("</script", "<!--"):  # either would end the page's code early
@@ -138,7 +138,8 @@ def build(root=ROOT):
     names = {text: hashlib.sha256(data).hexdigest()[:32] + ".m4a" for text, data in sounds.items()}
     page = assemble(root, sets, {text: f"audio/{name}" for text, name in names.items()})
     docs = root / "docs"
-    sync_folder(docs / "styles", {f.name: f.read_bytes() for f in (root / "styles").glob("*.webp")})
+    for kind in ("themes", "games"):
+        sync_folder(docs / "art" / kind, {f.name: f.read_bytes() for f in (root / "art" / kind).glob("*.webp")})
     sync_folder(docs / "pictures", pictures)
     sync_folder(docs / "audio", {names[text]: data for text, data in sounds.items()})
     (docs / "index.html").write_text(page, encoding="utf-8")

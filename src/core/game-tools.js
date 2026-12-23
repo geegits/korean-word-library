@@ -205,3 +205,10 @@ function draggable(b, { free, target, drop, tap }) {
     if (e.detail === 0) tap?.();
   });
 }
+// A card that turns over when it gets the class "up".
+function flipCard(front, back) {
+  const c = el("button", { class: "flip" }, el("i", {}, front, back));
+  front.classList.add("face", "a");
+  back.classList.add("face", "b");
+  return c;
+}

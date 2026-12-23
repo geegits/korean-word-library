@@ -45,7 +45,7 @@ class ProjectCopy(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = pathlib.Path(self.temp.name).resolve() / "a project"  # the real folder's path has a space too
         self.root.mkdir()
-        for name in ("src", "styles", "editor"):
+        for name in ("src", "art", "editor"):
             shutil.copytree(PROJECT / name, self.root / name, ignore=shutil.ignore_patterns("__pycache__"))
         for name in ("build.py", "speech.py", ".gitignore"):
             shutil.copy(PROJECT / name, self.root / name)
@@ -106,19 +106,19 @@ class BuildTest(ProjectCopy):
             return builder.finished([word_set(word(1, "곰"), word(2, "나비"), **more)])[0]["level"]
 
         self.assertEqual([level(level="1"), level(level="general"), level(), level(level="12")], ["1", "general", "general", "general"])
-        for name in ("src/core/home.js", "editor/editor.js"):
+        for name in ("src/core/home.js", "editor/helpers.js"):
             [listed] = re.findall(r"^const LEVELS = \[(.+?)\]", (PROJECT / name).read_text(encoding="utf-8"), re.M)
             self.assertEqual(re.findall(r'"(\w+)"', listed), list(builder.LEVELS), name)
 
     def test_every_style_has_its_character(self):
-        [names] = re.findall(r"\{\{pictures: (.+?)\}\}", (PROJECT / "src" / "page.html").read_text(encoding="utf-8"))
+        [names] = re.findall(r"\{\{themes: (.+?)\}\}", (PROJECT / "src" / "page.html").read_text(encoding="utf-8"))
         for name in names.split():
-            self.assertTrue((PROJECT / "styles" / f"{name}-friend.webp").exists(), name)
+            self.assertTrue((PROJECT / "art" / "themes" / f"{name}-friend.webp").exists(), name)
 
     def test_every_game_picture_exists(self):
-        [names] = re.findall(r"GAME_PICTURES = \[(.+?)\]", (PROJECT / "src" / "core" / "styles.js").read_text(encoding="utf-8"))
+        [names] = re.findall(r"GAME_PICTURES = \[(.+?)\]", (PROJECT / "src" / "core" / "themes.js").read_text(encoding="utf-8"))
         for name in re.findall(r'"(\w+)"', names):
-            self.assertTrue((PROJECT / "styles" / f"{name}.webp").exists(), name)
+            self.assertTrue((PROJECT / "art" / "games" / f"{name}.webp").exists(), name)
 
     def test_a_diagram_needs_two_named_places(self):
         def points(*words):
@@ -364,7 +364,7 @@ class EditorTest(PublishedCopy):
         self.assertEqual(sorted(sent), ["docs/index.html", f"docs/pictures/{asset}.jpg", f"sets/pictures/{asset}.jpg", "sets/sets.json"])
 
     def test_unfinished_code_is_not_published(self):
-        with (self.root / "src" / "styles.css").open("a") as code:
+        with (self.root / "src" / "core" / "base.css").open("a") as code:
             code.write("/* half done */\n")
         self.save([word_set(word(1, "하나"), word(2, "둘"))])
         code, answer = self.call("/api/publish", b"")
@@ -412,7 +412,7 @@ class EditorTest(PublishedCopy):
         self.assertEqual(self.call("/")[0], 200)
         self.assertEqual(self.call("/editor.js")[0], 200)
         self.assertEqual(self.call("/preview/")[0], 200)
-        self.assertEqual(self.call("/preview/styles/puppy.webp")[0], 200)
+        self.assertEqual(self.call("/preview/art/themes/puppy.webp")[0], 200)
         for path in ("/../build.py", "/preview/../sets/sets.json", "/server.py", "/pictures/../sets", "/nothing"):
             self.assertEqual(self.call(path)[0], 404, path)
 

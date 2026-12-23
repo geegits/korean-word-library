@@ -1,0 +1,8 @@
+.blank {
+  display: inline-block;
+  line-height: 1.15;
+  min-width: 3em;
+  border-bottom: 4px solid var(--gold);
+  color: var(--gold);
+  text-align: center;
+}

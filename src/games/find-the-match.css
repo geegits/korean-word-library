@@ -1,0 +1,25 @@
+.find .tiles {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  bottom: 0;
+  height: 56%;
+  display: grid;
+  gap: 10px;
+}
+.find.wait .tile {
+  opacity: 0.3;
+  cursor: default;
+}
+.find.wait .tile.hit {
+  opacity: 1;
+}
+.pic.fly {
+  position: absolute;
+  top: 2%;
+  height: 38%;
+  aspect-ratio: 1.25;
+  z-index: 2;
+  border-radius: 8px;
+  box-shadow: 0 0 24px #a58bff99;
+}

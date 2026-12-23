@@ -1,10 +1,4 @@
 /* ---------- Flash cards ---------- */
-function flipCard(front, back) {
-  const c = el("button", { class: "flip" }, el("i", {}, front, back));
-  front.classList.add("face", "a");
-  back.classList.add("face", "b");
-  return c;
-}
 function flashStart(g) {
   let i = 0,
     card,

@@ -1,0 +1,46 @@
+.memory {
+  display: grid;
+  place-content: center;
+  gap: 10px;
+}
+.memory .flip {
+  width: var(--cw);
+  height: var(--ch);
+}
+.memory .face {
+  border-radius: 10px;
+}
+.memory .face.a {
+  background: var(--c);
+  box-shadow:
+    inset 8px 0 0 #0003,
+    inset 0 0 0 2px #ffffff22,
+    0 4px 10px #0008;
+}
+.memory .face.a::after {
+  content: "";
+  position: absolute;
+  inset: 8px 8px 8px 16px;
+  border: 2px solid #f3cf7c88;
+  border-radius: 6px;
+}
+.memory .face.a svg {
+  width: 36%;
+  fill: none;
+  stroke: #f3cf7c;
+  stroke-width: 3;
+  opacity: 0.8;
+}
+.memory .face.b {
+  background: #fff;
+}
+.memory .face .pic {
+  inset: 6px;
+}
+.memory .done {
+  opacity: 0.55;
+  transition: opacity 0.4s;
+}
+.memory .done .face.b {
+  box-shadow: 0 0 0 4px var(--good);
+}

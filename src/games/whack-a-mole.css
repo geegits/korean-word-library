@@ -1,0 +1,125 @@
+.holes {
+  display: grid;
+  grid-template-columns: repeat(var(--hc), 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 8px 16px;
+  padding: 4px 14px;
+  overflow: visible; /* the hammer swings above the top row */
+}
+.hole {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0 0 12px 12px;
+}
+.mound {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 44%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  pointer-events: none;
+}
+.mole {
+  position: absolute;
+  inset: 0 6% 4%;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  pointer-events: none;
+}
+.mole.up {
+  pointer-events: auto;
+}
+.mole img {
+  position: absolute;
+  left: 0;
+  bottom: 22%;
+  width: 100%;
+  height: 78%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform: translateY(130%);
+  transition: transform 0.22s;
+}
+.mole.up img {
+  transform: none;
+}
+/* The word is a sign in front of the mound. */
+.mole b {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  opacity: 0;
+}
+.mole.up b {
+  opacity: 1;
+  transition: opacity 0.1s 0.12s;
+}
+.mole b {
+  background: var(--paper);
+  border: 3px solid #7a5230;
+  border-radius: 8px;
+  padding: 4px 10px;
+  min-width: 70%;
+}
+.mole.ok b {
+  background: var(--good);
+}
+.mole.no b {
+  background: var(--bad);
+}
+/* left and top are where the end of the handle goes, which the hammer turns around. */
+.hammer {
+  position: absolute;
+  z-index: 2;
+  translate: -50% -100%;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  animation: whack 0.5s both;
+}
+@keyframes whack {
+  0% {
+    rotate: 15deg;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  20%,
+  34% {
+    rotate: -90deg;
+  }
+  48% {
+    rotate: -65deg;
+  }
+  62%,
+  75% {
+    rotate: -72deg;
+    opacity: 1;
+  }
+  100% {
+    rotate: -30deg;
+    opacity: 0;
+  }
+}
+.mole.bonked img {
+  transform-origin: 50% 100%;
+  animation: squash 0.5s 0.09s;
+}
+@keyframes squash {
+  12%,
+  30% {
+    scale: 1.15 0.6;
+  }
+  55% {
+    scale: 0.94 1.08;
+  }
+  78% {
+    scale: 1.03 0.96;
+  }
+}

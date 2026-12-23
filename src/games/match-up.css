@@ -1,0 +1,86 @@
+.match {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+.tray {
+  display: grid;
+  grid-template-columns: repeat(var(--tc), var(--bw));
+  grid-auto-rows: var(--bh);
+  gap: calc(var(--bh) * 0.08) calc(var(--bw) * 0.06);
+  align-content: start;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(var(--bc), auto);
+  column-gap: calc(var(--bw) * 0.25);
+}
+.cell {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--bw) * 0.1);
+  height: var(--rh);
+  cursor: pointer;
+}
+.cell .pic {
+  height: calc(var(--rh) - 6px);
+  width: min(calc(var(--rh) * 1.25), calc(var(--bw) * 0.82));
+  border-radius: 4px;
+}
+.slot {
+  width: var(--bw);
+  height: var(--bh);
+  border-radius: 8px;
+  background: #0c0410b0;
+  box-shadow:
+    inset 0 0 14px #7d55c8,
+    0 0 0 1px #6c4aa866;
+}
+.cell.over .slot,
+.cell:hover .slot {
+  box-shadow:
+    inset 0 0 18px #c9a7ff,
+    0 0 0 2px #c9a7ff;
+}
+.book {
+  position: relative;
+  width: var(--bw);
+  height: var(--bh);
+  border: 0;
+  padding: 0;
+  background: center/100% 100% no-repeat;
+  color: #fff;
+  touch-action: none;
+  cursor: grab;
+  filter: drop-shadow(0 3px 4px #0007);
+}
+.book b {
+  position: absolute;
+  left: 4%;
+  width: 84%;
+  top: 18%;
+  bottom: 4%;
+  display: grid;
+  place-items: center;
+  font-family: var(--kr);
+  font-weight: 500;
+  white-space: nowrap;
+  text-shadow: 0 2px 3px #0009;
+  line-height: 1;
+}
+.book.drag {
+  z-index: 20;
+  opacity: 0.85;
+  cursor: grabbing;
+  pointer-events: none;
+}
+.book.sel {
+  filter: drop-shadow(0 0 8px #fff) brightness(1.2);
+}
+.book b {
+  transition: transform 0.2s;
+}
+.book:has(.mark) b {
+  transform: translateX(-10%) scale(0.8);
+}

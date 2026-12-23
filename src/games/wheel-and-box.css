@@ -1,0 +1,97 @@
+.boxes {
+  display: grid;
+  gap: 12px;
+  padding: 8px 14px;
+  grid-auto-rows: minmax(0, 1fr);
+}
+.boxes > button {
+  position: relative;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c);
+  color: #fff;
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 700;
+  box-shadow:
+    inset 0 10px 0 #ffffff2e,
+    inset 0 0 0 3px #ffffff33,
+    0 5px 12px #0008;
+}
+.boxes img {
+  position: absolute;
+  inset: 5%;
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+}
+/* The number goes on the front of the box, below the bow. */
+.boxes span {
+  position: absolute;
+  inset: 40% 0 8%;
+  color: #1d1b1a;
+  display: grid;
+  place-items: center;
+}
+.boxes > button.gone {
+  visibility: hidden;
+}
+.wheel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
+  gap: 8px;
+  padding: 4px 14px 8px;
+}
+.wheel .disc {
+  position: relative;
+  width: min(100%, 100vh - 190px - var(--top));
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.wheel .disc > svg {
+  width: 100%;
+  height: 100%;
+}
+.wheel .needle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  margin-left: -15px;
+  border: 15px solid transparent;
+  border-top: 28px solid #fff;
+  filter: drop-shadow(0 2px 3px #000);
+  z-index: 2;
+}
+.wheel .btn {
+  font-size: 22px;
+  padding: 10px 40px;
+}
+.reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: #0a040bd0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  place-items: center;
+  padding: 10px 14px;
+}
+.reveal .flip {
+  width: min(94%, 120vh, 760px);
+  height: 100%;
+  max-height: 560px;
+}
+.reveal .face {
+  background: #fff;
+  padding: 20px;
+}
+.reveal .face .pic {
+  inset: 20px;
+}
+.reveal p {
+  margin: 0;
+  font-size: 18px;
+}

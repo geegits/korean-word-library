@@ -81,13 +81,13 @@ const THEMES = {
 document.documentElement.classList.toggle("home-screen", !!navigator.standalone);
 let theme = "";
 // The style's character, for games where it talks to the student or is the one to steer.
-const friendPicture = () => `styles/${theme}-friend.webp`;
+const friendPicture = () => `art/themes/${theme}-friend.webp`;
 // Pictures used by single games, whatever the style.
 const GAME_PICTURES = ["alien", "ghost", "gift", "hammer", "miner", "mole", "mound", "plane", "rocket"].map(
-  name => `styles/${name}.webp`,
+  name => `art/games/${name}.webp`,
 );
 const artwork = (src, cls = "") => el("img", { class: cls, src, alt: "", draggable: false });
-const gamePicture = (name, cls) => artwork(`styles/${name}.webp`, cls);
+const gamePicture = (name, cls) => artwork(`art/games/${name}.webp`, cls);
 const scene = id => `url("${SCENES[id]}")`;
 // Uses the style picked on this device, or Puppy picnic.
 function dress() {

@@ -1,6 +1,4 @@
 /* ---------- Anagram and Unjumble ---------- */
-const syllables = w => [...w.replace(/\s/g, "")];
-const chunksOf = s => clean(s).split(/\s+/);
 function orderGame(g, split, say) {
   run(g, p => {
     const parts = split(p),

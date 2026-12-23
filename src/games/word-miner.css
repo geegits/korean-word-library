@@ -1,0 +1,87 @@
+.miner {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50%;
+  max-width: none;
+  pointer-events: none;
+}
+.miner.cheer {
+  animation: cheer 0.45s ease-out 3;
+}
+.soil {
+  position: absolute;
+  inset: 0;
+  border-top: 5px solid #111;
+  background: radial-gradient(circle at 12% 30%, #7b4f2a 0 14px, transparent 15px),
+    radial-gradient(circle at 34% 84%, #7b4f2a 0 20px, transparent 21px),
+    radial-gradient(circle at 47% 46%, #ffd23f 0 5px, transparent 6px),
+    radial-gradient(circle at 66% 22%, #7b4f2a 0 11px, transparent 12px),
+    radial-gradient(circle at 78% 70%, #ffd23f 0 7px, transparent 8px),
+    radial-gradient(circle at 92% 44%, #7b4f2a 0 17px, transparent 18px),
+    radial-gradient(circle at 20% 66%, #ffd23f 0 6px, transparent 7px),
+    linear-gradient(#5aa845 0 12px, #111 12px 15px, #a9713f 15px);
+}
+.arena:has(.miner) {
+  touch-action: none;
+  cursor: pointer;
+}
+.rope {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 8px;
+  background: #e9c98f;
+  border: solid #111;
+  border-width: 0 2px;
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+.claw {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 3px);
+  translate: -50%;
+}
+.claw svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.claw path {
+  fill: none;
+  stroke: #111;
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+.claw path + path {
+  stroke: #dfe5ec;
+  stroke-width: 4;
+}
+.claw circle {
+  fill: #f6b73c;
+  stroke: #111;
+  stroke-width: 3;
+}
+.claw g {
+  transform: rotate(18deg);
+  transition: transform 0.12s;
+}
+.claw g + g {
+  transform: rotate(-18deg);
+}
+.rope.shut .claw g {
+  transform: none;
+}
+/* Shows where the claw will go. */
+.rope i {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 56px);
+  height: 90px;
+  border-left: 4px dotted #ffffffc0;
+}
+.rope.busy i {
+  display: none;
+}

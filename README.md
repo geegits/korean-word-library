@@ -11,16 +11,15 @@ There are 24 games, including flash cards, matching pairs, quizzes, a listening 
 ## Files
 
 - `src/`: the code. `page.html` lists every file and the order they're joined in.
-  - `games/`: the games. Close relatives share a file, such as Anagram and Unjumble in `word-order.js`.
+  - `games/`: the games, each with its own styling beside it in a `.css` file. Close relatives share a file, such as Anagram and Unjumble in `word-order.js`.
   - `worksheets/`: the printable worksheets.
-  - `core/`: everything shared, such as the home page, sound and scoring.
-  - `styles.css`: colours and layout.
+  - `core/`: everything shared. `game-list.js` lists every game, `game-shell.js` runs them, and `game-tools.js` has parts that several games use. The styling is split into `base.css` (buttons and text), `home.css` (the pages before a game), `game.css` (shared by games), `small-screens.css` and `themes.css`.
 - `editor/`: the word editor, which runs only on your own computer. `editor/app/` makes it into a Mac app, `Edit words.app`, which isn't kept in Git.
 - `sets/sets.json`: the word sets, with any uploaded pictures in `sets/pictures/` and audio clips in `sets/audio/`. The editor saves here.
 - `docs/`: the website, served by GitHub Pages, which can use only the whole project or a folder with this name. Everything in it except `icon.png` is generated, so don't edit it by hand.
-- `build.py`: joins `src/`, `styles/` and the word sets into the website, with its pictures and audio as separate files so each loads only when needed.
+- `build.py`: joins `src/`, `art/` and the word sets into the website, with its pictures and audio as separate files so each loads only when needed.
 - `speech.py`: makes the audio clips with Google Cloud Text-to-Speech. The voice and speed are set at the top.
-- `styles/`: the picture for each visual style, and its character on its own (`<name>-friend.webp`). Also the pictures used by single games, such as the alien, listed under `GAME_PICTURES` in `src/core/styles.js`.
+- `art/`: the drawings. `themes/` has the picture for each visual style, and its character on its own (`<name>-friend.webp`). `games/` has the pictures used by single games, such as the alien, listed under `GAME_PICTURES` in `src/core/themes.js`.
 - `tests/`: automatic checks for the build, the word editor and the games.
 
 ## Changing the words
@@ -45,11 +44,11 @@ Everything pushed here is public and stays in the project's history, so leave ou
 
 ## Changing the code
 
-Edit the files in `src/`, then run `python3 build.py`. All the files are joined into one script, so they can use each other's functions without imports, and no two files can define the same name.
+Edit the files in `src/`, then run `python3 build.py`. All the files are joined into one script, so they can use each other's functions without imports, and no two files can define the same name. The order of the `.css` files in `src/page.html` matters, as later ones win: shared styling, then games, then small screens, then themes. The levels are listed in `build.py`, `src/core/home.js` and `editor/helpers.js`, and the tests check that they match.
 
-- **To add a game:** create its file in `src/games/`, list it in `src/page.html`, and add it to `GAMES` in `src/core/game-shell.js`. A game appears for a set only when the set has what it needs, such as sentences for Unjumble.
+- **To add a game:** create its file in `src/games/`, list it in `src/page.html`, and add it to `GAMES` in `src/core/game-list.js`. Any styling goes in a `.css` file with the same name, also listed in `page.html`. A game appears for a set only when the set has what it needs, such as sentences for Unjumble.
 - **To add a worksheet:** create its file in `src/worksheets/`, list it in `src/page.html`, and add it to `SHEETS` in `src/worksheets/shared.js`.
-- **To add a style:** save its picture as `styles/<name>.webp`, add the name to the `pictures` line in `src/page.html`, and add an entry to `THEMES` in `src/core/styles.js`. Pictures are 1672 by 941, with the character on the left and open space on the right. Also save the character by itself, on a transparent background, as `styles/<name>-friend.webp`.
+- **To add a style:** save its picture as `art/themes/<name>.webp`, add the name to the `themes` line in `src/page.html`, and add an entry to `THEMES` in `src/core/themes.js`. Pictures are 1672 by 941, with the character on the left and open space on the right. Also save the character by itself, on a transparent background, as `art/themes/<name>-friend.webp`.
 
 Before pushing, check your changes:
 

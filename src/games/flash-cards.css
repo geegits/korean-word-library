@@ -1,0 +1,56 @@
+.flash {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+}
+.flash .flip {
+  justify-self: center;
+  width: min(100%, 130vh, 900px);
+  height: 100%;
+  max-height: 640px;
+}
+.flash .face {
+  background: #fff;
+  padding: 24px;
+}
+.flash .face .pic {
+  inset: 24px;
+}
+.flash .face.b {
+  background: var(--paper);
+}
+.turn {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--gold);
+  color: #2a1605;
+  padding: 16px;
+}
+.turn:disabled {
+  opacity: 0.3;
+}
+.turn svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 640px) {
+  .flash {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+  }
+  .flash .flip {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+}
