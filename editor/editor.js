@@ -250,22 +250,56 @@ async function setPicture(p, file) {
   draw();
   touch();
 }
+// A picture's file name as a word: "아이스_커피 (1).png" is 아이스 커피. Names that aren't Korean don't count.
+function wordFrom(file) {
+  const name = clean(
+    clean(file.name)
+      .replace(/\.[^.]+$/, "")
+      .replace(/\s*\(\d+\)$/, "")
+      .replace(/[_\s]+/g, " "),
+  );
+  return /[가-힣]/.test(name) ? name : "";
+}
+// Each picture goes to the word it's named after. Other pictures become new words.
 async function addPictures(files) {
   const s = set(),
-    made = [];
+    added = [];
   for (const f of files) {
     const asset = await upload(f);
-    if (!asset) continue;
-    const name = clean(f.name.replace(/\.[^.]+$/, ""));
-    made.push({ id: uid(), word: /[가-힣]/.test(name) ? name : "", asset });
+    if (asset) added.push({ word: wordFrom(f), asset });
   }
-  if (!made.length) return;
+  if (!added.length) return;
   remember();
-  s.pairs = s.pairs.filter(started).concat(made);
+  s.pairs = s.pairs.filter(started);
+  const same = w => clean(w).replace(/[^\p{L}\p{N}]/gu, ""), // spaces and punctuation don't matter
+    filled = new Set();
+  let matched = 0,
+    skipped = 0,
+    blank;
+  for (const { word, asset } of added) {
+    let p = word && s.pairs.find(p => same(p.word) === same(word));
+    if (p && filled.has(p)) {
+      skipped++;
+      continue;
+    }
+    if (p) {
+      Object.assign(p, { asset, emoji: "" });
+      matched++;
+    } else {
+      p = { id: uid(), word, asset };
+      s.pairs.push(p);
+      if (!word) blank ||= p;
+    }
+    filled.add(p);
+  }
   draw();
   touch();
-  const blank = made.find(p => !p.word);
   if (blank) $(`[data-id="${blank.id}"] .word`)?.focus();
+  const notes = [
+    matched ? `Added ${matched === 1 ? "1 picture" : matched + " pictures"} to words already in this set.` : "",
+    skipped ? `Skipped ${skipped === 1 ? "1 extra picture" : skipped + " extra pictures"} with the same name.` : "",
+  ].filter(Boolean);
+  if (notes.length) toast(notes.join(" "), "Undo", undo);
 }
 
 /* ---------- the page ---------- */
@@ -651,7 +685,7 @@ function draw() {
     el(
       "p",
       { class: "hint" },
-      "Type or paste several words at once, separated by commas or new lines. Common words get an emoji automatically. Drop pictures anywhere here: a file named 사과.jpg fills in its own word.",
+      "Type or paste several words at once, separated by commas or new lines. Common words get an emoji automatically. Drop pictures anywhere here: a file named 사과.jpg goes to the word 사과, or adds it if it isn't here yet.",
     ),
     el("ul", { class: "rows" }, ...s.pairs.map(row)),
     el(
