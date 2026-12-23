@@ -189,5 +189,97 @@
       {"id": "ksnd8", "word": "오이", "asset": "0ff63e474dc9fea06990b4ad720b621b"},
       {"id": "ksnd9", "word": "우유", "asset": "52e9be63d958312e5e008657c304badf"}
     ]
+  },
+  {
+    "id": "set-y1-yfee",
+    "title": "My feelings",
+    "level": "2",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "yfee1", "word": "기뻐요", "asset": "c34d4656267775e206973d922bc5d9c8"},
+      {"id": "yfee2", "word": "슬퍼요", "asset": "6d0a41661510602130f83ac420016a46"},
+      {"id": "yfee3", "word": "화나요", "asset": "310504a9d31d938d608ffcf5d327f135"},
+      {"id": "yfee4", "word": "무서워요", "asset": "e81709bb0c956758f14bc33a57f57ed2"},
+      {"id": "yfee5", "word": "놀랐어요", "asset": "21d46a1b9894cc2543096294f42a0fd6"},
+      {"id": "yfee6", "word": "졸려요", "asset": "14df723b16ce17a27ee982e85c5f1fa7"},
+      {"id": "yfee7", "word": "배고파요", "asset": "5312843b060f3520defe10e1aea8a3dc"},
+      {"id": "yfee8", "word": "아파요", "asset": "4ccdbbb543486fc025b9eecd49b6c0c8"}
+    ]
+  },
+  {
+    "id": "set-y1-ydo",
+    "title": "Things I do",
+    "level": "2",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "ydo1", "word": "먹어요", "asset": "3ef3aac8a18d630fa85a4a4403d3171a", "sentence": "밥을 먹어요."},
+      {"id": "ydo2", "word": "마셔요", "asset": "ce4f00513f30e01f3abc031c4343c2bd", "sentence": "물을 마셔요."},
+      {"id": "ydo3", "word": "읽어요", "asset": "e2996f3c4a61d4027b2f43fb4817c20a", "sentence": "책을 읽어요."},
+      {"id": "ydo4", "word": "써요", "asset": "e8b9aafb84968de25f3247142f34b048", "sentence": "글씨를 써요."},
+      {"id": "ydo5", "word": "그려요", "asset": "a02400dac05d969a1631f9d4f5b8e8c6", "sentence": "그림을 그려요."},
+      {"id": "ydo6", "word": "입어요", "asset": "16d454496508e8a8ec0c3e31fca55cde", "sentence": "옷을 입어요."},
+      {"id": "ydo7", "word": "신어요", "asset": "d4209e69bce7552b05f4db818c5f6223", "sentence": "신발을 신어요."},
+      {"id": "ydo8", "word": "자요", "asset": "f2a5516a910ab086eb6fdad0b9ac3d1d", "sentence": "지수는 자요."}
+    ]
+  },
+  {
+    "id": "set-y1-ybod",
+    "title": "My body",
+    "level": "2",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "ybod1", "word": "머리", "asset": "d23b4df5d690e4788d4b4943c3692b2b"},
+      {"id": "ybod2", "word": "눈", "asset": "617c58a80d290d60eca89828eab673bb"},
+      {"id": "ybod3", "word": "코", "asset": "8110947809ea392b304c6407cff74e6a"},
+      {"id": "ybod4", "word": "입", "asset": "367e8a991938c4e674070e936da6866f"},
+      {"id": "ybod5", "word": "귀", "asset": "4841abbd0f90fbbbfda785029dfd5425"},
+      {"id": "ybod6", "word": "손", "asset": "43ac6f0fb373569db81810f62b0413b3"},
+      {"id": "ybod7", "word": "팔", "asset": "1de940b17ceea49fa6308b34ad18b75f"},
+      {"id": "ybod8", "word": "발", "asset": "431cfe6d64c56ae0ae3d8c3e585c6b24"}
+    ]
+  },
+  {
+    "id": "set-y1-ywea",
+    "title": "Weather and seasons",
+    "level": "2",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "ywea1", "word": "봄", "asset": "4930add31f816aedf601bb7fc0004239"},
+      {"id": "ywea2", "word": "여름", "asset": "4196d6c85ff7438698606907f230fd01"},
+      {"id": "ywea3", "word": "가을", "asset": "02f1b96737af074a9b00a3d6dbdfe342"},
+      {"id": "ywea4", "word": "겨울", "asset": "35c3f1206816b6878fc8d0cfb775cf93"},
+      {"id": "ywea5", "word": "해", "asset": "249dd2a00a29b7e48a5474a1b0005027"},
+      {"id": "ywea6", "word": "비", "asset": "356a3ea4ae97db427e25ff8f7470b559"},
+      {"id": "ywea7", "word": "바람", "asset": "d185fd9c96a5402ed02e94d8f9af85dc"},
+      {"id": "ywea8", "word": "번개", "asset": "8a52573b8717ed4d538d4f1da2ef809e"}
+    ]
+  },
+  {
+    "id": "set-y1-ysnd",
+    "title": "First sounds ㅈ ㅍ ㅎ",
+    "level": "2",
+    "perRound": 8,
+    "speed": "slow",
+    "question": "belong",
+    "questions": [
+      {"id": "q1", "clue": "Words that start with ㅈ", "auto": true, "words": ["ysnd1", "ysnd2", "ysnd3"]},
+      {"id": "q2", "clue": "Words that start with ㅍ", "auto": true, "words": ["ysnd4", "ysnd5", "ysnd6"]},
+      {"id": "q3", "clue": "Words that start with ㅎ", "auto": true, "words": ["ysnd7", "ysnd8", "ysnd9"]}
+    ],
+    "pairs": [
+      {"id": "ysnd1", "word": "주스", "asset": "a23169569a13743f2baf8ac8b6f4fa35"},
+      {"id": "ysnd2", "word": "지우개", "asset": "6d8a838d9813bb59192a9be8e419197f"},
+      {"id": "ysnd3", "word": "집", "asset": "2cee3176048782d833695766cc1ef0fd"},
+      {"id": "ysnd4", "word": "피아노", "asset": "30b3f7b97474737eb5b9acff35bee60b"},
+      {"id": "ysnd5", "word": "포도", "asset": "c5768cb979e370f8c10b2ccf56d436fc"},
+      {"id": "ysnd6", "word": "팔", "asset": "1de940b17ceea49fa6308b34ad18b75f"},
+      {"id": "ysnd7", "word": "하마", "asset": "ed891b1e6f2b500c92ac46a4e08c8988"},
+      {"id": "ysnd8", "word": "해", "asset": "249dd2a00a29b7e48a5474a1b0005027"},
+      {"id": "ysnd9", "word": "호랑이", "asset": "197938dac7ff4e4de73ae34d83cafd80"}
+    ]
   }
 ]

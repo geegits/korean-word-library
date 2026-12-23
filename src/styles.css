@@ -163,7 +163,7 @@ h2 {
 .light .btn.main:hover {
   background: #8f3a68;
 }
-.ask {
+.step-title {
   margin: 0 0 14px;
   font-size: clamp(24px, 4vw, 32px);
   text-align: center;

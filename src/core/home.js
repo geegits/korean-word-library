@@ -12,7 +12,7 @@ function home() {
       "div",
       { class: "page" },
       el("div", { class: "head" }, el("h1", {}, "Korean Word Library")),
-      el("h2", { class: "ask" }, "Choose your level"),
+      el("h2", { class: "step-title" }, "Choose your level"),
       el("div", { class: "levels" }, ...LEVELS.map(levelTile)),
     ),
   );
@@ -35,7 +35,7 @@ function stylePage(level) {
     el(
       "div",
       { class: "page" },
-      el("h1", { class: "ask" }, "Choose your style"),
+      el("h1", { class: "step-title" }, "Choose your style"),
       styleTiles(() => setList(level)),
     ),
   );
