@@ -44,5 +44,21 @@
       {"id": "f5", "word": "수박", "emoji": "🍉"},
       {"id": "f6", "word": "복숭아", "emoji": "🍑"}
     ]
+  },
+  {
+    "id": "set-mxzrytf3ifua4",
+    "title": "Cafe Food",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "mxzs1lt5svrak", "word": "뜨거운 커피", "asset": "858a8f511dde0d715ae31fd13d54c239", "sentence": "뜨거운 커피 한 잔 주세요."},
+      {"id": "mxzs1lt5frp3a", "word": "아이스 커피", "asset": "625435cbd7d9b322d5829dc4532ce54a", "sentence": "아이스 커피 한 잔 주세요."},
+      {"id": "mxzs1lt5u99hk", "word": "바나나 우유", "asset": "5936f1498434d5a959e718142998c674", "sentence": "바나나 우유 한 잔 주세요."},
+      {"id": "mxzs1lt5sh9sw", "word": "핫 초코", "asset": "d77eaef2009acbf850bd8ee1c7034510", "sentence": "핫 초코 한 잔 주세요."},
+      {"id": "mxzs1lt599o02", "word": "아이스 초코", "asset": "152a09fa1001602a19ba45f4603c3147", "sentence": "아이스 초코 한 잔 주세요."},
+      {"id": "mxzs1lt5bchla", "word": "케이크", "asset": "119b2a643936469f5eb3da3406324e07", "sentence": "케이크 하나 주세요."},
+      {"id": "mxzs1lt5pi9yl", "word": "치즈 토스트", "asset": "9bc3b2093dcbcaa7107e17bef299f9a2", "sentence": "치즈 토스트 하나 주세요."},
+      {"id": "mxzs1lt5gp9nq", "word": "햄 토스트", "asset": "76502e936a8f347e4c8830c004d14213", "sentence": "햄 토스트 하나 주세요."}
+    ]
   }
 ]
