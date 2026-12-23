@@ -143,13 +143,21 @@ const GAMES = {
     min: 1,
     start: g => spellGame(g),
   },
+  syllables: {
+    group: "Spell and build",
+    icon: "🐣",
+    name: "Remember the syllables",
+    how: "The secret word shows for 3 seconds, then hides. Remember it, and tap its syllables in order. Watch out for extra ones!",
+    min: 1,
+    start: g => spellGame(g, { secret: true, whole: true }),
+  },
   remember: {
     group: "Spell and build",
     icon: "🙈",
     name: "Remember the spelling",
     how: "The secret word shows for 3 seconds, then hides. Remember it, and tap the letters in order to spell it.",
     min: 1,
-    start: g => spellGame(g, true),
+    start: g => spellGame(g, { secret: true }),
   },
   complete: {
     group: "Spell and build",

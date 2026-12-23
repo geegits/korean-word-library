@@ -1,4 +1,4 @@
-/* ---------- Spell the word and Remember the spelling ---------- */
+/* ---------- Spell the word, Remember the spelling and Remember the syllables ---------- */
 const JAMO = [
   [..."ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"],
   [..."ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ"],
@@ -18,17 +18,23 @@ function compose(keys) {
 }
 const REVEAL = 3, // seconds a secret word is shown for
   READY = 0.8; // and the warning before it
-// Both show the picture. Remember the spelling also shows the word, then hides it.
-function spellGame(g, secret) {
+// A few syllables from other words, so that there's always something to choose between.
+function otherSyllables(g, syls) {
+  const others = new Set(g.words.flatMap(syllables).filter(s => !syls.includes(s)));
+  return shuffle(others).slice(0, Math.max(2, 4 - syls.length));
+}
+// They all show the picture. secret: also shows the word, then hides it. whole: the tiles are syllables, not letters.
+function spellGame(g, { secret, whole } = {}) {
   run(g, p => {
     const syls = syllables(p.word),
-      steps = syls.flatMap((s, i) => letters(s).map(key => ({ key, i })));
+      steps = syls.flatMap((s, i) => (whole ? [s] : letters(s)).map(key => ({ key, i }))),
+      extras = whole ? otherSyllables(g, syls) : [];
     let used = [],
       done = false,
       looking = false;
     const out = syls.map(() => el("div", { class: "syl", lang: "ko" })),
       slots = el("div", { class: "slots" }, ...out);
-    const keys = shuffle(steps.map(s => s.key)).map(k => {
+    const keys = shuffle([...steps.map(s => s.key), ...extras]).map(k => {
       const b = el("button", { class: "bit", lang: "ko", onclick: () => tap(b) }, k);
       return b;
     });
