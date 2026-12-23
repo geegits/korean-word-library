@@ -366,5 +366,366 @@
       {"id": "zpa7", "word": "코", "asset": "8110947809ea392b304c6407cff74e6a"},
       {"id": "zpa8", "word": "콩", "asset": "83474eb9b193a7e09abf9a7050c939a9"}
     ]
+  },
+  {
+    "id": "set-y3-ahom",
+    "title": "In my home",
+    "level": "4",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "ahom1", "word": "침대", "asset": "8ab8507dba37f2475964d77732745cd9", "sentence": "방에 침대가 있어요."},
+      {"id": "ahom2", "word": "컴퓨터", "asset": "53b44d32d722d8ba4334ad45775753ee", "sentence": "방에 컴퓨터가 있어요."},
+      {"id": "ahom3", "word": "텔레비전", "asset": "e7283c2dcc0b3aa2731fb0cb59368b00", "sentence": "우리 집에 텔레비전이 있어요."},
+      {"id": "ahom4", "word": "소파", "asset": "7b28de70c9d11d7701828f6f3dc9de2d", "sentence": "우리 집에 소파가 있어요."},
+      {"id": "ahom5", "word": "냉장고", "asset": "2fce127a882b2885d9796d81bf68b997", "sentence": "우리 집에 냉장고가 있어요."},
+      {"id": "ahom6", "word": "시계", "asset": "49f5520b71d3395e6eb6beb7960279fc", "sentence": "방에 시계가 있어요."},
+      {"id": "ahom7", "word": "거울", "asset": "29024ac84d763f1528ed57028e86892f", "sentence": "방에 거울이 있어요."},
+      {"id": "ahom8", "word": "부엌", "asset": "ae59d7e62eae93235d52b9b3e14469cc", "sentence": "우리 집에 부엌이 있어요."}
+    ]
+  },
+  {
+    "id": "set-y3-acnt",
+    "title": "How many?",
+    "level": "4",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "acnt1", "word": "사과 한 개", "asset": "f0dc9343c51565962238adaf5e5bf3b5", "sentence": "사과 한 개가 있어요."},
+      {"id": "acnt2", "word": "새 두 마리", "asset": "a3fb7626f3edb7601446cc7989d3da6f", "sentence": "새 두 마리가 있어요."},
+      {"id": "acnt3", "word": "곰 세 마리", "asset": "025bb2b1a63d2539685497c8d3a95810", "sentence": "곰 세 마리가 있어요."},
+      {"id": "acnt4", "word": "공 네 개", "asset": "fe07e096efcfc4b428959762c4481a37", "sentence": "공 네 개가 있어요."},
+      {"id": "acnt5", "word": "별 다섯 개", "asset": "132c3a31f43727a07610a0f50e0beac5", "sentence": "별 다섯 개가 있어요."},
+      {"id": "acnt6", "word": "개 여섯 마리", "asset": "c7e4f7825af2c4047c85e226cd0a7f8f", "sentence": "개 여섯 마리가 있어요."},
+      {"id": "acnt7", "word": "달걀 일곱 개", "asset": "48d8284e83346fc5ffeab094751191f3", "sentence": "달걀 일곱 개가 있어요."},
+      {"id": "acnt8", "word": "오리 여덟 마리", "asset": "65edfae13ac591ca28459c2369518498", "sentence": "오리 여덟 마리가 있어요."}
+    ]
+  },
+  {
+    "id": "set-y3-anoi",
+    "title": "Sound words",
+    "level": "4",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "anoi1", "word": "뚝뚝", "asset": "bfafdcd67f55f761a080ccab4435b362"},
+      {"id": "anoi2", "word": "쿵", "asset": "d946af809a575ffbe6d84551e548063c"},
+      {"id": "anoi3", "word": "쨍그랑", "asset": "710ff76db28ca9f48474212297e3973a"},
+      {"id": "anoi4", "word": "짝짝", "asset": "31dbd3cef78368b6e82fca5a49a1d807"},
+      {"id": "anoi5", "word": "딩동", "asset": "934e94bd1ed5f20654e0f3a929bafb68"},
+      {"id": "anoi6", "word": "빵빵", "asset": "35e50a53c5a9ae5117d0ce1cd737d550"},
+      {"id": "anoi7", "word": "칙칙폭폭", "asset": "585b2b85fcc6410926652cef70a3c569"},
+      {"id": "anoi8", "word": "똑딱똑딱", "asset": "4f9ae05ea66044ab4b5c550a3b22e1c1"}
+    ]
+  },
+  {
+    "id": "set-y3-apol",
+    "title": "Polite words",
+    "level": "4",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "apol1", "word": "안녕하세요", "asset": "c8ae6548093e618ecfbe1991dd4f297f"},
+      {"id": "apol2", "word": "안녕히 가세요", "asset": "1a132d2f4c6abb8e291551d280f0a5e8"},
+      {"id": "apol3", "word": "안녕히 계세요", "asset": "2595540dada72175087ca1198415bc48"},
+      {"id": "apol4", "word": "고마워요", "asset": "ac219544152238f968663a2f814f5045"},
+      {"id": "apol5", "word": "미안해요", "asset": "a34b8b72ec17fb5950b5cfdacf907d06"},
+      {"id": "apol6", "word": "도와주세요", "asset": "e80c9447b4e8355940fc31bdffec393d"},
+      {"id": "apol7", "word": "네", "asset": "783444ea5f27df3abec54ea9d5255bf2"},
+      {"id": "apol8", "word": "아니요", "asset": "ec7296f0d1a6c19beda0b7e5b75682cf"}
+    ]
+  },
+  {
+    "id": "set-y3-asnd",
+    "title": "First sounds ㄷ ㅁ ㅂ",
+    "level": "4",
+    "perRound": 8,
+    "speed": "slow",
+    "question": "belong",
+    "questions": [
+      {"id": "q1", "clue": "Words that start with ㄷ", "auto": true, "words": ["asnd1", "asnd2", "asnd3"]},
+      {"id": "q2", "clue": "Words that start with ㅁ", "auto": true, "words": ["asnd4", "asnd5", "asnd6"]},
+      {"id": "q3", "clue": "Words that start with ㅂ", "auto": true, "words": ["asnd7", "asnd8", "asnd9"]}
+    ],
+    "pairs": [
+      {"id": "asnd1", "word": "다리", "asset": "da0a0227a1d14adc2c6f21fe59d27514"},
+      {"id": "asnd2", "word": "달", "asset": "1e105664c4046971fe7963a3d2df99a5"},
+      {"id": "asnd3", "word": "돼지", "asset": "960563f5b88d2c1689986692c151b335"},
+      {"id": "asnd4", "word": "모자", "asset": "23fe1736784d63709ed06161d10f226e"},
+      {"id": "asnd5", "word": "문", "asset": "933037f69fc466095a5260e0ced0332b"},
+      {"id": "asnd6", "word": "말", "asset": "42133cce67a3ba866646fdaa272190b5"},
+      {"id": "asnd7", "word": "밥", "asset": "eed0317023da879615f7cac40418c1f0"},
+      {"id": "asnd8", "word": "불", "asset": "296792ed5ad32ff25d57f4aa574296b6"},
+      {"id": "asnd9", "word": "바나나", "asset": "48e440533891d71c0f7a62723bdebc98"}
+    ]
+  },
+  {
+    "id": "set-y4-bspo",
+    "title": "Sports",
+    "level": "5",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "bspo1", "word": "축구", "asset": "cbf3af1e60280a65ebe6948424454c24", "sentence": "저는 축구를 해요."},
+      {"id": "bspo2", "word": "수영", "asset": "4a6b6d0976daac13a7ea47f6b57bcadc", "sentence": "저는 수영을 해요."},
+      {"id": "bspo3", "word": "달리기", "asset": "fa22b4d6390f10f8f0e1958acda82c6a", "sentence": "저는 달리기를 해요."},
+      {"id": "bspo4", "word": "태권도", "asset": "ac2d628f9ac2f4556ac6aa7adbcba2b4", "sentence": "저는 태권도를 해요."},
+      {"id": "bspo5", "word": "농구", "asset": "881f0a39b4b0530a70a7c283d5ae8b1a", "sentence": "저는 농구를 해요."},
+      {"id": "bspo6", "word": "탁구", "asset": "9d28a026ad9c7ef93a3902fcb04ed0f3", "sentence": "저는 탁구를 쳐요."},
+      {"id": "bspo7", "word": "테니스", "asset": "4f3af6529b56f30c4ee240f5a72400ce", "sentence": "저는 테니스를 쳐요."},
+      {"id": "bspo8", "word": "야구", "asset": "0fca222888ca4818693d8f1364aa9708", "sentence": "저는 야구를 해요."}
+    ]
+  },
+  {
+    "id": "set-y4-bday",
+    "title": "My day",
+    "level": "5",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "bday1", "word": "일어나요", "asset": "c3029973ed6829d95edbb1acb2883416", "sentence": "저는 일곱 시에 일어나요."},
+      {"id": "bday2", "word": "세수해요", "asset": "3b7611155742e0251a038da97a7b9cb7", "sentence": "저는 아침에 세수해요."},
+      {"id": "bday3", "word": "이를 닦아요", "asset": "858972cde851c1b4aceae42574a53047", "sentence": "저는 아침에 이를 닦아요."},
+      {"id": "bday4", "word": "학교에 가요", "asset": "7e116827c6688b7a6c71d6ff2f14a8c9", "sentence": "저는 아홉 시에 학교에 가요."},
+      {"id": "bday5", "word": "공부해요", "asset": "116e6c808d2eb27e13c5ddaa7860a60f", "sentence": "저는 학교에서 공부해요."},
+      {"id": "bday6", "word": "놀아요", "asset": "b1485d7c413bf8b3a02c513ddac966d7", "sentence": "저는 친구하고 놀아요."},
+      {"id": "bday7", "word": "목욕해요", "asset": "bc5d121fb99e233e9eea2ef59cf430d7", "sentence": "저는 저녁에 목욕해요."},
+      {"id": "bday8", "word": "잠을 자요", "asset": "a31f060de4bd9981b170b6e8bc76a8b3", "sentence": "저는 아홉 시에 잠을 자요."}
+    ]
+  },
+  {
+    "id": "set-y4-bclo",
+    "title": "Clothes shopping",
+    "level": "5",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "bclo1", "word": "바지", "asset": "2e7830f3e9bc4f5b6aa1dc8c017bbd9a", "sentence": "바지를 사고 싶어요."},
+      {"id": "bclo2", "word": "치마", "asset": "42c0ac677bd8bd601346ede16359b65d", "sentence": "치마를 사고 싶어요."},
+      {"id": "bclo3", "word": "티셔츠", "asset": "7b4edd1553efe42b8ca58c2294772e3b", "sentence": "티셔츠를 사고 싶어요."},
+      {"id": "bclo4", "word": "양말", "asset": "8699961f7a9f853e74717b7bb1cf4543", "sentence": "양말을 사고 싶어요."},
+      {"id": "bclo5", "word": "운동화", "asset": "f23265a6f23489ebca4e7173b9e06728", "sentence": "운동화를 사고 싶어요."},
+      {"id": "bclo6", "word": "장갑", "asset": "fedd024dffb750c2ab4fcda2bb21c897", "sentence": "장갑을 사고 싶어요."},
+      {"id": "bclo7", "word": "안경", "asset": "5325875d16cf7686dc5cf2ea9971a52e", "sentence": "안경을 사고 싶어요."},
+      {"id": "bclo8", "word": "코트", "asset": "9cd0c7112a043bc19cd9e31abeab0a2d", "sentence": "코트를 사고 싶어요."}
+    ]
+  },
+  {
+    "id": "set-y4-bdbl",
+    "title": "Double letters ㄲ ㄸ ㅃ",
+    "level": "5",
+    "perRound": 8,
+    "speed": "slow",
+    "question": "belong",
+    "questions": [
+      {"id": "q1", "clue": "Words that start with ㄲ", "auto": true, "words": ["bdbl1", "bdbl2", "bdbl3"]},
+      {"id": "q2", "clue": "Words that start with ㄸ", "auto": true, "words": ["bdbl4", "bdbl5", "bdbl6"]},
+      {"id": "q3", "clue": "Words that start with ㅃ", "auto": true, "words": ["bdbl7", "bdbl8", "bdbl9"]}
+    ],
+    "pairs": [
+      {"id": "bdbl1", "word": "까치", "asset": "68fd1e281ed96a10c818b0b3f6155aed"},
+      {"id": "bdbl2", "word": "꽃", "asset": "35ed7924febaf183f60e969bc0ebe7d2"},
+      {"id": "bdbl3", "word": "꼬리", "asset": "d48116a4542e18cc2558d8c8f57d971f"},
+      {"id": "bdbl4", "word": "딸기", "asset": "78ad01fdcb053bb86972c036ba34b7a8"},
+      {"id": "bdbl5", "word": "떡", "asset": "6eab0857846a5dc71d57b8b8cd49a566"},
+      {"id": "bdbl6", "word": "땅콩", "asset": "0b79a1d3734acb029f9f0792665b961c"},
+      {"id": "bdbl7", "word": "뿌리", "asset": "6c6a083039e19600fe9a9ed1219ba7ba"},
+      {"id": "bdbl8", "word": "빵", "asset": "6bed20e7670b9eaa500ee3026e304bd5"},
+      {"id": "bdbl9", "word": "빨대", "asset": "4665a95ed9cb7679b00174764d384b4e"}
+    ]
+  },
+  {
+    "id": "set-y4-bcel",
+    "title": "Celebrations",
+    "level": "5",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "bcel1", "word": "생일", "asset": "48f3d68935e9b314f40abda0c3a09266", "sentence": "오늘은 생일이에요."},
+      {"id": "bcel2", "word": "설날", "asset": "740430d774aa0b56e0c902d7f398da74", "sentence": "오늘은 설날이에요."},
+      {"id": "bcel3", "word": "추석", "asset": "fb52625aa6da8a0325904270a0e11ead", "sentence": "오늘은 추석이에요."},
+      {"id": "bcel4", "word": "크리스마스", "asset": "72cd66b52813a00e6d7ef166991c955b", "sentence": "오늘은 크리스마스예요."},
+      {"id": "bcel5", "word": "케이크", "asset": "119b2a643936469f5eb3da3406324e07", "sentence": "우리는 케이크를 먹어요."},
+      {"id": "bcel6", "word": "선물", "asset": "e89b8a71ac54e2601d2427d4d94ab904", "sentence": "생일 선물을 사고 싶어요."},
+      {"id": "bcel7", "word": "한복", "asset": "0e738417aa9b05bae4eb2200fc7aadac", "sentence": "저는 설날에 한복을 입어요."},
+      {"id": "bcel8", "word": "송편", "asset": "c92552b08432106db0516bb7c68ad220", "sentence": "우리는 송편을 먹어요."}
+    ]
+  },
+  {
+    "id": "set-y5-csub",
+    "title": "School subjects",
+    "level": "6",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "csub1", "word": "영어", "asset": "6705374da4d5412dffb598d043cd8a1a", "sentence": "저는 영어를 좋아해요."},
+      {"id": "csub2", "word": "한국어", "asset": "450dd0176590561b7b950c6ff3f02ecf", "sentence": "저는 한국어를 좋아해요."},
+      {"id": "csub3", "word": "수학", "asset": "0bf61aa538e9c2d12587c003d25c2f53", "sentence": "저는 수학을 좋아해요."},
+      {"id": "csub4", "word": "과학", "asset": "2b07467bc2517c82c25566cf40f08c3f", "sentence": "저는 과학을 좋아해요."},
+      {"id": "csub5", "word": "사회", "asset": "e9564dade65e7c9ee85a904831c9a02f", "sentence": "저는 사회를 좋아해요."},
+      {"id": "csub6", "word": "미술", "asset": "29fd85ab7d5e146fdf688f0724e14adb", "sentence": "저는 미술을 좋아해요."},
+      {"id": "csub7", "word": "음악", "asset": "a813fe95aa918a02024b09b18c3d457c", "sentence": "저는 음악을 좋아해요."},
+      {"id": "csub8", "word": "체육", "asset": "0af89f340ac7217c17e0b118bf0be4d7", "sentence": "저는 체육을 좋아해요."}
+    ]
+  },
+  {
+    "id": "set-y5-cfoo",
+    "title": "Korean food",
+    "level": "6",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "cfoo1", "word": "김밥", "asset": "a1e14597ce3a6ab7f25b826d3753794b", "sentence": "저는 맛있는 김밥을 먹어요."},
+      {"id": "cfoo2", "word": "불고기", "asset": "04f0a990464c22c1bee00b63b06028df", "sentence": "저는 맛있는 불고기를 먹어요."},
+      {"id": "cfoo3", "word": "떡볶이", "asset": "941b2eed01bdce28a54e83ddb1e1ef0a", "sentence": "저는 맛있는 떡볶이를 먹어요."},
+      {"id": "cfoo4", "word": "비빔밥", "asset": "f0cd55fd94c8a4fc7144377f7ee935d6", "sentence": "저는 맛있는 비빔밥을 먹어요."},
+      {"id": "cfoo5", "word": "냉면", "asset": "6410dbc80920c7fe0bb8af66886ce7ac", "sentence": "저는 맛있는 냉면을 먹어요."},
+      {"id": "cfoo6", "word": "만두", "asset": "8649370c890ce9aa3e52d0bbbbd81f45", "sentence": "저는 맛있는 만두를 먹어요."},
+      {"id": "cfoo7", "word": "찌개", "asset": "5aec53c03f83e49eb12ba2b0fe33d0d5", "sentence": "저는 맛있는 찌개를 먹어요."},
+      {"id": "cfoo8", "word": "죽", "asset": "a3510c26f6b731a664bb59c1ab1ab59d", "sentence": "저는 맛있는 죽을 먹어요."}
+    ]
+  },
+  {
+    "id": "set-y5-copp",
+    "title": "Opposites",
+    "level": "6",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "copp1", "word": "커요", "asset": "e1711007fb2f2e407021d71447a37826", "sentence": "코끼리는 커요."},
+      {"id": "copp2", "word": "작아요", "asset": "2ed61eaf2a2c996a7a37b656c61872cd", "sentence": "개미는 작아요."},
+      {"id": "copp3", "word": "빨라요", "asset": "acf9bff673cca93e2d4fbf0cb93408ce", "sentence": "치타는 빨라요."},
+      {"id": "copp4", "word": "느려요", "asset": "51a739b163899c1ae5d707af3dabbb83", "sentence": "거북이는 느려요."},
+      {"id": "copp5", "word": "더워요", "asset": "2795b4fb773d90b9f1d4c849b9e98d3c", "sentence": "여름은 더워요."},
+      {"id": "copp6", "word": "추워요", "asset": "8d731c04f03cab8b29559ac2e5cea637", "sentence": "겨울은 추워요."},
+      {"id": "copp7", "word": "무거워요", "asset": "58cffbb8a2b8cb8dff6e80e2f592fbb4", "sentence": "돌은 무거워요."},
+      {"id": "copp8", "word": "가벼워요", "asset": "7db7bb19e8d00b2cd0c8f0604c6d3764", "sentence": "깃털은 가벼워요."}
+    ]
+  },
+  {
+    "id": "set-y5-csim",
+    "title": "Words that sound alike",
+    "level": "6",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "csim1", "word": "달", "asset": "1e105664c4046971fe7963a3d2df99a5"},
+      {"id": "csim2", "word": "탈", "asset": "8d07afdff8eba90a1cc34ed91be56928"},
+      {"id": "csim3", "word": "발", "asset": "431cfe6d64c56ae0ae3d8c3e585c6b24"},
+      {"id": "csim4", "word": "팔", "asset": "1de940b17ceea49fa6308b34ad18b75f"},
+      {"id": "csim5", "word": "방", "asset": "9f2d4d98c027c8f6d11c5826b8e78ca4"},
+      {"id": "csim6", "word": "빵", "asset": "6bed20e7670b9eaa500ee3026e304bd5"},
+      {"id": "csim7", "word": "고리", "asset": "2758ed3e7a30e08d576a7f259ff32625"},
+      {"id": "csim8", "word": "꼬리", "asset": "d48116a4542e18cc2558d8c8f57d971f"}
+    ]
+  },
+  {
+    "id": "set-y5-cloa",
+    "title": "Words from English",
+    "level": "6",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "cloa1", "word": "포크", "asset": "1d6d9cda9fc47533915c12192d4bd3d2"},
+      {"id": "cloa2", "word": "커피", "asset": "858a8f511dde0d715ae31fd13d54c239"},
+      {"id": "cloa3", "word": "피아노", "asset": "30b3f7b97474737eb5b9acff35bee60b"},
+      {"id": "cloa4", "word": "라디오", "asset": "8528e3fc9cc1932706326ded8e12cd4d"},
+      {"id": "cloa5", "word": "치즈", "asset": "734388fe8a9660e3e75f605fd45c5d92"},
+      {"id": "cloa6", "word": "토스트", "asset": "5d68da8e66df95c5afc7635a579624c3"},
+      {"id": "cloa7", "word": "오렌지", "asset": "b1e670d70ee999fed55037913adb779a"},
+      {"id": "cloa8", "word": "로봇", "asset": "01295bac78d964012dfed2c23db340fa"}
+    ]
+  },
+  {
+    "id": "set-y6-dphr",
+    "title": "Useful phrases",
+    "level": "7",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "dphr1", "word": "잘 먹겠습니다", "asset": "9b5ace154c4452902ef59a7cd1a491ff"},
+      {"id": "dphr2", "word": "잘 먹었습니다", "asset": "371f26f7a6003e47614d6dab6aa997e9"},
+      {"id": "dphr3", "word": "어서 오세요", "asset": "b721e3d88b46ead397b0e99c30e1982b"},
+      {"id": "dphr4", "word": "얼마예요", "asset": "02dcbbbe270ba435960fbff371085d28"},
+      {"id": "dphr5", "word": "모르겠어요", "asset": "7b0ebac473646fc9475c8e4822407d38"},
+      {"id": "dphr6", "word": "다시 말해 주세요", "asset": "7972fc18d82543cbe9d9b02c9eefb164"},
+      {"id": "dphr7", "word": "안녕히 주무세요", "asset": "af89e220aeb9367b489d6ee59dd1a184"},
+      {"id": "dphr8", "word": "생신 축하드려요", "asset": "ff68122e699d4827728971d3758c47da"}
+    ]
+  },
+  {
+    "id": "set-y6-dtra",
+    "title": "Travel plans",
+    "level": "7",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "dtra1", "word": "바다", "asset": "4701cdcd8613ef2995934cb973468ef1", "sentence": "저는 바다에 가고 싶어요."},
+      {"id": "dtra2", "word": "산", "asset": "00ffa08b15804f6ba52b35557938eeff", "sentence": "저는 산에 가고 싶어요."},
+      {"id": "dtra3", "word": "섬", "asset": "3567b5bc8e40f2b31f3c0194d4f11164", "sentence": "저는 섬에 가고 싶어요."},
+      {"id": "dtra4", "word": "동물원", "asset": "a66d45d81101cf991ac83fc95c384b64", "sentence": "저는 동물원에 가고 싶어요."},
+      {"id": "dtra5", "word": "미술관", "asset": "5926799acf46a66c5b0c4f07c4df93b6", "sentence": "저는 미술관에 가고 싶어요."},
+      {"id": "dtra6", "word": "시장", "asset": "80985880634c8cc53ac6a5b8163c208e", "sentence": "저는 시장에 가고 싶어요."},
+      {"id": "dtra7", "word": "경복궁", "asset": "4a965c3f4b537b0e05e14eed38369cc3", "sentence": "저는 경복궁에 가고 싶어요."},
+      {"id": "dtra8", "word": "놀이공원", "asset": "cc0911278e5018e92da61c17f8ea1c16", "sentence": "저는 놀이공원에 가고 싶어요."}
+    ]
+  },
+  {
+    "id": "set-y6-dten",
+    "title": "Yesterday, now, tomorrow",
+    "level": "7",
+    "perRound": 8,
+    "speed": "slow",
+    "question": "belong",
+    "questions": [
+      {"id": "q1", "clue": "Yesterday (어제)", "auto": false, "words": ["dten1", "dten2", "dten3"]},
+      {"id": "q2", "clue": "Now (지금)", "auto": false, "words": ["dten4", "dten5", "dten6"]},
+      {"id": "q3", "clue": "Tomorrow (내일)", "auto": false, "words": ["dten7", "dten8", "dten9"]}
+    ],
+    "pairs": [
+      {"id": "dten1", "word": "먹었어요", "asset": "4fcaf80d29beabc85da29900a363b313", "sentence": "저는 어제 김밥을 먹었어요."},
+      {"id": "dten2", "word": "그렸어요", "asset": "03a6fb7d759ffd0fea602ec079e85f36", "sentence": "저는 어제 그림을 그렸어요."},
+      {"id": "dten3", "word": "만들었어요", "asset": "4638e50c06f4e86911220e92ecc6b891", "sentence": "저는 어제 눈사람을 만들었어요."},
+      {"id": "dten4", "word": "먹어요", "asset": "0c30902e62664b37369c3b310ce9e8cc", "sentence": "저는 지금 김밥을 먹어요."},
+      {"id": "dten5", "word": "그려요", "asset": "c7155afa9935230c8bb41bcdc5109ce9", "sentence": "저는 지금 그림을 그려요."},
+      {"id": "dten6", "word": "만들어요", "asset": "062e9f36a306dd515583cd37609134d4", "sentence": "저는 지금 눈사람을 만들어요."},
+      {"id": "dten7", "word": "먹을 거예요", "asset": "4957f25c879805590180e547991214af", "sentence": "저는 내일 김밥을 먹을 거예요."},
+      {"id": "dten8", "word": "그릴 거예요", "asset": "b3f6dc2007425912f142dcfb75dbecc8", "sentence": "저는 내일 그림을 그릴 거예요."},
+      {"id": "dten9", "word": "만들 거예요", "asset": "d6676c60b455e652f043941239caf5a2", "sentence": "저는 내일 눈사람을 만들 거예요."}
+    ]
+  },
+  {
+    "id": "set-y6-dcul",
+    "title": "Korean culture",
+    "level": "7",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "dcul1", "word": "태극기", "asset": "06368d32c30191711538c4f5e0808ccf"},
+      {"id": "dcul2", "word": "한글", "asset": "0b1f71992d369bb92d2e12aa4ce3f711"},
+      {"id": "dcul3", "word": "케이팝", "asset": "876d00d912c79b5bfd1a2df68aeaabf2"},
+      {"id": "dcul4", "word": "탈춤", "asset": "a10ae41beaf026b5b1a6f4e890a0c771"},
+      {"id": "dcul5", "word": "부채춤", "asset": "ba2a6ad4d9c5c48749088f5778eea80c"},
+      {"id": "dcul6", "word": "장구", "asset": "180cee8ee171e1e3bca37b456d7868d2"},
+      {"id": "dcul7", "word": "윷놀이", "asset": "e072e8eb83deefe68f35f98d62a26403"},
+      {"id": "dcul8", "word": "씨름", "asset": "b0c887997e7f795f8dafd9daec778570"}
+    ]
+  },
+  {
+    "id": "set-y6-dart",
+    "title": "Art and music",
+    "level": "7",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "dart1", "word": "노래", "asset": "09f3738d3e44c303ab58fd544de9c826", "sentence": "지수는 노래를 배우고 싶어 해요."},
+      {"id": "dart2", "word": "춤", "asset": "b18ff2e05054d0333b0fd20ca01be93b", "sentence": "지수는 춤을 배우고 싶어 해요."},
+      {"id": "dart3", "word": "그림", "asset": "5e04cd44ce86dedf8e7150ada3e8d2c3", "sentence": "지수는 그림을 배우고 싶어 해요."},
+      {"id": "dart4", "word": "사진", "asset": "ec3a0d00db521c7f9068da42ea21e32a", "sentence": "지수는 사진을 배우고 싶어 해요."},
+      {"id": "dart5", "word": "기타", "asset": "d8411350d1077ec4923db90d42205cab", "sentence": "지수는 기타를 배우고 싶어 해요."},
+      {"id": "dart6", "word": "드럼", "asset": "bd1971ecc6a19f9480c293c8a3f8a553", "sentence": "지수는 드럼을 배우고 싶어 해요."},
+      {"id": "dart7", "word": "바이올린", "asset": "5d84c0bd3cdd979feb488408c157f773", "sentence": "지수는 바이올린을 배우고 싶어 해요."},
+      {"id": "dart8", "word": "연극", "asset": "5ab51e827e60b2f3634e3c5c812ec438", "sentence": "지수는 연극을 배우고 싶어 해요."}
+    ]
   }
 ]
