@@ -319,10 +319,10 @@ function play(set, mode) {
       go,
       best ? el("div", { class: "best" }, "⭐ " + best) : null,
       el("p", {}, GAMES[mode].how.replace("{hero}", THEMES[theme].heroName)),
-      el("button", { class: "btn", onclick: () => menu(set) }, "All games"),
     ),
   );
   v.classList.add("intro");
+  v.append(backButton("All games", () => menu(set)));
   go.focus();
 }
 function veil(content) {

@@ -24,7 +24,15 @@ function card(s) {
     el("button", { class: "btn", style: "flex:none", onclick: () => chooseSheet(s) }, "Worksheets"),
   );
 }
+// An arrow back to the page before, always at the top left.
+function backButton(text, go) {
+  const b = el("button", { class: "btn back", onclick: () => go() });
+  b.innerHTML = I.prev;
+  b.append(text);
+  return b;
+}
 function menu(s) {
+  const played = G?.set === s ? G.mode : null;
   stopGame();
   dress();
   // Fetch the pictures and audio now, so they are ready when a game starts.
@@ -34,20 +42,11 @@ function menu(s) {
   const can = gamesFor(s),
     groups = [...new Set(can.map(m => GAMES[m].group))];
   app.replaceChildren(
+    el("nav", { class: "top-bar" }, el("div", {}, backButton("All sets", home), styleButton())),
     el(
       "div",
       { class: "page" },
-      el(
-        "div",
-        { class: "head" },
-        el("h1", {}, s.title),
-        el(
-          "div",
-          { class: "side" },
-          el("button", { class: "btn", onclick: () => home() }, "Back to sets"),
-          styleButton(),
-        ),
-      ),
+      el("div", { class: "head" }, el("h1", {}, s.title)),
       el(
         "div",
         { class: "menu" },
@@ -64,7 +63,7 @@ function menu(s) {
                 .map(m =>
                   el(
                     "button",
-                    { onclick: () => play(s, m) },
+                    { onclick: () => play(s, m), id: "play-" + m },
                     el("span", { "aria-hidden": "true" }, GAMES[m].icon),
                     GAMES[m].name,
                   ),
@@ -76,4 +75,6 @@ function menu(s) {
     ),
   );
   scrollTo(0, 0);
+  // Coming back from a game, stay where it is in the list.
+  if (played) $("#play-" + played)?.scrollIntoView({ block: "center" });
 }

@@ -81,6 +81,47 @@ h2 {
   margin: 0 auto;
   padding: calc(32px + var(--top)) 16px 64px;
 }
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--page);
+  border-bottom: var(--line);
+  padding: calc(8px + var(--top)) 0 8px;
+}
+.top-bar > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+.top-bar .btn {
+  white-space: nowrap;
+}
+.top-bar + .page {
+  padding-top: 18px;
+}
+.back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 8px;
+}
+.back svg {
+  width: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.intro > .back {
+  position: absolute;
+  left: 12px;
+  top: calc(8px + var(--top));
+}
 .head {
   display: flex;
   flex-wrap: wrap;
@@ -2155,6 +2196,10 @@ dialog {
 }
 /* very narrow phones */
 @media (max-width: 360px) {
+  .top-bar .btn {
+    font-size: 14px;
+    padding: 8px;
+  }
   [data-theme] .intro .start {
     gap: 6px;
     padding: 10px;
@@ -2987,7 +3032,15 @@ function card(s) {
     el("button", { class: "btn", style: "flex:none", onclick: () => chooseSheet(s) }, "Worksheets"),
   );
 }
+// An arrow back to the page before, always at the top left.
+function backButton(text, go) {
+  const b = el("button", { class: "btn back", onclick: () => go() });
+  b.innerHTML = I.prev;
+  b.append(text);
+  return b;
+}
 function menu(s) {
+  const played = G?.set === s ? G.mode : null;
   stopGame();
   dress();
   // Fetch the pictures and audio now, so they are ready when a game starts.
@@ -2997,20 +3050,11 @@ function menu(s) {
   const can = gamesFor(s),
     groups = [...new Set(can.map(m => GAMES[m].group))];
   app.replaceChildren(
+    el("nav", { class: "top-bar" }, el("div", {}, backButton("All sets", home), styleButton())),
     el(
       "div",
       { class: "page" },
-      el(
-        "div",
-        { class: "head" },
-        el("h1", {}, s.title),
-        el(
-          "div",
-          { class: "side" },
-          el("button", { class: "btn", onclick: () => home() }, "Back to sets"),
-          styleButton(),
-        ),
-      ),
+      el("div", { class: "head" }, el("h1", {}, s.title)),
       el(
         "div",
         { class: "menu" },
@@ -3027,7 +3071,7 @@ function menu(s) {
                 .map(m =>
                   el(
                     "button",
-                    { onclick: () => play(s, m) },
+                    { onclick: () => play(s, m), id: "play-" + m },
                     el("span", { "aria-hidden": "true" }, GAMES[m].icon),
                     GAMES[m].name,
                   ),
@@ -3039,6 +3083,8 @@ function menu(s) {
     ),
   );
   scrollTo(0, 0);
+  // Coming back from a game, stay where it is in the list.
+  if (played) $("#play-" + played)?.scrollIntoView({ block: "center" });
 }
 /* ---------- game shell ---------- */
 const game = $("#game");
@@ -3361,10 +3407,10 @@ function play(set, mode) {
       go,
       best ? el("div", { class: "best" }, "⭐ " + best) : null,
       el("p", {}, GAMES[mode].how.replace("{hero}", THEMES[theme].heroName)),
-      el("button", { class: "btn", onclick: () => menu(set) }, "All games"),
     ),
   );
   v.classList.add("intro");
+  v.append(backButton("All games", () => menu(set)));
   go.focus();
 }
 function veil(content) {
