@@ -283,7 +283,9 @@ class TakesTest(StandInForGoogle, PublishedCopy):
         state = self.server.choose_take({"text": "사과", "id": offer["takes"][1]["id"]})
         self.assertTrue(state["changed"])
         chosen = (self.root / "sets" / "audio" / speech.clip_name("사과")).read_bytes()
-        self.assertFalse(self.server.publish()["changed"])
+        self.assertEqual(state["newSounds"], ["사과"], "so the editor can mark the word")
+        sent = self.server.publish()
+        self.assertEqual((sent["changed"], sent["newSounds"]), (False, []))
         self.assertNotEqual(self.page(), before, "or the editor couldn't tell when it's live")
         name = hashlib.sha256(chosen).hexdigest()[:32] + ".m4a"
         self.assertIn(f"docs/audio/{name}", self.published())
@@ -351,9 +353,12 @@ class EditorTest(PublishedCopy):
         self.call("/api/picture", JPEG + b"unused")
         code, state = self.save([word_set(word(1, "수박", asset=asset), word(2, "포도"))])
         self.assertEqual((code, state["changed"], state["newPictures"]), (200, True, 1))
+        before = self.call("/api/state")[1]
+        self.assertNotEqual(before["published"], before["sets"], "the editor compares these to show what's new")
         (self.root / "notes.txt").write_text("not a word change")
         code, state = self.call("/api/publish", b"")
         self.assertEqual((code, state["changed"]), (200, False))
+        self.assertEqual(state["published"], self.call("/api/state")[1]["sets"])
         self.assertIn("key", state["audioProblem"], "without audio, the words are still published")
         sent = self.git("show", "--name-only", "--format=", "main", cwd=self.remote).split()
         self.assertEqual(sorted(sent), ["docs/index.html", f"docs/pictures/{asset}.jpg", f"sets/pictures/{asset}.jpg", "sets/sets.json"])

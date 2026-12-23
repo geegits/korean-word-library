@@ -68,12 +68,30 @@ def new_audio():
     return any(pathlib.Path(line[3:]).name in said for line in git("status", "--porcelain", "-uall", "--", "sets/audio").splitlines())
 
 
+def last_published():
+    """The version on GitHub, as far as this computer knows."""
+    return "@{u}" if run("git", "rev-parse", "--verify", "-q", "@{u}").returncode == 0 else "HEAD"
+
+
+def published_sets():
+    done = run("git", "show", last_published() + ":sets/sets.json")
+    return json.loads(done.stdout) if done.returncode == 0 else []
+
+
+def new_sounds(sets):
+    """The texts whose recording isn't the one that was last published."""
+    names = git("diff", "--name-only", last_published(), "--", "sets/audio") + git("ls-files", "--others", "--exclude-standard", "--", "sets/audio")
+    changed = {pathlib.Path(name).name for name in names.splitlines()}
+    return [t for t in speech.spoken(sets) if speech.clip_name(t) in changed]
+
+
 def status():
     changed = bool(git("status", "--porcelain", "--", "sets", ":(exclude)sets/audio").strip()) or new_audio()
     waiting = run("git", "rev-list", "--count", "@{u}..HEAD").stdout.strip() not in ("", "0")
     new = git("ls-files", "--others", "--exclude-standard", "--", "sets/pictures").split()
-    used = json.dumps(saved_sets())
-    return {"rev": rev(), "changed": changed or waiting, "newPictures": sum(pathlib.Path(n).stem in used for n in new)}
+    sets = saved_sets()
+    used = json.dumps(sets)
+    return {"rev": rev(), "changed": changed or waiting, "newPictures": sum(pathlib.Path(n).stem in used for n in new), "newSounds": new_sounds(sets)}
 
 
 def save(body):
@@ -193,7 +211,7 @@ def publish_sets():
         if "rejected" in text:
             raise Problem("GitHub has newer changes than this Mac, so nothing was sent. Ask Claude to bring them together.", 500)
         raise Problem("Your words are saved, but couldn't be sent to GitHub. Check your internet connection and try again. (" + text.strip()[-200:] + ")", 500)
-    return {**status(), "audioProblem": audio_problem}
+    return {**status(), "published": published_sets(), "audioProblem": audio_problem}
 
 
 def live():
@@ -244,7 +262,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def get(self, path):
         if path == "/api/state":
             with lock:
-                self.reply({**status(), "sets": saved_sets()})
+                self.reply({**status(), "sets": saved_sets(), "published": published_sets()})
         elif path == "/api/stage":  # without the lock, which publishing holds
             self.reply({"stage": stage})
         elif path == "/api/live":

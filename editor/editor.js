@@ -75,7 +75,10 @@ function took(s) {
   rev = s.rev;
   changed = s.changed;
   newPictures = s.newPictures;
+  if (s.published) published = s.published;
+  newSounds = new Set(s.newSounds);
   $("#publish").disabled = !changed;
+  drawNav();
 }
 // The letter a clue asks for, if it's about first letters: "ㄱ", or "Words that start with ㄱ".
 function letterOf(clue) {
@@ -390,6 +393,7 @@ async function addPictures(files) {
 const unfolded = new Set();
 let lastShown = "";
 function drawNav() {
+  compare();
   const nav = $("#sets"),
     find = clean($("#find").value).toLowerCase(),
     focused = nav.contains(document.activeElement) ? document.activeElement.dataset.key : "",
@@ -406,12 +410,14 @@ function drawNav() {
   $("#none").hidden = !find || groups.length > 0;
   if (focused) nav.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
   if (moved) nav.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
+  showChanges();
 }
 const wordsFound = (s, find) =>
   [...s.pairs, ...extras(s)].map(p => clean(p.word)).filter(w => w.toLowerCase().includes(find));
 function levelGroup(level, list, find) {
   const open = !!find || unfolded.has(level),
-    needsWork = list.some(s => todo(s) || s.pairs.filter(ready).length < 2);
+    needsWork = list.some(s => todo(s) || s.pairs.filter(ready).length < 2),
+    edits = list.filter(s => changes.byId.get(s.id).state !== "published").length;
   return el(
     "li",
     {},
@@ -429,6 +435,7 @@ function levelGroup(level, list, find) {
       },
       el("span", {}, levelName(level)),
       needsWork && !open ? el("small", { class: "todo" }, "Unfinished") : null,
+      edits && !open ? el("small", { class: "pill edited" }, `${edits} changed`) : null,
       el("small", { title: list.length === 1 ? "1 set" : list.length + " sets" }, String(list.length)),
     ),
     open ? el("ul", {}, ...list.map(s => navItem(s, find))) : null,
@@ -438,6 +445,7 @@ function navItem(s, find) {
   const n = s.pairs.filter(ready).length,
     t = todo(s),
     found = find ? wordsFound(s, find) : [],
+    state = changes.byId.get(s.id).state,
     problem = n < 2 ? "Needs at least 2 finished words" : t ? `${t} unfinished` : "";
   return el(
     "li",
@@ -455,6 +463,7 @@ function navItem(s, find) {
         },
       },
       el("span", {}, s.title || "Untitled set"),
+      state === "published" ? null : pill(state),
       el("small", { title: n === 1 ? "1 word" : n + " words" }, String(n)),
       problem ? el("small", { class: "todo line" }, problem) : null,
       found.length ? el("small", { class: "line" }, found.slice(0, 4).join(", ")) : null,
@@ -575,6 +584,7 @@ function row(p, key = "pairs") {
     word,
     emoji,
     distracts ? el("span") : sentence,
+    el("span", { class: "state" }),
     el(
       "div",
       { class: "actions" },
@@ -697,8 +707,7 @@ function takesFor(text, now) {
       const state = await api("take", JSON.stringify({ text, id }));
       used = id;
       mark();
-      changed = state.changed;
-      $("#publish").disabled = !changed;
+      took(state);
       say(changed ? "Saved. Not published yet" : "Saved");
       message.textContent = changed ? "Saved. Students will hear it once you publish." : "Saved.";
     } catch (e) {
@@ -862,6 +871,7 @@ function draw() {
     diagram(s),
   ];
   main.replaceChildren(...parts.filter(Boolean));
+  showChanges();
 }
 // A box for typing or pasting several words into one of the set's lists.
 function listBox(key, label, placeholder) {
@@ -1207,8 +1217,8 @@ $("#preview").onclick = async () => {
   if (await save()) w.location = "/preview/";
   else w.close();
 };
-$("#publish").onclick = async e => {
-  const b = e.currentTarget;
+$("#publish").onclick = $("#changes").onclick = async () => {
+  const b = $("#publish");
   if (!(await save())) return;
   const n = newPictures,
     short = sets.filter(s => s.pairs.filter(ready).length < 2).length,
@@ -1219,7 +1229,7 @@ $("#publish").onclick = async e => {
       : "",
     left || short ? "Unfinished words, and sets with fewer than 2 finished words, won't appear in the games." : "",
   ].filter(Boolean);
-  if (notes.length && !(await ask(notes.join(" "), "Publish", "Cancel"))) return;
+  if (!(await reviewChanges(notes))) return;
   // Publishing deletes pictures no word uses any more, so undo can't go back past it.
   past = [];
   lastKey = "";

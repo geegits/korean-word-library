@@ -27,7 +27,7 @@ There are 24 games, including flash cards, matching pairs, quizzes, a listening 
 
 1. Double-click `Edit words.app`. The first time on a Mac, make it by running `editor/app/build.sh`. On other computers, run `python3 editor/server.py` to use the editor in a browser. Both need Python 3 and Git, and publishing needs permission to push to this project.
 2. Make your changes. They save automatically to `sets/`.
-3. Press **Publish to students**. This makes audio for new words, rebuilds the website, commits `sets/` and `docs/`, and pushes to GitHub. It refuses while there are uncommitted changes to the code.
+3. Each word and set is marked **New**, **Edited**, **Unfinished** or **Published**, compared with the version on GitHub. Press **Publish to students** to see everything that will change, then **Publish**. This makes audio for new words, rebuilds the website, commits `sets/` and `docs/`, and pushes to GitHub. It refuses while there are uncommitted changes to the code.
 
 Each set belongs to a **level**, saved as `level`. A level with no finished sets shows "Coming soon". Group sort only borrows groups from sets in the same level.
 

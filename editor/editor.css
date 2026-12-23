@@ -7,6 +7,7 @@
   --todo: #9a5b00;
   --todo-bg: #fff4dc;
   --ok: #1f7a45;
+  --blue: #1f5fa8;
   --kr: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
 }
 * {
@@ -332,7 +333,7 @@ label.field select {
 }
 .rows > li {
   display: grid;
-  grid-template-columns: 72px minmax(120px, 1.1fr) 84px minmax(150px, 1.6fr) auto;
+  grid-template-columns: 72px minmax(120px, 1.1fr) 84px minmax(150px, 1.6fr) 84px auto;
   gap: 4px 12px;
   align-items: center;
   padding: 8px;
@@ -481,6 +482,102 @@ dialog div {
   justify-content: flex-end;
   gap: 10px;
 }
+.pill {
+  display: inline-block;
+  border: 1.5px solid transparent;
+  border-radius: 99px;
+  padding: 1px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--soft);
+  background: #eceae6;
+}
+.pill.new {
+  background: var(--blue);
+  color: #fff;
+}
+.pill.edited {
+  background: #fff;
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.pill.published {
+  background: none;
+  color: var(--ok);
+}
+.pill.unfinished {
+  background: var(--todo-bg);
+  border-color: var(--todo);
+  color: var(--todo);
+}
+dialog.review {
+  width: min(620px, 92vw);
+  max-height: 86vh;
+}
+dialog.review[open] {
+  display: flex;
+  flex-direction: column;
+}
+.review h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+}
+.review .list {
+  display: block;
+  overflow-y: auto;
+  min-height: 0;
+  margin-bottom: 16px;
+  border-block: 1px solid var(--line);
+}
+.review section {
+  padding: 12px 0;
+}
+.review section + section {
+  border-top: 1px solid var(--line);
+}
+.review section p {
+  margin: 4px 0;
+}
+.review h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 17px;
+}
+.review h3 button {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.review h3 small {
+  font-weight: 400;
+  color: var(--soft);
+}
+.review h3 .pill {
+  font-weight: 600;
+}
+.review ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.review li {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  align-items: baseline;
+}
+.review li .pill {
+  justify-self: start;
+}
 dialog.publishing {
   width: min(440px, 92vw);
   padding: 28px;
@@ -614,6 +711,16 @@ dialog.takes {
 .toast a {
   color: #bfe4ff;
 }
+@media (max-width: 1150px) {
+  .rows > li {
+    grid-template-columns: 72px minmax(120px, 1.1fr) 84px minmax(150px, 1.6fr) auto;
+  }
+  .rows > li > .state {
+    grid-column: 1;
+    grid-row: 2;
+    text-align: center;
+  }
+}
 @media (max-width: 820px) {
   .cols {
     grid-template-columns: 1fr;
@@ -629,6 +736,11 @@ dialog.takes {
   .rows .sentence {
     grid-column: 2/-1;
     grid-row: 2;
+  }
+  .rows > li > .state {
+    grid-column: 1;
+    grid-row: 3;
+    text-align: center;
   }
   .rows > li > .actions {
     grid-column: 2/-1;
