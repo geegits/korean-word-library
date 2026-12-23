@@ -62,7 +62,8 @@ function boxGame(g) {
             });
           },
         },
-        String(i + 1),
+        gamePicture("gift"),
+        el("span", {}, String(i + 1)),
       );
       b.style.setProperty("--c", COLORS[i % 8]);
       return b;

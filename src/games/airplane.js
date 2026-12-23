@@ -1,13 +1,11 @@
 /* ---------- Airplane ---------- */
-const PLANE =
-  '<svg viewBox="0 0 100 56"><path d="M8 10l14 14h34L40 2h11l24 22h10q12 4 12 8t-12 7H20Q6 36 8 10z" fill="#f3f6fb"/><path d="M34 34h26L40 54H29z" fill="#2ba4ea"/><path d="M8 10l14 14H11z" fill="#2ba4ea"/><circle cx="82" cy="31" r="3.4" fill="#35202c"/><path d="M38 30h30" stroke="#8fa6c4" stroke-width="3" stroke-dasharray="4 4"/></svg>';
 function planeGame(g) {
   g.lives = 3;
   let py = 0.5,
     target = 0.5;
   run(g, p => {
     const arena = arcade(g, p),
-      plane = svgEl(PLANE, "plane"),
+      plane = gamePicture("plane", "plane"),
       words = pickWords(g, p, 4),
       n = words.length;
     let W,
@@ -31,7 +29,7 @@ function planeGame(g) {
       H = arena.clientHeight;
       lane = H / n;
       cw = Math.min(W * 0.4, 230);
-      pw = Math.min(W * 0.17, 110);
+      pw = Math.min(W * 0.24, 170);
       plane.style.width = pw + "px";
       clouds.forEach(c => {
         c.e.style.width = cw + "px";
@@ -59,7 +57,7 @@ function planeGame(g) {
     g.step = dt => {
       py += Math.max(-1.3 * dt, Math.min(1.3 * dt, target - py));
       const px = W * 0.05;
-      plane.style.transform = `translate(${px}px,${py * H - pw * 0.28}px) rotate(${Math.max(-14, Math.min(14, (target - py) * 90))}deg)`;
+      plane.style.transform = `translate(${px}px,${py * H - plane.offsetHeight / 2}px) rotate(${Math.max(-14, Math.min(14, (target - py) * 90))}deg)`;
       for (const c of clouds) {
         if (c.gone) continue;
         c.x -= dt * pace(g) * 0.15;

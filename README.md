@@ -18,7 +18,7 @@ There are 21 games, including flash cards, matching pairs, quizzes, a listening 
 - `docs/`: the website, served by GitHub Pages, which can use only the whole project or a folder with this name. Everything in it except `icon.png` is generated, so don't edit it by hand.
 - `build.py`: joins `src/`, `styles/` and the word sets into the website, with its pictures and audio as separate files so each loads only when needed.
 - `speech.py`: makes the audio clips with Google Cloud Text-to-Speech. The voice and speed are set at the top.
-- `styles/`: the picture for each visual style, and its character on its own (`<name>-friend.webp`). Also the alien from Alien escape.
+- `styles/`: the picture for each visual style, and its character on its own (`<name>-friend.webp`). Also the pictures used by single games, such as the alien, listed under `GAME_PICTURES` in `src/core/styles.js`.
 - `tests/`: automatic checks for the build, the word editor and the games.
 
 ## Changing the words

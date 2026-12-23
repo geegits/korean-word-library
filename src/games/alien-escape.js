@@ -9,8 +9,8 @@ const ALIEN_TIME = 12, // seconds the alien takes to catch someone who waits
 function alienGame(g) {
   g.lives = 3;
   const world = el("div", { class: "world" }),
-    hero = el("img", { class: "runner", src: friendPicture(), alt: "", draggable: false }),
-    alien = el("img", { class: "runner alien", src: ALIEN_PICTURE, alt: "", draggable: false }),
+    hero = artwork(friendPicture(), "runner"),
+    alien = gamePicture("alien", "runner alien"),
     note = el("div", { class: "note", role: "status" });
   let W, H, body;
   let rooms = [], // the room on screen, and the next one while running into it
@@ -30,7 +30,7 @@ function alienGame(g) {
       return d;
     });
     const r = { n: count++, p, doors, e: el("div", { class: "maze-room" }) };
-    r.e.append(p ? el("div", { class: "doors" }, ...doors) : el("div", { class: "exit" }, "🚀"));
+    r.e.append(p ? el("div", { class: "doors" }, ...doors) : el("div", { class: "exit" }, gamePicture("rocket")));
     world.append(r.e);
     place(r);
     return r;

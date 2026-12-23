@@ -21,14 +21,14 @@
     "perRound": 8,
     "speed": "slow",
     "pairs": [
-      {"id": "a1", "word": "강아지", "emoji": "🐶"},
-      {"id": "a2", "word": "고양이", "emoji": "🐱"},
-      {"id": "a3", "word": "토끼", "emoji": "🐰"},
-      {"id": "a4", "word": "곰", "emoji": "🐻"},
-      {"id": "a5", "word": "돼지", "emoji": "🐷"},
-      {"id": "a6", "word": "호랑이", "emoji": "🐯"},
-      {"id": "a7", "word": "원숭이", "emoji": "🐵"},
-      {"id": "a8", "word": "물고기", "emoji": "🐟"}
+      {"id": "a1", "word": "강아지", "asset": "5b4ee257b0105dbbb4d181911d26dfc0"},
+      {"id": "a2", "word": "고양이", "asset": "603fe7a76102b23450dad811aa04150e"},
+      {"id": "a3", "word": "토끼", "asset": "63dad2a3b5d64c52ea8277baf8736976"},
+      {"id": "a4", "word": "곰", "asset": "2d5bb2348b0e82d740d7dc5316dae527"},
+      {"id": "a5", "word": "돼지", "asset": "960563f5b88d2c1689986692c151b335"},
+      {"id": "a6", "word": "호랑이", "asset": "197938dac7ff4e4de73ae34d83cafd80"},
+      {"id": "a7", "word": "원숭이", "asset": "b8df8df15780b2c456abad0c20f42065"},
+      {"id": "a8", "word": "물고기", "asset": "77ec82e576e39b46972484f697d79e63"}
     ]
   },
   {
@@ -37,12 +37,12 @@
     "perRound": 8,
     "speed": "slow",
     "pairs": [
-      {"id": "f1", "word": "사과", "emoji": "🍎"},
-      {"id": "f2", "word": "바나나", "emoji": "🍌"},
-      {"id": "f3", "word": "딸기", "emoji": "🍓"},
-      {"id": "f4", "word": "포도", "emoji": "🍇"},
-      {"id": "f5", "word": "수박", "emoji": "🍉"},
-      {"id": "f6", "word": "복숭아", "emoji": "🍑"}
+      {"id": "f1", "word": "사과", "asset": "f0dc9343c51565962238adaf5e5bf3b5"},
+      {"id": "f2", "word": "바나나", "asset": "48e440533891d71c0f7a62723bdebc98"},
+      {"id": "f3", "word": "딸기", "asset": "78ad01fdcb053bb86972c036ba34b7a8"},
+      {"id": "f4", "word": "포도", "asset": "c5768cb979e370f8c10b2ccf56d436fc"},
+      {"id": "f5", "word": "수박", "asset": "9afd0ff2e0a57b3e96a85aa6329ef198"},
+      {"id": "f6", "word": "복숭아", "asset": "34c36b28c30453d21d8d82161e5df648"}
     ]
   },
   {

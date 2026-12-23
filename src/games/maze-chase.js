@@ -73,12 +73,12 @@ function mazeGame(g) {
         box.append(e);
         return { id, word: words[i], e };
       });
-    const walker = (icon, r, c) => {
-      const e = el("div", { class: "who" }, icon);
+    const walker = (picture, r, c) => {
+      const e = el("div", { class: "who" }, picture);
       box.append(e);
       return { e, r, c, d: null, last: null, t: 0 };
     };
-    const me = walker(THEMES[theme].hero, ...mid),
+    const me = walker(artwork(friendPicture()), ...mid),
       spots = shuffle([
         [2, 3],
         [R - 3, 3],
@@ -87,7 +87,7 @@ function mazeGame(g) {
       ]);
     const ghosts = spots
       .slice(0, { slow: 1, medium: 2, fast: 3 }[g.set.speed] || 1)
-      .map(s => Object.assign(walker("👻", ...s), { home: s }));
+      .map(s => Object.assign(walker(gamePicture("ghost"), ...s), { home: s }));
     let want = null,
       safe = 1.5,
       s = 40,
@@ -155,7 +155,6 @@ function mazeGame(g) {
       });
       [me, ...ghosts].forEach(w => {
         w.e.style.width = w.e.style.height = s + "px";
-        w.e.style.fontSize = s * 0.78 + "px";
         place(w);
       });
     };

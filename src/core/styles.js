@@ -1,6 +1,6 @@
 /* ---------- visual styles and icons ---------- */
 const COLORS = ["#a8322f", "#138552", "#c06a14", "#1c35a8", "#2a7fc4", "#7434b0", "#a32a62", "#0f7f86"];
-// Styles students can pick. page and accent colour the pages, colors the tiles, hero is the one to steer in Maze chase,
+// Styles students can pick. page and accent colour the pages, colors the tiles, heroName is what the character is called,
 // and y says which part of the picture to show in a wide banner. The pictures are in #scenes.
 const SCENES = JSON.parse($("#scenes").textContent);
 const RED = "#d3222a",
@@ -14,7 +14,6 @@ const RED = "#d3222a",
 const THEMES = {
   puppy: {
     name: "Puppy picnic",
-    hero: "🐶",
     heroName: "puppy",
     page: "#cdeeff",
     accent: RED,
@@ -23,7 +22,6 @@ const THEMES = {
   },
   library: {
     name: "Magic library",
-    hero: "🦉",
     heroName: "owl",
     page: "#ecdcff",
     accent: PURPLE,
@@ -32,7 +30,6 @@ const THEMES = {
   },
   race: {
     name: "Race day",
-    hero: "🏎️",
     heroName: "race car",
     page: "#ffe58a",
     accent: RED,
@@ -41,7 +38,6 @@ const THEMES = {
   },
   fairy: {
     name: "Fairy garden",
-    hero: "🧚",
     heroName: "fairy",
     page: "#d3d6ff",
     accent: PINK,
@@ -50,7 +46,6 @@ const THEMES = {
   },
   cat: {
     name: "Star cat",
-    hero: "🐱",
     heroName: "cat",
     page: "#ffd6ec",
     accent: PURPLE,
@@ -59,7 +54,6 @@ const THEMES = {
   },
   jungle: {
     name: "Jungle adventure",
-    hero: "🐵",
     heroName: "monkey",
     page: "#ffe9c2",
     accent: GREEN,
@@ -68,7 +62,6 @@ const THEMES = {
   },
   soccer: {
     name: "Soccer stadium",
-    hero: "⚽",
     heroName: "soccer ball",
     page: "#c9f2bb",
     accent: BLUE,
@@ -77,7 +70,6 @@ const THEMES = {
   },
   basketball: {
     name: "Basketball court",
-    hero: "🏀",
     heroName: "basketball",
     page: "#ffd3bf",
     accent: PURPLE,
@@ -88,9 +80,12 @@ const THEMES = {
 // Only iPads and iPhones have navigator.standalone.
 document.documentElement.classList.toggle("home-screen", !!navigator.standalone);
 let theme = "";
-// The style's character, for games where it talks to the student.
+// The style's character, for games where it talks to the student or is the one to steer.
 const friendPicture = () => `styles/${theme}-friend.webp`;
-const ALIEN_PICTURE = "styles/alien.webp"; // for Alien escape
+// Pictures used by single games, whatever the style.
+const GAME_PICTURES = ["alien", "ghost", "gift", "mole", "mound", "plane", "rocket"].map(name => `styles/${name}.webp`);
+const artwork = (src, cls = "") => el("img", { class: cls, src, alt: "", draggable: false });
+const gamePicture = (name, cls) => artwork(`styles/${name}.webp`, cls);
 const scene = id => `url("${SCENES[id]}")`;
 // Uses the style picked on this device, or Puppy picnic.
 function dress() {

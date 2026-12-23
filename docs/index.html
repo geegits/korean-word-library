@@ -998,6 +998,7 @@ dialog .list small {
   grid-auto-rows: minmax(0, 1fr);
 }
 .boxes > button {
+  position: relative;
   border: 0;
   border-radius: 12px;
   background: var(--c);
@@ -1008,6 +1009,21 @@ dialog .list small {
     inset 0 10px 0 #ffffff2e,
     inset 0 0 0 3px #ffffff33,
     0 5px 12px #0008;
+}
+.boxes img {
+  position: absolute;
+  inset: 5%;
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+}
+/* The number goes on the front of the box, below the bow. */
+.boxes span {
+  position: absolute;
+  inset: 40% 0 8%;
+  color: #1d1b1a;
+  display: grid;
+  place-items: center;
 }
 .boxes > button.gone {
   visibility: hidden;
@@ -1152,46 +1168,54 @@ dialog .list small {
   overflow: hidden;
   border-radius: 0 0 12px 12px;
 }
-.hole::before {
-  content: "";
+.mound {
   position: absolute;
-  left: 4%;
-  right: 4%;
+  left: 0;
   bottom: 0;
-  height: 34%;
-  border-radius: 50%;
-  background: #12060f;
-  box-shadow:
-    inset 0 6px 12px #000,
-    0 0 0 3px #7a5230;
+  width: 100%;
+  height: 44%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  pointer-events: none;
 }
 .mole {
   position: absolute;
-  left: 8%;
-  right: 8%;
-  top: 4%;
-  bottom: 8%;
+  inset: 0 6% 4%;
   border: 0;
   padding: 0;
   background: none;
   color: var(--ink);
-  transform: translateY(112%);
-  transition: transform 0.22s;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  height: 88%;
-  justify-items: center;
   pointer-events: none;
 }
 .mole.up {
-  transform: none;
   pointer-events: auto;
 }
-.mole svg {
-  height: 100%;
+.mole img {
+  position: absolute;
+  left: 0;
+  bottom: 22%;
   width: 100%;
-  min-height: 0;
-  display: block;
+  height: 78%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform: translateY(130%);
+  transition: transform 0.22s;
+}
+.mole.up img {
+  transform: none;
+}
+/* The word is a sign in front of the mound. */
+.mole b {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  opacity: 0;
+}
+.mole.up b {
+  opacity: 1;
+  transition: opacity 0.1s 0.12s;
 }
 .mole b {
   background: var(--paper);
@@ -1237,9 +1261,15 @@ dialog .list small {
   top: 0;
   display: grid;
   place-items: center;
-  line-height: 1;
   pointer-events: none;
   filter: drop-shadow(0 2px 3px #000);
+}
+.who img {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  object-fit: contain;
 }
 .cloud {
   position: absolute;
@@ -1266,10 +1296,6 @@ dialog .list small {
   top: 0;
   pointer-events: none;
   filter: drop-shadow(0 3px 4px #000a);
-}
-.plane svg {
-  display: block;
-  width: 100%;
 }
 .road {
   position: relative;
@@ -1487,8 +1513,11 @@ dialog .list small {
   inset: 0 0 0 45%;
   display: grid;
   place-items: center;
-  font-size: min(30vh, 26vw);
   background: radial-gradient(#ffe88a, #ffe88a00 65%);
+}
+.exit img {
+  height: min(62%, 60vw);
+  rotate: 25deg;
 }
 .runner {
   object-fit: contain;
@@ -2279,17 +2308,6 @@ dialog.wide {
   background: #111;
   width: 4px;
 }
-[data-theme] .hole::before {
-  background: #3b2314;
-  box-shadow: 0 0 0 4px #111;
-}
-[data-theme] .mole svg {
-  overflow: visible;
-}
-[data-theme] .mole svg path:first-child {
-  stroke: #111;
-  stroke-width: 4;
-}
 [data-theme] .mole b {
   border-color: #111;
 }
@@ -2354,7 +2372,7 @@ dialog.wide {
 <body>
 <main id="app"></main>
 <div id="game" hidden></div>
-<script type="application/json" id="sets">[{"id":"starter-moving","title":"Moving words","perRound":8,"speed":"slow","pairs":[{"id":"m1","word":"앞에","img":"pictures/c1de711603ad2f13ec262ec8773e9896.jpg"},{"id":"m2","word":"아래로","img":"pictures/b983eaa4e89aa83fbeae76a2a85e8779.jpg"},{"id":"m3","word":"약해요","img":"pictures/9d3130cf242fdb9e3403eecba6e92a07.jpg"},{"id":"m4","word":"강해요","img":"pictures/e29f6b6c4a639251355291fcfe403b28.jpg"},{"id":"m5","word":"당겨요","img":"pictures/56d50514c1cf40a38fd3f734cffa4634.jpg"},{"id":"m6","word":"위로","img":"pictures/dc5a39d7f437a0b136da9f0a88466fcc.jpg"},{"id":"m7","word":"뒤에","img":"pictures/9bc30488108bb2f431bfc00ca1f974dd.jpg"},{"id":"m8","word":"밀어요","img":"pictures/c1e901a4d02f70f3721486169e69300b.jpg"}]},{"id":"starter-animals","title":"Animals","perRound":8,"speed":"slow","pairs":[{"id":"a1","word":"강아지","emoji":"🐶"},{"id":"a2","word":"고양이","emoji":"🐱"},{"id":"a3","word":"토끼","emoji":"🐰"},{"id":"a4","word":"곰","emoji":"🐻"},{"id":"a5","word":"돼지","emoji":"🐷"},{"id":"a6","word":"호랑이","emoji":"🐯"},{"id":"a7","word":"원숭이","emoji":"🐵"},{"id":"a8","word":"물고기","emoji":"🐟"}]},{"id":"starter-fruit","title":"Fruit","perRound":8,"speed":"slow","pairs":[{"id":"f1","word":"사과","emoji":"🍎"},{"id":"f2","word":"바나나","emoji":"🍌"},{"id":"f3","word":"딸기","emoji":"🍓"},{"id":"f4","word":"포도","emoji":"🍇"},{"id":"f5","word":"수박","emoji":"🍉"},{"id":"f6","word":"복숭아","emoji":"🍑"}]},{"id":"set-mxzrytf3ifua4","title":"Cafe Food","perRound":8,"speed":"slow","pairs":[{"id":"mxzs1lt5svrak","word":"뜨거운 커피","sentence":"뜨거운 커피 한 잔 주세요.","img":"pictures/858a8f511dde0d715ae31fd13d54c239.jpg"},{"id":"mxzs1lt5frp3a","word":"아이스 커피","sentence":"아이스 커피 한 잔 주세요.","img":"pictures/625435cbd7d9b322d5829dc4532ce54a.jpg"},{"id":"mxzs1lt5u99hk","word":"바나나 우유","sentence":"바나나 우유 한 잔 주세요.","img":"pictures/5936f1498434d5a959e718142998c674.jpg"},{"id":"mxzs1lt5sh9sw","word":"핫 초코","sentence":"핫 초코 한 잔 주세요.","img":"pictures/d77eaef2009acbf850bd8ee1c7034510.jpg"},{"id":"mxzs1lt599o02","word":"아이스 초코","sentence":"아이스 초코 한 잔 주세요.","img":"pictures/152a09fa1001602a19ba45f4603c3147.jpg"},{"id":"mxzs1lt5bchla","word":"케이크","sentence":"케이크 하나 주세요.","img":"pictures/119b2a643936469f5eb3da3406324e07.jpg"},{"id":"mxzs1lt5pi9yl","word":"치즈 토스트","sentence":"치즈 토스트 하나 주세요.","img":"pictures/9bc3b2093dcbcaa7107e17bef299f9a2.jpg"},{"id":"mxzs1lt5gp9nq","word":"햄 토스트","sentence":"햄 토스트 하나 주세요.","img":"pictures/76502e936a8f347e4c8830c004d14213.jpg"}]}]</script>
+<script type="application/json" id="sets">[{"id":"starter-moving","title":"Moving words","perRound":8,"speed":"slow","pairs":[{"id":"m1","word":"앞에","img":"pictures/c1de711603ad2f13ec262ec8773e9896.jpg"},{"id":"m2","word":"아래로","img":"pictures/b983eaa4e89aa83fbeae76a2a85e8779.jpg"},{"id":"m3","word":"약해요","img":"pictures/9d3130cf242fdb9e3403eecba6e92a07.jpg"},{"id":"m4","word":"강해요","img":"pictures/e29f6b6c4a639251355291fcfe403b28.jpg"},{"id":"m5","word":"당겨요","img":"pictures/56d50514c1cf40a38fd3f734cffa4634.jpg"},{"id":"m6","word":"위로","img":"pictures/dc5a39d7f437a0b136da9f0a88466fcc.jpg"},{"id":"m7","word":"뒤에","img":"pictures/9bc30488108bb2f431bfc00ca1f974dd.jpg"},{"id":"m8","word":"밀어요","img":"pictures/c1e901a4d02f70f3721486169e69300b.jpg"}]},{"id":"starter-animals","title":"Animals","perRound":8,"speed":"slow","pairs":[{"id":"a1","word":"강아지","img":"pictures/5b4ee257b0105dbbb4d181911d26dfc0.jpg"},{"id":"a2","word":"고양이","img":"pictures/603fe7a76102b23450dad811aa04150e.jpg"},{"id":"a3","word":"토끼","img":"pictures/63dad2a3b5d64c52ea8277baf8736976.jpg"},{"id":"a4","word":"곰","img":"pictures/2d5bb2348b0e82d740d7dc5316dae527.jpg"},{"id":"a5","word":"돼지","img":"pictures/960563f5b88d2c1689986692c151b335.jpg"},{"id":"a6","word":"호랑이","img":"pictures/197938dac7ff4e4de73ae34d83cafd80.jpg"},{"id":"a7","word":"원숭이","img":"pictures/b8df8df15780b2c456abad0c20f42065.jpg"},{"id":"a8","word":"물고기","img":"pictures/77ec82e576e39b46972484f697d79e63.jpg"}]},{"id":"starter-fruit","title":"Fruit","perRound":8,"speed":"slow","pairs":[{"id":"f1","word":"사과","img":"pictures/f0dc9343c51565962238adaf5e5bf3b5.jpg"},{"id":"f2","word":"바나나","img":"pictures/48e440533891d71c0f7a62723bdebc98.jpg"},{"id":"f3","word":"딸기","img":"pictures/78ad01fdcb053bb86972c036ba34b7a8.jpg"},{"id":"f4","word":"포도","img":"pictures/c5768cb979e370f8c10b2ccf56d436fc.jpg"},{"id":"f5","word":"수박","img":"pictures/9afd0ff2e0a57b3e96a85aa6329ef198.jpg"},{"id":"f6","word":"복숭아","img":"pictures/34c36b28c30453d21d8d82161e5df648.jpg"}]},{"id":"set-mxzrytf3ifua4","title":"Cafe Food","perRound":8,"speed":"slow","pairs":[{"id":"mxzs1lt5svrak","word":"뜨거운 커피","sentence":"뜨거운 커피 한 잔 주세요.","img":"pictures/858a8f511dde0d715ae31fd13d54c239.jpg"},{"id":"mxzs1lt5frp3a","word":"아이스 커피","sentence":"아이스 커피 한 잔 주세요.","img":"pictures/625435cbd7d9b322d5829dc4532ce54a.jpg"},{"id":"mxzs1lt5u99hk","word":"바나나 우유","sentence":"바나나 우유 한 잔 주세요.","img":"pictures/5936f1498434d5a959e718142998c674.jpg"},{"id":"mxzs1lt5sh9sw","word":"핫 초코","sentence":"핫 초코 한 잔 주세요.","img":"pictures/d77eaef2009acbf850bd8ee1c7034510.jpg"},{"id":"mxzs1lt599o02","word":"아이스 초코","sentence":"아이스 초코 한 잔 주세요.","img":"pictures/152a09fa1001602a19ba45f4603c3147.jpg"},{"id":"mxzs1lt5bchla","word":"케이크","sentence":"케이크 하나 주세요.","img":"pictures/119b2a643936469f5eb3da3406324e07.jpg"},{"id":"mxzs1lt5pi9yl","word":"치즈 토스트","sentence":"치즈 토스트 하나 주세요.","img":"pictures/9bc3b2093dcbcaa7107e17bef299f9a2.jpg"},{"id":"mxzs1lt5gp9nq","word":"햄 토스트","sentence":"햄 토스트 하나 주세요.","img":"pictures/76502e936a8f347e4c8830c004d14213.jpg"}]}]</script>
 <script type="application/json" id="clips">{"앞에":"audio/6d7d973e75608daa7e3f6a13d814bdb3.m4a","아래로":"audio/c1bf6ac2aa1218f234aeb1f4a94fcc1e.m4a","약해요":"audio/337f6a82c8cb9806d78fdaacd6067a85.m4a","강해요":"audio/f323e1f50614460c6b96dc7072565614.m4a","당겨요":"audio/4f437310625cba543dc5393f07a1c773.m4a","위로":"audio/f627914b65f7b572c39510a40a9f93ab.m4a","뒤에":"audio/279c2b010d16ca099125c1471f64559c.m4a","밀어요":"audio/194212c1de60b6b50975b361436dd62e.m4a","강아지":"audio/24ab2767429de2a3d66419bcac4e0bfc.m4a","고양이":"audio/0b176fd5f893a9d37a1bdb09143ee72e.m4a","토끼":"audio/d68718c18aa41adc153284611dee8251.m4a","곰":"audio/05ac9edb1f49331da23185c7c8c2a154.m4a","돼지":"audio/abc9d15e3301f41eb6c553622640466f.m4a","호랑이":"audio/02502b5707c3a420247e2d602704de74.m4a","원숭이":"audio/9db7be862df0c6b266795663bee17769.m4a","물고기":"audio/05dbb2ee260ff7597f9277ab6bec54ad.m4a","사과":"audio/3a7d98dce7e1e936bd8542f7244b1956.m4a","바나나":"audio/55afe23f550f14c5a06cd8d29fd535fd.m4a","딸기":"audio/4f69af2991c02c480b5ff3f665716402.m4a","포도":"audio/d9f09d16c6378728dd8ddac33dc40c34.m4a","수박":"audio/2112ea00c79c3fd7a4f796b7eed21477.m4a","복숭아":"audio/2e63ad05ecc3e4f45a17638abe3cbd08.m4a","뜨거운 커피":"audio/6b935158ce531172edc0efe43e61cb36.m4a","뜨거운 커피 한 잔 주세요.":"audio/2530e4a108f643246903401b90053e3d.m4a","아이스 커피":"audio/e12a33ad5b3779c25b7fa653499e72cb.m4a","아이스 커피 한 잔 주세요.":"audio/f1114f3acf4fd6bce7c61bd37f7b96c4.m4a","바나나 우유":"audio/0aeb96f3cf2687a4bbab687ca9e8a61f.m4a","바나나 우유 한 잔 주세요.":"audio/62d5ac32d3cafa4c5ce9ea5b4a41e465.m4a","핫 초코":"audio/0a0871464f402f4ea847bbd13aa931a2.m4a","핫 초코 한 잔 주세요.":"audio/81b476c8e09dfdf42d4cacccd30be59c.m4a","아이스 초코":"audio/d41851094a2026acd3edf2f8d884bd70.m4a","아이스 초코 한 잔 주세요.":"audio/3943bac9298767fb48a62961a16da239.m4a","케이크":"audio/2bbacd38d9ab6bd04461cbd8cd2c8665.m4a","케이크 하나 주세요.":"audio/b0d74720dddc4800caf5c86620ae7a94.m4a","치즈 토스트":"audio/64f9a3160924271459b8e2518c963617.m4a","치즈 토스트 하나 주세요.":"audio/00c04604ff9eb390b21128829fa8e14a.m4a","햄 토스트":"audio/091f23b0d5d3dc1f53b137dabe49b6c2.m4a","햄 토스트 하나 주세요.":"audio/b285e91eb6234bed1dd1104d12964080.m4a"}</script>
 <script type="application/json" id="scenes">{"library": "styles/library.webp", "puppy": "styles/puppy.webp", "race": "styles/race.webp", "fairy": "styles/fairy.webp", "cat": "styles/cat.webp", "jungle": "styles/jungle.webp", "soccer": "styles/soccer.webp", "basketball": "styles/basketball.webp"}</script>
 <script id="code">
@@ -2414,7 +2432,7 @@ const hasPic = p => !!(p.img || clean(p.emoji));
 const ready = p => clean(p.word) && hasPic(p);
 /* ---------- visual styles and icons ---------- */
 const COLORS = ["#a8322f", "#138552", "#c06a14", "#1c35a8", "#2a7fc4", "#7434b0", "#a32a62", "#0f7f86"];
-// Styles students can pick. page and accent colour the pages, colors the tiles, hero is the one to steer in Maze chase,
+// Styles students can pick. page and accent colour the pages, colors the tiles, heroName is what the character is called,
 // and y says which part of the picture to show in a wide banner. The pictures are in #scenes.
 const SCENES = JSON.parse($("#scenes").textContent);
 const RED = "#d3222a",
@@ -2428,7 +2446,6 @@ const RED = "#d3222a",
 const THEMES = {
   puppy: {
     name: "Puppy picnic",
-    hero: "🐶",
     heroName: "puppy",
     page: "#cdeeff",
     accent: RED,
@@ -2437,7 +2454,6 @@ const THEMES = {
   },
   library: {
     name: "Magic library",
-    hero: "🦉",
     heroName: "owl",
     page: "#ecdcff",
     accent: PURPLE,
@@ -2446,7 +2462,6 @@ const THEMES = {
   },
   race: {
     name: "Race day",
-    hero: "🏎️",
     heroName: "race car",
     page: "#ffe58a",
     accent: RED,
@@ -2455,7 +2470,6 @@ const THEMES = {
   },
   fairy: {
     name: "Fairy garden",
-    hero: "🧚",
     heroName: "fairy",
     page: "#d3d6ff",
     accent: PINK,
@@ -2464,7 +2478,6 @@ const THEMES = {
   },
   cat: {
     name: "Star cat",
-    hero: "🐱",
     heroName: "cat",
     page: "#ffd6ec",
     accent: PURPLE,
@@ -2473,7 +2486,6 @@ const THEMES = {
   },
   jungle: {
     name: "Jungle adventure",
-    hero: "🐵",
     heroName: "monkey",
     page: "#ffe9c2",
     accent: GREEN,
@@ -2482,7 +2494,6 @@ const THEMES = {
   },
   soccer: {
     name: "Soccer stadium",
-    hero: "⚽",
     heroName: "soccer ball",
     page: "#c9f2bb",
     accent: BLUE,
@@ -2491,7 +2502,6 @@ const THEMES = {
   },
   basketball: {
     name: "Basketball court",
-    hero: "🏀",
     heroName: "basketball",
     page: "#ffd3bf",
     accent: PURPLE,
@@ -2502,9 +2512,12 @@ const THEMES = {
 // Only iPads and iPhones have navigator.standalone.
 document.documentElement.classList.toggle("home-screen", !!navigator.standalone);
 let theme = "";
-// The style's character, for games where it talks to the student.
+// The style's character, for games where it talks to the student or is the one to steer.
 const friendPicture = () => `styles/${theme}-friend.webp`;
-const ALIEN_PICTURE = "styles/alien.webp"; // for Alien escape
+// Pictures used by single games, whatever the style.
+const GAME_PICTURES = ["alien", "ghost", "gift", "mole", "mound", "plane", "rocket"].map(name => `styles/${name}.webp`);
+const artwork = (src, cls = "") => el("img", { class: cls, src, alt: "", draggable: false });
+const gamePicture = (name, cls) => artwork(`styles/${name}.webp`, cls);
 const scene = id => `url("${SCENES[id]}")`;
 // Uses the style picked on this device, or Puppy picnic.
 function dress() {
@@ -2722,7 +2735,7 @@ function menu(s) {
   dress();
   // Fetch the pictures and audio now, so they are ready when a game starts.
   for (const p of [...s.pairs, s.diagram || {}]) if (p.img) new Image().src = p.img;
-  for (const src of [friendPicture(), ALIEN_PICTURE]) new Image().src = src;
+  for (const src of [friendPicture(), ...GAME_PICTURES]) new Image().src = src;
   loadClips(s);
   const can = gamesFor(s),
     groups = [...new Set(can.map(m => GAMES[m].group))];
@@ -4002,7 +4015,8 @@ function boxGame(g) {
             });
           },
         },
-        String(i + 1),
+        gamePicture("gift"),
+        el("span", {}, String(i + 1)),
       );
       b.style.setProperty("--c", COLORS[i % 8]);
       return b;
@@ -4129,8 +4143,6 @@ function balloonGame(g) {
   });
 }
 /* ---------- Whack-a-mole ---------- */
-const MOLE =
-  '<svg viewBox="0 0 100 90"><path d="M14 90V48a36 40 0 0 1 72 0v42z" fill="#8a5a3c"/><ellipse cx="50" cy="66" rx="24" ry="19" fill="#e9c7a4"/><circle cx="36" cy="38" r="5.5" fill="#22130c"/><circle cx="64" cy="38" r="5.5" fill="#22130c"/><circle cx="38" cy="36" r="1.8" fill="#fff"/><circle cx="66" cy="36" r="1.8" fill="#fff"/><ellipse cx="50" cy="54" rx="9" ry="6.5" fill="#e0607a"/><path d="M50 61v7M42 72q8 6 16 0" stroke="#22130c" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
 function moleGame(g) {
   g.lives = 3;
   run(g, p => {
@@ -4142,10 +4154,9 @@ function moleGame(g) {
     arena.classList.add("holes");
     arena.style.setProperty("--hc", tall ? 2 : 3);
     const moles = Array.from({ length: 6 }, () => {
-      const m = svgEl(MOLE);
-      const b = el("button", { class: "mole", tabIndex: -1, onclick: () => tap(b) }, m.firstChild, el("b"));
+      const b = el("button", { class: "mole", tabIndex: -1, onclick: () => tap(b) }, gamePicture("mole"), el("b"));
       b.life = 0;
-      arena.append(el("div", { class: "hole" }, b));
+      arena.append(el("div", { class: "hole" }, b, gamePicture("mound", "mound")));
       return b;
     });
     g.layout = () =>
@@ -4277,12 +4288,12 @@ function mazeGame(g) {
         box.append(e);
         return { id, word: words[i], e };
       });
-    const walker = (icon, r, c) => {
-      const e = el("div", { class: "who" }, icon);
+    const walker = (picture, r, c) => {
+      const e = el("div", { class: "who" }, picture);
       box.append(e);
       return { e, r, c, d: null, last: null, t: 0 };
     };
-    const me = walker(THEMES[theme].hero, ...mid),
+    const me = walker(artwork(friendPicture()), ...mid),
       spots = shuffle([
         [2, 3],
         [R - 3, 3],
@@ -4291,7 +4302,7 @@ function mazeGame(g) {
       ]);
     const ghosts = spots
       .slice(0, { slow: 1, medium: 2, fast: 3 }[g.set.speed] || 1)
-      .map(s => Object.assign(walker("👻", ...s), { home: s }));
+      .map(s => Object.assign(walker(gamePicture("ghost"), ...s), { home: s }));
     let want = null,
       safe = 1.5,
       s = 40,
@@ -4359,7 +4370,6 @@ function mazeGame(g) {
       });
       [me, ...ghosts].forEach(w => {
         w.e.style.width = w.e.style.height = s + "px";
-        w.e.style.fontSize = s * 0.78 + "px";
         place(w);
       });
     };
@@ -4447,15 +4457,13 @@ addEventListener("keydown", e => {
   if (G && !G.paused && G.key?.(e.key)) e.preventDefault();
 });
 /* ---------- Airplane ---------- */
-const PLANE =
-  '<svg viewBox="0 0 100 56"><path d="M8 10l14 14h34L40 2h11l24 22h10q12 4 12 8t-12 7H20Q6 36 8 10z" fill="#f3f6fb"/><path d="M34 34h26L40 54H29z" fill="#2ba4ea"/><path d="M8 10l14 14H11z" fill="#2ba4ea"/><circle cx="82" cy="31" r="3.4" fill="#35202c"/><path d="M38 30h30" stroke="#8fa6c4" stroke-width="3" stroke-dasharray="4 4"/></svg>';
 function planeGame(g) {
   g.lives = 3;
   let py = 0.5,
     target = 0.5;
   run(g, p => {
     const arena = arcade(g, p),
-      plane = svgEl(PLANE, "plane"),
+      plane = gamePicture("plane", "plane"),
       words = pickWords(g, p, 4),
       n = words.length;
     let W,
@@ -4479,7 +4487,7 @@ function planeGame(g) {
       H = arena.clientHeight;
       lane = H / n;
       cw = Math.min(W * 0.4, 230);
-      pw = Math.min(W * 0.17, 110);
+      pw = Math.min(W * 0.24, 170);
       plane.style.width = pw + "px";
       clouds.forEach(c => {
         c.e.style.width = cw + "px";
@@ -4507,7 +4515,7 @@ function planeGame(g) {
     g.step = dt => {
       py += Math.max(-1.3 * dt, Math.min(1.3 * dt, target - py));
       const px = W * 0.05;
-      plane.style.transform = `translate(${px}px,${py * H - pw * 0.28}px) rotate(${Math.max(-14, Math.min(14, (target - py) * 90))}deg)`;
+      plane.style.transform = `translate(${px}px,${py * H - plane.offsetHeight / 2}px) rotate(${Math.max(-14, Math.min(14, (target - py) * 90))}deg)`;
       for (const c of clouds) {
         if (c.gone) continue;
         c.x -= dt * pace(g) * 0.15;
@@ -4676,8 +4684,8 @@ const ALIEN_TIME = 12, // seconds the alien takes to catch someone who waits
 function alienGame(g) {
   g.lives = 3;
   const world = el("div", { class: "world" }),
-    hero = el("img", { class: "runner", src: friendPicture(), alt: "", draggable: false }),
-    alien = el("img", { class: "runner alien", src: ALIEN_PICTURE, alt: "", draggable: false }),
+    hero = artwork(friendPicture(), "runner"),
+    alien = gamePicture("alien", "runner alien"),
     note = el("div", { class: "note", role: "status" });
   let W, H, body;
   let rooms = [], // the room on screen, and the next one while running into it
@@ -4697,7 +4705,7 @@ function alienGame(g) {
       return d;
     });
     const r = { n: count++, p, doors, e: el("div", { class: "maze-room" }) };
-    r.e.append(p ? el("div", { class: "doors" }, ...doors) : el("div", { class: "exit" }, "🚀"));
+    r.e.append(p ? el("div", { class: "doors" }, ...doors) : el("div", { class: "exit" }, gamePicture("rocket")));
     world.append(r.e);
     place(r);
     return r;
