@@ -110,32 +110,35 @@ function backdrop() {
   s.backgroundSize = `${1672 * k}px ${941 * k}px`;
   s.backgroundPosition = "100% 45%";
 }
+// A picture button for each style. Tapping one uses it, then calls done.
+const styleTiles = done =>
+  el(
+    "div",
+    { class: "styles" },
+    ...Object.entries(THEMES).map(([id, t]) => {
+      const i = el("i");
+      i.style.backgroundImage = scene(id);
+      return el(
+        "button",
+        {
+          "aria-pressed": String(id === theme),
+          onclick: () => {
+            prefs.set("theme", id);
+            dress();
+            done();
+          },
+        },
+        i,
+        el("span", {}, t.name),
+      );
+    }),
+  );
 function chooseStyle() {
   const d = el(
     "dialog",
     { class: "light wide" },
     el("h2", {}, "Choose your style"),
-    el(
-      "div",
-      { class: "styles" },
-      ...Object.entries(THEMES).map(([id, t]) => {
-        const i = el("i");
-        i.style.backgroundImage = scene(id);
-        return el(
-          "button",
-          {
-            "aria-pressed": String(id === theme),
-            onclick: () => {
-              prefs.set("theme", id);
-              dress();
-              d.close();
-            },
-          },
-          i,
-          el("span", {}, t.name),
-        );
-      }),
-    ),
+    styleTiles(() => d.close()),
     el("div", { class: "row" }, el("button", { class: "btn", onclick: () => d.close() }, "Close")),
   );
   d.addEventListener("close", () => d.remove());

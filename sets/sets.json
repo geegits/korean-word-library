@@ -2,6 +2,7 @@
   {
     "id": "starter-moving",
     "title": "Moving words",
+    "level": "general",
     "perRound": 8,
     "speed": "slow",
     "pairs": [
@@ -18,6 +19,7 @@
   {
     "id": "starter-animals",
     "title": "Animals",
+    "level": "general",
     "perRound": 8,
     "speed": "slow",
     "pairs": [
@@ -34,6 +36,7 @@
   {
     "id": "starter-fruit",
     "title": "Fruit",
+    "level": "general",
     "perRound": 8,
     "speed": "slow",
     "pairs": [
@@ -48,6 +51,7 @@
   {
     "id": "set-mxzrytf3ifua4",
     "title": "Cafe Food",
+    "level": "general",
     "perRound": 8,
     "speed": "slow",
     "pairs": [
@@ -64,6 +68,7 @@
   {
     "id": "set-my00jojlusybv",
     "title": "Words that start with ㄱ",
+    "level": "general",
     "perRound": 8,
     "speed": "slow",
     "question": "belong",
@@ -94,6 +99,7 @@
   {
     "id": "set-k-kfam",
     "title": "My family and pets",
+    "level": "1",
     "perRound": 8,
     "speed": "slow",
     "pairs": [
@@ -110,6 +116,7 @@
   {
     "id": "set-k-kcls",
     "title": "In the classroom",
+    "level": "1",
     "perRound": 8,
     "speed": "slow",
     "pairs": [
@@ -126,6 +133,7 @@
   {
     "id": "set-k-kact",
     "title": "Classroom instructions",
+    "level": "general",
     "perRound": 8,
     "speed": "slow",
     "pairs": [
@@ -142,6 +150,7 @@
   {
     "id": "set-k-knum",
     "title": "Numbers 1 to 10",
+    "level": "1",
     "perRound": 8,
     "speed": "slow",
     "pairs": [
@@ -160,6 +169,7 @@
   {
     "id": "set-k-ksnd",
     "title": "First sounds ㄱ ㄴ ㅇ",
+    "level": "1",
     "perRound": 8,
     "speed": "slow",
     "question": "belong",

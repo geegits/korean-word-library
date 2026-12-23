@@ -101,6 +101,15 @@ class BuildTest(ProjectCopy):
         self.assertIsNone(asked("동물", ["w1", "w2"]), "nothing would be wrong")
         self.assertEqual(len(asked("동물", ["w1", "w2"], distractors=[word(4, "물")])), 1)
 
+    def test_every_set_has_a_level(self):
+        def level(**more):
+            return builder.finished([word_set(word(1, "곰"), word(2, "나비"), **more)])[0]["level"]
+
+        self.assertEqual([level(level="1"), level(level="general"), level(), level(level="12")], ["1", "general", "general", "general"])
+        for name in ("src/core/home.js", "editor/editor.js"):
+            [listed] = re.findall(r"^const LEVELS = \[(.+?)\]", (PROJECT / name).read_text(encoding="utf-8"), re.M)
+            self.assertEqual(re.findall(r'"(\w+)"', listed), list(builder.LEVELS), name)
+
     def test_every_style_has_its_character(self):
         [names] = re.findall(r"\{\{pictures: (.+?)\}\}", (PROJECT / "src" / "page.html").read_text(encoding="utf-8"))
         for name in names.split():

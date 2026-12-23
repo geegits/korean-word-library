@@ -1,5 +1,9 @@
 /* ---------- home ---------- */
 const app = $("#app");
+const LEVELS = ["1", "2", "3", "4", "5", "6", "7", "general"];
+const levelName = level => (level === "general" ? "General" : "Level " + level);
+const setsAt = level => sets.filter(s => s.level === level);
+// Students pick a level, then a style, then a word set.
 function home() {
   stopGame();
   dress();
@@ -7,8 +11,46 @@ function home() {
     el(
       "div",
       { class: "page" },
-      el("div", { class: "head" }, el("h1", {}, "Korean Word Library"), el("div", { class: "side" }, styleButton())),
-      el("div", { class: "sets" }, ...sets.map(card)),
+      el("div", { class: "head" }, el("h1", {}, "Korean Word Library")),
+      el("h2", { class: "ask" }, "Choose your level"),
+      el("div", { class: "levels" }, ...LEVELS.map(levelTile)),
+    ),
+  );
+  scrollTo(0, 0);
+}
+function levelTile(level, i) {
+  const n = setsAt(level).length,
+    tile = el(
+      "button",
+      { disabled: !n, onclick: () => stylePage(level) },
+      el("b", {}, levelName(level)),
+      el("small", {}, n ? `${n} word set${n === 1 ? "" : "s"}` : "Coming soon"),
+    );
+  tile.style.setProperty("--c", COLORS[i]);
+  return tile;
+}
+function stylePage(level) {
+  app.replaceChildren(
+    el("nav", { class: "top-bar" }, el("div", {}, backButton("All levels", home))),
+    el(
+      "div",
+      { class: "page" },
+      el("h1", { class: "ask" }, "Choose your style"),
+      styleTiles(() => setList(level)),
+    ),
+  );
+  scrollTo(0, 0);
+}
+function setList(level) {
+  stopGame();
+  dress();
+  app.replaceChildren(
+    el("nav", { class: "top-bar" }, el("div", {}, backButton("All levels", home), styleButton())),
+    el(
+      "div",
+      { class: "page" },
+      el("div", { class: "head" }, el("h1", {}, levelName(level))),
+      el("div", { class: "sets" }, ...setsAt(level).map(card)),
     ),
   );
   scrollTo(0, 0);
@@ -42,7 +84,16 @@ function menu(s) {
   const can = gamesFor(s),
     groups = [...new Set(can.map(m => GAMES[m].group))];
   app.replaceChildren(
-    el("nav", { class: "top-bar" }, el("div", {}, backButton("All sets", home), styleButton())),
+    el(
+      "nav",
+      { class: "top-bar" },
+      el(
+        "div",
+        {},
+        backButton("All sets", () => setList(s.level)),
+        styleButton(),
+      ),
+    ),
     el(
       "div",
       { class: "page" },

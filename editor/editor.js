@@ -15,6 +15,8 @@ const clean = s =>
   String(s || "")
     .normalize("NFC")
     .trim();
+const LEVELS = ["1", "2", "3", "4", "5", "6", "7", "general"];
+const levelName = level => (level === "general" ? "General" : "Level " + level);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const hasPic = p => !!(p.asset || clean(p.emoji));
 const ready = p => !!clean(p.word) && hasPic(p);
@@ -334,33 +336,37 @@ async function addPictures(files) {
 /* ---------- the page ---------- */
 function drawNav() {
   $("#sets").replaceChildren(
-    ...sets.map(s => {
-      const n = s.pairs.filter(ready).length,
-        t = todo(s);
-      return el(
-        "li",
-        {},
-        el(
-          "button",
-          {
-            "aria-current": String(s.id === current),
-            onclick: () => {
-              current = s.id;
-              lastKey = "";
-              draw();
-              scrollTo(0, 0);
-            },
-          },
-          s.title || "Untitled set",
-          el(
-            "small",
-            { class: t || n < 2 ? "todo" : "" },
-            n < 2 ? "Needs at least 2 finished words" : `${n} words` + (t ? `, ${t} unfinished` : ""),
-          ),
-        ),
-      );
+    ...LEVELS.flatMap(level => {
+      const list = sets.filter(s => s.level === level);
+      return list.length ? [el("li", { class: "level" }, levelName(level)), ...list.map(navItem)] : [];
     }),
   );
+  function navItem(s) {
+    const n = s.pairs.filter(ready).length,
+      t = todo(s);
+    return el(
+      "li",
+      {},
+      el(
+        "button",
+        {
+          "aria-current": String(s.id === current),
+          onclick: () => {
+            current = s.id;
+            lastKey = "";
+            draw();
+            scrollTo(0, 0);
+          },
+        },
+        s.title || "Untitled set",
+        el(
+          "small",
+          { class: t || n < 2 ? "todo" : "" },
+          n < 2 ? "Needs at least 2 finished words" : `${n} words` + (t ? `, ${t} unfinished` : ""),
+        ),
+      ),
+    );
+  }
 }
 // key: the list this word is in, "pairs" or "distractors".
 function row(p, key = "pairs") {
@@ -670,7 +676,7 @@ function draw() {
             remember();
             s[key] = key === "perRound" ? +e.target.value : e.target.value;
             if (s.question === "belong" && !s.questions?.length) s.questions = [newQuestion()];
-            if (key === "question") draw();
+            if (key === "question" || key === "level") draw();
             touch();
           },
         },
@@ -678,11 +684,14 @@ function draw() {
       ),
     );
   const list = listBox("pairs", "Add words", "사과, 바나나 🍌, 딸기");
+  // Sets move among the others in their level.
   const i = sets.indexOf(s),
+    peers = sets.filter(q => q.level === s.level),
+    at = peers.indexOf(s),
     move = by => {
+      const j = sets.indexOf(peers[at + by]);
       remember();
-      sets.splice(i, 1);
-      sets.splice(i + by, 0, s);
+      [sets[i], sets[j]] = [sets[j], s];
       draw();
       touch();
     };
@@ -700,6 +709,11 @@ function draw() {
           touch();
         },
       }),
+      choice(
+        "Level",
+        "level",
+        LEVELS.map(level => [level, levelName(level)]),
+      ),
       choice("Words per round", "perRound", [
         [4, "4"],
         [6, "6"],
@@ -733,8 +747,8 @@ function draw() {
       "div",
       { class: "end" },
       el("button", { class: "btn", onclick: () => addRow("pairs") }, "Add one word"),
-      el("button", { class: "quiet", disabled: i === 0, onclick: () => move(-1) }, "Move set up"),
-      el("button", { class: "quiet", disabled: i === sets.length - 1, onclick: () => move(1) }, "Move set down"),
+      el("button", { class: "quiet", disabled: at === 0, onclick: () => move(-1) }, "Move set up"),
+      el("button", { class: "quiet", disabled: at === peers.length - 1, onclick: () => move(1) }, "Move set down"),
       el(
         "button",
         {
@@ -742,7 +756,7 @@ function draw() {
           onclick: () => {
             remember();
             sets.splice(i, 1);
-            current = (sets[i] || sets[i - 1])?.id || "";
+            current = (peers[at + 1] || peers[at - 1] || sets[0])?.id || "";
             draw();
             touch();
             toast(`Deleted ${s.title || "the set"}.`, "Undo", undo);
@@ -1067,7 +1081,14 @@ function diagram(s) {
 /* ---------- buttons, drag and paste ---------- */
 $("#new").onclick = () => {
   remember();
-  const s = { id: "set-" + uid(), title: "New set", perRound: 8, speed: "slow", pairs: [] };
+  const s = {
+    id: "set-" + uid(),
+    title: "New set",
+    level: set()?.level || "general",
+    perRound: 8,
+    speed: "slow",
+    pairs: [],
+  };
   sets.push(s);
   current = s.id;
   draw();
@@ -1158,6 +1179,7 @@ if (location.protocol !== "file:")
   api("state")
     .then(s => {
       sets = s.sets;
+      for (const q of sets) if (!LEVELS.includes(q.level)) q.level = "general";
       took(s);
       current = sets[0]?.id || "";
       draw();

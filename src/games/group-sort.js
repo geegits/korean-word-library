@@ -1,10 +1,10 @@
 /* ---------- Group sort ---------- */
-// A set with questions uses them as the groups. Otherwise they are this set and up to two others, but never one with
-// questions, as its words could belong in other groups too. A word that fits more than one group is left out.
+// A set with questions uses them as the groups. Otherwise they are this set and up to two others from its level, but never
+// one with questions, as its words could belong in other groups too. A word that fits more than one group is left out.
 function groupPairs(set, only) {
   const questions = questionsFor(set, "sort");
   if (questions.length) return questionGroups(questions, only);
-  const others = sets.filter(s => s !== set && !s.questions && s.pairs.filter(ready).length > 1),
+  const others = setsAt(set.level).filter(s => s !== set && !s.questions && s.pairs.filter(ready).length > 1),
     at = sets.indexOf(set);
   const near = [...others.filter(s => sets.indexOf(s) > at), ...others.filter(s => sets.indexOf(s) < at)].slice(0, 2);
   return sortInto(

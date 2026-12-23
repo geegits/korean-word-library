@@ -150,6 +150,13 @@ nav li button[aria-current="true"] {
   background: #fff;
   border-color: var(--ink);
 }
+nav .level {
+  margin: 10px 0 2px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--soft);
+}
 nav small {
   display: block;
   font-weight: 400;

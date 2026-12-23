@@ -18,6 +18,8 @@ PICTURE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png
 # "pairs" are the words students learn. "distractors" are optional extra words, only ever offered as wrong answers.
 # "questions" each have a clue, such as "Words that start with ㄱ", and the ids of the pairs that belong to it.
 LISTS = ("questions", "pairs", "distractors")
+# Students pick one of these first. A set without one is general.
+LEVELS = ("1", "2", "3", "4", "5", "6", "7", "general")
 
 
 class BuildError(Exception):
@@ -68,6 +70,8 @@ def finished(sets):
             diagram["points"] = [q for q in diagram["points"] if q.get("word", "").strip()]
             if len(diagram["points"]) > 1:
                 word_set["diagram"] = diagram
+        if word_set.get("level") not in LEVELS:
+            word_set["level"] = "general"
         if len(word_set["pairs"]) > 1:
             result.append(word_set)
     return result
