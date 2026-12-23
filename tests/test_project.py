@@ -365,6 +365,7 @@ class EditorTest(PublishedCopy):
         code, answer = self.call("/api/publish", b"")
         self.assertEqual(code, 400)
         self.assertIn("isn't finished", answer["error"])
+        self.assertEqual(self.call("/api/stage"), (200, {"stage": ""}), "a publish that failed is over")
         self.assertEqual(self.git("log", "-1", "--format=%s", "main", cwd=self.remote).strip(), "Start")
 
     def test_audio_is_published_and_cleared_with_its_word(self):

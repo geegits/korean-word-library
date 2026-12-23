@@ -29,6 +29,7 @@ PAGE_TYPES = {".m4a": "audio/mp4", ".html": "text/html; charset=utf-8", ".css": 
 PUBLISHED = ["sets", "docs"]  # the only folders publishing commits
 CODE = ["src", "styles", "build.py", "speech.py"]  # what docs/ is built from, besides the words
 lock = threading.Lock()
+stage = ""  # what publishing is doing now: "audio", "build", "send", or nothing
 takes = {}  # recordings offered for each text while the editor is open: {text: {id: data}}
 
 
@@ -157,11 +158,22 @@ def build():
 
 
 def publish():
+    global stage
+    try:
+        return publish_sets()
+    finally:
+        stage = ""
+
+
+def publish_sets():
+    global stage
     if git("branch", "--show-current").strip() != "main":
         raise Problem("This project isn't on its main branch, so nothing was published. Ask Claude to check it.")
     if git("status", "--porcelain", "--", *CODE).strip():
         raise Problem("The games are being changed and that work isn't finished, so nothing was published. Your words are saved. Ask Claude to finish it.")
+    stage = "audio"
     audio_problem = make_audio()
+    stage = "build"
     build()
     used = STORE.read_text(encoding="utf-8")
     for f in PICTURES.glob("*.*"):  # pictures no word uses any more
@@ -171,6 +183,7 @@ def publish():
     for f in (ROOT / "sets" / "audio").glob("*.*"):  # and audio for words that have changed
         if f.name not in said:
             f.unlink()
+    stage = "send"
     git("add", "-A", "--", *PUBLISHED)
     if git("status", "--porcelain", "--", *PUBLISHED).strip():
         git("commit", "-q", "-m", "Update word sets", "--", *PUBLISHED)
@@ -232,6 +245,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == "/api/state":
             with lock:
                 self.reply({**status(), "sets": saved_sets()})
+        elif path == "/api/stage":  # without the lock, which publishing holds
+            self.reply({"stage": stage})
         elif path == "/api/live":
             self.reply(live())
         elif path == "/preview/":

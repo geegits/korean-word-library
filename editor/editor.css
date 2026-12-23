@@ -428,6 +428,78 @@ dialog div {
   justify-content: flex-end;
   gap: 10px;
 }
+dialog.publishing {
+  width: min(440px, 92vw);
+  padding: 28px;
+}
+.publishing h2 {
+  margin: 0 0 18px;
+  font-size: 26px;
+}
+.publishing ol {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.publishing li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+  color: var(--soft);
+}
+.publishing li:is(.now, .done, .warn, .bad) {
+  color: var(--ink);
+}
+.publishing li.now {
+  font-weight: 700;
+}
+.publishing i {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--line);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 700 17px/1 system-ui;
+  color: #fff;
+}
+.publishing .now i {
+  border-top-color: #2a7fc4;
+  animation: turn 0.9s linear infinite;
+}
+.publishing .done i {
+  background: #1c7a38;
+  border-color: #1c7a38;
+}
+.publishing .done i::before {
+  content: "✓";
+}
+.publishing .warn i {
+  background: var(--todo);
+  border-color: var(--todo);
+}
+.publishing .bad i {
+  background: var(--red);
+  border-color: var(--red);
+}
+.publishing .warn i::before,
+.publishing .bad i::before {
+  content: "!";
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .publishing .now i {
+    animation-duration: 4s;
+  }
+}
 dialog.takes {
   width: min(460px, 92vw);
   max-height: 86vh;
