@@ -16,7 +16,8 @@ import speech
 ROOT = pathlib.Path(__file__).resolve().parent
 PICTURE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif"}
 # "pairs" are the words students learn. "distractors" are optional extra words, only ever offered as wrong answers.
-WORD_LISTS = ("pairs", "distractors")
+# "questions" each have a clue, such as "Words that start with ㄱ", and the ids of the pairs that belong to it.
+LISTS = ("questions", "pairs", "distractors")
 
 
 class BuildError(Exception):
@@ -31,11 +32,11 @@ def format_sets(sets):
 
     blocks = []
     for word_set in sets:
-        fields = [f"    {line(k)}: {line(v)}" for k, v in word_set.items() if k not in WORD_LISTS]
-        for name in WORD_LISTS:
+        fields = [f"    {line(k)}: {line(v)}" for k, v in word_set.items() if k not in LISTS]
+        for name in LISTS:
             if name in word_set:
-                words = ",\n".join("      " + line(word) for word in word_set[name])
-                fields.append(f"    {line(name)}: [\n{words}\n    ]")
+                items = ",\n".join("      " + line(item) for item in word_set[name])
+                fields.append(f"    {line(name)}: [\n{items}\n    ]")
         blocks.append("  {\n" + ",\n".join(fields) + "\n  }")
     return "[\n" + ",\n".join(blocks) + "\n]\n"
 
@@ -54,10 +55,14 @@ def finished(sets):
                 distractors.append(word)
         if distractors:
             word_set["distractors"] = distractors
-        # Asking for every word that belongs needs a clue to show, and some words that don't belong.
-        clue = speech.clean(word_set.pop("clue", ""))
-        if word_set.pop("question", "") == "belong" and clue and distractors:
-            word_set["clue"] = clue
+        # Each question needs a clue to show, some words that belong and some that don't.
+        asks, ids, questions = word_set.pop("question", "") == "belong", [p["id"] for p in word_set["pairs"]], []
+        for question in word_set.pop("questions", []):
+            clue, belong = speech.clean(question.get("clue")), [i for i in ids if i in question["words"]]
+            if asks and clue and belong and (distractors or len(belong) < len(ids)):
+                questions.append({"id": question["id"], "clue": clue, "words": belong})
+        if questions:
+            word_set["questions"] = questions
         diagram = word_set.pop("diagram", None)
         if diagram:
             diagram["points"] = [q for q in diagram["points"] if q.get("word", "").strip()]

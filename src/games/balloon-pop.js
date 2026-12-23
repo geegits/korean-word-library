@@ -77,5 +77,5 @@ function balloonGame(g) {
       g.after(1100, g.nextWord);
     }
   };
-  asksAll(g.set, g.mode) ? findAll(g, show) : run(g, show);
+  g.asksAll ? findAll(g, show) : run(g, show);
 }

@@ -101,5 +101,5 @@ function moleGame(g) {
     }
     g.layout();
   };
-  asksAll(g.set, g.mode) ? findAll(g, show) : run(g, show);
+  g.asksAll ? findAll(g, show) : run(g, show);
 }

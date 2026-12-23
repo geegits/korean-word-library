@@ -85,18 +85,21 @@ class BuildTest(ProjectCopy):
         self.assertIn('"img":"pictures/bus.jpg"', self.page())
         self.assertNotIn("distractors", builder.finished([word_set(word(1, "사과"), word(2, "포도"), distractors=[word(3, "")])])[0])
 
-    def test_a_clue_needs_its_type_and_distraction_words(self):
-        pairs, extra = (word(1, "곰"), word(2, "감자")), {"distractors": [word(3, "나비")]}
+    def test_questions_need_a_clue_and_right_and_wrong_words(self):
+        pairs = (word(1, "곰"), word(2, "나비"), word(3, "감자", emoji=""))
 
-        def clue(**more):
-            [result] = builder.finished([word_set(*pairs, **more)])
+        def asked(clue, words, kind="belong", **more):
+            questions = [{"id": "q", "clue": clue, "auto": True, "words": words}]
+            [result] = builder.finished([word_set(*pairs, question=kind, questions=questions, **more)])
             self.assertNotIn("question", result)
-            return result.get("clue")
+            return result.get("questions")
 
-        self.assertEqual(clue(question="belong", clue=" ㄱ ", **extra), "ㄱ")
-        self.assertIsNone(clue(question="match", clue="ㄱ", **extra))
-        self.assertIsNone(clue(question="belong", clue=" ", **extra))
-        self.assertIsNone(clue(question="belong", clue="ㄱ"))
+        self.assertEqual(asked(" ㄱ ", ["w1", "w3", "gone"]), [{"id": "q", "clue": "ㄱ", "words": ["w1"]}])
+        self.assertIsNone(asked("ㄱ", ["w1"], kind="match"))
+        self.assertIsNone(asked(" ", ["w1"]))
+        self.assertIsNone(asked("ㄱ", []))
+        self.assertIsNone(asked("동물", ["w1", "w2"]), "nothing would be wrong")
+        self.assertEqual(len(asked("동물", ["w1", "w2"], distractors=[word(4, "물")])), 1)
 
     def test_every_style_has_its_character(self):
         [names] = re.findall(r"\{\{pictures: (.+?)\}\}", (PROJECT / "src" / "page.html").read_text(encoding="utf-8"))

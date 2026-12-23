@@ -29,7 +29,7 @@ There are 24 games, including flash cards, matching pairs, quizzes, a listening 
 
 A set can also have **distraction words**, saved as `distractors` in `sets.json`. Games offer them as wrong answers but never ask for them, which suits sets like "words that start with ㄱ". Their pictures are optional.
 
-Each set has a **question type**. "Match words and pictures" is the usual one. With "Find all that belong", Picture ninja, Whack-a-mole, Balloon pop and Group sort show a clue you write, such as "ㄱ", and students find every word in the set while leaving the distraction words alone. The other games work as usual.
+Each set has a **question type**. "Match words and pictures" is the usual one. "Find all that belong" lets you write several questions about one list of words, saved as `questions`. Each has a clue, such as "ㄱ" or "Animals", and the words that belong to it. Every other word in the set is a wrong answer. A clue about a first letter ticks its words by itself. Picture ninja, Whack-a-mole and Balloon pop play each question as a round, or just one, and Group sort uses them as its groups. The other games work as usual.
 
 If a word sounds odd, press **Try other takes** beside it. The editor makes four new recordings to choose from, and your choice is kept until the voice or speed changes.
 

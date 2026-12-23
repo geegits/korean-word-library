@@ -67,7 +67,9 @@
     "perRound": 8,
     "speed": "slow",
     "question": "belong",
-    "clue": "Words that start with ㄱ",
+    "questions": [
+      {"id": "q1", "clue": "Words that start with ㄱ", "auto": true, "words": ["my00jy252geb3", "my00k3h1rd00n", "my00kdqc5web5", "my00kgd33xt90", "my00komlh1djr", "my00kw9mqfqp6", "my00li9ua2vft", "my00lo4cik3co"]}
+    ],
     "pairs": [
       {"id": "my00jy252geb3", "word": "고구마", "emoji": "🍠"},
       {"id": "my00k3h1rd00n", "word": "감자", "emoji": "🥔"},
@@ -87,6 +89,95 @@
       {"id": "my00mgznvicf3", "word": "우유", "emoji": "🥛"},
       {"id": "my00mgzn7r32c", "word": "물", "emoji": "💧"},
       {"id": "my00mgznbmm01", "word": "불", "emoji": "🔥"}
+    ]
+  },
+  {
+    "id": "set-k-kfam",
+    "title": "My family and pets",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "kfam1", "word": "할머니", "asset": "3588007654f30a1b5463279619f1d72f"},
+      {"id": "kfam2", "word": "할아버지", "asset": "c8678dbb0e91043da8bd1b4da47ffb1f"},
+      {"id": "kfam3", "word": "엄마", "asset": "c3f3d8b83d619c400a82b86d3d2aa814"},
+      {"id": "kfam4", "word": "아빠", "asset": "fec70fe57cb803f626bf7c6f8ed40c52"},
+      {"id": "kfam5", "word": "아기", "asset": "be2a03acb51a6ddb9a2a52f1c36130c5"},
+      {"id": "kfam6", "word": "가족", "asset": "c0ea9527a3a1d7e25e22eded4e2d86c8"},
+      {"id": "kfam7", "word": "강아지", "asset": "5b4ee257b0105dbbb4d181911d26dfc0"},
+      {"id": "kfam8", "word": "고양이", "asset": "603fe7a76102b23450dad811aa04150e"}
+    ]
+  },
+  {
+    "id": "set-k-kcls",
+    "title": "In the classroom",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "kcls1", "word": "가방", "asset": "ea4568471ba319cd7d143a95d1aa1506"},
+      {"id": "kcls2", "word": "책", "asset": "967833bf68bfd6c006fdf19572759909"},
+      {"id": "kcls3", "word": "연필", "asset": "82d69780098fb62e1e7a10f0d7a1e38b"},
+      {"id": "kcls4", "word": "가위", "asset": "9b09c13c9ddef480a2e5c33fed0a312e"},
+      {"id": "kcls5", "word": "의자", "asset": "4b18ca4c532cb83d85f575b478f082b0"},
+      {"id": "kcls6", "word": "책상", "asset": "e8f45a22a7e0fdb1e39d4d87034f4f8b"},
+      {"id": "kcls7", "word": "문", "asset": "933037f69fc466095a5260e0ced0332b"},
+      {"id": "kcls8", "word": "창문", "asset": "c5307edee566d9bcb8b4c2c4de4b5b64"}
+    ]
+  },
+  {
+    "id": "set-k-kact",
+    "title": "Classroom instructions",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "kact1", "word": "일어나세요", "asset": "3d2052ec0c6cd72dc01bb52720f47519"},
+      {"id": "kact2", "word": "앉으세요", "asset": "48d9ec8b2e392ba69bde7ad051b9dc0c"},
+      {"id": "kact3", "word": "들으세요", "asset": "fd3ceac9d5643abc3ad75bb057b2d776"},
+      {"id": "kact4", "word": "보세요", "asset": "ecd321eda2c31ddabfca4b4191f88542"},
+      {"id": "kact5", "word": "줄 서세요", "asset": "f420aa9b4dd4e466baf323d2b5d93c10"},
+      {"id": "kact6", "word": "손 드세요", "asset": "be19e6915ee02ecd3640f3f77ba16e6f"},
+      {"id": "kact7", "word": "기다려요", "asset": "338e3a15b0d53bd603133f67a9f9d2e0"},
+      {"id": "kact8", "word": "끝났어요", "asset": "22abd5f40f8cdc87c9bf3fbf0153d545"}
+    ]
+  },
+  {
+    "id": "set-k-knum",
+    "title": "Numbers 1 to 10",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "knum1", "word": "하나", "asset": "4edd098e79ea8cb6e56d98a121d43198"},
+      {"id": "knum2", "word": "둘", "asset": "5a23da630f279078378978c8deb9bd62"},
+      {"id": "knum3", "word": "셋", "asset": "f7f781b2b36816c68c11a66cee0588f0"},
+      {"id": "knum4", "word": "넷", "asset": "6e129c8d3ac3d9cd303e982177c90b5b"},
+      {"id": "knum5", "word": "다섯", "asset": "8d61c96b7723cfbf66a1c049d0d1fe75"},
+      {"id": "knum6", "word": "여섯", "asset": "2e54fa09e71580c9936f7638ed670dcf"},
+      {"id": "knum7", "word": "일곱", "asset": "97c0f61b7d3096ba53c1131df2105115"},
+      {"id": "knum8", "word": "여덟", "asset": "24a1b738ea3cf68e40858164dfed0d33"},
+      {"id": "knum9", "word": "아홉", "asset": "9d31097289377eb66f4a721f06a3581e"},
+      {"id": "knum10", "word": "열", "asset": "c459b0826acb5631d57ec039dfba9d07"}
+    ]
+  },
+  {
+    "id": "set-k-ksnd",
+    "title": "First sounds ㄱ ㄴ ㅇ",
+    "perRound": 8,
+    "speed": "slow",
+    "question": "belong",
+    "questions": [
+      {"id": "q1", "clue": "Words that start with ㄱ", "auto": true, "words": ["ksnd1", "ksnd2", "ksnd3"]},
+      {"id": "q2", "clue": "Words that start with ㄴ", "auto": true, "words": ["ksnd4", "ksnd5", "ksnd6"]},
+      {"id": "q3", "clue": "Words that start with ㅇ", "auto": true, "words": ["ksnd7", "ksnd8", "ksnd9"]}
+    ],
+    "pairs": [
+      {"id": "ksnd1", "word": "가수", "asset": "091311cec329ec8df05772b2e90bd2c4"},
+      {"id": "ksnd2", "word": "기차", "asset": "356ea06c73853f9c224327f087a77207"},
+      {"id": "ksnd3", "word": "가위", "asset": "9b09c13c9ddef480a2e5c33fed0a312e"},
+      {"id": "ksnd4", "word": "나비", "asset": "0edc2a0828453864866d28e8d76554f5"},
+      {"id": "ksnd5", "word": "나무", "asset": "bcd9a523192590cfeb0ef0e00f20ada1"},
+      {"id": "ksnd6", "word": "낙타", "asset": "48eec681aa8f59faaba0435b921dc772"},
+      {"id": "ksnd7", "word": "아이", "asset": "c7d995a4129c0ee8a33ab8c0291412da"},
+      {"id": "ksnd8", "word": "오이", "asset": "0ff63e474dc9fea06990b4ad720b621b"},
+      {"id": "ksnd9", "word": "우유", "asset": "52e9be63d958312e5e008657c304badf"}
     ]
   }
 ]

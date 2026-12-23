@@ -1,34 +1,71 @@
 /* ---------- shared by several games ---------- */
 const PACE = { slow: 1, medium: 1.4, fast: 1.9 };
 const pace = g => PACE[g.set.speed] || 1;
-// In a set with a clue, such as "Words that start with ㄱ", some games ask for every word that belongs, in any order,
-// instead of one word at a time. They draw one screen for the whole game, with no p. See asksAll.
+const unique = pairs => [...new Map(pairs.map(p => [clean(p.word), { ...p, word: clean(p.word) }])).values()];
+// The set's questions that a game can ask. Each has a clue, such as "Words that start with ㄱ", the words that belong to it,
+// and the wrong ones: every other word in the set, and the distraction words.
+function questionsFor(set, mode) {
+  const all = GAMES[mode].howAll;
+  if (!set.questions || !all) return [];
+  return set.questions
+    .map(q => {
+      const right = unique(set.pairs.filter(p => q.words.includes(p.id) && ready(p))),
+        others = unique([...set.pairs, ...(set.distractors || [])].filter(p => all.words || hasPic(p)));
+      return { ...q, right, wrong: others.filter(p => !right.some(r => r.word === p.word)) };
+    })
+    .filter(q => q.right.length && q.wrong.length);
+}
+// Games that can ask for every word that belongs play each question as a round. They draw one screen for the whole round,
+// with no p, instead of one for each word. g.toFind is what's left to find in this round, and g.left in the whole game.
 function findAll(g, show) {
-  g.clock = true;
-  g.left = [...g.all];
-  g.msg.textContent = `0 of ${g.total}`;
+  const q = g.rounds[g.round];
+  g.lives = 3;
+  g.toFind = q.right;
+  g.step = g.layout = null;
+  const begin = () => {
+    g.clock = true;
+    show(null);
+  };
+  g.nextQuestion = () => nextRound(g, () => findAll(g, show));
+  countFound(g);
   setScore(g);
-  show(null);
+  if (g.rounds.length === 1) return begin();
+  g.stage.className = "arcade";
+  g.stage.replaceChildren(
+    el(
+      "div",
+      { class: "round-card", role: "status" },
+      `Round ${g.round + 1} of ${g.rounds.length}`,
+      el("b", { lang: "ko" }, q.clue),
+    ),
+  );
+  g.after(2200, begin);
+}
+function countFound(g) {
+  const q = g.rounds[g.round];
+  g.left = [...g.toFind, ...g.rounds.slice(g.round + 1).flatMap(r => r.right)];
+  g.msg.textContent = `${q.right.length - g.toFind.length} of ${q.right.length}`;
 }
 // A word to show next that isn't already on the screen. It's as likely to belong as not.
 function nextWord(g, shown) {
-  const wrong = g.distractors.filter(d => GAMES[g.mode].howAll.words || hasPic(d)),
-    [right, others] = [g.left, wrong].map(list => shuffle(list.filter(q => !shown.includes(q.word))));
-  return (Math.random() < 0.5 ? [...right, ...others] : [...others, ...right])[0];
+  const [right, wrong] = [g.toFind, g.rounds[g.round].wrong].map(list =>
+    shuffle(list.filter(q => !shown.includes(q.word))),
+  );
+  return (Math.random() < 0.5 ? [...right, ...wrong] : [...wrong, ...right])[0];
 }
 // The word this answer finds, if it's right. p is the word being asked for, if there's only one.
-const foundBy = (g, p, word) => (p ? (word === p.word ? p : null) : g.left.find(q => q.word === word));
-// Returns true once every word has been found.
+const foundBy = (g, p, word) => (p ? (word === p.word ? p : null) : g.toFind.find(q => q.word === word));
+// Returns true once every word in the round has been found.
 function foundOne(g, p, soundAt = 0) {
-  g.left = g.left.filter(q => q !== p);
+  g.toFind = g.toFind.filter(q => q !== p);
   hit(g, p, soundAt);
-  g.msg.textContent = `${g.total - g.left.length} of ${g.total}`;
-  if (g.left.length) return false;
+  countFound(g);
+  if (g.toFind.length) return false;
   g.clock = false;
-  g.after(1900, () => finish(g));
+  g.after(1900, g.nextQuestion);
   return true;
 }
-const clueText = g => el("div", { class: "clue-word all", lang: "ko" }, el("b", {}, g.set.clue));
+const clueText = g => el("div", { class: "clue-word all", lang: "ko" }, el("b", {}, g.rounds[g.round].clue));
 // The right answer and n - 1 wrong ones: the set's other words, with at least one distraction word if there are any.
 function mix(right, others, distractors, n) {
   const [first, ...rest] = shuffle(distractors);

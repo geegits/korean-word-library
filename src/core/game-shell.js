@@ -2,7 +2,7 @@
 const game = $("#game");
 let G = null;
 const withSentence = set => set.pairs.filter(p => ready(p) && clean(p.sentence));
-// howAll: for games that can also ask for every word that belongs to a set's clue. words: they show words, so pictures aren't needed.
+// howAll: for games that can also ask for every word that belongs to a clue, in sets with questions. words: they show words, so pictures aren't needed.
 // pairs: the words a game can use, when it can't use them all. min: how many it needs. size: words per round, when the set doesn't decide.
 const GAMES = {
   flash: {
@@ -74,6 +74,7 @@ const GAMES = {
     icon: "🧺",
     name: "Group sort",
     how: "Drag each word into the group it belongs to.",
+    howAll: { text: "Drag each word into the group it belongs to.", words: true },
     pairs: groupPairs,
     start: g => sortGame(g),
   },
@@ -196,13 +197,8 @@ const GAMES = {
     start: g => orderGame(g, sentenceParts, p => p.sentence),
   },
 };
-const wordsIn = (set, mode) => (GAMES[mode].pairs ? GAMES[mode].pairs(set) : set.pairs.filter(ready));
+const wordsIn = (set, mode, only) => (GAMES[mode].pairs ? GAMES[mode].pairs(set, only) : set.pairs.filter(ready));
 const gamesFor = set => Object.keys(GAMES).filter(m => wordsIn(set, m).length >= (GAMES[m].min || 2));
-// Whether a game asks for every word that belongs. The build only leaves a clue in sets that have distraction words.
-const asksAll = (set, mode) => {
-  const all = set.clue && GAMES[mode].howAll;
-  return !!all && set.distractors.some(d => all.words || hasPic(d));
-};
 const nextGame = (set, mode) => {
   const k = gamesFor(set);
   return k[(k.indexOf(mode) + 1) % k.length];
@@ -226,10 +222,26 @@ function chunks(pairs, size) {
   pairs.forEach((p, i) => out[i % n].push(p));
   return out;
 }
-function play(set, mode) {
+// only: the id of the one question to ask, in a set with questions. Without it, they're all asked.
+function play(set, mode, only) {
   stopGame();
   app.hidden = true;
-  const pairs = shuffle(wordsIn(set, mode)).map(p => ({ ...p, word: clean(p.word), sentence: clean(p.sentence) }));
+  const perRound = set.perRound || 8,
+    questions = questionsFor(set, mode),
+    asked = questions.filter(q => q.id === only);
+  if (!asked.length) only = "";
+  // Group sort makes its own groups from the questions. The other games ask them one by one.
+  const rounds = GAMES[mode].pairs
+    ? []
+    : (only ? asked : questions).map(q => ({
+        ...q,
+        right: shuffle(q.right)
+          .slice(0, perRound)
+          .map(p => ({ ...p, id: q.id + p.id })),
+      }));
+  const pairs = rounds.length
+    ? rounds.flatMap(r => r.right)
+    : shuffle(wordsIn(set, mode, only)).map(p => ({ ...p, word: clean(p.word), sentence: clean(p.sentence) }));
   const iconBtn = (i, label, fn) => {
     const b = el("button", { class: "icon", "aria-label": label, title: label, onclick: () => fn(b) });
     b.innerHTML = I[i];
@@ -238,8 +250,10 @@ function play(set, mode) {
   const g = (G = {
     set,
     mode,
+    only,
+    asksAll: rounds.length > 0,
     total: pairs.length,
-    rounds: chunks(pairs, GAMES[mode].size || set.perRound || 8),
+    rounds: rounds.length ? rounds : chunks(pairs, GAMES[mode].size || perRound),
     words: [...new Set(set.pairs.filter(ready).map(p => clean(p.word)))],
     // Extra words that are only ever wrong answers. Some have no picture.
     distractors: (set.distractors || []).map(p => ({ ...p, word: clean(p.word) })),
@@ -321,7 +335,18 @@ function play(set, mode) {
   });
   go.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>START';
   const best = bestText(g),
-    all = asksAll(set, mode);
+    clue = (only ? asked : questions.length === 1 ? questions : [])[0]?.clue;
+  const choice =
+    questions.length > 1
+      ? el(
+          "select",
+          { class: "btn", "aria-label": "Question", onchange: e => play(set, mode, e.target.value) },
+          el("option", { value: "" }, `All ${questions.length} questions`),
+          ...questions.map(q => el("option", { value: q.id, selected: q.id === only }, q.clue)),
+        )
+      : clue && clue !== set.title
+        ? el("p", { class: "clue-line" }, "Find: ", el("b", { lang: "ko" }, clue))
+        : null;
   const v = veil(
     el(
       "div",
@@ -330,10 +355,12 @@ function play(set, mode) {
       el("h2", {}, set.title),
       go,
       best ? el("div", { class: "best" }, "⭐ " + best) : null,
-      all && set.clue !== set.title
-        ? el("p", { class: "clue-line" }, "Find: ", el("b", { lang: "ko" }, set.clue))
-        : null,
-      el("p", {}, all ? GAMES[mode].howAll.text : GAMES[mode].how.replace("{hero}", THEMES[theme].heroName)),
+      choice,
+      el(
+        "p",
+        {},
+        questions.length ? GAMES[mode].howAll.text : GAMES[mode].how.replace("{hero}", THEMES[theme].heroName),
+      ),
     ),
   );
   v.classList.add("intro");
@@ -370,14 +397,15 @@ function pause() {
         },
         "Keep playing",
       ),
-      el("button", { class: "btn", onclick: () => play(g.set, g.mode) }, "Start again"),
+      el("button", { class: "btn", onclick: () => play(g.set, g.mode, g.only) }, "Start again"),
       el("button", { class: "btn", onclick: () => menu(g.set) }, "All games"),
     ),
   );
 }
 // The best result on this device, if it was with the same number of words. The oldest ones have no score, as only perfect games were kept.
+const bestKey = g => g.mode + (g.only ? ":" + g.only : "");
 function bestOf(g) {
-  const best = g.set.best?.[g.mode];
+  const best = g.set.best?.[bestKey(g)];
   return best?.n === g.total ? { s: best.n, ...best } : null;
 }
 // A time only means something once every word is right.
@@ -401,7 +429,7 @@ function finish(g) {
     const best = bestOf(g),
       faster = perfect && best?.s === g.score && g.time < best.t;
     if (!best || g.score > best.s || faster) {
-      (g.set.best ||= {})[g.mode] = { n: g.total, s: g.score, t: g.time };
+      (g.set.best ||= {})[bestKey(g)] = { n: g.total, s: g.score, t: g.time };
       saveBest();
       line = faster || g.tries ? "New best time!" : "New best score!";
     } else line = bestText(g);
@@ -422,7 +450,7 @@ function finish(g) {
             el("span", {}, "Time", el("strong", {}, g.time.toFixed(1) + "s")),
           ),
       line ? el("div", {}, line) : null,
-      el("button", { class: "btn main", onclick: () => play(g.set, g.mode) }, "Start again"),
+      el("button", { class: "btn main", onclick: () => play(g.set, g.mode, g.only) }, "Start again"),
       el(
         "button",
         {
@@ -438,7 +466,7 @@ function finish(g) {
         "Show all the words",
       ),
       next !== g.mode
-        ? el("button", { class: "btn", onclick: () => play(g.set, next) }, "Play " + GAMES[next].name)
+        ? el("button", { class: "btn", onclick: () => play(g.set, next, g.only) }, "Play " + GAMES[next].name)
         : null,
       el("button", { class: "btn", onclick: () => menu(g.set) }, "All games"),
     ),
@@ -457,10 +485,13 @@ const answers = (g, back) =>
       el(
         "div",
         { class: "answers" },
-        ...g.all.map(p =>
+        ...unique(g.all).map(p =>
           el(
             "button",
-            { class: g.missed.has(p.id) ? "miss" : "", onclick: () => speak(p.word) },
+            {
+              class: g.all.some(q => q.word === p.word && g.missed.has(q.id)) ? "miss" : "",
+              onclick: () => speak(p.word),
+            },
             hasPic(p) ? pic(p) : null,
             p.word,
           ),

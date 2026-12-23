@@ -1,39 +1,56 @@
 /* ---------- Group sort ---------- */
-// The groups are this set and up to two others. A word that is in more than one of them is left out.
-// A set with a clue has its own two groups: words that belong, and distraction words. Its words could also belong in other
-// sets' groups, so it's never used as one of those.
-function groupsFor(set) {
-  if (set.clue)
-    return [
-      { id: set.id, title: set.clue, pairs: set.pairs },
-      { id: "not", title: set.clue.length > 12 ? "Other words" : "Not " + set.clue, pairs: set.distractors },
-    ];
-  const others = sets.filter(s => s !== set && !s.clue && s.pairs.filter(ready).length > 1),
+// A set with questions uses them as the groups. Otherwise they are this set and up to two others, but never one with
+// questions, as its words could belong in other groups too. A word that fits more than one group is left out.
+function groupPairs(set, only) {
+  const questions = questionsFor(set, "sort");
+  if (questions.length) return questionGroups(questions, only);
+  const others = sets.filter(s => s !== set && !s.questions && s.pairs.filter(ready).length > 1),
     at = sets.indexOf(set);
   const near = [...others.filter(s => sets.indexOf(s) > at), ...others.filter(s => sets.indexOf(s) < at)].slice(0, 2);
-  return near.length ? [set, ...near] : [];
+  return sortInto(
+    [set, ...near].map(s => ({ title: s.title || "Untitled set", words: unique(s.pairs.filter(ready)) })),
+  );
 }
-function groupPairs(set) {
-  const gs = groupsFor(set),
-    words = gs.map(s => new Set(s.pairs.filter(ready).map(p => clean(p.word))));
-  const lists = gs.map((s, i) =>
-    shuffle(s.pairs.filter(p => (ready(p) || s.id === "not") && !words.some((w, j) => j !== i && w.has(clean(p.word)))))
-      .slice(0, gs.length === 2 ? 6 : 4)
-      .map(p => ({ ...p, id: s.id + p.id, group: s.id })),
+// Up to three questions, chosen at random. If too few words fit only one of them, or there's only one question, its other
+// group is everything that doesn't belong.
+function questionGroups(questions, only) {
+  if (!only)
+    for (const n of [3, 2])
+      for (let i = 0; i < 10 && questions.length >= n; i++) {
+        const some = shuffle(questions).slice(0, n),
+          pairs = sortInto(questions.filter(q => some.includes(q)).map(q => ({ title: q.clue, words: q.right })));
+        if (new Set(pairs.map(p => p.group)).size === n) return pairs;
+      }
+  const q = questions.find(q => q.id === only) || shuffle(questions)[0];
+  return sortInto([
+    { title: q.clue, words: q.right },
+    { title: q.clue.length > SHORT ? "Other words" : "Not " + q.clue, words: q.wrong },
+  ]);
+}
+// Marks each word with its group, or returns none if there's nothing to choose between.
+function sortInto(groups) {
+  const lists = groups.map((group, at) =>
+    shuffle(group.words.filter(p => !groups.some(g => g !== group && g.words.some(q => q.word === p.word))))
+      .slice(0, groups.length === 2 ? 6 : 4)
+      .map(p => ({ ...p, id: at + p.id, group: at, title: group.title })),
   );
   return lists.filter(l => l.length).length > 1 ? lists.flat() : [];
 }
+const SHORT = 12; // letters in a title that can be shown large
 function sortGame(g) {
-  const buckets = groupsFor(g.set)
-    .filter(s => g.all.some(p => p.group === s.id))
-    .map((s, i) => {
-      const b = el("button", { class: "bucket", onclick: () => put(b) }, s.title || "Untitled set", el("small"));
-      b.group = s.id;
+  const titles = [];
+  for (const p of g.all) titles[p.group] = p.title;
+  const large = g.set.questions && titles.every(t => t.length <= SHORT);
+  const buckets = titles
+    .map((title, group) => {
+      const b = el("button", { class: "bucket", onclick: () => put(b) }, title, el("small"));
+      b.group = group;
       b.n = 0;
-      b.style.setProperty("--c", COLORS[[3, 1, 6][i]]);
-      if (g.set.clue?.length <= 12) b.style.fontSize = "clamp(26px, 5vw, 56px)";
+      b.style.setProperty("--c", COLORS[[3, 1, 6][group]]);
+      if (large) b.style.fontSize = "clamp(24px, 5vw, 56px)";
       return b;
-    });
+    })
+    .filter(Boolean);
   let cur, card, locked;
   const at = (x, y) =>
     document

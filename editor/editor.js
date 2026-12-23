@@ -75,19 +75,42 @@ function took(s) {
   newPictures = s.newPictures;
   $("#publish").disabled = !changed;
 }
+// The letter a clue asks for, if it's about first letters: "ㄱ", or "Words that start with ㄱ".
+function letterOf(clue) {
+  const found = clean(clue).match(/[ㄱ-ㅎ]/g) || [];
+  return found.length === 1 && (clean(clue).length === 1 || /start|begin|시작/i.test(clue)) ? found[0] : "";
+}
+const firstLetter = word =>
+  "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"[Math.floor((clean(word).charCodeAt(0) - 0xac00) / 588)];
+// The ids of the words that belong to a question. With auto, a clue about a first letter ticks them, now and as words are added.
+function ticked(pairs, q) {
+  const letter = q.auto && letterOf(q.clue);
+  return pairs
+    .filter(p => started(p) && (letter ? firstLetter(p.word) === letter : q.words.includes(p.id)))
+    .map(p => p.id);
+}
 const tidy = p => ({
   id: p.id,
   word: clean(p.word),
   ...(p.asset ? { asset: p.asset } : { emoji: clean(p.emoji) }),
 });
 const forSaving = () =>
-  sets.map(({ pairs, distractors, diagram, ...s }) => ({
+  sets.map(({ questions, pairs, distractors, diagram, ...s }) => ({
     ...s,
     title: clean(s.title) || "Untitled set",
-    ...(s.clue == null ? {} : { clue: clean(s.clue) }),
     pairs: pairs
       .filter(p => started(p) || clean(p.sentence))
       .map(p => ({ ...tidy(p), ...(clean(p.sentence) ? { sentence: clean(p.sentence) } : {}) })),
+    ...(questions?.some(q => clean(q.clue) || q.words.length)
+      ? {
+          questions: questions.map(q => ({
+            id: q.id,
+            clue: clean(q.clue),
+            auto: q.auto,
+            words: ticked(pairs, q),
+          })),
+        }
+      : {}),
     ...(distractors?.some(started) ? { distractors: distractors.filter(started).map(tidy) } : {}),
     ...(diagram?.asset
       ? { diagram: { asset: diagram.asset, points: diagram.points.map(q => ({ ...q, word: clean(q.word) })) } }
@@ -132,6 +155,7 @@ function touch() {
   clearTimeout(timer);
   timer = setTimeout(save, 500);
   drawNav();
+  questions.show?.();
 }
 addEventListener("pagehide", () => {
   if (dirty && !stuck)
@@ -625,6 +649,7 @@ function addList(text, key) {
     );
 }
 function draw() {
+  questions.show = null;
   const s = set() || sets[0],
     main = $("#main");
   drawNav();
@@ -644,6 +669,7 @@ function draw() {
           onchange: e => {
             remember();
             s[key] = key === "perRound" ? +e.target.value : e.target.value;
+            if (s.question === "belong" && !s.questions?.length) s.questions = [newQuestion()];
             if (key === "question") draw();
             touch();
           },
@@ -689,7 +715,7 @@ function draw() {
         ["belong", "Find all that belong"],
       ]),
     ),
-    s.question === "belong" ? clueBox(s) : null,
+    s.question === "belong" ? questions(s) : null,
     el(
       "div",
       { class: "add" },
@@ -747,37 +773,157 @@ function listBox(key, label, placeholder) {
   });
   return box;
 }
-// For sets that ask students to find every word that belongs, such as "Words that start with ㄱ".
-function clueBox(s) {
-  const note = el("p", { class: "hint" });
-  const show = () =>
-    (note.textContent =
-      clean(s.clue) && extras(s).some(p => clean(p.word))
-        ? "Picture ninja, Whack-a-mole, Balloon pop and Group sort show this clue. This set's words are right, and its distraction words are wrong. The other games match words and pictures as usual."
-        : "To use this, type a clue here and add at least one distraction word below. Until then, every game matches words and pictures.");
-  show();
+const newQuestion = () => ({ id: uid(), clue: "", auto: true, words: [] });
+// For sets that ask students to find every word that belongs, such as "Words that start with ㄱ". The set's words are listed
+// once, and each question ticks its own.
+function questions(s) {
+  const list = (s.questions ||= []),
+    boxes = list.map(q => questionBox(s, q));
+  // Runs after every change, as the ticks follow the words. It leaves the clue being typed alone.
+  questions.show = () => boxes.forEach(b => b.show());
+  questions.show();
   return el(
-    "div",
-    { class: "clue" },
+    "section",
+    { class: "questions" },
+    el("h2", {}, "Questions"),
     el(
-      "label",
-      { class: "field" },
-      "Clue students see",
+      "p",
+      { class: "hint" },
+      "Picture ninja, Whack-a-mole, Balloon pop and Group sort ask these. Tick the words that belong to each clue. Every other word counts as wrong, so check the ticks when you add words. The other games match words and pictures as usual.",
+    ),
+    ...boxes.map(b => b.box),
+    el(
+      "button",
+      {
+        class: "btn",
+        onclick: () => {
+          remember();
+          const q = newQuestion();
+          list.push(q);
+          questions.open = q.id;
+          draw();
+          touch();
+          $(`[data-question="${q.id}"] input`).focus();
+        },
+      },
+      "Add a question",
+    ),
+  );
+}
+function questionBox(s, q) {
+  const name = el("b", { lang: "ko" }),
+    count = el("small"),
+    note = el("div", { class: "note" }),
+    chips = el("div", { class: "chips" });
+  const show = () => {
+    const on = ticked(s.pairs, q),
+      letter = letterOf(q.clue),
+      words = s.pairs.filter(started),
+      wrong = words.length - on.length + extras(s).filter(p => clean(p.word)).length;
+    name.textContent = clean(q.clue) || "New question";
+    count.textContent = on.length === 1 ? "1 word" : on.length + " words";
+    const focused = document.activeElement?.dataset?.chip;
+    chips.replaceChildren(
+      ...words.map(p =>
+        el(
+          "button",
+          {
+            class: "chip",
+            lang: "ko",
+            "data-chip": p.id,
+            "aria-pressed": String(on.includes(p.id)),
+            onclick: () => {
+              remember();
+              q.words = on.includes(p.id) ? on.filter(id => id !== p.id) : [...on, p.id];
+              q.auto = false;
+              touch();
+            },
+          },
+          clean(p.word) || "(no word)",
+        ),
+      ),
+    );
+    if (focused) $(`[data-chip="${focused}"]`, chips)?.focus();
+    note.replaceChildren(
+      ...(!clean(q.clue)
+        ? ["Type a clue for students to see."]
+        : letter && !q.auto
+          ? [
+              el(
+                "button",
+                {
+                  onclick: () => {
+                    remember();
+                    q.auto = true;
+                    touch();
+                  },
+                },
+                `Tick every word that starts with ${letter}`,
+              ),
+            ]
+          : !on.length
+            ? ["Tick at least one word."]
+            : !wrong
+              ? ["Leave at least one word unticked, or add a distraction word, so there's something to choose between."]
+              : letter
+                ? [`Words that start with ${letter} are ticked automatically.`]
+                : []),
+    );
+    note.classList.toggle("fine", !!(clean(q.clue) && on.length && wrong));
+  };
+  const box = el(
+    "details",
+    {
+      "data-question": q.id,
+      open: s.questions.length === 1 || questions.open === q.id,
+      ontoggle: e => e.target.open && (questions.open = q.id),
+    },
+    el("summary", {}, name, " ", count),
+    el(
+      "div",
+      { class: "clue" },
       el("input", {
-        value: s.clue || "",
-        placeholder: "ㄱ, or Words that start with ㄱ",
+        value: q.clue,
+        "aria-label": "Clue students see",
+        placeholder: "Clue, such as ㄱ or Animals",
         autocomplete: "off",
         maxlength: "40",
         oninput: e => {
-          remember("c" + s.id);
-          s.clue = e.target.value;
-          show();
+          remember("c" + q.id);
+          q.clue = e.target.value;
           touch();
         },
       }),
+      el(
+        "button",
+        {
+          class: "quiet",
+          onclick: () => {
+            remember();
+            s.questions = s.questions.filter(x => x !== q);
+            draw();
+            touch();
+            toast(`Removed ${clean(q.clue) || "the question"}.`, "Undo", undo);
+          },
+        },
+        "Remove question",
+      ),
     ),
+    chips,
     note,
   );
+  return { box, show };
+}
+// Distraction words become the set's own words, so that questions can use them.
+function moveToWords(s) {
+  remember();
+  const known = new Set(s.pairs.map(p => clean(p.word))),
+    moved = extras(s).filter(p => started(p) && !known.has(clean(p.word)));
+  s.pairs = [...s.pairs.filter(started), ...moved];
+  s.distractors = [];
+  draw();
+  touch();
+  toast(`Moved ${moved.length === 1 ? "1 word" : moved.length + " words"}.`, "Undo", undo);
 }
 function distractions(s) {
   const words = extras(s),
@@ -801,6 +947,9 @@ function distractions(s) {
       el("button", { class: "btn", onclick: () => addList(list.value, "distractors") }, "Add distraction words"),
     ),
     el("ul", { class: "rows" }, ...words.map(p => row(p, "distractors"))),
+    s.question === "belong" && words.length
+      ? el("button", { class: "btn", onclick: () => moveToWords(s) }, "Move all to this set's words")
+      : null,
   );
 }
 function diagram(s) {

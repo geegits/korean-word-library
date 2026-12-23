@@ -79,7 +79,7 @@ def save(body):
     if body.get("rev") != rev():
         raise Problem("The word sets were changed somewhere else.", 409)
     sets = body["sets"]
-    if not isinstance(sets, list) or not all(isinstance(s, dict) and s.get("id") and all(isinstance(s.get(k, []), list) for k in builder.WORD_LISTS) and "pairs" in s for s in sets):
+    if not isinstance(sets, list) or not all(isinstance(s, dict) and s.get("id") and all(isinstance(s.get(k, []), list) for k in builder.LISTS) and "pairs" in s for s in sets):
         raise Problem("Those word sets don't look right, so they weren't saved.")
     temp = STORE.with_suffix(".tmp")
     temp.write_text(builder.format_sets(sets), encoding="utf-8")

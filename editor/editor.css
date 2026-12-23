@@ -188,13 +188,60 @@ label.field select {
   font-size: 16px;
   color: var(--ink);
 }
-.clue .field {
-  max-width: 420px;
-  margin-bottom: 6px;
+.questions {
+  margin-bottom: 22px;
+}
+.questions h2 {
+  font-size: 18px;
+  margin: 0 0 4px;
+}
+.questions details {
+  padding: 12px 0;
+}
+.questions summary small {
+  color: var(--soft);
+  font-weight: 400;
+}
+.questions .btn {
+  margin-top: 8px;
+}
+.clue {
+  display: flex;
+  gap: 10px;
+  margin: 10px 0;
 }
 .clue input {
+  flex: 0 1 420px;
   font: 600 20px var(--kr);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.chip {
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--soft);
+  padding: 5px 14px;
+  font-family: var(--kr);
+}
+.chip:hover {
+  border-color: var(--ink);
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--ok);
+  background: #e2f5e9;
   color: var(--ink);
+  font-weight: 600;
+}
+.chip[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+.note.fine {
+  color: var(--soft);
 }
 .add {
   display: flex;
