@@ -1,4 +1,4 @@
-/* ---------- Spell the word ---------- */
+/* ---------- Spell the word and Remember the spelling ---------- */
 const JAMO = [
   [..."ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"],
   [..."ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ"],
@@ -16,12 +16,16 @@ function compose(keys) {
     ? String.fromCharCode(0xac00 + a * 588 + b * 28 + c)
     : keys.join("");
 }
-function spellGame(g) {
+const REVEAL = 3, // seconds a secret word is shown for
+  READY = 0.8; // and the warning before it
+// Both show the picture. Remember the spelling also shows the word, then hides it.
+function spellGame(g, secret) {
   run(g, p => {
     const syls = syllables(p.word),
       steps = syls.flatMap((s, i) => letters(s).map(key => ({ key, i })));
     let used = [],
-      done = false;
+      done = false,
+      looking = false;
     const out = syls.map(() => el("div", { class: "syl", lang: "ko" })),
       slots = el("div", { class: "slots" }, ...out);
     const keys = shuffle(steps.map(s => s.key)).map(k => {
@@ -29,7 +33,12 @@ function spellGame(g) {
       return b;
     });
     const undo = el("button", { class: "btn", onclick: () => back(1) }, "Undo"),
-      reset = el("button", { class: "btn", onclick: () => back(used.length) }, "Reset");
+      reset = el("button", { class: "btn", onclick: () => back(used.length) }, "Reset"),
+      again = el("button", { class: "btn", onclick: () => lookAgain() }, "👀 Look again"),
+      bits = el("div", { class: "bits" }, ...keys),
+      buttons = el("div", { class: "row", style: "justify-content:center" }, undo, reset, secret ? again : null),
+      card = el("div", { class: "secret", role: "status" }),
+      ask = el("div", { class: secret ? "ask both" : "ask" }, pic(p), secret ? card : null);
     const draw = () => {
       out.forEach((o, i) => {
         o.textContent = compose(used.filter((_, k) => steps[k].i === i).map(b => b.textContent));
@@ -37,24 +46,58 @@ function spellGame(g) {
       });
       keys.forEach(b => b.classList.toggle("used", used.includes(b)));
       undo.disabled = reset.disabled = done || !used.length;
+      again.disabled = done;
     };
     const back = n => {
-      if (g.paused || done) return;
+      if (g.paused || done || looking) return;
       used.splice(used.length - n);
       snd.drop();
       draw();
     };
+    // Shows the word for a few seconds of game time, so pausing stops the countdown. The letters wait until it's hidden.
+    const reveal = () => {
+      const word = el("b", { lang: "ko" }, p.word),
+        bar = el("i");
+      let left = REVEAL + READY;
+      looking = true;
+      bits.classList.add("wait");
+      buttons.classList.add("wait");
+      card.replaceChildren("준비! Ready?");
+      g.step = dt => {
+        left -= dt;
+        if (left <= 0) {
+          g.step = null;
+          looking = false;
+          bits.classList.remove("wait");
+          buttons.classList.remove("wait");
+          card.replaceChildren(el("span", {}, "🙈"), "Now spell it!");
+          return;
+        }
+        if (left > REVEAL) return;
+        if (!word.isConnected) {
+          card.replaceChildren(word, bar);
+          fit();
+        }
+        bar.style.transform = `scaleX(${left / REVEAL})`;
+      };
+    };
+    const fit = () => {
+      const b = $("b", card);
+      if (b) b.style.fontSize = textSize(p.word, card.clientWidth * 0.8, card.clientHeight * 0.55) + "px";
+    };
+    // Looking again is always allowed, but then the word doesn't count as right first time.
+    const lookAgain = () => {
+      if (g.paused || done || looking) return;
+      g.missed.add(p.id);
+      reveal();
+    };
     draw();
-    g.layout = null;
+    g.layout = secret ? fit : null;
     g.stage.className = "order";
-    g.stage.replaceChildren(
-      el("div", { class: "ask" }, pic(p)),
-      slots,
-      el("div", { class: "bits" }, ...keys),
-      el("div", { class: "row", style: "justify-content:center" }, undo, reset),
-    );
+    g.stage.replaceChildren(ask, slots, bits, buttons);
+    if (secret) reveal();
     function tap(b) {
-      if (g.paused || done || used.includes(b)) return;
+      if (g.paused || done || looking || used.includes(b)) return;
       used.push(b);
       snd.drop();
       const full = used.length === steps.length;
@@ -62,6 +105,11 @@ function spellGame(g) {
         done = true;
         draw();
         slots.classList.add("good");
+        if (secret) {
+          card.replaceChildren(el("b", { lang: "ko" }, p.word));
+          card.classList.add("yes");
+          fit();
+        }
         hit(g, p);
         speak(p.word);
         g.after(1500, g.nextWord);
@@ -71,7 +119,7 @@ function spellGame(g) {
       if (full) {
         miss(g, p);
         shake(slots);
-        g.msg.textContent = "Nearly! Use Undo or Reset.";
+        g.msg.textContent = secret ? "Nearly! Fix it, or look again." : "Nearly! Use Undo or Reset.";
       }
     }
   });

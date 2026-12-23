@@ -135,6 +135,14 @@ const GAMES = {
     min: 1,
     start: g => spellGame(g),
   },
+  remember: {
+    group: "Spell and build",
+    icon: "🙈",
+    name: "Remember the spelling",
+    how: "The secret word shows for 3 seconds, then hides. Remember it, and tap the letters in order to spell it.",
+    min: 1,
+    start: g => spellGame(g, true),
+  },
   complete: {
     group: "Spell and build",
     icon: "💬",
