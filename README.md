@@ -4,7 +4,7 @@ Picture and word games that help primary school children learn Korean. Works on 
 
 **Play: https://geegits.github.io/korean-word-library/**
 
-There are 17 games, including flash cards, matching pairs, quizzes, balloon pop, a maze and spelling, and eight visual styles to choose from. Each set also has up to six printable worksheets: tracing, match up, word search, crossword, flash cards and bingo. Words are read aloud from saved audio clips, so they sound the same on every device. There are no accounts: style choices and best times stay on the device.
+There are 18 games, including flash cards, matching pairs, quizzes, a car race, balloon pop, a maze and spelling, and eight visual styles to choose from. Each set also has up to six printable worksheets: tracing, match up, word search, crossword, flash cards and bingo. Words are read aloud from saved audio clips, so they sound the same on every device. There are no accounts: style choices and best times stay on the device.
 
 ## Files
 

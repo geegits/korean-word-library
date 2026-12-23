@@ -76,6 +76,13 @@ const GAMES = {
     pairs: diagramPairs,
     start: g => diagramGame(g),
   },
+  race: {
+    group: "Action games",
+    icon: "🏎️",
+    name: "Word race",
+    how: "Use the left and right arrow keys, or tap a lane, to drive through the word for the picture. Right words give you a speed boost. Wrong words slow you down!",
+    start: g => raceGame(g),
+  },
   balloon: {
     group: "Action games",
     icon: "🎈",
