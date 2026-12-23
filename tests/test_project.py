@@ -71,6 +71,33 @@ class BuildTest(ProjectCopy):
         self.assertEqual([[p["word"] for p in s["pairs"]] for s in result], [["사과", "포도"]])
         self.assertEqual(len(sets[0]["pairs"]), 4, "the saved sets must not change")
 
+    def test_distraction_words_are_kept_apart_from_the_answers(self):
+        (self.root / "sets" / "pictures" / "bus.jpg").write_bytes(JPEG)
+        extra = [word(3, "나비", emoji=""), word(4, "버스", asset="bus"), word(5, " 사과"), word(6, "나비"), word(7, "")]
+        sets = [word_set(word(1, "사과"), word(2, "포도"), distractors=extra), word_set(word(8, "하나"), distractors=extra, id="s2")]
+        self.assertEqual(json.loads(builder.format_sets(sets)), sets)
+        [result] = builder.finished(sets)
+        self.assertEqual([p["word"] for p in result["pairs"]], ["사과", "포도"])
+        self.assertEqual([p["id"] for p in result["distractors"]], ["w3", "w4"], "not an answer, a repeat or a blank")
+        self.assertEqual(speech.spoken([result]), ["사과", "포도", "나비", "버스"])
+        self.write_sets(sets)
+        builder.build(self.root)
+        self.assertIn('"img":"pictures/bus.jpg"', self.page())
+        self.assertNotIn("distractors", builder.finished([word_set(word(1, "사과"), word(2, "포도"), distractors=[word(3, "")])])[0])
+
+    def test_a_clue_needs_its_type_and_distraction_words(self):
+        pairs, extra = (word(1, "곰"), word(2, "감자")), {"distractors": [word(3, "나비")]}
+
+        def clue(**more):
+            [result] = builder.finished([word_set(*pairs, **more)])
+            self.assertNotIn("question", result)
+            return result.get("clue")
+
+        self.assertEqual(clue(question="belong", clue=" ㄱ ", **extra), "ㄱ")
+        self.assertIsNone(clue(question="match", clue="ㄱ", **extra))
+        self.assertIsNone(clue(question="belong", clue=" ", **extra))
+        self.assertIsNone(clue(question="belong", clue="ㄱ"))
+
     def test_every_style_has_its_character(self):
         [names] = re.findall(r"\{\{pictures: (.+?)\}\}", (PROJECT / "src" / "page.html").read_text(encoding="utf-8"))
         for name in names.split():

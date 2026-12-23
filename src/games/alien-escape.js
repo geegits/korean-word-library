@@ -23,7 +23,7 @@ function alienGame(g) {
     move = null; // the run in progress. Doors can only be picked between runs.
   const doorY = i => (i + 0.5) / room.doors.length;
   const addRoom = p => {
-    const words = p ? shuffle(pickWords(g, p, Math.min(3, g.words.length))) : [];
+    const words = p ? pickWords(g, p, 3) : [];
     const doors = words.map((word, i) => {
       const d = el("button", { class: "door", onclick: () => choose(i) }, el("b", { lang: "ko" }, word));
       d.word = word;

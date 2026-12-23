@@ -19,7 +19,10 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const hasPic = p => !!(p.asset || clean(p.emoji));
 const ready = p => !!clean(p.word) && hasPic(p);
 const started = p => !!clean(p.word) || hasPic(p);
-const todo = s => s.pairs.filter(p => started(p) && !ready(p)).length;
+// Distraction words are only ever wrong answers. They need a word, but not a picture.
+const extras = s => s.distractors || [];
+const todo = s =>
+  s.pairs.filter(p => started(p) && !ready(p)).length + extras(s).filter(p => hasPic(p) && !clean(p.word)).length;
 const EMOJI_END =
   /\s*((?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[0-9#*]\ufe0f?\u20e3)[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\ufe0f\u200d\u20e3]*)\s*$/u;
 
@@ -72,18 +75,20 @@ function took(s) {
   newPictures = s.newPictures;
   $("#publish").disabled = !changed;
 }
+const tidy = p => ({
+  id: p.id,
+  word: clean(p.word),
+  ...(p.asset ? { asset: p.asset } : { emoji: clean(p.emoji) }),
+});
 const forSaving = () =>
-  sets.map(({ pairs, diagram, ...s }) => ({
+  sets.map(({ pairs, distractors, diagram, ...s }) => ({
     ...s,
     title: clean(s.title) || "Untitled set",
+    ...(s.clue == null ? {} : { clue: clean(s.clue) }),
     pairs: pairs
       .filter(p => started(p) || clean(p.sentence))
-      .map(p => ({
-        id: p.id,
-        word: clean(p.word),
-        ...(p.asset ? { asset: p.asset } : { emoji: clean(p.emoji) }),
-        ...(clean(p.sentence) ? { sentence: clean(p.sentence) } : {}),
-      })),
+      .map(p => ({ ...tidy(p), ...(clean(p.sentence) ? { sentence: clean(p.sentence) } : {}) })),
+    ...(distractors?.some(started) ? { distractors: distractors.filter(started).map(tidy) } : {}),
     ...(diagram?.asset
       ? { diagram: { asset: diagram.asset, points: diagram.points.map(q => ({ ...q, word: clean(q.word) })) } }
       : {}),
@@ -277,7 +282,7 @@ async function addPictures(files) {
     skipped = 0,
     blank;
   for (const { word, asset } of added) {
-    let p = word && s.pairs.find(p => same(p.word) === same(word));
+    let p = word && [...s.pairs, ...extras(s)].find(p => same(p.word) === same(word));
     if (p && filled.has(p)) {
       skipped++;
       continue;
@@ -333,8 +338,10 @@ function drawNav() {
     }),
   );
 }
-function row(p) {
+// key: the list this word is in, "pairs" or "distractors".
+function row(p, key = "pairs") {
   const s = set(),
+    distracts = key === "distractors",
     li = el("li", { "data-id": p.id }),
     note = el("div", { class: "note" }),
     tile = el("button", {
@@ -375,7 +382,7 @@ function row(p) {
       if (e.key !== "Enter" || e.isComposing) return;
       e.preventDefault();
       const next = li.nextElementSibling;
-      next ? $(".word", next).focus() : addRow();
+      next ? $(".word", next).focus() : addRow(key);
     },
   });
   const sentence = el("input", {
@@ -404,7 +411,16 @@ function row(p) {
           ? el("b", {}, clean(p.emoji))
           : "Add picture",
     );
-    li.classList.toggle("todo", started(p) && !ready(p));
+    li.classList.toggle("todo", distracts ? hasPic(p) && !w : started(p) && !ready(p));
+    if (distracts) {
+      note.textContent =
+        !w && hasPic(p)
+          ? "Needs a word."
+          : w && s.pairs.some(q => clean(q.word) === w)
+            ? "This is also one of the set's words, so it won't be used as a distraction."
+            : "";
+      return;
+    }
     note.replaceChildren(
       ...(w && !hasPic(p)
         ? idea
@@ -435,12 +451,16 @@ function row(p) {
     tile,
     word,
     emoji,
-    sentence,
+    distracts ? el("span") : sentence,
     el(
       "div",
       { class: "actions" },
       el("button", { class: "quiet", "aria-label": "Listen", title: "Listen", onclick: () => speak(p.word) }, "🔊"),
-      el("button", { class: "quiet", onclick: () => chooseTake(p.word, p.sentence) }, "Try other takes"),
+      el(
+        "button",
+        { class: "quiet", onclick: () => chooseTake(p.word, distracts ? "" : p.sentence) },
+        "Try other takes",
+      ),
       el(
         "button",
         {
@@ -449,7 +469,7 @@ function row(p) {
           title: "Remove",
           onclick: () => {
             remember();
-            s.pairs = s.pairs.filter(q => q !== p);
+            s[key] = s[key].filter(q => q !== p);
             draw();
             touch();
             toast(`Removed ${clean(p.word) || "the word"}.`, "Undo", undo);
@@ -565,24 +585,25 @@ function takesFor(text, now) {
   if (now) make();
   return el("section", {}, el("h2", { lang: "ko" }, text), list, message, more);
 }
-function addRow() {
+function addRow(key) {
   remember();
   const p = { id: uid(), word: "", emoji: "" };
-  set().pairs.push(p);
+  (set()[key] ||= []).push(p);
   draw();
   $(`[data-id="${p.id}"] .word`).focus();
 }
-function addList(text) {
+function addList(text, key) {
   const lines = text
     .split(/[\n,]+/)
     .map(clean)
     .filter(Boolean);
   if (!lines.length) return;
   const s = set();
-  let known = new Set(s.pairs.map(p => clean(p.word))),
+  // A set's own word can't also be a distraction word.
+  let known = new Set([...s.pairs, ...(key === "distractors" ? extras(s) : [])].map(p => clean(p.word))),
     skipped = 0;
   remember();
-  s.pairs = s.pairs.filter(started);
+  s[key] = (s[key] || []).filter(started);
   for (const l of lines) {
     const m = l.match(EMOJI_END),
       word = clean(m ? l.slice(0, m.index) : l);
@@ -591,11 +612,11 @@ function addList(text) {
       continue;
     }
     known.add(word);
-    s.pairs.push({ id: uid(), word, emoji: m ? m[1] : IDEAS.get(word) || "" });
+    s[key].push({ id: uid(), word, emoji: m ? m[1] : IDEAS.get(word) || "" });
   }
   draw();
   touch();
-  $("#list").focus();
+  $("#list-" + key).focus();
   if (skipped)
     toast(
       skipped === 1
@@ -623,25 +644,14 @@ function draw() {
           onchange: e => {
             remember();
             s[key] = key === "perRound" ? +e.target.value : e.target.value;
+            if (key === "question") draw();
             touch();
           },
         },
         ...options.map(([v, t]) => el("option", { value: String(v), selected: s[key] == v }, t)),
       ),
     );
-  const list = el("textarea", {
-    id: "list",
-    lang: "ko",
-    "aria-label": "Add words",
-    placeholder: "사과, 바나나 🍌, 딸기",
-    spellcheck: false,
-    onkeydown: e => {
-      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
-        e.preventDefault();
-        addList(list.value);
-      }
-    },
-  });
+  const list = listBox("pairs", "Add words", "사과, 바나나 🍌, 딸기");
   const i = sets.indexOf(s),
     move = by => {
       remember();
@@ -650,7 +660,7 @@ function draw() {
       draw();
       touch();
     };
-  main.replaceChildren(
+  const parts = [
     el(
       "div",
       { class: "top" },
@@ -674,12 +684,17 @@ function draw() {
         ["medium", "Medium"],
         ["fast", "Fast"],
       ]),
+      choice("Question type", "question", [
+        ["match", "Match words and pictures"],
+        ["belong", "Find all that belong"],
+      ]),
     ),
+    s.question === "belong" ? clueBox(s) : null,
     el(
       "div",
       { class: "add" },
       list,
-      el("button", { class: "btn", onclick: () => addList(list.value) }, "Add words"),
+      el("button", { class: "btn", onclick: () => addList(list.value, "pairs") }, "Add words"),
       el("button", { class: "btn", onclick: () => pick(true, addPictures) }, "Add pictures"),
     ),
     el(
@@ -687,11 +702,11 @@ function draw() {
       { class: "hint" },
       "Type or paste several words at once, separated by commas or new lines. Common words get an emoji automatically. Drop pictures anywhere here: a file named 사과.jpg goes to the word 사과, or adds it if it isn't here yet.",
     ),
-    el("ul", { class: "rows" }, ...s.pairs.map(row)),
+    el("ul", { class: "rows" }, ...s.pairs.map(p => row(p))),
     el(
       "div",
       { class: "end" },
-      el("button", { class: "btn", onclick: addRow }, "Add one word"),
+      el("button", { class: "btn", onclick: () => addRow("pairs") }, "Add one word"),
       el("button", { class: "quiet", disabled: i === 0, onclick: () => move(-1) }, "Move set up"),
       el("button", { class: "quiet", disabled: i === sets.length - 1, onclick: () => move(1) }, "Move set down"),
       el(
@@ -710,7 +725,82 @@ function draw() {
         "Delete set",
       ),
     ),
+    distractions(s),
     diagram(s),
+  ];
+  main.replaceChildren(...parts.filter(Boolean));
+}
+// A box for typing or pasting several words into one of the set's lists.
+function listBox(key, label, placeholder) {
+  const box = el("textarea", {
+    id: "list-" + key,
+    lang: "ko",
+    "aria-label": label,
+    placeholder,
+    spellcheck: false,
+    onkeydown: e => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        addList(box.value, key);
+      }
+    },
+  });
+  return box;
+}
+// For sets that ask students to find every word that belongs, such as "Words that start with ㄱ".
+function clueBox(s) {
+  const note = el("p", { class: "hint" });
+  const show = () =>
+    (note.textContent =
+      clean(s.clue) && extras(s).some(p => clean(p.word))
+        ? "Picture ninja, Whack-a-mole, Balloon pop and Group sort show this clue. This set's words are right, and its distraction words are wrong. The other games match words and pictures as usual."
+        : "To use this, type a clue here and add at least one distraction word below. Until then, every game matches words and pictures.");
+  show();
+  return el(
+    "div",
+    { class: "clue" },
+    el(
+      "label",
+      { class: "field" },
+      "Clue students see",
+      el("input", {
+        value: s.clue || "",
+        placeholder: "ㄱ, or Words that start with ㄱ",
+        autocomplete: "off",
+        maxlength: "40",
+        oninput: e => {
+          remember("c" + s.id);
+          s.clue = e.target.value;
+          show();
+          touch();
+        },
+      }),
+    ),
+    note,
+  );
+}
+function distractions(s) {
+  const words = extras(s),
+    list = listBox("distractors", "Add distraction words", "나비, 버스 🚌, 토끼");
+  return el(
+    "details",
+    {
+      open: words.length > 0 || distractions.open === s.id,
+      ontoggle: e => (distractions.open = e.target.open ? s.id : ""),
+    },
+    el("summary", {}, "Distraction words (optional)"),
+    el(
+      "p",
+      { class: "hint" },
+      "Extra words that appear only as wrong answers. They aren't on flash cards or worksheets. Pictures are optional, but Picture ninja and Word miner can only use the ones that have a picture.",
+    ),
+    el(
+      "div",
+      { class: "add" },
+      list,
+      el("button", { class: "btn", onclick: () => addList(list.value, "distractors") }, "Add distraction words"),
+    ),
+    el("ul", { class: "rows" }, ...words.map(p => row(p, "distractors"))),
   );
 }
 function diagram(s) {
@@ -905,7 +995,7 @@ addEventListener("dragleave", e => {
 function receive(e, f) {
   if (!set() || !f.length) return;
   e.preventDefault();
-  const p = set().pairs.find(p => p.id === e.target.closest?.(".rows>li")?.dataset.id);
+  const p = [...set().pairs, ...extras(set())].find(p => p.id === e.target.closest?.(".rows>li")?.dataset.id);
   f.length === 1 && p ? setPicture(p, f[0]) : addPictures(f);
 }
 addEventListener("drop", e => {

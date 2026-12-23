@@ -188,6 +188,14 @@ label.field select {
   font-size: 16px;
   color: var(--ink);
 }
+.clue .field {
+  max-width: 420px;
+  margin-bottom: 6px;
+}
+.clue input {
+  font: 600 20px var(--kr);
+  color: var(--ink);
+}
 .add {
   display: flex;
   gap: 10px;

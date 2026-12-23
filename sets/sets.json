@@ -60,5 +60,33 @@
       {"id": "mxzs1lt5pi9yl", "word": "치즈 토스트", "asset": "9bc3b2093dcbcaa7107e17bef299f9a2", "sentence": "치즈 토스트 하나 주세요."},
       {"id": "mxzs1lt5gp9nq", "word": "햄 토스트", "asset": "76502e936a8f347e4c8830c004d14213", "sentence": "햄 토스트 하나 주세요."}
     ]
+  },
+  {
+    "id": "set-my00jojlusybv",
+    "title": "Words that start with ㄱ",
+    "perRound": 8,
+    "speed": "slow",
+    "question": "belong",
+    "clue": "Words that start with ㄱ",
+    "pairs": [
+      {"id": "my00jy252geb3", "word": "고구마", "emoji": "🍠"},
+      {"id": "my00k3h1rd00n", "word": "감자", "emoji": "🥔"},
+      {"id": "my00kdqc5web5", "word": "곰", "emoji": "🐻"},
+      {"id": "my00kgd33xt90", "word": "강아지", "emoji": "🐶"},
+      {"id": "my00komlh1djr", "word": "귤", "emoji": "🍊"},
+      {"id": "my00kw9mqfqp6", "word": "기차", "emoji": "🚆"},
+      {"id": "my00li9ua2vft", "word": "개미", "emoji": "🐜"},
+      {"id": "my00lo4cik3co", "word": "거미", "emoji": "🕷️"}
+    ],
+    "distractors": [
+      {"id": "my00mgzn8z6io", "word": "나비", "emoji": "🦋"},
+      {"id": "my00mgzn4zx0e", "word": "나무", "emoji": "🌳"},
+      {"id": "my00mgzn7siqy", "word": "번개", "emoji": "⚡"},
+      {"id": "my00mgzn3vkwk", "word": "사자", "emoji": "🦁"},
+      {"id": "my00mgznbvjkb", "word": "악어", "emoji": "🐊"},
+      {"id": "my00mgznvicf3", "word": "우유", "emoji": "🥛"},
+      {"id": "my00mgzn7r32c", "word": "물", "emoji": "💧"},
+      {"id": "my00mgznbmm01", "word": "불", "emoji": "🔥"}
+    ]
   }
 ]

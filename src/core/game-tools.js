@@ -1,7 +1,48 @@
 /* ---------- shared by several games ---------- */
 const PACE = { slow: 1, medium: 1.4, fast: 1.9 };
 const pace = g => PACE[g.set.speed] || 1;
-const pickWords = (g, p, n) => shuffle([p.word, ...shuffle(g.words.filter(w => w !== p.word)).slice(0, n - 1)]);
+// In a set with a clue, such as "Words that start with ㄱ", some games ask for every word that belongs, in any order,
+// instead of one word at a time. They draw one screen for the whole game, with no p. See asksAll.
+function findAll(g, show) {
+  g.clock = true;
+  g.left = [...g.all];
+  g.msg.textContent = `0 of ${g.total}`;
+  setScore(g);
+  show(null);
+}
+// A word to show next that isn't already on the screen. It's as likely to belong as not.
+function nextWord(g, shown) {
+  const wrong = g.distractors.filter(d => GAMES[g.mode].howAll.words || hasPic(d)),
+    [right, others] = [g.left, wrong].map(list => shuffle(list.filter(q => !shown.includes(q.word))));
+  return (Math.random() < 0.5 ? [...right, ...others] : [...others, ...right])[0];
+}
+// The word this answer finds, if it's right. p is the word being asked for, if there's only one.
+const foundBy = (g, p, word) => (p ? (word === p.word ? p : null) : g.left.find(q => q.word === word));
+// Returns true once every word has been found.
+function foundOne(g, p, soundAt = 0) {
+  g.left = g.left.filter(q => q !== p);
+  hit(g, p, soundAt);
+  g.msg.textContent = `${g.total - g.left.length} of ${g.total}`;
+  if (g.left.length) return false;
+  g.clock = false;
+  g.after(1900, () => finish(g));
+  return true;
+}
+const clueText = g => el("div", { class: "clue-word all", lang: "ko" }, el("b", {}, g.set.clue));
+// The right answer and n - 1 wrong ones: the set's other words, with at least one distraction word if there are any.
+function mix(right, others, distractors, n) {
+  const [first, ...rest] = shuffle(distractors);
+  return shuffle([right, ...(first ? [first] : []), ...shuffle([...others, ...rest])].slice(0, n));
+}
+const pickWords = (g, p, n) =>
+  mix(
+    p.word,
+    g.words.filter(w => w !== p.word),
+    g.distractors.map(d => d.word),
+    n,
+  );
+// For games where each round's words are all on the screen: up to two distraction words to add to them.
+const roundExtras = g => shuffle(g.distractors).slice(0, 2);
 const roundText = g => (g.msg.textContent = g.rounds.length > 1 ? `Round ${g.round + 1} of ${g.rounds.length}` : "");
 const nextRound = (g, start) => (++g.round < g.rounds.length ? start(g) : finish(g));
 // Goes through the words one at a time. show(pair) draws one; g.nextWord() moves on.
@@ -26,7 +67,7 @@ function hit(g, p, soundAt = 0) {
   snd.ok(soundAt);
 }
 function miss(g, p, soundAt = 0) {
-  g.missed.add(p.id);
+  if (p) g.missed.add(p.id);
   return loseHeart(g, soundAt);
 }
 // Returns true if that was the last heart. Games without hearts only play the sound.
@@ -62,11 +103,19 @@ function arcade(g, p, clue = pic(p)) {
   return arena;
 }
 // For games that show the word and ask for its picture. The picture joins the word once it's found.
-const pickPairs = (g, p, n) => pickWords(g, p, n).map(w => (w === p.word ? p : g.all.find(q => q.word === w)));
+const pickPairs = (g, p, n) =>
+  mix(
+    p,
+    g.words.filter(w => w !== p.word).map(w => g.all.find(q => q.word === w)),
+    g.distractors.filter(ready),
+    n,
+  );
 const clueWord = p => el("div", { class: "clue-word", lang: "ko" }, el("b", {}, p.word));
 function fitClue(clue) {
   const b = $("b", clue);
-  b.style.fontSize = textSize(b.textContent, clue.clientWidth * 0.6, clue.clientHeight * 0.62) + "px";
+  b.style.fontSize =
+    textSize(b.textContent, clue.clientWidth * (clue.classList.contains("all") ? 0.9 : 0.6), clue.clientHeight * 0.62) +
+    "px";
 }
 function showClue(clue, p) {
   clue.classList.add("good");

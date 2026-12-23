@@ -20,7 +20,9 @@ const REVEAL = 3, // seconds a secret word is shown for
   READY = 0.8; // and the warning before it
 // A few syllables from other words, so that there's always something to choose between.
 function otherSyllables(g, syls) {
-  const others = new Set(g.words.flatMap(syllables).filter(s => !syls.includes(s)));
+  const others = new Set(
+    [...g.words, ...g.distractors.map(d => d.word)].flatMap(syllables).filter(s => !syls.includes(s)),
+  );
   return shuffle(others).slice(0, Math.max(2, 4 - syls.length));
 }
 // They all show the picture. secret: also shows the word, then hides it. whole: the tiles are syllables, not letters.

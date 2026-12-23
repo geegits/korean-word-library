@@ -2,6 +2,7 @@
 const game = $("#game");
 let G = null;
 const withSentence = set => set.pairs.filter(p => ready(p) && clean(p.sentence));
+// howAll: for games that can also ask for every word that belongs to a set's clue. words: they show words, so pictures aren't needed.
 // pairs: the words a game can use, when it can't use them all. min: how many it needs. size: words per round, when the set doesn't decide.
 const GAMES = {
   flash: {
@@ -51,7 +52,7 @@ const GAMES = {
     group: "Match and choose",
     icon: "🔮",
     name: "Find the match",
-    how: "Tap the word that matches the picture. Repeat until all the words are gone.",
+    how: "Tap the word that matches the picture. Repeat until there are no more pictures.",
     start: g => findStart(g),
   },
   quiz: {
@@ -96,6 +97,7 @@ const GAMES = {
     icon: "🎈",
     name: "Balloon pop",
     how: "Pop the balloon with the word for the picture.",
+    howAll: { text: "Pop every balloon that belongs. Leave the others alone!", words: true },
     start: g => balloonGame(g),
   },
   mole: {
@@ -103,6 +105,7 @@ const GAMES = {
     icon: "🔨",
     name: "Whack-a-mole",
     how: "Tap the mole holding the word for the picture.",
+    howAll: { text: "Whack every mole whose word belongs. Leave the others alone!", words: true },
     start: g => moleGame(g),
   },
   ninja: {
@@ -110,6 +113,7 @@ const GAMES = {
     icon: "🥷",
     name: "Picture ninja",
     how: "Read the word, then swipe across the matching picture to slice it. Don't slice the wrong ones!",
+    howAll: { text: "Say the word for each picture. Slice every one that belongs, and leave the others alone!" },
     start: g => ninjaGame(g),
   },
   miner: {
@@ -194,6 +198,11 @@ const GAMES = {
 };
 const wordsIn = (set, mode) => (GAMES[mode].pairs ? GAMES[mode].pairs(set) : set.pairs.filter(ready));
 const gamesFor = set => Object.keys(GAMES).filter(m => wordsIn(set, m).length >= (GAMES[m].min || 2));
+// Whether a game asks for every word that belongs. The build only leaves a clue in sets that have distraction words.
+const asksAll = (set, mode) => {
+  const all = set.clue && GAMES[mode].howAll;
+  return !!all && set.distractors.some(d => all.words || hasPic(d));
+};
 const nextGame = (set, mode) => {
   const k = gamesFor(set);
   return k[(k.indexOf(mode) + 1) % k.length];
@@ -232,6 +241,8 @@ function play(set, mode) {
     total: pairs.length,
     rounds: chunks(pairs, GAMES[mode].size || set.perRound || 8),
     words: [...new Set(set.pairs.filter(ready).map(p => clean(p.word)))],
+    // Extra words that are only ever wrong answers. Some have no picture.
+    distractors: (set.distractors || []).map(p => ({ ...p, word: clean(p.word) })),
     round: 0,
     score: 0,
     time: 0,
@@ -309,7 +320,8 @@ function play(set, mode) {
     },
   });
   go.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>START';
-  const best = bestText(g);
+  const best = bestText(g),
+    all = asksAll(set, mode);
   const v = veil(
     el(
       "div",
@@ -318,7 +330,10 @@ function play(set, mode) {
       el("h2", {}, set.title),
       go,
       best ? el("div", { class: "best" }, "⭐ " + best) : null,
-      el("p", {}, GAMES[mode].how.replace("{hero}", THEMES[theme].heroName)),
+      all && set.clue !== set.title
+        ? el("p", { class: "clue-line" }, "Find: ", el("b", { lang: "ko" }, set.clue))
+        : null,
+      el("p", {}, all ? GAMES[mode].howAll.text : GAMES[mode].how.replace("{hero}", THEMES[theme].heroName)),
     ),
   );
   v.classList.add("intro");

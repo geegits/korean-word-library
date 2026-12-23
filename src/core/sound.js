@@ -94,7 +94,7 @@ const loaded = {};
 let saying = 0;
 // Fetches a set's clips early, so that they play at once.
 function loadClips(set) {
-  for (const p of [...set.pairs, ...(set.diagram?.points || [])])
+  for (const p of [...set.pairs, ...(set.distractors || []), ...(set.diagram?.points || [])])
     for (const text of [clean(p.word), clean(p.sentence)]) {
       if (!CLIPS[text] || loaded[text]) continue;
       loaded[text] = CLIPS[text];

@@ -2,9 +2,11 @@
 const MOST_WRONG = 8;
 function moleGame(g) {
   g.lives = 3;
-  run(g, p => {
-    const arena = arcade(g, p),
-      words = pickWords(g, p, 6),
+  // p is missing when every mole whose word belongs has to be whacked.
+  const show = p => {
+    const clue = p ? pic(p) : clueText(g),
+      arena = arcade(g, p, clue),
+      words = p ? pickWords(g, p, 6) : [],
       tall = innerWidth < innerHeight;
     let wait = 0.4,
       since = 0;
@@ -16,11 +18,13 @@ function moleGame(g) {
       arena.append(el("div", { class: "hole" }, b, gamePicture("mound", "mound")));
       return b;
     });
-    g.layout = () =>
+    g.layout = () => {
+      if (!p) fitClue(clue);
       moles.forEach(m => {
         if (m.word)
           $("b", m).style.fontSize = textSize(m.word, m.clientWidth * 0.78, Math.min(38, m.clientHeight * 0.24)) + "px";
       });
+    };
     const down = m => {
       m.classList.remove("up");
       m.life = 0;
@@ -34,16 +38,11 @@ function moleGame(g) {
       if ((wait -= dt) > 0) return;
       wait = 1 / pace(g);
       const up = moles.filter(m => m.life > 0),
-        free = moles.filter(m => !m.life && !m.rest),
-        right = up.some(m => m.word === p.word);
+        free = moles.filter(m => !m.life && !m.rest);
       if (!free.length || up.length > 3) return;
-      // Every word is equally likely, but the right one always comes after MOST_WRONG others.
-      const others = words.filter(w => w !== p.word && !up.some(m => m.word === w)),
-        lucky = since >= MOST_WRONG || !others.length || Math.random() < 1 / words.length,
-        w = !right && lucky ? p.word : shuffle(others)[0];
+      const shown = up.map(m => m.word),
+        w = p ? nextMole(shown) : nextWord(g, shown)?.word;
       if (!w) return;
-      if (w === p.word) since = 0;
-      else if (!right) since++;
       const m = shuffle(free)[0];
       m.word = w;
       $("b", m).textContent = w;
@@ -51,6 +50,16 @@ function moleGame(g) {
       m.life = 3.4 / pace(g);
       g.layout();
     };
+    function nextMole(shown) {
+      const right = shown.includes(p.word);
+      // Every word is equally likely, but the right one always comes after MOST_WRONG others.
+      const others = words.filter(w => w !== p.word && !shown.includes(w)),
+        lucky = since >= MOST_WRONG || !others.length || Math.random() < 1 / words.length,
+        w = !right && lucky ? p.word : shuffle(others)[0];
+      if (w === p.word) since = 0;
+      else if (w && !right) since++;
+      return w;
+    }
     // Swings a toy hammer from the right, so that its head lands on the mole as it squashes.
     function whack(m) {
       const mole = m.firstChild,
@@ -70,7 +79,7 @@ function moleGame(g) {
     function tap(m) {
       if (g.paused || !g.step || !(m.life > 0) || m.classList.contains("bonked")) return;
       whack(m);
-      const right = m.word === p.word;
+      const right = foundBy(g, p, m.word);
       sayAfter(g, m.word, right);
       if (!right) {
         m.classList.add("no");
@@ -79,10 +88,18 @@ function moleGame(g) {
         return;
       }
       m.classList.add("ok");
+      if (!p) {
+        m.life = 0.9;
+        if (!foundOne(g, right, EFFECT)) return;
+        g.step = null;
+        return moles.forEach(x => x !== m && down(x));
+      }
       g.step = null;
       hit(g, p, EFFECT);
       moles.forEach(x => x !== m && down(x));
       g.after(1800, g.nextWord);
     }
-  });
+    g.layout();
+  };
+  asksAll(g.set, g.mode) ? findAll(g, show) : run(g, show);
 }

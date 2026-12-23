@@ -16,7 +16,7 @@ function matchRound(g) {
       c = el("div", { class: "cell" }, slot, pic(p));
     return Object.assign(c, { spot: slot, pair: p });
   });
-  const books = shuffle(pairs).map((p, i) => {
+  const books = shuffle([...pairs, ...roundExtras(g)]).map((p, i) => {
     const b = el("button", { class: "book" }, el("b", {}, p.word));
     b.style.backgroundImage = bookBg(COLORS[i % 8]);
     b.word = p.word;
@@ -47,12 +47,12 @@ function matchRound(g) {
           [2, 2],
           [2, 1],
         ]) {
-      const a = Math.ceil(n / Math.min(n, t)),
+      const a = Math.ceil(books.length / Math.min(books.length, t)),
         b = Math.ceil(n / c),
         w = Math.min((H / (a * 1.08 + b * 1.12)) * 2.6, (W - 24) / (c === 1 ? 2.1 : 4.3), 300);
       if (w > bw + 2) {
         bw = w;
-        tc = Math.min(n, t);
+        tc = Math.min(books.length, t);
         bc = c;
         tr = a;
         br = b;
@@ -100,7 +100,7 @@ function matchRound(g) {
     });
     select(null);
     snd.drop();
-    g.submit.disabled = tray.children.length > 0;
+    g.submit.disabled = cells.some(c => !c.spot.firstChild);
   }
   const cellAt = (x, y) =>
     document

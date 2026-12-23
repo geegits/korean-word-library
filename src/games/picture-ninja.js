@@ -5,11 +5,12 @@ const AIR = 3.6, // seconds a picture spends in the air
   CUT = 0.12; // seconds of slicing sound before the chime
 function ninjaGame(g) {
   g.lives = 3;
-  run(g, p => {
-    const clue = clueWord(p),
+  // p is missing when every picture that belongs has to be sliced.
+  const show = p => {
+    const clue = p ? clueWord(p) : clueText(g),
       arena = arcade(g, p, clue),
       blade = el("canvas", { class: "blade" }),
-      pool = pickPairs(g, p, 6),
+      pool = p ? pickPairs(g, p, 6) : [],
       lanes = innerWidth < innerHeight ? 3 : 5;
     let W,
       H,
@@ -41,16 +42,15 @@ function ninjaGame(g) {
     };
     const at = (x, y, a) => `translate(${x - size / 2}px,${y - size / 2}px) rotate(${a}rad)`;
     const throwOne = () => {
-      const free = shuffle([...Array(lanes).keys()]).filter(i => !cards.some(c => c.lane === i)),
-        up = cards.some(c => c.pair === p);
+      const free = shuffle([...Array(lanes).keys()]).filter(i => !cards.some(c => c.lane === i));
       if (!free.length || cards.length > 3) return;
-      // Every picture is equally likely, but the right one never takes too long.
-      const others = pool.filter(q => q !== p && !cards.some(c => c.pair === q)),
-        lucky = since >= MOST_WRONG_UP || !others.length || Math.random() < 1 / pool.length,
-        pair = !up && lucky ? p : shuffle(others)[0];
+      const pair = p
+        ? nextPicture()
+        : nextWord(
+            g,
+            cards.map(c => c.pair.word),
+          );
       if (!pair) return;
-      if (pair === p) since = 0;
-      else if (!up) since++;
       const e = pic(pair);
       e.classList.add("flier");
       const c = { e, pair, lane: free[0], t: 0, peak: Math.random() * 0.2, drift: Math.random() * 0.5 - 0.25 };
@@ -59,6 +59,16 @@ function ninjaGame(g) {
       arena.append(e);
       place(c);
     };
+    function nextPicture() {
+      const up = cards.some(c => c.pair === p);
+      // Every picture is equally likely, but the right one never takes too long.
+      const others = pool.filter(q => q !== p && !cards.some(c => c.pair === q)),
+        lucky = since >= MOST_WRONG_UP || !others.length || Math.random() < 1 / pool.length,
+        pair = !up && lucky ? p : shuffle(others)[0];
+      if (pair === p) since = 0;
+      else if (pair && !up) since++;
+      return pair;
+    }
     g.step = dt => {
       cards = cards.filter(c => {
         c.t += (dt * pace(g)) / AIR;
@@ -127,8 +137,8 @@ function ninjaGame(g) {
       return Math.hypot(a.x + dx * k - c.x, a.y + dy * k - c.y);
     }
     function slice(c, dx, dy) {
-      const right = c.pair.word === p.word;
-      swipe = null; // each swipe slices one picture, so it can't cost more than one heart
+      const right = foundBy(g, p, c.pair.word);
+      if (p || !right) swipe = null; // a swipe ends at a wrong picture, so it can't cost more than one heart
       cards = cards.filter(x => x !== c);
       halve(c, Math.atan2(dy, dx));
       const m = mark(right);
@@ -143,6 +153,11 @@ function ninjaGame(g) {
           drawBlade();
         }
         return;
+      }
+      if (!p) {
+        if (!foundOne(g, right, CUT)) return;
+        done = true;
+        return cards.forEach(x => x.e.classList.add("gone"));
       }
       done = true;
       hit(g, p, CUT);
@@ -174,5 +189,6 @@ function ninjaGame(g) {
       c.e.remove();
     }
     g.layout();
-  });
+  };
+  asksAll(g.set, g.mode) ? findAll(g, show) : run(g, show);
 }

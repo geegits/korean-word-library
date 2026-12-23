@@ -1177,6 +1177,9 @@ dialog .list small {
   line-height: 1.1;
   white-space: nowrap;
 }
+.start .clue-line {
+  font-size: 22px;
+}
 .clue-word .pic {
   height: 86%;
   aspect-ratio: 1;
@@ -2620,8 +2623,8 @@ dialog.wide {
 <body>
 <main id="app"></main>
 <div id="game" hidden></div>
-<script type="application/json" id="sets">[{"id":"starter-moving","title":"Moving words","perRound":8,"speed":"slow","pairs":[{"id":"m1","word":"앞에","img":"pictures/c1de711603ad2f13ec262ec8773e9896.jpg"},{"id":"m2","word":"아래로","img":"pictures/b983eaa4e89aa83fbeae76a2a85e8779.jpg"},{"id":"m3","word":"약해요","img":"pictures/9d3130cf242fdb9e3403eecba6e92a07.jpg"},{"id":"m4","word":"강해요","img":"pictures/e29f6b6c4a639251355291fcfe403b28.jpg"},{"id":"m5","word":"당겨요","img":"pictures/56d50514c1cf40a38fd3f734cffa4634.jpg"},{"id":"m6","word":"위로","img":"pictures/dc5a39d7f437a0b136da9f0a88466fcc.jpg"},{"id":"m7","word":"뒤에","img":"pictures/9bc30488108bb2f431bfc00ca1f974dd.jpg"},{"id":"m8","word":"밀어요","img":"pictures/c1e901a4d02f70f3721486169e69300b.jpg"}]},{"id":"starter-animals","title":"Animals","perRound":8,"speed":"slow","pairs":[{"id":"a1","word":"강아지","img":"pictures/5b4ee257b0105dbbb4d181911d26dfc0.jpg"},{"id":"a2","word":"고양이","img":"pictures/603fe7a76102b23450dad811aa04150e.jpg"},{"id":"a3","word":"토끼","img":"pictures/63dad2a3b5d64c52ea8277baf8736976.jpg"},{"id":"a4","word":"곰","img":"pictures/2d5bb2348b0e82d740d7dc5316dae527.jpg"},{"id":"a5","word":"돼지","img":"pictures/960563f5b88d2c1689986692c151b335.jpg"},{"id":"a6","word":"호랑이","img":"pictures/197938dac7ff4e4de73ae34d83cafd80.jpg"},{"id":"a7","word":"원숭이","img":"pictures/b8df8df15780b2c456abad0c20f42065.jpg"},{"id":"a8","word":"물고기","img":"pictures/77ec82e576e39b46972484f697d79e63.jpg"}]},{"id":"starter-fruit","title":"Fruit","perRound":8,"speed":"slow","pairs":[{"id":"f1","word":"사과","img":"pictures/f0dc9343c51565962238adaf5e5bf3b5.jpg"},{"id":"f2","word":"바나나","img":"pictures/48e440533891d71c0f7a62723bdebc98.jpg"},{"id":"f3","word":"딸기","img":"pictures/78ad01fdcb053bb86972c036ba34b7a8.jpg"},{"id":"f4","word":"포도","img":"pictures/c5768cb979e370f8c10b2ccf56d436fc.jpg"},{"id":"f5","word":"수박","img":"pictures/9afd0ff2e0a57b3e96a85aa6329ef198.jpg"},{"id":"f6","word":"복숭아","img":"pictures/34c36b28c30453d21d8d82161e5df648.jpg"}]},{"id":"set-mxzrytf3ifua4","title":"Cafe Food","perRound":8,"speed":"slow","pairs":[{"id":"mxzs1lt5svrak","word":"뜨거운 커피","sentence":"뜨거운 커피 한 잔 주세요.","img":"pictures/858a8f511dde0d715ae31fd13d54c239.jpg"},{"id":"mxzs1lt5frp3a","word":"아이스 커피","sentence":"아이스 커피 한 잔 주세요.","img":"pictures/625435cbd7d9b322d5829dc4532ce54a.jpg"},{"id":"mxzs1lt5u99hk","word":"바나나 우유","sentence":"바나나 우유 한 잔 주세요.","img":"pictures/5936f1498434d5a959e718142998c674.jpg"},{"id":"mxzs1lt5sh9sw","word":"핫 초코","sentence":"핫 초코 한 잔 주세요.","img":"pictures/d77eaef2009acbf850bd8ee1c7034510.jpg"},{"id":"mxzs1lt599o02","word":"아이스 초코","sentence":"아이스 초코 한 잔 주세요.","img":"pictures/152a09fa1001602a19ba45f4603c3147.jpg"},{"id":"mxzs1lt5bchla","word":"케이크","sentence":"케이크 하나 주세요.","img":"pictures/119b2a643936469f5eb3da3406324e07.jpg"},{"id":"mxzs1lt5pi9yl","word":"치즈 토스트","sentence":"치즈 토스트 하나 주세요.","img":"pictures/9bc3b2093dcbcaa7107e17bef299f9a2.jpg"},{"id":"mxzs1lt5gp9nq","word":"햄 토스트","sentence":"햄 토스트 하나 주세요.","img":"pictures/76502e936a8f347e4c8830c004d14213.jpg"}]}]</script>
-<script type="application/json" id="clips">{"앞에":"audio/6d7d973e75608daa7e3f6a13d814bdb3.m4a","아래로":"audio/c1bf6ac2aa1218f234aeb1f4a94fcc1e.m4a","약해요":"audio/337f6a82c8cb9806d78fdaacd6067a85.m4a","강해요":"audio/f323e1f50614460c6b96dc7072565614.m4a","당겨요":"audio/4f437310625cba543dc5393f07a1c773.m4a","위로":"audio/f627914b65f7b572c39510a40a9f93ab.m4a","뒤에":"audio/279c2b010d16ca099125c1471f64559c.m4a","밀어요":"audio/194212c1de60b6b50975b361436dd62e.m4a","강아지":"audio/24ab2767429de2a3d66419bcac4e0bfc.m4a","고양이":"audio/0b176fd5f893a9d37a1bdb09143ee72e.m4a","토끼":"audio/d68718c18aa41adc153284611dee8251.m4a","곰":"audio/05ac9edb1f49331da23185c7c8c2a154.m4a","돼지":"audio/abc9d15e3301f41eb6c553622640466f.m4a","호랑이":"audio/02502b5707c3a420247e2d602704de74.m4a","원숭이":"audio/9db7be862df0c6b266795663bee17769.m4a","물고기":"audio/05dbb2ee260ff7597f9277ab6bec54ad.m4a","사과":"audio/3a7d98dce7e1e936bd8542f7244b1956.m4a","바나나":"audio/55afe23f550f14c5a06cd8d29fd535fd.m4a","딸기":"audio/4f69af2991c02c480b5ff3f665716402.m4a","포도":"audio/d9f09d16c6378728dd8ddac33dc40c34.m4a","수박":"audio/2112ea00c79c3fd7a4f796b7eed21477.m4a","복숭아":"audio/2e63ad05ecc3e4f45a17638abe3cbd08.m4a","뜨거운 커피":"audio/6b935158ce531172edc0efe43e61cb36.m4a","뜨거운 커피 한 잔 주세요.":"audio/2530e4a108f643246903401b90053e3d.m4a","아이스 커피":"audio/e12a33ad5b3779c25b7fa653499e72cb.m4a","아이스 커피 한 잔 주세요.":"audio/f1114f3acf4fd6bce7c61bd37f7b96c4.m4a","바나나 우유":"audio/0aeb96f3cf2687a4bbab687ca9e8a61f.m4a","바나나 우유 한 잔 주세요.":"audio/62d5ac32d3cafa4c5ce9ea5b4a41e465.m4a","핫 초코":"audio/0a0871464f402f4ea847bbd13aa931a2.m4a","핫 초코 한 잔 주세요.":"audio/81b476c8e09dfdf42d4cacccd30be59c.m4a","아이스 초코":"audio/d41851094a2026acd3edf2f8d884bd70.m4a","아이스 초코 한 잔 주세요.":"audio/3943bac9298767fb48a62961a16da239.m4a","케이크":"audio/2bbacd38d9ab6bd04461cbd8cd2c8665.m4a","케이크 하나 주세요.":"audio/b0d74720dddc4800caf5c86620ae7a94.m4a","치즈 토스트":"audio/64f9a3160924271459b8e2518c963617.m4a","치즈 토스트 하나 주세요.":"audio/00c04604ff9eb390b21128829fa8e14a.m4a","햄 토스트":"audio/091f23b0d5d3dc1f53b137dabe49b6c2.m4a","햄 토스트 하나 주세요.":"audio/b285e91eb6234bed1dd1104d12964080.m4a"}</script>
+<script type="application/json" id="sets">[{"id":"starter-moving","title":"Moving words","perRound":8,"speed":"slow","pairs":[{"id":"m1","word":"앞에","img":"pictures/c1de711603ad2f13ec262ec8773e9896.jpg"},{"id":"m2","word":"아래로","img":"pictures/b983eaa4e89aa83fbeae76a2a85e8779.jpg"},{"id":"m3","word":"약해요","img":"pictures/9d3130cf242fdb9e3403eecba6e92a07.jpg"},{"id":"m4","word":"강해요","img":"pictures/e29f6b6c4a639251355291fcfe403b28.jpg"},{"id":"m5","word":"당겨요","img":"pictures/56d50514c1cf40a38fd3f734cffa4634.jpg"},{"id":"m6","word":"위로","img":"pictures/dc5a39d7f437a0b136da9f0a88466fcc.jpg"},{"id":"m7","word":"뒤에","img":"pictures/9bc30488108bb2f431bfc00ca1f974dd.jpg"},{"id":"m8","word":"밀어요","img":"pictures/c1e901a4d02f70f3721486169e69300b.jpg"}]},{"id":"starter-animals","title":"Animals","perRound":8,"speed":"slow","pairs":[{"id":"a1","word":"강아지","img":"pictures/5b4ee257b0105dbbb4d181911d26dfc0.jpg"},{"id":"a2","word":"고양이","img":"pictures/603fe7a76102b23450dad811aa04150e.jpg"},{"id":"a3","word":"토끼","img":"pictures/63dad2a3b5d64c52ea8277baf8736976.jpg"},{"id":"a4","word":"곰","img":"pictures/2d5bb2348b0e82d740d7dc5316dae527.jpg"},{"id":"a5","word":"돼지","img":"pictures/960563f5b88d2c1689986692c151b335.jpg"},{"id":"a6","word":"호랑이","img":"pictures/197938dac7ff4e4de73ae34d83cafd80.jpg"},{"id":"a7","word":"원숭이","img":"pictures/b8df8df15780b2c456abad0c20f42065.jpg"},{"id":"a8","word":"물고기","img":"pictures/77ec82e576e39b46972484f697d79e63.jpg"}]},{"id":"starter-fruit","title":"Fruit","perRound":8,"speed":"slow","pairs":[{"id":"f1","word":"사과","img":"pictures/f0dc9343c51565962238adaf5e5bf3b5.jpg"},{"id":"f2","word":"바나나","img":"pictures/48e440533891d71c0f7a62723bdebc98.jpg"},{"id":"f3","word":"딸기","img":"pictures/78ad01fdcb053bb86972c036ba34b7a8.jpg"},{"id":"f4","word":"포도","img":"pictures/c5768cb979e370f8c10b2ccf56d436fc.jpg"},{"id":"f5","word":"수박","img":"pictures/9afd0ff2e0a57b3e96a85aa6329ef198.jpg"},{"id":"f6","word":"복숭아","img":"pictures/34c36b28c30453d21d8d82161e5df648.jpg"}]},{"id":"set-mxzrytf3ifua4","title":"Cafe Food","perRound":8,"speed":"slow","pairs":[{"id":"mxzs1lt5svrak","word":"뜨거운 커피","sentence":"뜨거운 커피 한 잔 주세요.","img":"pictures/858a8f511dde0d715ae31fd13d54c239.jpg"},{"id":"mxzs1lt5frp3a","word":"아이스 커피","sentence":"아이스 커피 한 잔 주세요.","img":"pictures/625435cbd7d9b322d5829dc4532ce54a.jpg"},{"id":"mxzs1lt5u99hk","word":"바나나 우유","sentence":"바나나 우유 한 잔 주세요.","img":"pictures/5936f1498434d5a959e718142998c674.jpg"},{"id":"mxzs1lt5sh9sw","word":"핫 초코","sentence":"핫 초코 한 잔 주세요.","img":"pictures/d77eaef2009acbf850bd8ee1c7034510.jpg"},{"id":"mxzs1lt599o02","word":"아이스 초코","sentence":"아이스 초코 한 잔 주세요.","img":"pictures/152a09fa1001602a19ba45f4603c3147.jpg"},{"id":"mxzs1lt5bchla","word":"케이크","sentence":"케이크 하나 주세요.","img":"pictures/119b2a643936469f5eb3da3406324e07.jpg"},{"id":"mxzs1lt5pi9yl","word":"치즈 토스트","sentence":"치즈 토스트 하나 주세요.","img":"pictures/9bc3b2093dcbcaa7107e17bef299f9a2.jpg"},{"id":"mxzs1lt5gp9nq","word":"햄 토스트","sentence":"햄 토스트 하나 주세요.","img":"pictures/76502e936a8f347e4c8830c004d14213.jpg"}]},{"id":"set-my00jojlusybv","title":"Words that start with ㄱ","perRound":8,"speed":"slow","pairs":[{"id":"my00jy252geb3","word":"고구마","emoji":"🍠"},{"id":"my00k3h1rd00n","word":"감자","emoji":"🥔"},{"id":"my00kdqc5web5","word":"곰","emoji":"🐻"},{"id":"my00kgd33xt90","word":"강아지","emoji":"🐶"},{"id":"my00komlh1djr","word":"귤","emoji":"🍊"},{"id":"my00kw9mqfqp6","word":"기차","emoji":"🚆"},{"id":"my00li9ua2vft","word":"개미","emoji":"🐜"},{"id":"my00lo4cik3co","word":"거미","emoji":"🕷️"}],"distractors":[{"id":"my00mgzn8z6io","word":"나비","emoji":"🦋"},{"id":"my00mgzn4zx0e","word":"나무","emoji":"🌳"},{"id":"my00mgzn7siqy","word":"번개","emoji":"⚡"},{"id":"my00mgzn3vkwk","word":"사자","emoji":"🦁"},{"id":"my00mgznbvjkb","word":"악어","emoji":"🐊"},{"id":"my00mgznvicf3","word":"우유","emoji":"🥛"},{"id":"my00mgzn7r32c","word":"물","emoji":"💧"},{"id":"my00mgznbmm01","word":"불","emoji":"🔥"}],"clue":"Words that start with ㄱ"}]</script>
+<script type="application/json" id="clips">{"앞에":"audio/6d7d973e75608daa7e3f6a13d814bdb3.m4a","아래로":"audio/c1bf6ac2aa1218f234aeb1f4a94fcc1e.m4a","약해요":"audio/337f6a82c8cb9806d78fdaacd6067a85.m4a","강해요":"audio/f323e1f50614460c6b96dc7072565614.m4a","당겨요":"audio/4f437310625cba543dc5393f07a1c773.m4a","위로":"audio/f627914b65f7b572c39510a40a9f93ab.m4a","뒤에":"audio/279c2b010d16ca099125c1471f64559c.m4a","밀어요":"audio/194212c1de60b6b50975b361436dd62e.m4a","강아지":"audio/24ab2767429de2a3d66419bcac4e0bfc.m4a","고양이":"audio/0b176fd5f893a9d37a1bdb09143ee72e.m4a","토끼":"audio/d68718c18aa41adc153284611dee8251.m4a","곰":"audio/05ac9edb1f49331da23185c7c8c2a154.m4a","돼지":"audio/abc9d15e3301f41eb6c553622640466f.m4a","호랑이":"audio/02502b5707c3a420247e2d602704de74.m4a","원숭이":"audio/9db7be862df0c6b266795663bee17769.m4a","물고기":"audio/05dbb2ee260ff7597f9277ab6bec54ad.m4a","사과":"audio/3a7d98dce7e1e936bd8542f7244b1956.m4a","바나나":"audio/55afe23f550f14c5a06cd8d29fd535fd.m4a","딸기":"audio/4f69af2991c02c480b5ff3f665716402.m4a","포도":"audio/d9f09d16c6378728dd8ddac33dc40c34.m4a","수박":"audio/2112ea00c79c3fd7a4f796b7eed21477.m4a","복숭아":"audio/2e63ad05ecc3e4f45a17638abe3cbd08.m4a","뜨거운 커피":"audio/6b935158ce531172edc0efe43e61cb36.m4a","뜨거운 커피 한 잔 주세요.":"audio/2530e4a108f643246903401b90053e3d.m4a","아이스 커피":"audio/e12a33ad5b3779c25b7fa653499e72cb.m4a","아이스 커피 한 잔 주세요.":"audio/f1114f3acf4fd6bce7c61bd37f7b96c4.m4a","바나나 우유":"audio/0aeb96f3cf2687a4bbab687ca9e8a61f.m4a","바나나 우유 한 잔 주세요.":"audio/62d5ac32d3cafa4c5ce9ea5b4a41e465.m4a","핫 초코":"audio/0a0871464f402f4ea847bbd13aa931a2.m4a","핫 초코 한 잔 주세요.":"audio/81b476c8e09dfdf42d4cacccd30be59c.m4a","아이스 초코":"audio/d41851094a2026acd3edf2f8d884bd70.m4a","아이스 초코 한 잔 주세요.":"audio/3943bac9298767fb48a62961a16da239.m4a","케이크":"audio/2bbacd38d9ab6bd04461cbd8cd2c8665.m4a","케이크 하나 주세요.":"audio/b0d74720dddc4800caf5c86620ae7a94.m4a","치즈 토스트":"audio/64f9a3160924271459b8e2518c963617.m4a","치즈 토스트 하나 주세요.":"audio/00c04604ff9eb390b21128829fa8e14a.m4a","햄 토스트":"audio/091f23b0d5d3dc1f53b137dabe49b6c2.m4a","햄 토스트 하나 주세요.":"audio/b285e91eb6234bed1dd1104d12964080.m4a","고구마":"audio/8cc1f10f8b8cbd3888ee6e945700f066.m4a","감자":"audio/b86de394b2609fed60eab7462452ec3a.m4a","귤":"audio/74857f69cae10c3dbae96f61ec8e3949.m4a","기차":"audio/56c2cc28bff6afe6f1054cdf8336cd4f.m4a","개미":"audio/077d7665f85651346b64e2558e05d63e.m4a","거미":"audio/7d6c4c06598d22247ae4792ffdd5f545.m4a","나비":"audio/44594438fd2bf16d5481bf9573826fc7.m4a","나무":"audio/b2c1e0f9dc6a048893270c6c990f739f.m4a","번개":"audio/207bb87f77b6aa91f510ddcdf248470b.m4a","사자":"audio/95959ff2d4b6eca88a3d44c479d5f897.m4a","악어":"audio/72e875ccccbcc548e977b44678fcf134.m4a","우유":"audio/ac6c63ff0809226ef6e7ec7e72c51d73.m4a","물":"audio/c1255a15deced95028884b43920eeb43.m4a","불":"audio/e0b7bf95e912ed3aed059ef23d4a35ef.m4a"}</script>
 <script type="application/json" id="scenes">{"library": "styles/library.webp", "puppy": "styles/puppy.webp", "race": "styles/race.webp", "fairy": "styles/fairy.webp", "cat": "styles/cat.webp", "jungle": "styles/jungle.webp", "soccer": "styles/soccer.webp", "basketball": "styles/basketball.webp"}</script>
 <script id="code">
 "use strict";
@@ -2945,7 +2948,7 @@ const loaded = {};
 let saying = 0;
 // Fetches a set's clips early, so that they play at once.
 function loadClips(set) {
-  for (const p of [...set.pairs, ...(set.diagram?.points || [])])
+  for (const p of [...set.pairs, ...(set.distractors || []), ...(set.diagram?.points || [])])
     for (const text of [clean(p.word), clean(p.sentence)]) {
       if (!CLIPS[text] || loaded[text]) continue;
       loaded[text] = CLIPS[text];
@@ -3049,7 +3052,7 @@ function menu(s) {
   stopGame();
   dress();
   // Fetch the pictures and audio now, so they are ready when a game starts.
-  for (const p of [...s.pairs, s.diagram || {}]) if (p.img) new Image().src = p.img;
+  for (const p of [...s.pairs, ...(s.distractors || []), s.diagram || {}]) if (p.img) new Image().src = p.img;
   for (const src of [friendPicture(), ...GAME_PICTURES]) new Image().src = src;
   loadClips(s);
   const can = gamesFor(s),
@@ -3095,6 +3098,7 @@ function menu(s) {
 const game = $("#game");
 let G = null;
 const withSentence = set => set.pairs.filter(p => ready(p) && clean(p.sentence));
+// howAll: for games that can also ask for every word that belongs to a set's clue. words: they show words, so pictures aren't needed.
 // pairs: the words a game can use, when it can't use them all. min: how many it needs. size: words per round, when the set doesn't decide.
 const GAMES = {
   flash: {
@@ -3144,7 +3148,7 @@ const GAMES = {
     group: "Match and choose",
     icon: "🔮",
     name: "Find the match",
-    how: "Tap the word that matches the picture. Repeat until all the words are gone.",
+    how: "Tap the word that matches the picture. Repeat until there are no more pictures.",
     start: g => findStart(g),
   },
   quiz: {
@@ -3189,6 +3193,7 @@ const GAMES = {
     icon: "🎈",
     name: "Balloon pop",
     how: "Pop the balloon with the word for the picture.",
+    howAll: { text: "Pop every balloon that belongs. Leave the others alone!", words: true },
     start: g => balloonGame(g),
   },
   mole: {
@@ -3196,6 +3201,7 @@ const GAMES = {
     icon: "🔨",
     name: "Whack-a-mole",
     how: "Tap the mole holding the word for the picture.",
+    howAll: { text: "Whack every mole whose word belongs. Leave the others alone!", words: true },
     start: g => moleGame(g),
   },
   ninja: {
@@ -3203,6 +3209,7 @@ const GAMES = {
     icon: "🥷",
     name: "Picture ninja",
     how: "Read the word, then swipe across the matching picture to slice it. Don't slice the wrong ones!",
+    howAll: { text: "Say the word for each picture. Slice every one that belongs, and leave the others alone!" },
     start: g => ninjaGame(g),
   },
   miner: {
@@ -3287,6 +3294,11 @@ const GAMES = {
 };
 const wordsIn = (set, mode) => (GAMES[mode].pairs ? GAMES[mode].pairs(set) : set.pairs.filter(ready));
 const gamesFor = set => Object.keys(GAMES).filter(m => wordsIn(set, m).length >= (GAMES[m].min || 2));
+// Whether a game asks for every word that belongs. The build only leaves a clue in sets that have distraction words.
+const asksAll = (set, mode) => {
+  const all = set.clue && GAMES[mode].howAll;
+  return !!all && set.distractors.some(d => all.words || hasPic(d));
+};
 const nextGame = (set, mode) => {
   const k = gamesFor(set);
   return k[(k.indexOf(mode) + 1) % k.length];
@@ -3325,6 +3337,8 @@ function play(set, mode) {
     total: pairs.length,
     rounds: chunks(pairs, GAMES[mode].size || set.perRound || 8),
     words: [...new Set(set.pairs.filter(ready).map(p => clean(p.word)))],
+    // Extra words that are only ever wrong answers. Some have no picture.
+    distractors: (set.distractors || []).map(p => ({ ...p, word: clean(p.word) })),
     round: 0,
     score: 0,
     time: 0,
@@ -3402,7 +3416,8 @@ function play(set, mode) {
     },
   });
   go.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>START';
-  const best = bestText(g);
+  const best = bestText(g),
+    all = asksAll(set, mode);
   const v = veil(
     el(
       "div",
@@ -3411,7 +3426,10 @@ function play(set, mode) {
       el("h2", {}, set.title),
       go,
       best ? el("div", { class: "best" }, "⭐ " + best) : null,
-      el("p", {}, GAMES[mode].how.replace("{hero}", THEMES[theme].heroName)),
+      all && set.clue !== set.title
+        ? el("p", { class: "clue-line" }, "Find: ", el("b", { lang: "ko" }, set.clue))
+        : null,
+      el("p", {}, all ? GAMES[mode].howAll.text : GAMES[mode].how.replace("{hero}", THEMES[theme].heroName)),
     ),
   );
   v.classList.add("intro");
@@ -3556,7 +3574,48 @@ const setScore = g => (g.scoreEl.textContent = (g.lives == null ? "" : "❤️".
 /* ---------- shared by several games ---------- */
 const PACE = { slow: 1, medium: 1.4, fast: 1.9 };
 const pace = g => PACE[g.set.speed] || 1;
-const pickWords = (g, p, n) => shuffle([p.word, ...shuffle(g.words.filter(w => w !== p.word)).slice(0, n - 1)]);
+// In a set with a clue, such as "Words that start with ㄱ", some games ask for every word that belongs, in any order,
+// instead of one word at a time. They draw one screen for the whole game, with no p. See asksAll.
+function findAll(g, show) {
+  g.clock = true;
+  g.left = [...g.all];
+  g.msg.textContent = `0 of ${g.total}`;
+  setScore(g);
+  show(null);
+}
+// A word to show next that isn't already on the screen. It's as likely to belong as not.
+function nextWord(g, shown) {
+  const wrong = g.distractors.filter(d => GAMES[g.mode].howAll.words || hasPic(d)),
+    [right, others] = [g.left, wrong].map(list => shuffle(list.filter(q => !shown.includes(q.word))));
+  return (Math.random() < 0.5 ? [...right, ...others] : [...others, ...right])[0];
+}
+// The word this answer finds, if it's right. p is the word being asked for, if there's only one.
+const foundBy = (g, p, word) => (p ? (word === p.word ? p : null) : g.left.find(q => q.word === word));
+// Returns true once every word has been found.
+function foundOne(g, p, soundAt = 0) {
+  g.left = g.left.filter(q => q !== p);
+  hit(g, p, soundAt);
+  g.msg.textContent = `${g.total - g.left.length} of ${g.total}`;
+  if (g.left.length) return false;
+  g.clock = false;
+  g.after(1900, () => finish(g));
+  return true;
+}
+const clueText = g => el("div", { class: "clue-word all", lang: "ko" }, el("b", {}, g.set.clue));
+// The right answer and n - 1 wrong ones: the set's other words, with at least one distraction word if there are any.
+function mix(right, others, distractors, n) {
+  const [first, ...rest] = shuffle(distractors);
+  return shuffle([right, ...(first ? [first] : []), ...shuffle([...others, ...rest])].slice(0, n));
+}
+const pickWords = (g, p, n) =>
+  mix(
+    p.word,
+    g.words.filter(w => w !== p.word),
+    g.distractors.map(d => d.word),
+    n,
+  );
+// For games where each round's words are all on the screen: up to two distraction words to add to them.
+const roundExtras = g => shuffle(g.distractors).slice(0, 2);
 const roundText = g => (g.msg.textContent = g.rounds.length > 1 ? `Round ${g.round + 1} of ${g.rounds.length}` : "");
 const nextRound = (g, start) => (++g.round < g.rounds.length ? start(g) : finish(g));
 // Goes through the words one at a time. show(pair) draws one; g.nextWord() moves on.
@@ -3581,7 +3640,7 @@ function hit(g, p, soundAt = 0) {
   snd.ok(soundAt);
 }
 function miss(g, p, soundAt = 0) {
-  g.missed.add(p.id);
+  if (p) g.missed.add(p.id);
   return loseHeart(g, soundAt);
 }
 // Returns true if that was the last heart. Games without hearts only play the sound.
@@ -3617,11 +3676,19 @@ function arcade(g, p, clue = pic(p)) {
   return arena;
 }
 // For games that show the word and ask for its picture. The picture joins the word once it's found.
-const pickPairs = (g, p, n) => pickWords(g, p, n).map(w => (w === p.word ? p : g.all.find(q => q.word === w)));
+const pickPairs = (g, p, n) =>
+  mix(
+    p,
+    g.words.filter(w => w !== p.word).map(w => g.all.find(q => q.word === w)),
+    g.distractors.filter(ready),
+    n,
+  );
 const clueWord = p => el("div", { class: "clue-word", lang: "ko" }, el("b", {}, p.word));
 function fitClue(clue) {
   const b = $("b", clue);
-  b.style.fontSize = textSize(b.textContent, clue.clientWidth * 0.6, clue.clientHeight * 0.62) + "px";
+  b.style.fontSize =
+    textSize(b.textContent, clue.clientWidth * (clue.classList.contains("all") ? 0.9 : 0.6), clue.clientHeight * 0.62) +
+    "px";
 }
 function showClue(clue, p) {
   clue.classList.add("good");
@@ -3692,7 +3759,7 @@ function matchRound(g) {
       c = el("div", { class: "cell" }, slot, pic(p));
     return Object.assign(c, { spot: slot, pair: p });
   });
-  const books = shuffle(pairs).map((p, i) => {
+  const books = shuffle([...pairs, ...roundExtras(g)]).map((p, i) => {
     const b = el("button", { class: "book" }, el("b", {}, p.word));
     b.style.backgroundImage = bookBg(COLORS[i % 8]);
     b.word = p.word;
@@ -3723,12 +3790,12 @@ function matchRound(g) {
           [2, 2],
           [2, 1],
         ]) {
-      const a = Math.ceil(n / Math.min(n, t)),
+      const a = Math.ceil(books.length / Math.min(books.length, t)),
         b = Math.ceil(n / c),
         w = Math.min((H / (a * 1.08 + b * 1.12)) * 2.6, (W - 24) / (c === 1 ? 2.1 : 4.3), 300);
       if (w > bw + 2) {
         bw = w;
-        tc = Math.min(n, t);
+        tc = Math.min(books.length, t);
         bc = c;
         tr = a;
         br = b;
@@ -3776,7 +3843,7 @@ function matchRound(g) {
     });
     select(null);
     snd.drop();
-    g.submit.disabled = tray.children.length > 0;
+    g.submit.disabled = cells.some(c => !c.spot.firstChild);
   }
   const cellAt = (x, y) =>
     document
@@ -4213,7 +4280,9 @@ const REVEAL = 3, // seconds a secret word is shown for
   READY = 0.8; // and the warning before it
 // A few syllables from other words, so that there's always something to choose between.
 function otherSyllables(g, syls) {
-  const others = new Set(g.words.flatMap(syllables).filter(s => !syls.includes(s)));
+  const others = new Set(
+    [...g.words, ...g.distractors.map(d => d.word)].flatMap(syllables).filter(s => !syls.includes(s)),
+  );
   return shuffle(others).slice(0, Math.max(2, 4 - syls.length));
 }
 // They all show the picture. secret: also shows the word, then hides it. whole: the tiles are syllables, not letters.
@@ -4471,40 +4540,74 @@ function wheelGame(g) {
 /* ---------- Balloon pop ---------- */
 function balloonGame(g) {
   g.lives = 3;
-  run(g, p => {
-    const arena = arcade(g, p),
+  // p is missing when every balloon that belongs has to be popped.
+  const show = p => {
+    const clue = p ? pic(p) : clueText(g),
+      arena = arcade(g, p, clue),
       n = innerWidth < innerHeight ? 3 : 5,
-      bs = pickWords(g, p, n).map((w, i) => {
+      bs = (p ? pickWords(g, p, n) : firstWords(n)).map((w, i) => {
         const b = el("button", { class: "balloon", onclick: () => tap(b) }, el("i", {}, el("b", {}, w)));
         return Object.assign(b, { word: w, lane: i, y: 0.75 + Math.random() * 0.5 });
       });
     bs.forEach((b, i) => b.style.setProperty("--c", COLORS[(i * 3 + g.score) % 8]));
     arena.append(...bs);
     let W, H, w;
+    function firstWords(n) {
+      const words = [];
+      for (let i = 0; i < n; i++) words.push(nextWord(g, words)?.word);
+      return words.filter(Boolean);
+    }
+    // Sends a balloon up again from the bottom. When there's a clue, it brings another word.
+    function again(b) {
+      b.y = 1.02 + Math.random() * 0.2;
+      if (p || !g.step) return;
+      b.word = nextWord(
+        g,
+        bs.filter(x => x !== b).map(x => x.word),
+      )?.word;
+      b.hidden = !b.word;
+      b.found = false;
+      b.classList.remove("pop");
+      $("i", b).replaceChildren(el("b", {}, b.word || ""));
+      g.layout();
+    }
     g.layout = () => {
       W = arena.clientWidth;
       H = arena.clientHeight;
+      if (!p) fitClue(clue);
       w = Math.min((W / bs.length) * 0.94, 190, H * 0.6);
       bs.forEach(b => {
         b.style.setProperty("--w", w + "px");
-        $("b", b).style.fontSize = textSize(b.word, w * 0.82, w * 0.3) + "px";
+        $("b", b).style.fontSize = textSize(b.word || "-", w * 0.82, w * 0.3) + "px";
       });
     };
     g.layout();
     g.step = dt =>
       bs.forEach(b => {
         b.y -= (dt * pace(g)) / 8.5;
-        if (b.y * H < -w * 1.3) b.y = 1.02 + Math.random() * 0.2;
+        if (b.y * H < -w * 1.3) again(b);
         b.style.transform = `translate(${(W / bs.length) * (b.lane + 0.5) - w / 2 + Math.sin(b.y * 9 + b.lane) * w * 0.03}px,${b.y * H}px)`;
       });
     g.step(0);
     function tap(b) {
-      if (g.paused || !g.step || b.classList.contains("pop")) return;
+      if (g.paused || !g.step || b.found || b.classList.contains("pop")) return;
       speak(b.word);
-      if (b.word !== p.word) {
+      const right = foundBy(g, p, b.word);
+      if (!right) {
         b.classList.add("pop");
         miss(g, p);
+        if (!p) g.after(700, () => again(b));
         return;
+      }
+      if (!p) {
+        b.found = true;
+        $("i", b).append(mark(true));
+        if (foundOne(g, right)) {
+          g.step = null;
+          return bs.forEach(x => x !== b && x.classList.add("pop"));
+        }
+        g.after(500, () => b.classList.add("pop"));
+        return g.after(1000, () => again(b));
       }
       g.step = null;
       hit(g, p);
@@ -4512,15 +4615,18 @@ function balloonGame(g) {
       bs.forEach(x => x !== b && x.classList.add("pop"));
       g.after(1100, g.nextWord);
     }
-  });
+  };
+  asksAll(g.set, g.mode) ? findAll(g, show) : run(g, show);
 }
 /* ---------- Whack-a-mole ---------- */
 const MOST_WRONG = 8;
 function moleGame(g) {
   g.lives = 3;
-  run(g, p => {
-    const arena = arcade(g, p),
-      words = pickWords(g, p, 6),
+  // p is missing when every mole whose word belongs has to be whacked.
+  const show = p => {
+    const clue = p ? pic(p) : clueText(g),
+      arena = arcade(g, p, clue),
+      words = p ? pickWords(g, p, 6) : [],
       tall = innerWidth < innerHeight;
     let wait = 0.4,
       since = 0;
@@ -4532,11 +4638,13 @@ function moleGame(g) {
       arena.append(el("div", { class: "hole" }, b, gamePicture("mound", "mound")));
       return b;
     });
-    g.layout = () =>
+    g.layout = () => {
+      if (!p) fitClue(clue);
       moles.forEach(m => {
         if (m.word)
           $("b", m).style.fontSize = textSize(m.word, m.clientWidth * 0.78, Math.min(38, m.clientHeight * 0.24)) + "px";
       });
+    };
     const down = m => {
       m.classList.remove("up");
       m.life = 0;
@@ -4550,16 +4658,11 @@ function moleGame(g) {
       if ((wait -= dt) > 0) return;
       wait = 1 / pace(g);
       const up = moles.filter(m => m.life > 0),
-        free = moles.filter(m => !m.life && !m.rest),
-        right = up.some(m => m.word === p.word);
+        free = moles.filter(m => !m.life && !m.rest);
       if (!free.length || up.length > 3) return;
-      // Every word is equally likely, but the right one always comes after MOST_WRONG others.
-      const others = words.filter(w => w !== p.word && !up.some(m => m.word === w)),
-        lucky = since >= MOST_WRONG || !others.length || Math.random() < 1 / words.length,
-        w = !right && lucky ? p.word : shuffle(others)[0];
+      const shown = up.map(m => m.word),
+        w = p ? nextMole(shown) : nextWord(g, shown)?.word;
       if (!w) return;
-      if (w === p.word) since = 0;
-      else if (!right) since++;
       const m = shuffle(free)[0];
       m.word = w;
       $("b", m).textContent = w;
@@ -4567,6 +4670,16 @@ function moleGame(g) {
       m.life = 3.4 / pace(g);
       g.layout();
     };
+    function nextMole(shown) {
+      const right = shown.includes(p.word);
+      // Every word is equally likely, but the right one always comes after MOST_WRONG others.
+      const others = words.filter(w => w !== p.word && !shown.includes(w)),
+        lucky = since >= MOST_WRONG || !others.length || Math.random() < 1 / words.length,
+        w = !right && lucky ? p.word : shuffle(others)[0];
+      if (w === p.word) since = 0;
+      else if (w && !right) since++;
+      return w;
+    }
     // Swings a toy hammer from the right, so that its head lands on the mole as it squashes.
     function whack(m) {
       const mole = m.firstChild,
@@ -4586,7 +4699,7 @@ function moleGame(g) {
     function tap(m) {
       if (g.paused || !g.step || !(m.life > 0) || m.classList.contains("bonked")) return;
       whack(m);
-      const right = m.word === p.word;
+      const right = foundBy(g, p, m.word);
       sayAfter(g, m.word, right);
       if (!right) {
         m.classList.add("no");
@@ -4595,12 +4708,20 @@ function moleGame(g) {
         return;
       }
       m.classList.add("ok");
+      if (!p) {
+        m.life = 0.9;
+        if (!foundOne(g, right, EFFECT)) return;
+        g.step = null;
+        return moles.forEach(x => x !== m && down(x));
+      }
       g.step = null;
       hit(g, p, EFFECT);
       moles.forEach(x => x !== m && down(x));
       g.after(1800, g.nextWord);
     }
-  });
+    g.layout();
+  };
+  asksAll(g.set, g.mode) ? findAll(g, show) : run(g, show);
 }
 /* ---------- Picture ninja ---------- */
 const AIR = 3.6, // seconds a picture spends in the air
@@ -4609,11 +4730,12 @@ const AIR = 3.6, // seconds a picture spends in the air
   CUT = 0.12; // seconds of slicing sound before the chime
 function ninjaGame(g) {
   g.lives = 3;
-  run(g, p => {
-    const clue = clueWord(p),
+  // p is missing when every picture that belongs has to be sliced.
+  const show = p => {
+    const clue = p ? clueWord(p) : clueText(g),
       arena = arcade(g, p, clue),
       blade = el("canvas", { class: "blade" }),
-      pool = pickPairs(g, p, 6),
+      pool = p ? pickPairs(g, p, 6) : [],
       lanes = innerWidth < innerHeight ? 3 : 5;
     let W,
       H,
@@ -4645,16 +4767,15 @@ function ninjaGame(g) {
     };
     const at = (x, y, a) => `translate(${x - size / 2}px,${y - size / 2}px) rotate(${a}rad)`;
     const throwOne = () => {
-      const free = shuffle([...Array(lanes).keys()]).filter(i => !cards.some(c => c.lane === i)),
-        up = cards.some(c => c.pair === p);
+      const free = shuffle([...Array(lanes).keys()]).filter(i => !cards.some(c => c.lane === i));
       if (!free.length || cards.length > 3) return;
-      // Every picture is equally likely, but the right one never takes too long.
-      const others = pool.filter(q => q !== p && !cards.some(c => c.pair === q)),
-        lucky = since >= MOST_WRONG_UP || !others.length || Math.random() < 1 / pool.length,
-        pair = !up && lucky ? p : shuffle(others)[0];
+      const pair = p
+        ? nextPicture()
+        : nextWord(
+            g,
+            cards.map(c => c.pair.word),
+          );
       if (!pair) return;
-      if (pair === p) since = 0;
-      else if (!up) since++;
       const e = pic(pair);
       e.classList.add("flier");
       const c = { e, pair, lane: free[0], t: 0, peak: Math.random() * 0.2, drift: Math.random() * 0.5 - 0.25 };
@@ -4663,6 +4784,16 @@ function ninjaGame(g) {
       arena.append(e);
       place(c);
     };
+    function nextPicture() {
+      const up = cards.some(c => c.pair === p);
+      // Every picture is equally likely, but the right one never takes too long.
+      const others = pool.filter(q => q !== p && !cards.some(c => c.pair === q)),
+        lucky = since >= MOST_WRONG_UP || !others.length || Math.random() < 1 / pool.length,
+        pair = !up && lucky ? p : shuffle(others)[0];
+      if (pair === p) since = 0;
+      else if (pair && !up) since++;
+      return pair;
+    }
     g.step = dt => {
       cards = cards.filter(c => {
         c.t += (dt * pace(g)) / AIR;
@@ -4731,8 +4862,8 @@ function ninjaGame(g) {
       return Math.hypot(a.x + dx * k - c.x, a.y + dy * k - c.y);
     }
     function slice(c, dx, dy) {
-      const right = c.pair.word === p.word;
-      swipe = null; // each swipe slices one picture, so it can't cost more than one heart
+      const right = foundBy(g, p, c.pair.word);
+      if (p || !right) swipe = null; // a swipe ends at a wrong picture, so it can't cost more than one heart
       cards = cards.filter(x => x !== c);
       halve(c, Math.atan2(dy, dx));
       const m = mark(right);
@@ -4747,6 +4878,11 @@ function ninjaGame(g) {
           drawBlade();
         }
         return;
+      }
+      if (!p) {
+        if (!foundOne(g, right, CUT)) return;
+        done = true;
+        return cards.forEach(x => x.e.classList.add("gone"));
       }
       done = true;
       hit(g, p, CUT);
@@ -4778,7 +4914,8 @@ function ninjaGame(g) {
       c.e.remove();
     }
     g.layout();
-  });
+  };
+  asksAll(g.set, g.mode) ? findAll(g, show) : run(g, show);
 }
 /* ---------- Word miner ---------- */
 const SWING = 0.5, // how fast the claw swings, in radians a second
@@ -5280,7 +5417,7 @@ const CRUISE = 0.17,
   BOOST = { speed: 2.8, time: 1.3 },
   SLOW = { speed: 0.4, time: 1.8 };
 function raceGame(g) {
-  const lanes = Math.min(3, g.words.length),
+  const lanes = Math.min(3, g.words.length + g.distractors.length),
     track = el("div", { class: "track" }),
     road = el("div", { class: "road" }, track),
     car = svgEl(CAR, "car"),
@@ -5425,7 +5562,7 @@ function alienGame(g) {
     move = null; // the run in progress. Doors can only be picked between runs.
   const doorY = i => (i + 0.5) / room.doors.length;
   const addRoom = p => {
-    const words = p ? shuffle(pickWords(g, p, Math.min(3, g.words.length))) : [];
+    const words = p ? pickWords(g, p, 3) : [];
     const doors = words.map((word, i) => {
       const d = el("button", { class: "door", onclick: () => choose(i) }, el("b", { lang: "ko" }, word));
       d.word = word;
@@ -5568,8 +5705,15 @@ function alienGame(g) {
 }
 /* ---------- Group sort ---------- */
 // The groups are this set and up to two others. A word that is in more than one of them is left out.
+// A set with a clue has its own two groups: words that belong, and distraction words. Its words could also belong in other
+// sets' groups, so it's never used as one of those.
 function groupsFor(set) {
-  const others = sets.filter(s => s !== set && s.pairs.filter(ready).length > 1),
+  if (set.clue)
+    return [
+      { id: set.id, title: set.clue, pairs: set.pairs },
+      { id: "not", title: set.clue.length > 12 ? "Other words" : "Not " + set.clue, pairs: set.distractors },
+    ];
+  const others = sets.filter(s => s !== set && !s.clue && s.pairs.filter(ready).length > 1),
     at = sets.indexOf(set);
   const near = [...others.filter(s => sets.indexOf(s) > at), ...others.filter(s => sets.indexOf(s) < at)].slice(0, 2);
   return near.length ? [set, ...near] : [];
@@ -5578,7 +5722,7 @@ function groupPairs(set) {
   const gs = groupsFor(set),
     words = gs.map(s => new Set(s.pairs.filter(ready).map(p => clean(p.word))));
   const lists = gs.map((s, i) =>
-    shuffle(s.pairs.filter(p => ready(p) && !words.some((w, j) => j !== i && w.has(clean(p.word)))))
+    shuffle(s.pairs.filter(p => (ready(p) || s.id === "not") && !words.some((w, j) => j !== i && w.has(clean(p.word)))))
       .slice(0, gs.length === 2 ? 6 : 4)
       .map(p => ({ ...p, id: s.id + p.id, group: s.id })),
   );
@@ -5592,6 +5736,7 @@ function sortGame(g) {
       b.group = s.id;
       b.n = 0;
       b.style.setProperty("--c", COLORS[[3, 1, 6][i]]);
+      if (g.set.clue?.length <= 12) b.style.fontSize = "clamp(26px, 5vw, 56px)";
       return b;
     });
   let cur, card, locked;
@@ -5617,7 +5762,7 @@ function sortGame(g) {
   run(g, p => {
     cur = p;
     locked = false;
-    card = el("button", { class: "gcard" }, pic(p), el("span", {}, p.word));
+    card = el("button", { class: "gcard" }, hasPic(p) ? pic(p) : null, el("span", {}, p.word));
     draggable(card, { free: () => !locked && !g.paused, target: at, drop: put, tap: () => speak(p.word) });
     g.stage.className = "sort";
     g.stage.replaceChildren(card, el("div", { class: "buckets" }, ...buckets));
@@ -5731,8 +5876,7 @@ function findStart(g) {
   });
 }
 function findRound(g) {
-  const pairs = g.rounds[g.round],
-    n = pairs.length;
+  const pairs = g.rounds[g.round];
   let queue = shuffle(pairs),
     cur = null,
     fly = null,
@@ -5740,7 +5884,7 @@ function findRound(g) {
     moving = false;
   setScore(g);
   const tilesEl = el("div", { class: "tiles" });
-  const tiles = shuffle(pairs).map((p, i) => {
+  const tiles = shuffle([...pairs, ...roundExtras(g)]).map((p, i) => {
     const t = el("button", { class: "tile", onclick: () => tap(t) }, p.word);
     t.style.setProperty("--c", COLORS[(i * 3 + 4) % 8]);
     t.word = p.word;
@@ -5750,6 +5894,7 @@ function findRound(g) {
   g.stage.className = "find wait zoom";
   g.stage.replaceChildren(tilesEl);
   g.layout = () => {
+    const n = tiles.length;
     const c = innerWidth < innerHeight ? 2 : n <= 4 ? n : Math.ceil(n / 2);
     tilesEl.style.gridTemplateColumns = `repeat(${c},1fr)`;
     tilesEl.style.gridAutoRows = "1fr";

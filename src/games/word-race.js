@@ -6,7 +6,7 @@ const CRUISE = 0.17,
   BOOST = { speed: 2.8, time: 1.3 },
   SLOW = { speed: 0.4, time: 1.8 };
 function raceGame(g) {
-  const lanes = Math.min(3, g.words.length),
+  const lanes = Math.min(3, g.words.length + g.distractors.length),
     track = el("div", { class: "track" }),
     road = el("div", { class: "road" }, track),
     car = svgEl(CAR, "car"),

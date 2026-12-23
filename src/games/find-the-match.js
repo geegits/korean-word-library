@@ -15,8 +15,7 @@ function findStart(g) {
   });
 }
 function findRound(g) {
-  const pairs = g.rounds[g.round],
-    n = pairs.length;
+  const pairs = g.rounds[g.round];
   let queue = shuffle(pairs),
     cur = null,
     fly = null,
@@ -24,7 +23,7 @@ function findRound(g) {
     moving = false;
   setScore(g);
   const tilesEl = el("div", { class: "tiles" });
-  const tiles = shuffle(pairs).map((p, i) => {
+  const tiles = shuffle([...pairs, ...roundExtras(g)]).map((p, i) => {
     const t = el("button", { class: "tile", onclick: () => tap(t) }, p.word);
     t.style.setProperty("--c", COLORS[(i * 3 + 4) % 8]);
     t.word = p.word;
@@ -34,6 +33,7 @@ function findRound(g) {
   g.stage.className = "find wait zoom";
   g.stage.replaceChildren(tilesEl);
   g.layout = () => {
+    const n = tiles.length;
     const c = innerWidth < innerHeight ? 2 : n <= 4 ? n : Math.ceil(n / 2);
     tilesEl.style.gridTemplateColumns = `repeat(${c},1fr)`;
     tilesEl.style.gridAutoRows = "1fr";

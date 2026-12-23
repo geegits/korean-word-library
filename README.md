@@ -27,6 +27,10 @@ There are 24 games, including flash cards, matching pairs, quizzes, a listening 
 2. Make your changes. They save automatically to `sets/`.
 3. Press **Publish to students**. This makes audio for new words, rebuilds the website, commits `sets/` and `docs/`, and pushes to GitHub. It refuses while there are uncommitted changes to the code.
 
+A set can also have **distraction words**, saved as `distractors` in `sets.json`. Games offer them as wrong answers but never ask for them, which suits sets like "words that start with ㄱ". Their pictures are optional.
+
+Each set has a **question type**. "Match words and pictures" is the usual one. With "Find all that belong", Picture ninja, Whack-a-mole, Balloon pop and Group sort show a clue you write, such as "ㄱ", and students find every word in the set while leaving the distraction words alone. The other games work as usual.
+
 If a word sounds odd, press **Try other takes** beside it. The editor makes four new recordings to choose from, and your choice is kept until the voice or speed changes.
 
 To do this without the editor, change `sets/sets.json`, run `python3 speech.py` and `python3 build.py`, then commit and push.

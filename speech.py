@@ -51,6 +51,7 @@ def spoken(sets):
     for word_set in sets:
         for pair in word_set["pairs"]:
             texts += [pair.get("word"), pair.get("sentence")]
+        texts += [word.get("word") for word in word_set.get("distractors", [])]
         texts += [point.get("word") for point in (word_set.get("diagram") or {}).get("points", [])]
     return list(dict.fromkeys(filter(None, map(clean, texts))))
 
