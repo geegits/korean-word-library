@@ -301,6 +301,23 @@
     ]
   },
   {
+    "id": "set-y3-apol",
+    "title": "Polite words",
+    "level": "2",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "apol1", "word": "안녕하세요", "asset": "c8ae6548093e618ecfbe1991dd4f297f"},
+      {"id": "apol2", "word": "안녕히 가세요", "asset": "1a132d2f4c6abb8e291551d280f0a5e8"},
+      {"id": "apol3", "word": "안녕히 계세요", "asset": "2595540dada72175087ca1198415bc48"},
+      {"id": "apol4", "word": "고마워요", "asset": "ac219544152238f968663a2f814f5045"},
+      {"id": "apol5", "word": "미안해요", "asset": "a34b8b72ec17fb5950b5cfdacf907d06"},
+      {"id": "apol6", "word": "도와주세요", "asset": "e80c9447b4e8355940fc31bdffec393d"},
+      {"id": "apol7", "word": "네", "asset": "783444ea5f27df3abec54ea9d5255bf2"},
+      {"id": "apol8", "word": "아니요", "asset": "ec7296f0d1a6c19beda0b7e5b75682cf"}
+    ]
+  },
+  {
     "id": "set-y2-zgo",
     "title": "Getting around",
     "level": "3",
@@ -386,6 +403,25 @@
     ]
   },
   {
+    "id": "set-y2-znum",
+    "title": "Numbers 11 to 20",
+    "level": "3",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "znum1", "word": "열하나", "asset": "44016ed95380cfcdd856912f267c59fd"},
+      {"id": "znum2", "word": "열둘", "asset": "70233c52ac7424c922e3d403b23aa412"},
+      {"id": "znum3", "word": "열셋", "asset": "b0069364a02d316ec02a1a5a16278e8e"},
+      {"id": "znum4", "word": "열넷", "asset": "8409200c0b6bee3b8e9a54ca032dba35"},
+      {"id": "znum5", "word": "열다섯", "asset": "43ea44828e86616b42563a81c53ed0c3"},
+      {"id": "znum6", "word": "열여섯", "asset": "4758fb3f7c2152e7bf6c6304fc799292"},
+      {"id": "znum7", "word": "열일곱", "asset": "2cfbcf3505e9383f61878b08e1f473dc"},
+      {"id": "znum8", "word": "열여덟", "asset": "b6f93c859cae3b1d3b01496d3b1ded7b"},
+      {"id": "znum9", "word": "열아홉", "asset": "8ca5f2916d2ee25646f7832f3084a266"},
+      {"id": "znum10", "word": "스물", "asset": "afbb00f56b77b92ebfa39eaa62d99f54"}
+    ]
+  },
+  {
     "id": "set-y3-ahom",
     "title": "In my home",
     "level": "4",
@@ -434,23 +470,6 @@
       {"id": "anoi6", "word": "빵빵", "asset": "35e50a53c5a9ae5117d0ce1cd737d550"},
       {"id": "anoi7", "word": "칙칙폭폭", "asset": "585b2b85fcc6410926652cef70a3c569"},
       {"id": "anoi8", "word": "똑딱똑딱", "asset": "4f9ae05ea66044ab4b5c550a3b22e1c1"}
-    ]
-  },
-  {
-    "id": "set-y3-apol",
-    "title": "Polite words",
-    "level": "4",
-    "perRound": 8,
-    "speed": "slow",
-    "pairs": [
-      {"id": "apol1", "word": "안녕하세요", "asset": "c8ae6548093e618ecfbe1991dd4f297f"},
-      {"id": "apol2", "word": "안녕히 가세요", "asset": "1a132d2f4c6abb8e291551d280f0a5e8"},
-      {"id": "apol3", "word": "안녕히 계세요", "asset": "2595540dada72175087ca1198415bc48"},
-      {"id": "apol4", "word": "고마워요", "asset": "ac219544152238f968663a2f814f5045"},
-      {"id": "apol5", "word": "미안해요", "asset": "a34b8b72ec17fb5950b5cfdacf907d06"},
-      {"id": "apol6", "word": "도와주세요", "asset": "e80c9447b4e8355940fc31bdffec393d"},
-      {"id": "apol7", "word": "네", "asset": "783444ea5f27df3abec54ea9d5255bf2"},
-      {"id": "apol8", "word": "아니요", "asset": "ec7296f0d1a6c19beda0b7e5b75682cf"}
     ]
   },
   {
