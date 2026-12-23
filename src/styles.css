@@ -1148,6 +1148,7 @@ dialog .list small {
   grid-auto-rows: minmax(0, 1fr);
   gap: 8px 16px;
   padding: 4px 14px;
+  overflow: visible; /* the hammer swings above the top row */
 }
 .hole {
   position: relative;
@@ -1215,6 +1216,56 @@ dialog .list small {
 }
 .mole.no b {
   background: var(--bad);
+}
+/* left and top are where the end of the handle goes, which the hammer turns around. */
+.hammer {
+  position: absolute;
+  z-index: 2;
+  translate: -50% -100%;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  animation: whack 0.5s both;
+}
+@keyframes whack {
+  0% {
+    rotate: 15deg;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  20%,
+  34% {
+    rotate: -90deg;
+  }
+  48% {
+    rotate: -65deg;
+  }
+  62%,
+  75% {
+    rotate: -72deg;
+    opacity: 1;
+  }
+  100% {
+    rotate: -30deg;
+    opacity: 0;
+  }
+}
+.mole.bonked img {
+  transform-origin: 50% 100%;
+  animation: squash 0.5s 0.09s;
+}
+@keyframes squash {
+  12%,
+  30% {
+    scale: 1.15 0.6;
+  }
+  55% {
+    scale: 0.94 1.08;
+  }
+  78% {
+    scale: 1.03 0.96;
+  }
 }
 .maze {
   position: absolute;
@@ -1788,8 +1839,12 @@ dialog .list small {
   .friend.cheer,
   .runner.dizzy,
   .runner.alien,
+  .mole.bonked img,
   .mark path {
     animation: none;
+  }
+  .hammer {
+    display: none;
   }
   .flip i {
     transition: none;

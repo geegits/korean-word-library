@@ -83,7 +83,9 @@ let theme = "";
 // The style's character, for games where it talks to the student or is the one to steer.
 const friendPicture = () => `styles/${theme}-friend.webp`;
 // Pictures used by single games, whatever the style.
-const GAME_PICTURES = ["alien", "ghost", "gift", "mole", "mound", "plane", "rocket"].map(name => `styles/${name}.webp`);
+const GAME_PICTURES = ["alien", "ghost", "gift", "hammer", "mole", "mound", "plane", "rocket"].map(
+  name => `styles/${name}.webp`,
+);
 const artwork = (src, cls = "") => el("img", { class: cls, src, alt: "", draggable: false });
 const gamePicture = (name, cls) => artwork(`styles/${name}.webp`, cls);
 const scene = id => `url("${SCENES[id]}")`;

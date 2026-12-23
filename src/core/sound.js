@@ -1,7 +1,8 @@
 /* ---------- sound ---------- */
 let muted = prefs.get("muted") === "1",
   ac;
-function tone(f, t = 0, d = 0.14, type = "sine", v = 0.14) {
+// Plays frequency f after t seconds, for d seconds, sliding to another frequency if one is given.
+function tone(f, t = 0, d = 0.14, type = "sine", v = 0.14, to = f) {
   if (muted) return;
   try {
     ac ||= new (window.AudioContext || window.webkitAudioContext)();
@@ -10,7 +11,8 @@ function tone(f, t = 0, d = 0.14, type = "sine", v = 0.14) {
       g = ac.createGain(),
       at = ac.currentTime + t;
     o.type = type;
-    o.frequency.value = f;
+    o.frequency.setValueAtTime(f, at);
+    o.frequency.exponentialRampToValueAtTime(to, at + d);
     g.gain.setValueAtTime(v, at);
     g.gain.exponentialRampToValueAtTime(0.001, at + d);
     o.connect(g).connect(ac.destination);
@@ -18,15 +20,21 @@ function tone(f, t = 0, d = 0.14, type = "sine", v = 0.14) {
     o.stop(at + d);
   } catch {}
 }
+// ok and no can start a little later, to follow another sound.
 const snd = {
   drop: () => tone(260, 0, 0.1, "triangle"),
-  ok: () => {
-    tone(660);
-    tone(990, 0.09, 0.2);
+  ok: (at = 0) => {
+    tone(660, at);
+    tone(990, at + 0.09, 0.2);
   },
-  no: () => {
-    tone(220, 0, 0.2, "triangle");
-    tone(165, 0.14, 0.28, "triangle");
+  no: (at = 0) => {
+    tone(220, at, 0.2, "triangle");
+    tone(165, at + 0.14, 0.28, "triangle");
+  },
+  // A toy hammer: squeezed, then let go.
+  squeak: () => {
+    tone(700, 0.09, 0.09, "triangle", 0.2, 1700);
+    tone(1500, 0.19, 0.13, "triangle", 0.14, 800);
   },
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.32)),
 };

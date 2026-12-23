@@ -19,18 +19,19 @@ function run(g, show) {
   g.nextWord();
 }
 // Games with hearts score every word found. The others score only words that were right first time.
-function hit(g, p) {
+// In hit, miss and loseHeart, soundAt is how many seconds to wait before the sound.
+function hit(g, p, soundAt = 0) {
   if (g.lives != null || !g.missed.has(p.id)) g.score++;
   setScore(g);
-  snd.ok();
+  snd.ok(soundAt);
 }
-function miss(g, p) {
+function miss(g, p, soundAt = 0) {
   g.missed.add(p.id);
-  return loseHeart(g);
+  return loseHeart(g, soundAt);
 }
 // Returns true if that was the last heart. Games without hearts only play the sound.
-function loseHeart(g) {
-  snd.no();
+function loseHeart(g, soundAt = 0) {
+  snd.no(soundAt);
   if (g.lives == null) return false;
   g.lives--;
   setScore(g);
@@ -38,7 +39,7 @@ function loseHeart(g) {
   g.step = null;
   g.clock = false;
   g.left.forEach(q => g.missed.add(q.id));
-  g.after(1000, () => finish(g));
+  g.after(1000 + soundAt * 1000, () => finish(g));
   return true;
 }
 // Plays a CSS animation from its start, even if it's already playing.

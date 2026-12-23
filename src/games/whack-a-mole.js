@@ -6,7 +6,8 @@ function moleGame(g) {
       words = pickWords(g, p, 6),
       tall = innerWidth < innerHeight;
     let wait = 0.4,
-      since = 0;
+      since = 0,
+      tapped;
     arena.classList.add("holes");
     arena.style.setProperty("--hc", tall ? 2 : 3);
     const moles = Array.from({ length: 6 }, () => {
@@ -52,20 +53,41 @@ function moleGame(g) {
       m.life = 3.4 / pace(g);
       g.layout();
     };
+    // Swings a toy hammer from the right, so that its head lands on the mole as it squashes.
+    function whack(m) {
+      const mole = m.firstChild,
+        hole = m.parentNode,
+        tall = Math.min(mole.offsetHeight, (mole.offsetWidth * mole.naturalHeight) / (mole.naturalWidth || 1)),
+        top = hole.offsetTop + m.offsetTop + mole.offsetTop + mole.offsetHeight - tall,
+        size = Math.min(hole.offsetHeight * 0.75, hole.offsetWidth * 0.55),
+        hammer = gamePicture("hammer", "hammer");
+      hammer.style.height = size + "px";
+      hammer.style.left = hole.offsetLeft + hole.offsetWidth / 2 + size * 0.75 + "px";
+      hammer.style.top = top + tall * 0.44 - size / 2 + "px"; // the picture is about as wide as it is tall
+      hammer.onanimationend = () => hammer.remove();
+      arena.append(hammer);
+      m.classList.add("bonked");
+      snd.squeak();
+    }
     function tap(m) {
-      if (g.paused || !g.step || !(m.life > 0)) return;
-      speak(m.word);
-      if (m.word !== p.word) {
+      if (g.paused || !g.step || !(m.life > 0) || m.classList.contains("bonked")) return;
+      whack(m);
+      // One sound at a time: the squeak, then right or wrong, then the word.
+      const word = m.word,
+        right = word === p.word;
+      tapped = m;
+      g.after(right ? 650 : 750, () => tapped === m && speak(word));
+      if (!right) {
         m.classList.add("no");
-        m.life = 0.35;
-        miss(g, p);
+        m.life = 0.6;
+        miss(g, p, 0.33);
         return;
       }
       m.classList.add("ok");
       g.step = null;
-      hit(g, p);
+      hit(g, p, 0.33);
       moles.forEach(x => x !== m && down(x));
-      g.after(1100, g.nextWord);
+      g.after(1800, g.nextWord);
     }
   });
 }
