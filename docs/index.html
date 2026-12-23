@@ -6203,10 +6203,10 @@ function traceSheet(title, rows) {
   });
 }
 function matchSheet(title, rows) {
-  // A page is never left with just one word.
-  return chunks(rows, 8).map(list => () => {
+  // Each page is filled before the next one starts.
+  return pagesOf(rows, 10).map(list => () => {
     const x = newPage(title, "Draw a line from each word to its picture."),
-      h = 256 / list.length,
+      h = Math.min(43, 256 / list.length),
       S = Math.min(30, h - 4);
     let pics,
       tries = 0;
