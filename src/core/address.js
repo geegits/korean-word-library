@@ -19,6 +19,8 @@ function placeAt(address) {
     ? { set: q.get("set"), game: q.get("game"), only: q.get("question") }
     : { level: q.get("level"), styles: q.has("styles") };
 }
+// Opened from an iPad's home screen, or installed on another device. Newer versions may only answer the second question.
+const isApp = () => !!navigator.standalone || matchMedia("(display-mode: standalone)").matches;
 const depth = ({ level, set, game }) => (set ? (game ? 3 : 2) : level ? 1 : 0);
 // Each page calls this first, saying what it shows. True means the new version is loading instead.
 function visit(place) {
@@ -34,7 +36,7 @@ function setAddress(place, reloading) {
     trail = history.state?.trail || [],
     at = trail.lastIndexOf(to),
     // Not when it's an app on an iPad's home screen, where a swipe from the edge would then leave the game.
-    add = opened && !navigator.standalone && depth(place) > depth(placeAt(from));
+    add = opened && !isApp() && depth(place) > depth(placeAt(from));
   opened = true;
   if (to === from) return;
   try {
@@ -61,4 +63,28 @@ addEventListener("popstate", () => {
   if (addressOf(here) === location.search) return; // already showing, as one of the page's own buttons went back
   for (const d of document.querySelectorAll("dialog[open]")) d.close();
   show({ ...placeAt(location.search), last: here.set });
+});
+// In an app, a swipe from the side of the screen would still go to any page visited before, such as a word list.
+// Stopping it also stops a tap there from being a click, so plain taps are passed on.
+const EDGE = 30;
+let edgeTouch = null;
+document.addEventListener(
+  "touchstart",
+  e => {
+    const { clientX: x, clientY: y } = e.touches[0];
+    edgeTouch = null;
+    if (!isApp() || !e.cancelable || (x > EDGE && x < innerWidth - EDGE) || e.target.closest("select, input")) return;
+    e.preventDefault();
+    if (e.touches.length === 1) edgeTouch = { x, y };
+  },
+  { passive: false },
+);
+document.addEventListener("touchend", e => {
+  const { clientX: x, clientY: y } = e.changedTouches[0],
+    from = edgeTouch;
+  edgeTouch = null;
+  if (!from || Math.hypot(x - from.x, y - from.y) > 10) return;
+  const button = e.target.closest("button, a");
+  if (button) button.click();
+  else e.target.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: x, clientY: y }));
 });
