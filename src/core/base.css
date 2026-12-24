@@ -53,6 +53,10 @@ h2 {
    --top moves everything down past it. A phone on its side has no clock, so needs no gap. */
 :root {
   --top: 0px;
+  /* The buttons along the bottom of a game: how big they are, how far from the edges, and the space they need. */
+  --icon: 52px;
+  --edge: 16px;
+  --tools: calc(var(--icon) + var(--edge) + 8px);
 }
 @media (min-height: 501px) {
   .home-screen {

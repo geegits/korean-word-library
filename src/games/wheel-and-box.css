@@ -45,7 +45,7 @@
 }
 .wheel .disc {
   position: relative;
-  width: min(100%, 100vh - 190px - var(--top));
+  width: min(100%, 100vh - 126px - var(--tools) - var(--top));
   aspect-ratio: 1;
   display: grid;
   place-items: center;
