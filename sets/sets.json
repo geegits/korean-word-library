@@ -129,16 +129,16 @@
     "perRound": 8,
     "speed": "slow",
     "pairs": [
-      {"id": "knum1", "word": "하나", "asset": "4edd098e79ea8cb6e56d98a121d43198"},
-      {"id": "knum2", "word": "둘", "asset": "5a23da630f279078378978c8deb9bd62"},
-      {"id": "knum3", "word": "셋", "asset": "f7f781b2b36816c68c11a66cee0588f0"},
-      {"id": "knum4", "word": "넷", "asset": "6e129c8d3ac3d9cd303e982177c90b5b"},
-      {"id": "knum5", "word": "다섯", "asset": "8d61c96b7723cfbf66a1c049d0d1fe75"},
-      {"id": "knum6", "word": "여섯", "asset": "2e54fa09e71580c9936f7638ed670dcf"},
-      {"id": "knum7", "word": "일곱", "asset": "97c0f61b7d3096ba53c1131df2105115"},
-      {"id": "knum8", "word": "여덟", "asset": "24a1b738ea3cf68e40858164dfed0d33"},
-      {"id": "knum9", "word": "아홉", "asset": "9d31097289377eb66f4a721f06a3581e"},
-      {"id": "knum10", "word": "열", "asset": "c459b0826acb5631d57ec039dfba9d07"}
+      {"id": "knum1", "word": "하나", "asset": "67c13f9d2b68b489b6646327cc61dbe4"},
+      {"id": "knum2", "word": "둘", "asset": "620a151657dc7ff0fdad4693f1072cf8"},
+      {"id": "knum3", "word": "셋", "asset": "c5fb25bdafb56a6b4c9890cdface3a05"},
+      {"id": "knum4", "word": "넷", "asset": "b97748f6df5e1600127d7be5b3c67793"},
+      {"id": "knum5", "word": "다섯", "asset": "e99fe45160a3e4de2afd7800933dc308"},
+      {"id": "knum6", "word": "여섯", "asset": "39d91ec50dc5b5925cfdf6c6393d8f69"},
+      {"id": "knum7", "word": "일곱", "asset": "0b0a1279aacbee66c56bc9d4b6826928"},
+      {"id": "knum8", "word": "여덟", "asset": "990326c74aa6599253d1d41838245df9"},
+      {"id": "knum9", "word": "아홉", "asset": "7296a3cb2d8066d678a17f8cf4f02e12"},
+      {"id": "knum10", "word": "열", "asset": "305c32b251d19bbd07ae03442fba749a"}
     ]
   },
   {
@@ -1137,7 +1137,7 @@
       {"id": "q2", "clue": "The two final letters sound like ㅂ", "auto": false, "words": ["tfn26", "tfn27", "tfn28", "tfn29"]}
     ],
     "pairs": [
-      {"id": "tfn21", "word": "여덟", "asset": "24a1b738ea3cf68e40858164dfed0d33"},
+      {"id": "tfn21", "word": "여덟", "asset": "990326c74aa6599253d1d41838245df9"},
       {"id": "tfn22", "word": "짧다", "asset": "49ab65a5da2f63a889a6c11163103793"},
       {"id": "tfn23", "word": "넓다", "asset": "b5083f6e01554fd3bec991a950a6d002"},
       {"id": "tfn24", "word": "핥다", "asset": "ecd66435bb7b4fd87783432bcf940afd"},
