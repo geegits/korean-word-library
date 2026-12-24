@@ -30,7 +30,6 @@ LIVE = "https://www.missleesgames.com/"
 PAGE_TYPES = {".m4a": "audio/mp4", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", **builder.PICTURE_TYPES}
 PUBLISHED = ["sets", "docs"]  # the only folders publishing commits
 CODE = ["src", "art", "build.py", "speech.py"]  # what docs/ is built from, besides the words
-APP = bool(os.environ.get("EDITOR_APP"))  # the Mac app starts this server again whenever it stops
 lock = threading.Lock()
 stage = ""  # what publishing is doing now: "audio", "build", "send", or nothing
 takes = {}  # recordings offered for each text while the editor is open: {text: {id: data}}
@@ -76,7 +75,7 @@ STARTED_WITH = fingerprint(*server_code())
 def version():
     """What the open editor compares with its own, to know when to load itself again."""
     pages = [f for f in (ROOT / "editor").iterdir() if f.suffix in (".js", ".css", ".html")]
-    return {"rev": rev(), "base": base(), "code": fingerprint(*pages, *server_code()), "restart": APP and must_restart()}
+    return {"rev": rev(), "base": base(), "code": fingerprint(*pages, *server_code()), "restart": must_restart()}
 
 
 def must_restart():
@@ -84,6 +83,12 @@ def must_restart():
     if fingerprint(*server_code()) == STARTED_WITH or time.time() - max(f.stat().st_mtime for f in server_code()) < 5:
         return False
     return run(sys.executable, "-B", "-c", "import sys; sys.path.insert(0, 'editor'); import server").returncode == 0
+
+
+def restart():
+    """Carries on as the new code, in the same process, so the Mac app or the open Terminal window doesn't notice."""
+    os.environ["EDITOR_QUIET"] = "1"  # the page is already open
+    os.execv(sys.executable, [sys.executable, str(ROOT / "editor" / "server.py")])
 
 
 def saved_sets():
@@ -374,9 +379,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self.reply(offer_takes(data.decode("utf-8", "replace")))
             elif path == "/api/take":
                 self.reply(choose_take(json.loads(data)))
-            elif path == "/api/restart" and APP:
+            elif path == "/api/restart":
                 self.reply({})
-                os._exit(0)
+                restart()
             elif path == "/api/publish":
                 self.reply(publish())
             else:
@@ -402,7 +407,7 @@ if __name__ == "__main__":
         if not os.environ.get("EDITOR_QUIET"):
             webbrowser.open(address)
         sys.exit()
-    if APP:
+    if os.environ.get("EDITOR_APP"):
         threading.Thread(target=stop_with_app, daemon=True).start()
     print(f"\n  The word editor is open in your browser: {address}\n\n  Keep this window open while you edit. Close it when you've finished.\n")
     if not os.environ.get("EDITOR_QUIET"):

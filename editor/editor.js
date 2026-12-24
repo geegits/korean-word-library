@@ -54,16 +54,22 @@ let code = "";
 const busy = () =>
   dirty ||
   stuck ||
+  uploads > 0 ||
+  sets.some(untouched) ||
   !!$("dialog") ||
   [...document.querySelectorAll("textarea")].some(box => clean(box.value)) ||
   (document.hasFocus() && !!document.activeElement?.matches("input, textarea, select"));
 async function lookForChanges() {
   if (document.hidden || !code || busy()) return;
+  const lastSave = saving;
   try {
+    await lastSave;
     const now = await api("version");
-    if (busy() || (!now.restart && now.code === code && now.rev === rev && now.base === base)) return;
+    // If something was saved meanwhile, that answer is out of date.
+    if (busy() || saving !== lastSave || (!now.restart && now.code === code && now.rev === rev && now.base === base))
+      return;
     if (now.restart) {
-      await api("restart", "").catch(() => {});
+      await api("restart", "");
       await untilBack();
     }
   } catch {
@@ -73,11 +79,12 @@ async function lookForChanges() {
   sessionStorage.setItem(RETURN, JSON.stringify({ id: current, y: scrollY }));
   location.reload();
 }
-// Waits for the Mac app to start the server again.
+// Waits for the server to start again with its new code.
 async function untilBack() {
   for (let i = 0; i < 40; i++) {
     await new Promise(done => setTimeout(done, 250));
-    if (await api("version").catch(() => null)) return;
+    const now = await api("version").catch(() => null);
+    if (now && !now.restart) return;
   }
   throw new Error("The editor didn't start again.");
 }

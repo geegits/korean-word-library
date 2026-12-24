@@ -56,7 +56,7 @@ function stylePage(level) {
 }
 // last: the set to come back to, if there is one.
 function setList(level, last) {
-  if (visit({ level })) return;
+  if (visit({ level, last: last?.id })) return;
   const groups = inGroups(setsAt(level));
   stopGame();
   dress();

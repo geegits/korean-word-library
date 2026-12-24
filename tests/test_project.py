@@ -444,7 +444,36 @@ class EditorTest(PublishedCopy):
         self.assertNotEqual(published["base"], first["base"])
         now = self.call("/api/version")[1]
         self.assertEqual((now["rev"], now["base"]), (published["rev"], published["base"]))
-        self.assertEqual(self.call("/api/restart", b"")[0], 404, "only the Mac app can start it again")
+
+    def test_it_restarts_with_its_new_code(self):
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            self.port = s.getsockname()[1]
+        env = {**os.environ, "EDITOR_PORT": str(self.port), "EDITOR_QUIET": "1", "EDITOR_APP": "1", "SPEECH": "off"}
+        server = subprocess.Popen([sys.executable, "editor/server.py"], cwd=self.root, env=env, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
+        self.addCleanup(server.kill)
+
+        def version():
+            for _ in range(100):
+                try:
+                    return self.call("/api/version")[1]
+                except (urllib.error.URLError, ConnectionError):
+                    time.sleep(0.05)
+            self.fail("the editor didn't start")
+
+        self.assertFalse(version()["restart"])
+        file = self.root / "editor" / "server.py"
+        file.write_text(file.read_text(encoding="utf-8").replace("MAX_TITLE = 40", "MAX_TITLE = 41"), encoding="utf-8")
+        for code in (file, self.root / "build.py", self.root / "speech.py"):
+            os.utime(code, (time.time() - 60,) * 2)
+        self.assertTrue(version()["restart"])
+        self.assertEqual(self.call("/api/restart", b"")[0], 200)
+        time.sleep(0.2)
+        self.assertFalse(version()["restart"])
+        self.assertEqual(self.call("/api/state")[1]["maxTitle"], 41)
+        self.assertIsNone(server.poll(), "it's still the same process")
+        server.stdin.close()
+        self.assertEqual(server.wait(timeout=5), 0, "it still stops with the Mac app")
 
     def test_it_only_restarts_for_finished_code(self):
         spec = importlib.util.spec_from_file_location("copied_server", self.root / "editor" / "server.py")
