@@ -16,8 +16,12 @@ const clean = s =>
   String(s || "")
     .normalize("NFC")
     .trim();
-const LEVELS = ["1", "2", "3", "4", "5", "6", "7", "general"];
-const levelName = level => (level === "general" ? "General" : "Level " + level);
+// The levels, in the order students see them. The editor shows General first.
+let levels = [],
+  publishedLevels = [],
+  maxLevels = 0;
+const levelIds = () => ["general", ...levels.map(v => v.id).filter(id => id !== "general")];
+const levelName = id => [...levels, ...publishedLevels].find(v => v.id === id)?.name || "General";
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const hasPic = p => !!(p.asset || clean(p.emoji));
 const ready = p => !!clean(p.word) && hasPic(p);
@@ -73,6 +77,45 @@ function ask(text, yes = "OK", no) {
     });
     document.body.append(d);
     d.showModal();
+  });
+}
+// Asks for a short text. problem(text) says what's wrong with it, if anything. Resolves to "" if cancelled.
+function askText(title, value, yes, problem) {
+  return new Promise(done => {
+    const input = el("input", { value, "aria-label": title, maxlength: "24", autocomplete: "off" }),
+      note = el("p", { class: "note", role: "alert" });
+    let answer = "";
+    const send = e => {
+      e.preventDefault();
+      note.textContent = problem(clean(input.value));
+      if (note.textContent) return input.focus();
+      answer = clean(input.value);
+      d.close();
+    };
+    const d = el(
+      "dialog",
+      { class: "text" },
+      el(
+        "form",
+        { onsubmit: send },
+        el("h2", {}, title),
+        input,
+        note,
+        el(
+          "div",
+          {},
+          el("button", { class: "btn", type: "button", onclick: () => d.close() }, "Cancel"),
+          el("button", { class: "btn main" }, yes),
+        ),
+      ),
+    );
+    d.addEventListener("close", () => {
+      d.remove();
+      done(answer);
+    });
+    document.body.append(d);
+    d.showModal();
+    input.select();
   });
 }
 function toast(text, label, act) {

@@ -1,6 +1,8 @@
 /* ---------- visual styles and icons ---------- */
 const COLORS = ["#a8322f", "#138552", "#c06a14", "#1c35a8", "#2a7fc4", "#7434b0", "#a32a62", "#0f7f86"];
-// Styles students can pick. page and accent colour the pages, colors the tiles (all eight different, one for each level), heroName is what the character is called,
+// For the ninth to twelfth levels, in every style.
+const MORE_COLORS = ["#55661a", "#1f2f5c", "#8a6500", "#5b6470"];
+// Styles students can pick. page and accent colour the pages, colors the tiles (all eight different, one for each of the first levels), heroName is what the character is called,
 // places are the four places on its map, ground and path are its colours, scenery is what grows between the places,
 // and y says which part of the picture to show in a wide banner. The pictures are in #scenes.
 const SCENES = JSON.parse($("#scenes").textContent);

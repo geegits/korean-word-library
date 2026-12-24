@@ -106,9 +106,15 @@ class BuildTest(ProjectCopy):
             return builder.finished([word_set(word(1, "곰"), word(2, "나비"), **more)])[0]["level"]
 
         self.assertEqual([level(level="1"), level(level="general"), level(), level(level="12")], ["1", "general", "general", "general"])
-        for name in ("src/core/home.js", "editor/helpers.js"):
-            [listed] = re.findall(r"^const LEVELS = \[(.+?)\]", (PROJECT / name).read_text(encoding="utf-8"), re.M)
-            self.assertEqual(re.findall(r'"(\w+)"', listed), list(builder.LEVELS), name)
+
+    def test_a_new_level_reaches_the_page(self):
+        levels = [*builder.LEVELS, {"id": "x1", "name": "Holidays"}]
+        (self.root / "sets" / "levels.json").write_text(builder.format_levels(levels), encoding="utf-8")
+        self.assertEqual(builder.read_levels(self.root), levels)
+        self.write_sets([word_set(word(1, "곰"), word(2, "나비"), level="x1")])
+        builder.build(self.root)
+        self.assertIn('{"id":"x1","name":"Holidays"}', self.page())
+        self.assertIn('"level":"x1"', self.page())
 
     def test_every_style_has_its_character(self):
         [names] = re.findall(r"\{\{themes: (.+?)\}\}", (PROJECT / "src" / "page.html").read_text(encoding="utf-8"))
@@ -122,9 +128,12 @@ class BuildTest(ProjectCopy):
             self.assertTrue((PROJECT / "art" / "scenery" / f"{name}.webp").exists(), name)
 
     def test_every_style_has_a_colour_for_each_level(self):
-        lists = re.findall(r"colors: \[(.+?)\]", (PROJECT / "src" / "core" / "themes.js").read_text(encoding="utf-8"))
-        for colours in lists:
-            self.assertEqual(len(set(re.findall(r'\w+', colours))), len(builder.LEVELS), colours)
+        code = (PROJECT / "src" / "core" / "themes.js").read_text(encoding="utf-8")
+        named = dict(re.findall(r'(\b[A-Z]+) = "(#\w+)"', code))
+        [more] = re.findall(r"MORE_COLORS = \[(.+?)\]", code)
+        for colours in re.findall(r"colors: \[(.+?)\]", code):
+            used = [named.get(c, c) for c in re.findall(r"#?\w+", f"{colours} {more}")]
+            self.assertEqual((len(used), len(set(used))), (builder.MAX_LEVELS, builder.MAX_LEVELS), colours)
 
     def test_every_game_picture_exists(self):
         [names] = re.findall(r"GAME_PICTURES = \[(.+?)\]", (PROJECT / "src" / "core" / "themes.js").read_text(encoding="utf-8"))
@@ -398,6 +407,22 @@ class EditorTest(PublishedCopy):
         clips = sorted("sets/audio/" + speech.clip_name(t) for t in ("하나", "둘"))
         self.assertEqual(sorted(f for f in sent if f.startswith("sets/audio/")), clips)
         self.assertEqual(len([f for f in sent if f.startswith("docs/audio/")]), 1, "these two sound the same")
+
+    def test_levels_are_saved_and_published(self):
+        def save(levels):
+            state = self.call("/api/state")[1]
+            return self.call("/api/sets", json.dumps({"rev": state["rev"], "sets": state["sets"], "levels": levels}).encode())
+
+        new = [{"id": "x1", "name": "Holidays"}, *builder.LEVELS]
+        self.assertTrue(save(new)[1]["changed"])
+        state = self.call("/api/state")[1]
+        self.assertEqual((state["levels"], state["publishedLevels"]), (new, builder.LEVELS))
+        self.assertEqual(self.call("/api/publish", b"")[1]["publishedLevels"], new)
+        self.assertIn("sets/levels.json", self.published())
+        many = [{"id": f"n{n}", "name": "N"} for n in range(12)]
+        for bad in ([], builder.LEVELS[:-1], [*new, new[0]], [*new, {"id": "x2", "name": " "}], [*many, builder.LEVELS[-1]]):
+            self.assertEqual(save(bad)[0], 400)
+        self.assertEqual(self.call("/api/state")[1]["levels"], new)
 
     def test_an_older_copy_cannot_overwrite_newer_words(self):
         old = self.call("/api/state")[1]["rev"]

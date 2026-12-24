@@ -19,6 +19,7 @@ async function shrink(file, max) {
   }
 }
 async function upload(file, max = 640) {
+  newest = { id: "", text: "" }; // a new set is being edited now, even if it's left before the picture arrives
   let blob;
   try {
     blob = await shrink(file, max);

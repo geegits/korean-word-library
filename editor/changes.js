@@ -105,11 +105,21 @@ function compare() {
       .join();
   changes = {
     byId: new Map(list.map(c => [c.set.id, c])),
-    list: list.filter(c => c.state !== "published"),
+    list: list.filter(c => c.state !== "published" && !untouched(c.set)),
     removed,
-    moved: LEVELS.filter(level => inOrder(sets, level, published) !== inOrder(published, level, sets)),
+    moved: levelIds().filter(level => inOrder(sets, level, published) !== inOrder(published, level, sets)),
   };
-  changes.count = changes.list.length + removed.length + changes.moved.length;
+  const was = id => publishedLevels.find(v => v.id === id),
+    named = list => list.map(v => v.name).join(", "),
+    added = levels.filter(v => !was(v.id)),
+    renamed = levels.filter(v => was(v.id) && was(v.id).name !== v.name),
+    gone = publishedLevels.filter(v => !levels.some(l => l.id === v.id));
+  changes.levels = [
+    added.length ? "New level: " + named(added) : "",
+    ...renamed.map(v => `Level renamed: ${was(v.id).name} is now ${v.name}`),
+    gone.length ? "Deleted level: " + named(gone) : "",
+  ].filter(Boolean);
+  changes.count = changes.list.length + removed.length + changes.moved.length + changes.levels.length;
 }
 // Marks each word on the page, and counts the changes beside the Publish button.
 function showChanges() {
@@ -170,6 +180,7 @@ function reviewChanges(warnings) {
       );
     };
     const others = [
+      ...changes.levels,
       changes.removed.length ? "Deleted: " + changes.removed.map(s => clean(s.title)).join(", ") : "",
       changes.moved.length ? "New order of sets in " + changes.moved.map(levelName).join(", ") : "",
     ].filter(Boolean);

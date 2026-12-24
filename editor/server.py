@@ -1,6 +1,6 @@
 """The word editor. Runs only on this computer: python3 editor/server.py
 
-It edits sets/sets.json and sets/pictures/. "Publish to students" rebuilds docs/, then commits and pushes both.
+It edits sets/sets.json, sets/levels.json and sets/pictures/. "Publish to students" rebuilds docs/, then commits and pushes both.
 """
 import base64
 import hashlib
@@ -22,7 +22,7 @@ sys.dont_write_bytecode = True
 import build as builder  # noqa: E402  (build.py and speech.py are in the folder above)
 import speech  # noqa: E402
 
-STORE, PICTURES = ROOT / "sets" / "sets.json", ROOT / "sets" / "pictures"
+STORE, LEVELS, PICTURES = ROOT / "sets" / "sets.json", ROOT / "sets" / "levels.json", ROOT / "sets" / "pictures"
 PORT = int(os.environ.get("EDITOR_PORT", 8799))
 LIVE = "https://www.missleesgames.com/"
 PAGE_TYPES = {".m4a": "audio/mp4", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", **builder.PICTURE_TYPES}
@@ -55,7 +55,7 @@ def git(*args):
 
 
 def rev():
-    return hashlib.sha256(STORE.read_bytes()).hexdigest()[:16]
+    return hashlib.sha256(STORE.read_bytes() + builder.format_levels(builder.read_levels(ROOT)).encode()).hexdigest()[:16]
 
 
 def saved_sets():
@@ -76,6 +76,11 @@ def last_published():
 def published_sets():
     done = run("git", "show", last_published() + ":sets/sets.json")
     return json.loads(done.stdout) if done.returncode == 0 else []
+
+
+def published_levels():
+    done = run("git", "show", last_published() + ":sets/levels.json")
+    return json.loads(done.stdout) if done.returncode == 0 else builder.LEVELS
 
 
 def new_sounds(sets):
@@ -100,10 +105,28 @@ def save(body):
     sets = body["sets"]
     if not isinstance(sets, list) or not all(isinstance(s, dict) and s.get("id") and all(isinstance(s.get(k, []), list) for k in builder.LISTS) and "pairs" in s for s in sets):
         raise Problem("Those word sets don't look right, so they weren't saved.")
-    temp = STORE.with_suffix(".tmp")
-    temp.write_text(builder.format_sets(sets), encoding="utf-8")
-    os.replace(temp, STORE)
+    levels = body.get("levels")
+    if levels is not None:
+        check_levels(levels)
+        replace(LEVELS, builder.format_levels(levels))
+    replace(STORE, builder.format_sets(sets))
     return status()
+
+
+def check_levels(levels):
+    fine = isinstance(levels, list) and all(
+        isinstance(v, dict) and re.fullmatch(r"[0-9a-z]+", str(v.get("id"))) and isinstance(v.get("name"), str) and v["name"].strip() for v in levels
+    )
+    ids = [v["id"] for v in levels] if fine else []
+    if "general" not in ids or len(set(ids)) < len(ids) or len(ids) > builder.MAX_LEVELS:
+        raise Problem("Those levels don't look right, so nothing was saved.")
+
+
+def replace(file, text):
+    """Writes a whole file at once, so it can't be left half written."""
+    temp = file.with_suffix(".tmp")
+    temp.write_text(text, encoding="utf-8")
+    os.replace(temp, file)
 
 
 def picture(data):
@@ -211,7 +234,7 @@ def publish_sets():
         if "rejected" in text:
             raise Problem("GitHub has newer changes than this Mac, so nothing was sent. Ask Claude to bring them together.", 500)
         raise Problem("Your words are saved, but couldn't be sent to GitHub. Check your internet connection and try again. (" + text.strip()[-200:] + ")", 500)
-    return {**status(), "published": published_sets(), "audioProblem": audio_problem}
+    return {**status(), "published": published_sets(), "publishedLevels": published_levels(), "audioProblem": audio_problem}
 
 
 def live():
@@ -262,7 +285,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def get(self, path):
         if path == "/api/state":
             with lock:
-                self.reply({**status(), "sets": saved_sets(), "published": published_sets()})
+                self.reply({**status(), "sets": saved_sets(), "levels": builder.read_levels(ROOT), "maxLevels": builder.MAX_LEVELS, "published": published_sets(), "publishedLevels": published_levels()})
         elif path == "/api/stage":  # without the lock, which publishing holds
             self.reply({"stage": stage})
         elif path == "/api/live":

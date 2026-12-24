@@ -263,6 +263,13 @@ main.drop {
   margin: 26px 0 10px;
   font-size: 19px;
 }
+#home h3:has(.level) {
+  display: flex;
+  align-items: center;
+}
+#home h3 .quiet {
+  font-size: 14px;
+}
 #home h3 .level {
   position: relative;
   display: flex;
@@ -633,6 +640,23 @@ dialog div {
   background: var(--todo-bg);
   border-color: var(--todo);
   color: var(--todo);
+}
+dialog.text {
+  width: min(400px, 92vw);
+}
+.text h2 {
+  margin: 0 0 14px;
+  font-size: 22px;
+}
+.text input {
+  width: 100%;
+  font-size: 18px;
+}
+.text .note {
+  margin: 8px 0 0;
+}
+.text form > div {
+  margin-top: 18px;
 }
 dialog.review {
   width: min(620px, 92vw);

@@ -49,8 +49,8 @@ addEventListener("paste", e => receive(e, files(e)));
 if (location.protocol !== "file:")
   api("state")
     .then(s => {
-      sets = s.sets;
-      for (const q of sets) if (!LEVELS.includes(q.level)) q.level = "general";
+      ({ sets, levels, maxLevels } = s);
+      for (const q of sets) if (!levels.some(v => v.id === q.level)) q.level = "general";
       savedSets = setTexts(forSaving());
       took(s);
       draw();

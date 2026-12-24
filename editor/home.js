@@ -23,12 +23,14 @@ function fold(levels, away) {
   drawHome();
 }
 function openSet(id) {
+  dropUntouched(id);
   current = id;
   lastKey = "";
   draw();
   scrollTo(0, 0);
 }
 function goHome() {
+  dropUntouched();
   current = "";
   lastKey = "";
   $("#home-find").value = "";
@@ -37,12 +39,50 @@ function goHome() {
 }
 function newSet(level) {
   $("#find").value = "";
+  dropUntouched();
   remember();
   const s = { id: "set-" + uid(), title: "New set", level, perRound: 8, speed: "slow", pairs: [] };
   sets.push(s);
+  newest = { id: s.id, text: JSON.stringify(asSaved(s)), before: past.at(-1) };
   openSet(s.id);
-  touch();
   $(".name").select();
+}
+/* ---------- levels ---------- */
+const levelProblem = id => name =>
+  !name
+    ? "Type a name for the level."
+    : levels.some(v => v.id !== id && v.name.toLowerCase() === name.toLowerCase())
+      ? `There's already a level called ${name}.`
+      : "";
+async function addLevel() {
+  // Suggests the number after the highest one in use.
+  const n = 1 + Math.max(0, ...levels.map(v => Number(v.name.match(/^Level (\d+)$/)?.[1] || 0)));
+  const name = await askText("Add a level", "Level " + n, "Add level", levelProblem());
+  if (!name) return;
+  remember();
+  const level = { id: uid(), name },
+    at = levels.findIndex(v => v.id === "general");
+  // Students see General last.
+  levels.splice(at === levels.length - 1 ? at : levels.length, 0, level);
+  touch();
+  const added = $(`[data-key="fold-${level.id}"]`);
+  added.scrollIntoView({ block: "center" });
+  added.focus({ preventScroll: true });
+}
+async function renameLevel(id) {
+  const level = levels.find(v => v.id === id),
+    name = await askText("Rename " + level.name, level.name, "Rename", levelProblem(id));
+  if (!name || name === level.name) return;
+  remember();
+  level.name = name;
+  touch();
+}
+function deleteLevel(id) {
+  const { name } = levels.find(v => v.id === id);
+  remember();
+  levels = levels.filter(v => v.id !== id);
+  touch();
+  toast(`Deleted ${name}.`, "Undo", undo);
 }
 function drawHome() {
   const home = $("#home"),
@@ -54,7 +94,7 @@ function drawHome() {
           .flatMap(id => sets.find(s => s.id === id) || [])
           .slice(0, 4),
     words = sets.reduce((n, s) => n + s.pairs.filter(ready).length, 0),
-    groups = LEVELS.flatMap(level => {
+    groups = levelIds().flatMap(level => {
       const list = sets.filter(s => s.level === level && fits(s, find));
       if (find && !list.length) return [];
       const add = el(
@@ -73,10 +113,12 @@ function drawHome() {
     ...groups,
     ...(groups.length ? [] : [el("p", { class: "hint" }, "No sets or words match.")]),
   );
-  const allFolded = LEVELS.every(level => folded.has(level));
+  const allFolded = levelIds().every(level => folded.has(level));
   $("#fold-all").textContent = allFolded ? "Show all levels" : "Hide all levels";
-  $("#fold-all").onclick = () => fold(LEVELS, !allFolded);
+  $("#fold-all").onclick = () => fold(levelIds(), !allFolded);
   $("#fold-all").disabled = !!find;
+  $("#add-level").disabled = levels.length >= maxLevels;
+  $("#add-level").title = levels.length >= maxLevels ? `There can be up to ${maxLevels} levels` : "";
   if (focused) home.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 }
 const cards = list => el("div", { class: "cards" }, ...list);
@@ -102,6 +144,25 @@ function levelCards(level, list, find, add) {
         ...(open ? [] : hiddenNotes(list)),
         el("small", {}, list.length === 1 ? "1 set" : list.length + " sets"),
       ),
+      find
+        ? null
+        : el(
+            "button",
+            {
+              class: "quiet",
+              "data-key": "rename-" + level,
+              "aria-label": `Rename ${levelName(level)}`,
+              onclick: () => renameLevel(level),
+            },
+            "Rename",
+          ),
+      find || list.length || level === "general"
+        ? null
+        : el(
+            "button",
+            { class: "quiet", "aria-label": `Delete ${levelName(level)}`, onclick: () => deleteLevel(level) },
+            "Delete",
+          ),
     ),
     open ? cards([...list.map(s => setCard(s, "", find)), ...(find ? [] : [add])]) : null,
   );
@@ -137,4 +198,5 @@ $("#home-find").onkeydown = e => {
     drawHome();
   }
 };
+$("#add-level").onclick = addLevel;
 $("#to-home").onclick = $("#all-sets").onclick = goHome;

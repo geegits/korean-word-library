@@ -18,8 +18,9 @@ PICTURE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png
 # "pairs" are the words students learn. "distractors" are optional extra words, only ever offered as wrong answers.
 # "questions" each have a clue, such as "Words that start with ㄱ", and the ids of the pairs that belong to it.
 LISTS = ("questions", "pairs", "distractors")
-# Students pick one of these first. A set without one is general.
-LEVELS = ("1", "2", "3", "4", "5", "6", "7", "general")
+# Students pick a level first. They are kept in sets/levels.json, in the order students see them. A set without one is general.
+LEVELS = [{"id": str(n), "name": f"Level {n}"} for n in range(1, 8)] + [{"id": "general", "name": "General"}]
+MAX_LEVELS = 12  # so that each can have its own colour
 
 
 class BuildError(Exception):
@@ -43,7 +44,16 @@ def format_sets(sets):
     return "[\n" + ",\n".join(blocks) + "\n]\n"
 
 
-def finished(sets):
+def read_levels(root):
+    file = root / "sets" / "levels.json"
+    return json.loads(file.read_text(encoding="utf-8")) if file.exists() else LEVELS
+
+
+def format_levels(levels):
+    return "[\n" + ",\n".join("  " + json.dumps({"id": v["id"], "name": v["name"]}, ensure_ascii=False) for v in levels) + "\n]\n"
+
+
+def finished(sets, levels=LEVELS):
     """Only what students can use: words with a picture, and sets with at least two of them."""
     result = []
     for word_set in copy.deepcopy(sets):
@@ -70,7 +80,7 @@ def finished(sets):
             diagram["points"] = [q for q in diagram["points"] if q.get("word", "").strip()]
             if len(diagram["points"]) > 1:
                 word_set["diagram"] = diagram
-        if word_set.get("level") not in LEVELS:
+        if word_set.get("level") not in [level["id"] for level in levels]:
             word_set["level"] = "general"
         if len(word_set["pairs"]) > 1:
             result.append(word_set)
@@ -82,14 +92,14 @@ def find_picture(root, asset):
     return next((f for f in sorted((root / "sets" / "pictures").glob(asset + ".*")) if f.suffix.lower() in PICTURE_TYPES), None)
 
 
-def assemble(root, sets, clips):
-    """Fills in src/page.html: {{file}} becomes that file, {{sets}} the word sets, {{clips}} the audio for each text, and {{themes: a b}} the addresses of the pictures for styles a and b."""
-    src, used = root / "src", set()
+def assemble(root, sets, clips, levels):
+    """Fills in src/page.html: {{file}} becomes that file, {{sets}} the word sets, {{levels}} their levels, {{clips}} the audio for each text, and {{themes: a b}} the addresses of the pictures for styles a and b."""
+    src, used, data = root / "src", set(), {"sets": sets, "clips": clips, "levels": levels}
 
     def fill(match):
         name = match.group(1)
-        if name in ("sets", "clips"):
-            return json.dumps(sets if name == "sets" else clips, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+        if name in data:
+            return json.dumps(data[name], ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
         if name.startswith("themes:"):
             return json.dumps({style: f"art/themes/{style}.webp" for style in name.split()[1:]})
         used.add(name)
@@ -119,7 +129,8 @@ def sync_folder(folder, files):
 
 def build(root=ROOT):
     """Builds the website and returns how many sets students will see."""
-    sets = finished(json.loads((root / "sets" / "sets.json").read_text(encoding="utf-8")))
+    levels = read_levels(root)
+    sets = finished(json.loads((root / "sets" / "sets.json").read_text(encoding="utf-8")), levels)
     pictures = {}
     for word_set in sets:
         for item in word_set["pairs"] + word_set.get("distractors", []) + ([word_set["diagram"]] if "diagram" in word_set else []):
@@ -136,7 +147,7 @@ def build(root=ROOT):
     files = {text: root / "sets" / "audio" / speech.clip_name(text) for text in speech.spoken(sets)}
     sounds = {text: file.read_bytes() for text, file in files.items() if file.exists()}
     names = {text: hashlib.sha256(data).hexdigest()[:32] + ".m4a" for text, data in sounds.items()}
-    page = assemble(root, sets, {text: f"audio/{name}" for text, name in names.items()})
+    page = assemble(root, sets, {text: f"audio/{name}" for text, name in names.items()}, levels)
     docs = root / "docs"
     for kind in ("themes", "maps", "scenery", "games"):
         sync_folder(docs / "art" / kind, {f.name: f.read_bytes() for f in (root / "art" / kind).glob("*.webp")})

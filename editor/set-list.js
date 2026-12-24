@@ -12,7 +12,7 @@ function drawNav() {
     moved = shown !== lastShown;
   if (moved && shown) unfolded.add(set().level);
   lastShown = shown;
-  const groups = LEVELS.flatMap(level => {
+  const groups = levelIds().flatMap(level => {
     const all = sets.filter(s => s.level === level),
       list = all.filter(s => fits(s, find));
     return list.length ? [levelGroup(level, list, find)] : [];

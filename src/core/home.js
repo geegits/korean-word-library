@@ -1,7 +1,7 @@
 /* ---------- home ---------- */
 const app = $("#app");
-const LEVELS = ["1", "2", "3", "4", "5", "6", "7", "general"];
-const levelName = level => (level === "general" ? "General" : "Level " + level);
+const LEVELS = JSON.parse($("#levels").textContent);
+const levelName = id => LEVELS.find(v => v.id === id).name;
 const setsAt = level => sets.filter(s => s.level === level);
 // Students pick a level, then a style, then a word set.
 function home() {
@@ -13,7 +13,7 @@ function home() {
       { class: "page" },
       el("div", { class: "head" }, el("h1", {}, "Korean Word Library")),
       el("h2", { class: "step-title" }, "Choose your level"),
-      el("div", { class: "levels" }, ...LEVELS.map(levelTile)),
+      el("div", { class: "levels" }, ...LEVELS.map((v, i) => levelTile(v.id, i))),
     ),
   );
   scrollTo(0, 0);
@@ -26,7 +26,7 @@ function levelTile(level, i) {
       el("b", {}, levelName(level)),
       el("small", {}, n ? `${n} word set${n === 1 ? "" : "s"}` : "Coming soon"),
     );
-  tile.style.setProperty("--c", COLORS[i]);
+  tile.style.setProperty("--c", [...COLORS, ...MORE_COLORS][i]);
   return tile;
 }
 function stylePage(level) {

@@ -21,7 +21,7 @@ function took(s) {
   rev = s.rev;
   changed = s.changed;
   newPictures = s.newPictures;
-  if (s.published) published = s.published;
+  if (s.published) ({ published, publishedLevels } = s);
   newSounds = new Set(s.newSounds);
   $("#publish").disabled = !changed;
   drawNav();
@@ -45,28 +45,39 @@ const tidy = p => ({
   word: clean(p.word),
   ...(p.asset ? { asset: p.asset } : { emoji: clean(p.emoji) }),
 });
-const forSaving = () =>
-  sets.map(({ questions, pairs, distractors, diagram, ...s }) => ({
-    ...s,
-    title: clean(s.title) || "Untitled set",
-    pairs: pairs
-      .filter(p => started(p) || clean(p.sentence))
-      .map(p => ({ ...tidy(p), ...(clean(p.sentence) ? { sentence: clean(p.sentence) } : {}) })),
-    ...(questions?.some(q => clean(q.clue) || q.words.length)
-      ? {
-          questions: questions.map(q => ({
-            id: q.id,
-            clue: clean(q.clue),
-            auto: q.auto,
-            words: ticked(pairs, q),
-          })),
-        }
-      : {}),
-    ...(distractors?.some(started) ? { distractors: distractors.filter(started).map(tidy) } : {}),
-    ...(diagram?.asset
-      ? { diagram: { asset: diagram.asset, points: diagram.points.map(q => ({ ...q, word: clean(q.word) })) } }
-      : {}),
-  }));
+const asSaved = ({ questions, pairs, distractors, diagram, ...s }) => ({
+  ...s,
+  title: clean(s.title) || "Untitled set",
+  pairs: pairs
+    .filter(p => started(p) || clean(p.sentence))
+    .map(p => ({ ...tidy(p), ...(clean(p.sentence) ? { sentence: clean(p.sentence) } : {}) })),
+  ...(questions?.some(q => clean(q.clue) || q.words.length)
+    ? {
+        questions: questions.map(q => ({
+          id: q.id,
+          clue: clean(q.clue),
+          auto: q.auto,
+          words: ticked(pairs, q),
+        })),
+      }
+    : {}),
+  ...(distractors?.some(started) ? { distractors: distractors.filter(started).map(tidy) } : {}),
+  ...(diagram?.asset
+    ? { diagram: { asset: diagram.asset, points: diagram.points.map(q => ({ ...q, word: clean(q.word) })) } }
+    : {}),
+});
+// A new set isn't saved until something in it is edited, and goes away if it's left before then.
+let newest = { id: "", text: "" };
+const untouched = s => s.id === newest.id && JSON.stringify(asSaved(s)) === newest.text;
+const forSaving = () => sets.filter(s => !untouched(s)).map(asSaved);
+function dropUntouched(next) {
+  const s = sets.find(untouched);
+  if (!s || s.id === next) return;
+  sets = sets.filter(q => q !== s);
+  // Undo shouldn't bring it back.
+  past = past.filter(step => step !== newest.before && !step.includes(s.id));
+  $("#undo").disabled = !past.length;
+}
 // Each set as it was last saved, to tell which ones have really been edited.
 let savedSets = new Map();
 const setTexts = list => new Map(list.map(s => [s.id, JSON.stringify(s)]));
@@ -77,7 +88,7 @@ function save() {
     dirty = false;
     try {
       const list = forSaving(),
-        state = await api("sets", JSON.stringify({ rev, sets: list })),
+        state = await api("sets", JSON.stringify({ rev, sets: list, levels })),
         texts = setTexts(list);
       noteEdited([...texts.keys()].filter(id => texts.get(id) !== savedSets.get(id)));
       savedSets = texts;
@@ -122,7 +133,7 @@ addEventListener("pagehide", () => {
       method: "POST",
       keepalive: true,
       headers: { "X-Editor": "1" },
-      body: JSON.stringify({ rev, sets: forSaving() }),
+      body: JSON.stringify({ rev, sets: forSaving(), levels }),
     });
 });
 
@@ -131,13 +142,13 @@ addEventListener("pagehide", () => {
 function remember(key = "") {
   if (key && key === lastKey) return;
   lastKey = key;
-  past.push(JSON.stringify({ sets, current }));
+  past.push(JSON.stringify({ sets, levels, current }));
   if (past.length > 100) past.shift();
   $("#undo").disabled = false;
 }
 function undo() {
   if (!past.length) return;
-  ({ sets, current } = JSON.parse(past.pop()));
+  ({ sets, levels, current } = JSON.parse(past.pop()));
   lastKey = "";
   $("#undo").disabled = !past.length;
   $(".toast")?.remove();

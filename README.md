@@ -4,7 +4,7 @@ Picture and word games that help primary school children learn Korean. Works on 
 
 **Play: https://www.missleesgames.com/**
 
-Students choose a level (1 to 7, or General), then a visual style, then a word set.
+Students choose a level, then a visual style, then a word set.
 
 There are 24 games, including flash cards, matching pairs, quizzes, a listening game, a car race, an alien chase, balloon pop, picture slicing, a gold mine, a maze and spelling, and eight visual styles to choose from. Each set also has up to six printable worksheets: tracing, match up, word search, crossword, flash cards and bingo. Words are read aloud from saved audio clips, so they sound the same on every device. There are no accounts: style choices and best results stay on the device.
 
@@ -16,6 +16,7 @@ There are 24 games, including flash cards, matching pairs, quizzes, a listening 
   - `core/`: everything shared. `game-list.js` lists every game, `game-shell.js` runs them, and `game-tools.js` has parts that several games use. The styling is split into `base.css` (buttons and text), `home.css` (the pages before a game), `map.css` (the map of games), `game.css` (shared by games), `small-screens.css` and `themes.css`.
 - `editor/`: the word editor, which runs only on your own computer. `editor/app/` makes it into a Mac app, `Edit words.app`, which isn't kept in Git.
 - `sets/sets.json`: the word sets, with any uploaded pictures in `sets/pictures/` and audio clips in `sets/audio/`. The editor saves here.
+- `sets/levels.json`: the levels, in the order students see them.
 - `docs/`: the website, served by GitHub Pages, which can use only the whole project or a folder with this name. Everything in it except `icon.png` and `CNAME` (the website's own address) is generated, so don't edit it by hand.
 - `build.py`: joins `src/`, `art/` and the word sets into the website, with its pictures and audio as separate files so each loads only when needed.
 - `speech.py`: makes the audio clips with Google Cloud Text-to-Speech. The voice and speed are set at the top.
@@ -28,7 +29,7 @@ There are 24 games, including flash cards, matching pairs, quizzes, a listening 
 2. Choose a set, or press **+ New set** in a level, and make your changes. They save automatically to `sets/`.
 3. Each word and set is marked **New**, **Edited**, **Unfinished** or **Published**, compared with the version on GitHub. Press **Publish to students** to see everything that will change, then **Publish**. This makes audio for new words, rebuilds the website, commits `sets/` and `docs/`, and pushes to GitHub. It refuses while there are uncommitted changes to the code.
 
-Each set belongs to a **level**, saved as `level`. A level with no finished sets shows "Coming soon". Group sort only borrows groups from sets in the same level.
+Each set belongs to a **level**, saved as `level`. Press **Add level** to make another, up to 12, or **Rename** beside one. An empty level can be deleted, except General, which holds any set without a level. A level with no finished sets shows "Coming soon". Group sort only borrows groups from sets in the same level.
 
 A set can also have **distraction words**, saved as `distractors` in `sets.json`. Games offer them as wrong answers but never ask for them, which suits sets like "words that start with ㄱ". Their pictures are optional.
 
@@ -44,7 +45,7 @@ Everything pushed here is public and stays in the project's history, so leave ou
 
 ## Changing the code
 
-Edit the files in `src/`, then run `python3 build.py`. All the files are joined into one script, so they can use each other's functions without imports, and no two files can define the same name. The order of the `.css` files in `src/page.html` matters, as later ones win: shared styling, then games, then small screens, then themes. The levels are listed in `build.py`, `src/core/home.js` and `editor/helpers.js`, and the tests check that they match.
+Edit the files in `src/`, then run `python3 build.py`. All the files are joined into one script, so they can use each other's functions without imports, and no two files can define the same name. The order of the `.css` files in `src/page.html` matters, as later ones win: shared styling, then games, then small screens, then themes.
 
 - **To add a game:** create its file in `src/games/`, list it in `src/page.html`, and add it to `GAMES` in `src/core/game-list.js`. Any styling goes in a `.css` file with the same name, also listed in `page.html`. A game appears for a set only when the set has what it needs, such as sentences for Unjumble.
 - **To add a worksheet:** create its file in `src/worksheets/`, list it in `src/page.html`, and add it to `SHEETS` in `src/worksheets/shared.js`.

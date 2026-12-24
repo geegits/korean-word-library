@@ -94,7 +94,7 @@ function draw() {
       choice(
         "Level",
         "level",
-        LEVELS.map(level => [level, levelName(level)]),
+        levelIds().map(level => [level, levelName(level)]),
       ),
       choice("Words per round", "perRound", [
         [4, "4"],
