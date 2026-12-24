@@ -3994,7 +3994,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "7be436e36d56",
+const VERSION = "c85eaceabf4a",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -4734,10 +4734,51 @@ function showClue(clue, p) {
   clue.classList.add("good");
   clue.append(pic(p));
 }
+// Follows a finger or mouse from pressing b until it lets go. The browser doesn't always say that a mouse button was let go
+// (if a menu opened, or another window came to the front), so a mouse that moves with no button down has let go too.
+function followDrag(b, { free, lift, move, end, tap }) {
+  let s = null;
+  b.addEventListener("pointerdown", e => {
+    if (!free() || e.button || s) return;
+    s = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+    s.last = [s.x, s.y];
+    const listening = (s.listening = new AbortController()),
+      on = (type, fn) =>
+        addEventListener(type, e => s && e.pointerId === s.id && fn(e), { signal: listening.signal });
+    on("pointermove", moved);
+    on("pointerup", e => stop([e.clientX, e.clientY]));
+    on("pointercancel", () => stop(null));
+    try {
+      b.setPointerCapture(e.pointerId);
+    } catch {} // it has let go already
+  });
+  function moved(e) {
+    if (e.pointerType === "mouse" && !(e.buttons & 1)) return stop(s.last);
+    const dx = e.clientX - s.x,
+      dy = e.clientY - s.y;
+    s.last = [e.clientX, e.clientY];
+    if (!s.moved && Math.hypot(dx, dy) > 7) {
+      s.moved = true;
+      lift();
+    }
+    if (s.moved) move(dx, dy, ...s.last);
+  }
+  // at: where it was let go, or null if the browser took over
+  function stop(at) {
+    const wasDrag = s.moved;
+    s.listening.abort();
+    s = null;
+    if (!b.isConnected) return;
+    if (wasDrag) end(at);
+    else if (at) tap?.();
+  }
+  b.addEventListener("click", e => {
+    if (e.detail === 0) tap?.();
+  });
+}
 // Drag with a finger or mouse, or tap.
 function draggable(b, { free, target, drop, tap }) {
-  let s = null,
-    over = null;
+  let over = null;
   const lit = t => {
     if (t !== over) {
       over?.classList.remove("over");
@@ -4745,40 +4786,21 @@ function draggable(b, { free, target, drop, tap }) {
       over = t;
     }
   };
-  b.addEventListener("pointerdown", e => {
-    if (!free() || e.button || s) return;
-    s = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
-    b.setPointerCapture(e.pointerId);
-  });
-  b.addEventListener("pointermove", e => {
-    if (!s || e.pointerId !== s.id) return;
-    const dx = e.clientX - s.x,
-      dy = e.clientY - s.y;
-    if (!s.moved && Math.hypot(dx, dy) > 7) {
-      s.moved = true;
-      b.classList.add("lifted");
-    }
-    if (s.moved) {
+  followDrag(b, {
+    free,
+    tap,
+    lift: () => b.classList.add("lifted"),
+    move: (dx, dy, x, y) => {
       b.style.transform = `translate(${dx}px,${dy}px)`;
-      lit(target(e.clientX, e.clientY));
-    }
-  });
-  const end = e => {
-    if (!s || e.pointerId !== s.id) return;
-    const m = s.moved;
-    s = null;
-    lit(null);
-    b.classList.remove("lifted");
-    b.style.transform = "";
-    if (m) {
-      const t = e.type === "pointerup" && target(e.clientX, e.clientY);
+      lit(target(x, y));
+    },
+    end: at => {
+      lit(null);
+      b.classList.remove("lifted");
+      b.style.transform = "";
+      const t = at && target(...at);
       if (t) drop(t);
-    } else if (e.type === "pointerup") tap?.();
-  };
-  b.addEventListener("pointerup", end);
-  b.addEventListener("pointercancel", end);
-  b.addEventListener("click", e => {
-    if (e.detail === 0) tap?.();
+    },
   });
 }
 // A card that turns over when it gets the class "up".
@@ -4905,48 +4927,31 @@ function matchRound(g) {
     speak(b.word);
   }
   books.forEach(b => {
-    let s = null,
-      over = null;
-    b.addEventListener("pointerdown", e => {
-      if (locked || g.paused || e.button || s) return;
-      s = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
-      b.setPointerCapture(e.pointerId);
-    });
-    b.addEventListener("pointermove", e => {
-      if (!s || e.pointerId !== s.id) return;
-      const dx = e.clientX - s.x,
-        dy = e.clientY - s.y;
-      if (!s.moved && Math.hypot(dx, dy) > 7) {
-        s.moved = true;
+    let over = null;
+    const lit = c => {
+      if (c === over) return;
+      over?.classList.remove("over");
+      c?.classList.add("over");
+      over = c;
+    };
+    followDrag(b, {
+      free: () => !locked && !g.paused,
+      tap: () => tap(b),
+      lift: () => {
         select(null);
         b.classList.add("drag");
         speak(b.word);
-      }
-      if (s.moved) {
+      },
+      move: (dx, dy, x, y) => {
         b.style.transform = `translate(${dx}px,${dy}px) scale(1.05)`;
-        const c = cellAt(e.clientX, e.clientY);
-        if (c !== over) {
-          over?.classList.remove("over");
-          c?.classList.add("over");
-          over = c;
-        }
-      }
+        lit(cellAt(x, y));
+      },
+      end: at => {
+        lit(null);
+        moveTo(b, at && cellAt(...at));
+      },
     });
-    const end = e => {
-      if (!s || e.pointerId !== s.id) return;
-      const m = s.moved;
-      s = null;
-      over?.classList.remove("over");
-      over = null;
-      if (m) moveTo(b, e.type === "pointerup" ? cellAt(e.clientX, e.clientY) : null);
-      else if (e.type === "pointerup") tap(b);
-    };
-    b.addEventListener("pointerup", end);
-    b.addEventListener("pointercancel", end);
-    b.addEventListener("click", e => {
-      e.stopPropagation();
-      if (e.detail === 0) tap(b);
-    });
+    b.addEventListener("click", e => e.stopPropagation());
   });
   cells.forEach(c =>
     c.addEventListener("click", e => {

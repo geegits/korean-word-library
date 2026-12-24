@@ -115,48 +115,31 @@ function matchRound(g) {
     speak(b.word);
   }
   books.forEach(b => {
-    let s = null,
-      over = null;
-    b.addEventListener("pointerdown", e => {
-      if (locked || g.paused || e.button || s) return;
-      s = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
-      b.setPointerCapture(e.pointerId);
-    });
-    b.addEventListener("pointermove", e => {
-      if (!s || e.pointerId !== s.id) return;
-      const dx = e.clientX - s.x,
-        dy = e.clientY - s.y;
-      if (!s.moved && Math.hypot(dx, dy) > 7) {
-        s.moved = true;
+    let over = null;
+    const lit = c => {
+      if (c === over) return;
+      over?.classList.remove("over");
+      c?.classList.add("over");
+      over = c;
+    };
+    followDrag(b, {
+      free: () => !locked && !g.paused,
+      tap: () => tap(b),
+      lift: () => {
         select(null);
         b.classList.add("drag");
         speak(b.word);
-      }
-      if (s.moved) {
+      },
+      move: (dx, dy, x, y) => {
         b.style.transform = `translate(${dx}px,${dy}px) scale(1.05)`;
-        const c = cellAt(e.clientX, e.clientY);
-        if (c !== over) {
-          over?.classList.remove("over");
-          c?.classList.add("over");
-          over = c;
-        }
-      }
+        lit(cellAt(x, y));
+      },
+      end: at => {
+        lit(null);
+        moveTo(b, at && cellAt(...at));
+      },
     });
-    const end = e => {
-      if (!s || e.pointerId !== s.id) return;
-      const m = s.moved;
-      s = null;
-      over?.classList.remove("over");
-      over = null;
-      if (m) moveTo(b, e.type === "pointerup" ? cellAt(e.clientX, e.clientY) : null);
-      else if (e.type === "pointerup") tap(b);
-    };
-    b.addEventListener("pointerup", end);
-    b.addEventListener("pointercancel", end);
-    b.addEventListener("click", e => {
-      e.stopPropagation();
-      if (e.detail === 0) tap(b);
-    });
+    b.addEventListener("click", e => e.stopPropagation());
   });
   cells.forEach(c =>
     c.addEventListener("click", e => {

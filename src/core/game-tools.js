@@ -158,10 +158,51 @@ function showClue(clue, p) {
   clue.classList.add("good");
   clue.append(pic(p));
 }
+// Follows a finger or mouse from pressing b until it lets go. The browser doesn't always say that a mouse button was let go
+// (if a menu opened, or another window came to the front), so a mouse that moves with no button down has let go too.
+function followDrag(b, { free, lift, move, end, tap }) {
+  let s = null;
+  b.addEventListener("pointerdown", e => {
+    if (!free() || e.button || s) return;
+    s = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+    s.last = [s.x, s.y];
+    const listening = (s.listening = new AbortController()),
+      on = (type, fn) =>
+        addEventListener(type, e => s && e.pointerId === s.id && fn(e), { signal: listening.signal });
+    on("pointermove", moved);
+    on("pointerup", e => stop([e.clientX, e.clientY]));
+    on("pointercancel", () => stop(null));
+    try {
+      b.setPointerCapture(e.pointerId);
+    } catch {} // it has let go already
+  });
+  function moved(e) {
+    if (e.pointerType === "mouse" && !(e.buttons & 1)) return stop(s.last);
+    const dx = e.clientX - s.x,
+      dy = e.clientY - s.y;
+    s.last = [e.clientX, e.clientY];
+    if (!s.moved && Math.hypot(dx, dy) > 7) {
+      s.moved = true;
+      lift();
+    }
+    if (s.moved) move(dx, dy, ...s.last);
+  }
+  // at: where it was let go, or null if the browser took over
+  function stop(at) {
+    const wasDrag = s.moved;
+    s.listening.abort();
+    s = null;
+    if (!b.isConnected) return;
+    if (wasDrag) end(at);
+    else if (at) tap?.();
+  }
+  b.addEventListener("click", e => {
+    if (e.detail === 0) tap?.();
+  });
+}
 // Drag with a finger or mouse, or tap.
 function draggable(b, { free, target, drop, tap }) {
-  let s = null,
-    over = null;
+  let over = null;
   const lit = t => {
     if (t !== over) {
       over?.classList.remove("over");
@@ -169,40 +210,21 @@ function draggable(b, { free, target, drop, tap }) {
       over = t;
     }
   };
-  b.addEventListener("pointerdown", e => {
-    if (!free() || e.button || s) return;
-    s = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
-    b.setPointerCapture(e.pointerId);
-  });
-  b.addEventListener("pointermove", e => {
-    if (!s || e.pointerId !== s.id) return;
-    const dx = e.clientX - s.x,
-      dy = e.clientY - s.y;
-    if (!s.moved && Math.hypot(dx, dy) > 7) {
-      s.moved = true;
-      b.classList.add("lifted");
-    }
-    if (s.moved) {
+  followDrag(b, {
+    free,
+    tap,
+    lift: () => b.classList.add("lifted"),
+    move: (dx, dy, x, y) => {
       b.style.transform = `translate(${dx}px,${dy}px)`;
-      lit(target(e.clientX, e.clientY));
-    }
-  });
-  const end = e => {
-    if (!s || e.pointerId !== s.id) return;
-    const m = s.moved;
-    s = null;
-    lit(null);
-    b.classList.remove("lifted");
-    b.style.transform = "";
-    if (m) {
-      const t = e.type === "pointerup" && target(e.clientX, e.clientY);
+      lit(target(x, y));
+    },
+    end: at => {
+      lit(null);
+      b.classList.remove("lifted");
+      b.style.transform = "";
+      const t = at && target(...at);
       if (t) drop(t);
-    } else if (e.type === "pointerup") tap?.();
-  };
-  b.addEventListener("pointerup", end);
-  b.addEventListener("pointercancel", end);
-  b.addEventListener("click", e => {
-    if (e.detail === 0) tap?.();
+    },
   });
 }
 // A card that turns over when it gets the class "up".
