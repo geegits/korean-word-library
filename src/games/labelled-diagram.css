@@ -44,17 +44,17 @@
   -webkit-user-drag: none;
 }
 .dia .dot {
-  width: 44px;
-  height: 44px;
-  font-size: 19px;
+  width: var(--dot, 44px);
+  height: var(--dot, 44px);
+  font-size: calc(var(--dot, 44px) * 0.43);
 }
 .dia .dot.done {
   width: auto;
   height: auto;
   border-radius: 8px;
-  padding: 4px 10px;
+  padding: 0.2em 0.5em;
   background: #0f6b42;
-  font: 600 20px var(--kr);
+  font: 600 calc(var(--dot, 44px) * 0.45) var(--kr);
   white-space: nowrap;
 }
 .tags {

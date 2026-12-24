@@ -83,6 +83,8 @@ function diagramGame(g) {
       k = Math.min((g.stage.clientWidth - 28) / img.naturalWidth, H / img.naturalHeight);
     img.style.width = img.naturalWidth * k + "px";
     img.style.height = img.naturalHeight * k + "px";
+    // On a phone the picture is small, so full-size dots would hide what they point at.
+    box.style.setProperty("--dot", Math.round(Math.max(28, Math.min(44, img.naturalWidth * k * 0.07))) + "px");
   };
   img.onload = () => G === g && g.layout();
   img.src = g.set.diagram.img;
