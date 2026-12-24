@@ -947,9 +947,13 @@
       {"id": "stim2", "word": "두 시", "asset": "90364100b81944a96a7ef825c5ce28b7", "sentence": "두 시에 책을 읽어요."},
       {"id": "stim3", "word": "세 시", "asset": "6acb67c6a96644a0d0c6ed331582bbd0", "sentence": "세 시에 집에 가요."},
       {"id": "stim4", "word": "네 시", "asset": "df7db82ff78b61c7cb7311b83511c75e", "sentence": "네 시에 친구와 놀아요."},
+      {"id": "stim9", "word": "다섯 시", "asset": "dd160b77f256bcaccf07ab766c7108c9", "sentence": "다섯 시에 숙제를 해요."},
+      {"id": "stim10", "word": "여섯 시", "asset": "ef18e13e4e7ad89596c058c914a5c0ce", "sentence": "여섯 시에 저녁을 먹어요."},
+      {"id": "stim11", "word": "일곱 시", "asset": "8415765882f9059e26d27ea4e2fdfb75", "sentence": "일곱 시에 일어나요."},
       {"id": "stim5", "word": "여덟 시", "asset": "1050d28133c19e022eb5fcab96771680", "sentence": "여덟 시에 밥을 먹어요."},
       {"id": "stim6", "word": "아홉 시", "asset": "2dc2161d714fbfc34f3b398770034313", "sentence": "아홉 시에 학교에 가요."},
       {"id": "stim7", "word": "열 시", "asset": "55cc7b99ff9f64f4acdc9612267aec86", "sentence": "열 시에 과자를 먹어요."},
+      {"id": "stim12", "word": "열한 시", "asset": "03e4e01e785ca465c60732ad98b352fb", "sentence": "열한 시에 그림을 그려요."},
       {"id": "stim8", "word": "열두 시", "asset": "e85058cd2aed60f301a596a8aff7c8c5", "sentence": "열두 시에 점심을 먹어요."}
     ]
   },
