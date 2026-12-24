@@ -41,6 +41,11 @@
   font-size: clamp(24px, 4vw, 32px);
   text-align: center;
 }
+.site {
+  margin: 28px 0 0;
+  font-size: 15px;
+  text-align: center;
+}
 .levels {
   display: grid;
   gap: 14px;

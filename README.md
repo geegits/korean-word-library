@@ -17,7 +17,7 @@ There are 24 games, including flash cards, matching pairs, quizzes, a listening 
 - `editor/`: the word editor, which runs only on your own computer. `editor/app/` makes it into a Mac app, `Edit words.app`, which isn't kept in Git.
 - `sets/sets.json`: the word sets, with any uploaded pictures in `sets/pictures/` and audio clips in `sets/audio/`. The editor saves here.
 - `sets/levels.json`: the levels, in the order students see them.
-- `docs/`: the website, served by GitHub Pages, which can use only the whole project or a folder with this name. Everything in it except `icon.png` and `CNAME` (the website's own address) is generated, so don't edit it by hand.
+- `docs/`: the website, served by GitHub Pages, which can use only the whole project or a folder with this name. `icon.png`, `CNAME` (the website's own address), `share.jpg` (the picture shown with shared links), `robots.txt` and `sitemap.xml` (for search engines) and `llms.txt` (a summary for AI assistants) are kept there. Everything else in it is generated, so don't edit it by hand.
 - `build.py`: joins `src/`, `art/` and the word sets into the website, with its pictures and audio as separate files so each loads only when needed.
 - `speech.py`: makes the audio clips with Google Cloud Text-to-Speech. The voice and speed are set at the top.
 - `art/`: the drawings. `themes/` has the picture for each visual style, and its character on its own (`<name>-friend.webp`). `maps/` has each style's four places on the map of games, numbered in the order of `GROUPS` in `src/core/map.js`, and `scenery/` has what goes between them. `games/` has the pictures used by single games, such as the alien, listed under `GAME_PICTURES` in `src/core/themes.js`.

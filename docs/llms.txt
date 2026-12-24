@@ -1,0 +1,20 @@
+# Miss Lee's Games: Korean Word Library
+
+> Free Korean word games and printable worksheets for primary school children. They run in the browser on tablets, phones and computers, with no sign-up.
+
+Students choose a level, then a visual style, then a set of words. Each word has a picture and is read aloud in Korean. The instructions are in English.
+
+- Who it's for: primary school children learning Korean, and their teachers and parents
+- Levels: 1 to 7, from the first year of school (Kindergarten) to Year 6, plus a General level
+- Topics: family, numbers, colours, feelings, food, places, transport, sports, school, celebrations, Korean culture and Hangul letter sounds
+- Games: flash cards, matching pairs, quizzes, listening, spelling, sentence building, and action games such as a word race and whack-a-mole
+- Printable worksheets: tracing, match up, word search, crossword, flash cards and bingo
+- Cost: free, with no accounts
+
+## Pages
+
+- [Play the games](https://www.missleesgames.com/): the whole site is this one page. It needs JavaScript.
+
+## Optional
+
+- [Source code](https://github.com/geegits/korean-word-library): how the site is built

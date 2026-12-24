@@ -14,6 +14,11 @@ function home() {
       el("div", { class: "head" }, el("h1", {}, "Korean Word Library")),
       el("h2", { class: "step-title" }, "Choose your level"),
       el("div", { class: "levels" }, ...LEVELS.map((v, i) => levelTile(v.id, i))),
+      el(
+        "p",
+        { class: "site" },
+        "Miss Lee's Games: free Korean word games and printable worksheets for primary school children.",
+      ),
     ),
   );
   scrollTo(0, 0);
