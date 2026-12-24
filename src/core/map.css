@@ -101,6 +101,17 @@
   flex: none;
   line-height: 1.2;
 }
+.place.played > span,
+.games .played {
+  background: #ffe48a;
+}
+.place em {
+  display: block;
+  margin-top: 2px;
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(12px, 2.3cqmin, 18px);
+}
 .place:hover > span {
   background: #fff6cf;
 }
@@ -143,6 +154,9 @@
   .place small {
     display: none;
   }
+  .here {
+    bottom: 40%; /* above the label, which is nearly as wide as the place */
+  }
 }
 @media (max-height: 500px) {
   .top-bar + .page.wide {
@@ -172,6 +186,14 @@
   gap: 4px;
   place-items: center;
   align-content: center;
+}
+.games em {
+  padding: 1px 9px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  font-style: normal;
+  font-size: 13px;
 }
 .games button:hover {
   background: #fff6cf;

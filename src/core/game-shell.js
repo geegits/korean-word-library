@@ -124,6 +124,7 @@ function play(set, mode, only) {
       v.remove();
       unlockSpeech();
       g.paused = false;
+      set.last = mode; // the map shows it, until the page is closed
       GAMES[mode].start(g);
     },
   });

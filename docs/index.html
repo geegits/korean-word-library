@@ -516,6 +516,17 @@ dialog.wide {
   flex: none;
   line-height: 1.2;
 }
+.place.played > span,
+.games .played {
+  background: #ffe48a;
+}
+.place em {
+  display: block;
+  margin-top: 2px;
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(12px, 2.3cqmin, 18px);
+}
 .place:hover > span {
   background: #fff6cf;
 }
@@ -558,6 +569,9 @@ dialog.wide {
   .place small {
     display: none;
   }
+  .here {
+    bottom: 40%; /* above the label, which is nearly as wide as the place */
+  }
 }
 @media (max-height: 500px) {
   .top-bar + .page.wide {
@@ -587,6 +601,14 @@ dialog.wide {
   gap: 4px;
   place-items: center;
   align-content: center;
+}
+.games em {
+  padding: 1px 9px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  font-style: normal;
+  font-size: 13px;
 }
 .games button:hover {
   background: #fff6cf;
@@ -3565,18 +3587,25 @@ function preload(s) {
 }
 function menu(s) {
   if (visit({ set: s.id })) return;
-  const played = G?.set === s ? GROUPS.indexOf(GAMES[G.mode].group) : -1;
+  const last = GAMES[s.last],
+    played = GROUPS.indexOf(last?.group);
   stopGame();
   dress();
   const places = GROUPS.map((group, i) => {
     const place = THEMES[theme].places[i];
     return el(
       "button",
-      { class: "place", onclick: () => openPlace(s, group, place) },
+      { class: i === played ? "place played" : "place", onclick: () => openPlace(s, group, place) },
       artwork(placePicture(i), "building"),
       // The style's character waits where the student last played.
       i === played ? artwork(friendPicture(), "here") : null,
-      el("span", {}, el("b", {}, group), el("small", {}, place)),
+      el(
+        "span",
+        {},
+        el("b", {}, group),
+        el("small", {}, place),
+        i === played ? el("em", {}, `Last played: ${last.icon} ${last.name}`) : null,
+      ),
     );
   });
   const map = el("div", { class: "map" }, ...places);
@@ -3690,6 +3719,7 @@ function openPlace(s, group, place) {
           el(
             "button",
             {
+              class: m === s.last ? "played" : "",
               onclick: () => {
                 d.close();
                 play(s, m);
@@ -3697,6 +3727,7 @@ function openPlace(s, group, place) {
             },
             el("span", { "aria-hidden": "true" }, GAMES[m].icon),
             GAMES[m].name,
+            m === s.last ? el("em", {}, "Last played") : null,
           ),
         ),
     ),
@@ -3786,7 +3817,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "b4461e7f8731",
+const VERSION = "f68fc8110b5e",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -4176,6 +4207,7 @@ function play(set, mode, only) {
       v.remove();
       unlockSpeech();
       g.paused = false;
+      set.last = mode; // the map shows it, until the page is closed
       GAMES[mode].start(g);
     },
   });

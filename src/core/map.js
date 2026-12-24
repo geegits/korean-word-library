@@ -9,18 +9,25 @@ function preload(s) {
 }
 function menu(s) {
   if (visit({ set: s.id })) return;
-  const played = G?.set === s ? GROUPS.indexOf(GAMES[G.mode].group) : -1;
+  const last = GAMES[s.last],
+    played = GROUPS.indexOf(last?.group);
   stopGame();
   dress();
   const places = GROUPS.map((group, i) => {
     const place = THEMES[theme].places[i];
     return el(
       "button",
-      { class: "place", onclick: () => openPlace(s, group, place) },
+      { class: i === played ? "place played" : "place", onclick: () => openPlace(s, group, place) },
       artwork(placePicture(i), "building"),
       // The style's character waits where the student last played.
       i === played ? artwork(friendPicture(), "here") : null,
-      el("span", {}, el("b", {}, group), el("small", {}, place)),
+      el(
+        "span",
+        {},
+        el("b", {}, group),
+        el("small", {}, place),
+        i === played ? el("em", {}, `Last played: ${last.icon} ${last.name}`) : null,
+      ),
     );
   });
   const map = el("div", { class: "map" }, ...places);
@@ -134,6 +141,7 @@ function openPlace(s, group, place) {
           el(
             "button",
             {
+              class: m === s.last ? "played" : "",
               onclick: () => {
                 d.close();
                 play(s, m);
@@ -141,6 +149,7 @@ function openPlace(s, group, place) {
             },
             el("span", { "aria-hidden": "true" }, GAMES[m].icon),
             GAMES[m].name,
+            m === s.last ? el("em", {}, "Last played") : null,
           ),
         ),
     ),
