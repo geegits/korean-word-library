@@ -40,6 +40,7 @@
     "level": "general",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "b6654b96cd02f0a58a38ef788f00043d", "points": [{"x": 0.19, "y": 0.535, "word": "사과"}, {"x": 0.5, "y": 0.535, "word": "바나나"}, {"x": 0.815, "y": 0.535, "word": "딸기"}, {"x": 0.19, "y": 0.878, "word": "포도"}, {"x": 0.5, "y": 0.878, "word": "수박"}, {"x": 0.815, "y": 0.878, "word": "복숭아"}]},
     "pairs": [
       {"id": "f1", "word": "사과", "asset": "f0dc9343c51565962238adaf5e5bf3b5", "sentence": "저는 사과를 좋아해요."},
       {"id": "f2", "word": "바나나", "asset": "48e440533891d71c0f7a62723bdebc98", "sentence": "저는 바나나를 좋아해요."},
@@ -55,6 +56,7 @@
     "level": "general",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "5dfe31c840c3d041e653060a02aecbb6", "points": [{"x": 0.26, "y": 0.3, "word": "뜨거운 커피"}, {"x": 0.73, "y": 0.3, "word": "핫 초코"}, {"x": 0.21, "y": 0.59, "word": "아이스 커피"}, {"x": 0.5, "y": 0.59, "word": "바나나 우유"}, {"x": 0.785, "y": 0.59, "word": "아이스 초코"}, {"x": 0.18, "y": 0.895, "word": "치즈 토스트"}, {"x": 0.5, "y": 0.895, "word": "케이크"}, {"x": 0.815, "y": 0.895, "word": "햄 토스트"}]},
     "pairs": [
       {"id": "mxzs1lt5svrak", "word": "뜨거운 커피", "asset": "858a8f511dde0d715ae31fd13d54c239", "sentence": "뜨거운 커피 한 잔 주세요."},
       {"id": "mxzs1lt5frp3a", "word": "아이스 커피", "asset": "625435cbd7d9b322d5829dc4532ce54a", "sentence": "아이스 커피 한 잔 주세요."},
@@ -1054,6 +1056,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "7a0f140cb66a9737cd04bc750785852a", "points": [{"x": 0.2, "y": 0.355, "word": "일어나요"}, {"x": 0.5, "y": 0.36, "word": "세수해요"}, {"x": 0.76, "y": 0.36, "word": "이를 닦아요"}, {"x": 0.225, "y": 0.61, "word": "학교에 가요"}, {"x": 0.505, "y": 0.645, "word": "공부해요"}, {"x": 0.72, "y": 0.635, "word": "놀아요"}, {"x": 0.26, "y": 0.89, "word": "목욕해요"}, {"x": 0.655, "y": 0.925, "word": "잠을 자요"}]},
     "pairs": [
       {"id": "bday1", "word": "일어나요", "asset": "c3029973ed6829d95edbb1acb2883416", "sentence": "저는 일곱 시에 일어나요."},
       {"id": "bday2", "word": "세수해요", "asset": "3b7611155742e0251a038da97a7b9cb7", "sentence": "저는 아침에 세수해요."},
@@ -1222,6 +1225,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "6860abde02ef78f02fb5b01b51302ee0", "points": [{"x": 0.18, "y": 0.245, "word": "김밥"}, {"x": 0.5, "y": 0.245, "word": "불고기"}, {"x": 0.82, "y": 0.245, "word": "떡볶이"}, {"x": 0.3, "y": 0.525, "word": "비빔밥"}, {"x": 0.69, "y": 0.525, "word": "냉면"}, {"x": 0.17, "y": 0.82, "word": "만두"}, {"x": 0.5, "y": 0.8, "word": "찌개"}, {"x": 0.815, "y": 0.79, "word": "죽"}]},
     "pairs": [
       {"id": "cfoo1", "word": "김밥", "asset": "a1e14597ce3a6ab7f25b826d3753794b", "sentence": "저는 맛있는 김밥을 먹어요."},
       {"id": "cfoo2", "word": "불고기", "asset": "04f0a990464c22c1bee00b63b06028df", "sentence": "저는 맛있는 불고기를 먹어요."},
@@ -1294,6 +1298,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "16d36df909e90d3fc97b055267b2810e", "points": [{"x": 0.21, "y": 0.24, "word": "등산"}, {"x": 0.765, "y": 0.27, "word": "영화 보기"}, {"x": 0.14, "y": 0.555, "word": "낚시"}, {"x": 0.41, "y": 0.38, "word": "캠핑"}, {"x": 0.83, "y": 0.58, "word": "요리"}, {"x": 0.15, "y": 0.925, "word": "독서"}, {"x": 0.4, "y": 0.935, "word": "게임"}, {"x": 0.825, "y": 0.94, "word": "종이접기"}]},
     "pairs": [
       {"id": "uhob1", "word": "독서", "asset": "535857e7a4360c73b5989c3c8ee34b59", "sentence": "제 취미는 독서예요."},
       {"id": "uhob2", "word": "요리", "asset": "e58193855bd00bb5a1d021ba8fee2dd5", "sentence": "저는 요리를 좋아해요."},
@@ -1446,6 +1451,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "2830ce06c0459ba6cc25555358859a12", "points": [{"x": 0.155, "y": 0.255, "word": "그림"}, {"x": 0.5, "y": 0.31, "word": "연극"}, {"x": 0.77, "y": 0.225, "word": "사진"}, {"x": 0.145, "y": 0.52, "word": "노래"}, {"x": 0.48, "y": 0.555, "word": "드럼"}, {"x": 0.82, "y": 0.5, "word": "춤"}, {"x": 0.3, "y": 0.9, "word": "기타"}, {"x": 0.66, "y": 0.93, "word": "바이올린"}]},
     "pairs": [
       {"id": "dart1", "word": "노래", "asset": "09f3738d3e44c303ab58fd544de9c826", "sentence": "지수는 노래를 배우고 싶어 해요."},
       {"id": "dart2", "word": "춤", "asset": "b18ff2e05054d0333b0fd20ca01be93b", "sentence": "지수는 춤을 배우고 싶어 해요."},
