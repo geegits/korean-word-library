@@ -2,7 +2,7 @@
 
 Picture and word games that help primary school children learn Korean. Works on tablets, phones and computers.
 
-**Play: https://geegits.github.io/korean-word-library/**
+**Play: https://www.missleesgames.com/**
 
 Students choose a level (1 to 7, or General), then a visual style, then a word set.
 
@@ -16,7 +16,7 @@ There are 24 games, including flash cards, matching pairs, quizzes, a listening 
   - `core/`: everything shared. `game-list.js` lists every game, `game-shell.js` runs them, and `game-tools.js` has parts that several games use. The styling is split into `base.css` (buttons and text), `home.css` (the pages before a game), `map.css` (the map of games), `game.css` (shared by games), `small-screens.css` and `themes.css`.
 - `editor/`: the word editor, which runs only on your own computer. `editor/app/` makes it into a Mac app, `Edit words.app`, which isn't kept in Git.
 - `sets/sets.json`: the word sets, with any uploaded pictures in `sets/pictures/` and audio clips in `sets/audio/`. The editor saves here.
-- `docs/`: the website, served by GitHub Pages, which can use only the whole project or a folder with this name. Everything in it except `icon.png` is generated, so don't edit it by hand.
+- `docs/`: the website, served by GitHub Pages, which can use only the whole project or a folder with this name. Everything in it except `icon.png` and `CNAME` (the website's own address) is generated, so don't edit it by hand.
 - `build.py`: joins `src/`, `art/` and the word sets into the website, with its pictures and audio as separate files so each loads only when needed.
 - `speech.py`: makes the audio clips with Google Cloud Text-to-Speech. The voice and speed are set at the top.
 - `art/`: the drawings. `themes/` has the picture for each visual style, and its character on its own (`<name>-friend.webp`). `maps/` has each style's four places on the map of games, numbered in the order of `GROUPS` in `src/core/map.js`, and `scenery/` has what goes between them. `games/` has the pictures used by single games, such as the alien, listed under `GAME_PICTURES` in `src/core/themes.js`.
