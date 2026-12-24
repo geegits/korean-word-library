@@ -45,9 +45,10 @@ async function lookForUpdate() {
   }
   if (!G && !$("dialog[open]")) update(scrollY);
 }
-// Opens the page that was showing before an update, or the first page.
+// Opens the page that was showing before an update, the set named in the address by its page in words/, or the first page.
 function openFirst() {
-  const { tried, at, place = {} } = lastUpdate(),
+  const asked = new URLSearchParams(location.search),
+    { tried, at, place = { set: asked.get("set") } } = lastUpdate(),
     find = id => sets.find(s => s.id === id),
     s = find(place.set);
   if (tried) sessionStorage.setItem(UPDATE, JSON.stringify({ tried, at }));
@@ -56,6 +57,7 @@ function openFirst() {
   else if (place.styles) stylePage(place.level);
   else setList(place.level, find(place.last));
   if (place.y != null) scrollTo(0, place.y);
+  if (s && !tried && asked.has("worksheets")) chooseSheet(s);
 }
 history.scrollRestoration = "manual"; // or the browser scrolls to where the page before was
 document.addEventListener("visibilitychange", lookForUpdate);

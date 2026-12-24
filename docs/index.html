@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Korean Word Library | Miss Lee's Games</title>
+<title>Free Korean Games for Kids | Miss Lee's Games</title>
 <meta name="description" content="Free Korean word games for primary school children. Learn Korean vocabulary with pictures, sound, spelling games and printable worksheets. No sign-up needed.">
 <link rel="canonical" href="https://www.missleesgames.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miss Lee's Games">
-<meta property="og:title" content="Korean Word Library | Miss Lee's Games">
+<meta property="og:title" content="Free Korean Games for Kids | Miss Lee's Games">
 <meta property="og:description" content="Free Korean word games for primary school children. Learn Korean vocabulary with pictures, sound, spelling games and printable worksheets. No sign-up needed.">
 <meta property="og:url" content="https://www.missleesgames.com/">
 <meta property="og:image" content="https://www.missleesgames.com/share.jpg">
@@ -2842,6 +2842,7 @@ dialog.wide {
 <main id="app">
 <h1>Korean Word Library</h1>
 <p>Miss Lee's Games: free Korean word games and printable worksheets for primary school children.</p>
+<p><a href="words/">Korean word lists</a></p>
 <noscript><p>Please turn on JavaScript to play the games.</p></noscript>
 </main>
 <div id="game" hidden></div>
@@ -3343,7 +3344,8 @@ function home() {
       el(
         "p",
         { class: "site" },
-        "Miss Lee's Games: free Korean word games and printable worksheets for primary school children.",
+        "Miss Lee's Games: free Korean word games and printable worksheets for primary school children. ",
+        el("a", { href: "words/" }, "See all the word lists"),
       ),
     ),
   );
@@ -3575,7 +3577,7 @@ function openPlace(s, group, place) {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "252fb2bbbfaf",
+const VERSION = "a843a60a1078",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "",
@@ -3619,9 +3621,10 @@ async function lookForUpdate() {
   }
   if (!G && !$("dialog[open]")) update(scrollY);
 }
-// Opens the page that was showing before an update, or the first page.
+// Opens the page that was showing before an update, the set named in the address by its page in words/, or the first page.
 function openFirst() {
-  const { tried, at, place = {} } = lastUpdate(),
+  const asked = new URLSearchParams(location.search),
+    { tried, at, place = { set: asked.get("set") } } = lastUpdate(),
     find = id => sets.find(s => s.id === id),
     s = find(place.set);
   if (tried) sessionStorage.setItem(UPDATE, JSON.stringify({ tried, at }));
@@ -3630,6 +3633,7 @@ function openFirst() {
   else if (place.styles) stylePage(place.level);
   else setList(place.level, find(place.last));
   if (place.y != null) scrollTo(0, place.y);
+  if (s && !tried && asked.has("worksheets")) chooseSheet(s);
 }
 history.scrollRestoration = "manual"; // or the browser scrolls to where the page before was
 document.addEventListener("visibilitychange", lookForUpdate);

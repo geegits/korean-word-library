@@ -20,7 +20,7 @@ import webbrowser
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.dont_write_bytecode = True
-import build as builder  # noqa: E402  (build.py and speech.py are in the folder above)
+import build as builder  # noqa: E402  (build.py, pages.py and speech.py are in the folder above)
 import speech  # noqa: E402
 
 STORE, LEVELS, SITE, PICTURES = ROOT / "sets" / "sets.json", ROOT / "sets" / "levels.json", ROOT / "sets" / "site.json", ROOT / "sets" / "pictures"
@@ -29,7 +29,7 @@ PORT = int(os.environ.get("EDITOR_PORT", 8799))
 LIVE = "https://www.missleesgames.com/"
 PAGE_TYPES = {".m4a": "audio/mp4", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", **builder.PICTURE_TYPES}
 PUBLISHED = ["sets", "docs"]  # the only folders publishing commits
-CODE = ["src", "art", "build.py", "speech.py"]  # what docs/ is built from, besides the words
+CODE = ["src", "art", "build.py", "pages.py", "speech.py"]  # what docs/ is built from, besides the words
 lock = threading.Lock()
 stage = ""  # what publishing is doing now: "audio", "build", "send", or nothing
 takes = {}  # recordings offered for each text while the editor is open: {text: {id: data}}
@@ -66,7 +66,7 @@ def fingerprint(*files):
 
 
 def server_code():
-    return [ROOT / "build.py", ROOT / "speech.py", ROOT / "editor" / "server.py"]
+    return [ROOT / "build.py", ROOT / "pages.py", ROOT / "speech.py", ROOT / "editor" / "server.py"]
 
 
 STARTED_WITH = fingerprint(*server_code())
@@ -268,6 +268,7 @@ def publish_sets():
     stage = "audio"
     audio_problem = make_audio()
     stage = "build"
+    builder.keep_addresses(ROOT)
     build()
     used = STORE.read_text(encoding="utf-8")
     for f in PICTURES.glob("*.*"):  # pictures no word uses any more
@@ -352,7 +353,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 build()
                 self.send_file(ROOT / "docs", "index.html")
         elif path.startswith("/preview/"):
-            self.send_file(ROOT / "docs", path[len("/preview/"):])
+            self.send_file(ROOT / "docs", path[len("/preview/"):] + ("index.html" if path.endswith("/") else ""))
         elif path.startswith("/pictures/"):
             found = re.fullmatch(r"[0-9a-zA-Z_-]+", path[len("/pictures/"):]) and builder.find_picture(ROOT, path[len("/pictures/"):])
             if not found:

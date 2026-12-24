@@ -24,7 +24,8 @@ function home() {
       el(
         "p",
         { class: "site" },
-        "Miss Lee's Games: free Korean word games and printable worksheets for primary school children.",
+        "Miss Lee's Games: free Korean word games and printable worksheets for primary school children. ",
+        el("a", { href: "words/" }, "See all the word lists"),
       ),
     ),
   );

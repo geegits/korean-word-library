@@ -47,7 +47,7 @@ class ProjectCopy(unittest.TestCase):
         self.root.mkdir()
         for name in ("src", "art", "editor"):
             shutil.copytree(PROJECT / name, self.root / name, ignore=shutil.ignore_patterns("__pycache__"))
-        for name in ("build.py", "speech.py", ".gitignore"):
+        for name in ("build.py", "pages.py", "speech.py", ".gitignore"):
             shutil.copy(PROJECT / name, self.root / name)
         (self.root / "docs").mkdir()
         shutil.copy(PROJECT / "docs" / "icon.png", self.root / "docs" / "icon.png")
@@ -128,6 +128,37 @@ class BuildTest(ProjectCopy):
         (self.root / "sets" / "site.json").write_text(builder.format_title("한글 <b> & \"fun\""), encoding="utf-8")
         builder.build(self.root)
         self.assertIn("<h1>한글 &lt;b&gt; &amp; &quot;fun&quot;</h1>", self.page())
+
+    def test_each_set_has_a_page_for_search_engines(self):
+        self.write_sets([word_set({**word(1, "사과"), "sentence": "<사과>"}, word(2, "포도"), title="Vowels ㅏ ㅗ"), word_set(word(1, "곰"), title="Unfinished", id="s2")])
+        builder.build(self.root)
+        folder = self.root / "docs" / "words"
+        self.assertEqual({f.name for f in folder.iterdir()}, {"index.html", "vowels-a-o.html"})
+        text = (folder / "vowels-a-o.html").read_text(encoding="utf-8")
+        self.assertIn('<p lang="ko">&lt;사과&gt;</p>', text)
+        self.assertIn('href="../?set=s1"', text)
+        self.assertNotIn("<사과>", text)
+        self.assertIn('href="vowels-a-o.html"', (folder / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("/words/vowels-a-o.html</loc>", (self.root / "docs" / "sitemap.xml").read_text(encoding="utf-8"))
+
+    def test_a_page_keeps_its_address(self):
+        def names():
+            builder.build(self.root)
+            return {f.stem for f in (self.root / "docs" / "words").iterdir()} - {"index"}
+
+        two = word(1, "곰"), word(2, "나비")
+        self.write_sets([word_set(*two, title="Bears")])
+        self.assertEqual(names(), {"bears"})
+        self.write_sets([word_set(*two, title="How many?")])
+        self.assertEqual(names(), {"how-many"}, "a preview doesn't settle it")
+        builder.keep_addresses(self.root)
+        self.write_sets([word_set(*two, title="Counting"), word_set(*two, title="How many", id="s2"), word_set(*two, title="책", id="s3")])
+        self.assertEqual(names(), {"how-many", "how-many-2", "chaek"})
+        self.write_sets([word_set(two[0], title="Counting"), word_set(*two, title="How many", id="s2")])
+        builder.keep_addresses(self.root)
+        self.assertEqual(names(), {"how-many-2"})
+        self.write_sets([word_set(*two, title="Counting")])
+        self.assertEqual(names(), {"how-many"}, "it waits for an unfinished set")
 
     def test_the_version_changes_only_when_the_page_does(self):
         def version():
@@ -406,7 +437,7 @@ class EditorTest(PublishedCopy):
         self.assertEqual(state["published"], self.call("/api/state")[1]["sets"])
         self.assertIn("key", state["audioProblem"], "without audio, the words are still published")
         sent = self.git("show", "--name-only", "--format=", "main", cwd=self.remote).split()
-        self.assertEqual(sorted(sent), ["docs/index.html", f"docs/pictures/{asset}.jpg", "docs/version.txt", f"sets/pictures/{asset}.jpg", "sets/sets.json"])
+        self.assertEqual(sorted(sent), ["docs/index.html", f"docs/pictures/{asset}.jpg", "docs/version.txt", "docs/words/test.html", "sets/pages.json", f"sets/pictures/{asset}.jpg", "sets/sets.json"])
 
     def test_unfinished_code_is_not_published(self):
         with (self.root / "src" / "core" / "base.css").open("a") as code:
@@ -464,7 +495,7 @@ class EditorTest(PublishedCopy):
         self.assertFalse(version()["restart"])
         file = self.root / "editor" / "server.py"
         file.write_text(file.read_text(encoding="utf-8").replace("MAX_TITLE = 40", "MAX_TITLE = 41"), encoding="utf-8")
-        for code in (file, self.root / "build.py", self.root / "speech.py"):
+        for code in (file, self.root / "build.py", self.root / "pages.py", self.root / "speech.py"):
             os.utime(code, (time.time() - 60,) * 2)
         self.assertTrue(version()["restart"])
         self.assertEqual(self.call("/api/restart", b"")[0], 200)

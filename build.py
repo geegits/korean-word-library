@@ -12,6 +12,7 @@ import json
 import pathlib
 import re
 
+import pages
 import speech
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -145,6 +146,12 @@ def sync_folder(folder, files):
             (folder / name).write_bytes(data)
 
 
+def keep_addresses(root=ROOT):
+    """Settles the address of each new set's page. Done when publishing, so that a preview doesn't fix one too early."""
+    sets = json.loads((root / "sets" / "sets.json").read_text(encoding="utf-8"))
+    pages.keep_addresses(root, finished(sets, read_levels(root)), {s["id"] for s in sets})
+
+
 def build(root=ROOT):
     """Builds the website and returns how many sets students will see."""
     levels = read_levels(root)
@@ -165,8 +172,11 @@ def build(root=ROOT):
     files = {text: root / "sets" / "audio" / speech.clip_name(text) for text in speech.spoken(sets)}
     sounds = {text: file.read_bytes() for text, file in files.items() if file.exists()}
     names = {text: hashlib.sha256(data).hexdigest()[:32] + ".m4a" for text, data in sounds.items()}
-    page = assemble(root, sets, {text: f"audio/{name}" for text, name in names.items()}, levels, read_title(root))
-    docs = root / "docs"
+    clips, docs = {text: f"audio/{name}" for text, name in names.items()}, root / "docs"
+    word_pages, sitemap = pages.make_pages(root, sets, levels, clips)
+    page = assemble(root, sets, clips, levels, read_title(root))
+    sync_folder(docs / "words", word_pages)
+    (docs / "sitemap.xml").write_text(sitemap, encoding="utf-8")
     for kind in ("themes", "maps", "scenery", "games"):
         sync_folder(docs / "art" / kind, {f.name: f.read_bytes() for f in (root / "art" / kind).glob("*.webp")})
     sync_folder(docs / "pictures", pictures)
@@ -180,6 +190,7 @@ def build(root=ROOT):
 
 if __name__ == "__main__":
     try:
+        keep_addresses()
         print("built", build(), "sets")
     except BuildError as e:
         raise SystemExit(f"Not built. {e}")

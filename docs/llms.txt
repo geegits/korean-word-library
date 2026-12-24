@@ -13,7 +13,8 @@ Students choose a level, then a visual style, then a set of words. Each word has
 
 ## Pages
 
-- [Play the games](https://www.missleesgames.com/): the whole site is this one page. It needs JavaScript.
+- [Play the games](https://www.missleesgames.com/): every game is on this one page. It needs JavaScript.
+- [Korean word lists](https://www.missleesgames.com/words/): a page for each set of words, with pictures, sound and example sentences
 
 ## Optional
 
