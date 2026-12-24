@@ -42,7 +42,7 @@ h3 { margin: 20px 0 6px; }
 </style>
 </head>
 <body>
-<header><a href="../">Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
 <main>
 <h1>Linking sounds: 책을, 꽃이 <small>Korean words with pictures and sound</small></h1>
 <p>8 Korean words from Level 5. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
@@ -70,6 +70,17 @@ document.addEventListener("click", e => {
   if (!button) return;
   voice.src = button.dataset.clip;
   voice.play().catch(() => {});
+});
+/* ---------- links in the home-screen app ---------- */
+// Opened from an iPad's home screen, or installed on another device. Newer versions may only answer the second question.
+const isApp = () => !!navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+// An app keeps no history, or a swipe from the side of the screen would leave a game for a page visited before.
+// So a link there takes the place of the page it's on. The word lists in words/ use this file too.
+document.addEventListener("click", e => {
+  const link = e.target.closest("a[href]");
+  if (!link || link.download || link.origin !== location.origin || !isApp()) return;
+  e.preventDefault();
+  location.replace(link.href);
 });
 /* ---------- counting visits ---------- */
 // Cloudflare Web Analytics counts visits without cookies. The token isn't secret. Previews and copies aren't counted.

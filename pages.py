@@ -41,7 +41,7 @@ h3 { margin: 20px 0 6px; }
 @media print { header, .go, .words button { display: none; } }
 """
 
-# Only one word plays at a time.
+# Only one word plays at a time. Two files from src/core/ are added after this.
 SCRIPT = """
 const voice = new Audio();
 document.addEventListener("click", e => {
@@ -91,7 +91,7 @@ def script_json(value):
     return json.dumps(value, ensure_ascii=False).replace("<", "\\u003c")
 
 
-def page(address, title, description, body, visits, trail):
+def page(address, title, description, body, shared, trail):
     """A whole page. trail is the pages above it, for search results: [(name, address)]."""
     e = html.escape
     crumbs = [{"@type": "ListItem", "position": i + 1, "name": name, "item": HOME + to} for i, (name, to) in enumerate(trail)]
@@ -115,11 +115,11 @@ def page(address, title, description, body, visits, trail):
 <style>{STYLE}</style>
 </head>
 <body>
-<header><a href="../">{e(SITE)}</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ {e(SITE)}</a><a href="./">All word lists</a></header>
 <main>
 {body}
 </main>
-<script>{SCRIPT}{visits}</script>
+<script>{SCRIPT}{shared}</script>
 </body>
 </html>
 """
@@ -141,7 +141,7 @@ def word_card(pair, clips):
     return "<li>" + "".join(parts) + "</li>"
 
 
-def set_page(s, sets, names, level, clips, visits):
+def set_page(s, sets, names, level, clips, shared):
     e = html.escape
     title, count = s["title"].strip(), len(s["pairs"])
     heading = title + (" " if title.endswith("?") else ": ") + "Korean words with pictures and sound"
@@ -166,14 +166,14 @@ def set_page(s, sets, names, level, clips, visits):
     if others:
         body.append(f"<h2>More Korean words{where}</h2>" + links(others, names))
     address = f"words/{names[s['id']]}.html"
-    return page(address, heading, description, "\n".join(body), visits, [(SITE, ""), ("Korean word lists", "words/"), (title, address)])
+    return page(address, heading, description, "\n".join(body), shared, [(SITE, ""), ("Korean word lists", "words/"), (title, address)])
 
 
 def links(sets, names):
     return '<ul class="lists">' + "\n".join(f'<li><a href="{names[s["id"]]}.html">{html.escape(s["title"].strip())}</a></li>' for s in sets) + "</ul>"
 
 
-def list_page(sets, names, levels, visits):
+def list_page(sets, names, levels, shared):
     body = [
         "<h1>Korean word lists for primary school</h1>",
         "<p>Free Korean vocabulary for children, with pictures and sound. Each list has games to play and worksheets to print, with no sign-up.</p>",
@@ -189,15 +189,16 @@ def list_page(sets, names, levels, visits):
                 body.append(f"<h3>{html.escape(group or 'Other sets')}</h3>")
             body.append(links([s for s in here if s.get("group", "") == group], names))
     description = f"{len(sets)} free Korean word lists for primary school children, with pictures and sound, plus games and printable worksheets."
-    return page("words/", "Korean word lists for kids", description, "\n".join(body), visits, [(SITE, ""), ("Korean word lists", "words/")])
+    return page("words/", "Korean word lists for kids", description, "\n".join(body), shared, [(SITE, ""), ("Korean word lists", "words/")])
 
 
 def make_pages(root, sets, levels, clips):
     """The files for docs/words/ and the sitemap. sets are the finished ones, with their pictures' addresses, and clips the audio for each text."""
-    names, visits = addresses(root, sets), (root / "src" / "core" / "visits.js").read_text(encoding="utf-8")
+    names = addresses(root, sets)
+    shared = "".join((root / "src" / "core" / name).read_text(encoding="utf-8") for name in ("app-links.js", "visits.js"))
     level_names = {level["id"]: level["name"] for level in levels}
-    files = {f"{names[s['id']]}.html": set_page(s, sets, names, level_names[s["level"]], clips, visits) for s in sets}
-    files["index.html"] = list_page(sets, names, levels, visits)
+    files = {f"{names[s['id']]}.html": set_page(s, sets, names, level_names[s["level"]], clips, shared) for s in sets}
+    files["index.html"] = list_page(sets, names, levels, shared)
     places = ["", "words/", *(f"words/{names[s['id']]}.html" for s in sets)]
     sitemap = (
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
