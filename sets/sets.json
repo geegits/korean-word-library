@@ -188,6 +188,33 @@
     ]
   },
   {
+    "id": "set-pvo2",
+    "title": "Vowels ㅓ ㅡ ㅐ ㅔ",
+    "level": "1",
+    "group": "Letters and sounds",
+    "perRound": 8,
+    "speed": "slow",
+    "question": "belong",
+    "questions": [
+      {"id": "q1", "clue": "Words with ㅓ", "auto": false, "words": ["pvo21", "pvo22"]},
+      {"id": "q2", "clue": "Words with ㅡ", "auto": false, "words": ["pvo23", "pvo24", "pvo25"]},
+      {"id": "q3", "clue": "Words with ㅐ", "auto": false, "words": ["pvo26", "pvo27", "pvo28"]},
+      {"id": "q4", "clue": "Words with ㅔ", "auto": false, "words": ["pvo29", "pvo210"]}
+    ],
+    "pairs": [
+      {"id": "pvo21", "word": "머리", "asset": "d23b4df5d690e4788d4b4943c3692b2b"},
+      {"id": "pvo22", "word": "커피", "asset": "858a8f511dde0d715ae31fd13d54c239"},
+      {"id": "pvo23", "word": "주스", "asset": "a23169569a13743f2baf8ac8b6f4fa35"},
+      {"id": "pvo24", "word": "치즈", "asset": "734388fe8a9660e3e75f605fd45c5d92"},
+      {"id": "pvo25", "word": "포크", "asset": "1d6d9cda9fc47533915c12192d4bd3d2"},
+      {"id": "pvo26", "word": "해", "asset": "249dd2a00a29b7e48a5474a1b0005027"},
+      {"id": "pvo27", "word": "배", "asset": "869a14311bcbc752afb005a2ed13d843"},
+      {"id": "pvo28", "word": "새", "asset": "fe61ed10c156d911b8360e5eb3e57812"},
+      {"id": "pvo29", "word": "게", "asset": "19455b73c892e644e45a73d1f308f2e6"},
+      {"id": "pvo210", "word": "가게", "asset": "1d9b68dbba7bb4f7acf3c1df935ad55c"}
+    ]
+  },
+  {
     "id": "set-y3-asnd",
     "title": "First sounds ㄷ ㅁ ㅂ",
     "level": "1",
