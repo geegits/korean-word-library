@@ -13,7 +13,7 @@ There are 24 games, including flash cards, matching pairs, quizzes, a listening 
 - `src/`: the code. `page.html` lists every file and the order they're joined in.
   - `games/`: the games, each with its own styling beside it in a `.css` file. Close relatives share a file, such as Anagram and Unjumble in `word-order.js`.
   - `worksheets/`: the printable worksheets.
-  - `core/`: everything shared. `game-list.js` lists every game, `game-shell.js` runs them, and `game-tools.js` has parts that several games use. The styling is split into `base.css` (buttons and text), `home.css` (the pages before a game), `map.css` (the map of games), `game.css` (shared by games), `small-screens.css` and `themes.css`.
+  - `core/`: everything shared. `game-list.js` lists every game, `game-shell.js` runs them, `address.js` gives each page its own address, and `game-tools.js` has parts that several games use. The styling is split into `base.css` (buttons and text), `home.css` (the pages before a game), `map.css` (the map of games), `game.css` (shared by games), `small-screens.css` and `themes.css`.
 - `editor/`: the word editor, which runs only on your own computer. `editor/app/` makes it into a Mac app, `Miss Lee's Word Studio.app`, which isn't kept in Git.
 - `sets/sets.json`: the word sets, with any uploaded pictures in `sets/pictures/` and audio clips in `sets/audio/`. The editor saves here.
 - `sets/levels.json`: the levels, in the order students see them.
@@ -31,6 +31,8 @@ There are 24 games, including flash cards, matching pairs, quizzes, a listening 
 1. Double-click `Miss Lee's Word Studio.app`. The first time on a Mac, make it by running `editor/app/build.sh`. On other computers, run `python3 editor/server.py` to use the editor in a browser. Both need Python 3 and Git, and publishing needs permission to push to this project.
 2. Choose a set, or press **+ New set** in a level, and make your changes. They save automatically to `sets/`.
 3. Each word and set is marked **New**, **Edited**, **Unfinished** or **Published**, compared with the version on GitHub. Press **Publish to students** to see everything that will change, then **Publish**. This makes audio for new words, rebuilds the website, commits `sets/` and `docs/`, and pushes to GitHub. It refuses while there are uncommitted changes to the code.
+
+Every page of the website has its own address, which changes as you move around. Copy it to send students straight to a level, a set or one game, such as https://www.missleesgames.com/?set=starter-fruit&game=quiz.
 
 To change the title on the website's first page, press **Change** beside **Website title** on the editor's first page. The name shown in browser tabs and search results is separate, in `src/page.html`.
 

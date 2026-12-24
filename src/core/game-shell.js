@@ -22,6 +22,7 @@ function play(set, mode, only) {
     questions = questionsFor(set, mode),
     asked = questions.filter(q => q.id === only);
   if (!asked.length) only = "";
+  setAddress({ set: set.id, game: mode, only });
   // Group sort makes its own groups from the questions. The other games ask them one by one.
   const rounds = GAMES[mode].pairs
     ? []

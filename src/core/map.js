@@ -1,15 +1,18 @@
 /* ---------- the map of games ---------- */
 // Each kind of game is a place on the map, in this order along the path.
 const GROUPS = ["Learn the words", "Match and choose", "Spell and build", "Action games"];
+// Fetches a set's pictures and audio early, so they are ready when a game starts.
+function preload(s) {
+  for (const p of [...s.pairs, ...(s.distractors || []), s.diagram || {}]) if (p.img) new Image().src = p.img;
+  for (const src of [friendPicture(), ...GAME_PICTURES]) new Image().src = src;
+  loadClips(s);
+}
 function menu(s) {
   if (visit({ set: s.id })) return;
   const played = G?.set === s ? GROUPS.indexOf(GAMES[G.mode].group) : -1;
   stopGame();
   dress();
-  // Fetch the pictures and audio now, so they are ready when a game starts.
-  for (const p of [...s.pairs, ...(s.distractors || []), s.diagram || {}]) if (p.img) new Image().src = p.img;
-  for (const src of [friendPicture(), ...GAME_PICTURES]) new Image().src = src;
-  loadClips(s);
+  preload(s);
   const places = GROUPS.map((group, i) => {
     const place = THEMES[theme].places[i];
     return el(
