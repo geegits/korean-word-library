@@ -22,6 +22,7 @@
     "level": "general",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "9fbb1dffca8cbccb6d77cc52c3a54e9d", "points": [{"x": 0.198, "y": 0.24, "word": "곰"}, {"x": 0.79, "y": 0.193, "word": "원숭이"}, {"x": 0.162, "y": 0.546, "word": "강아지"}, {"x": 0.487, "y": 0.546, "word": "고양이"}, {"x": 0.81, "y": 0.558, "word": "토끼"}, {"x": 0.139, "y": 0.828, "word": "돼지"}, {"x": 0.461, "y": 0.875, "word": "호랑이"}, {"x": 0.821, "y": 0.816, "word": "물고기"}]},
     "pairs": [
       {"id": "a1", "word": "강아지", "asset": "5b4ee257b0105dbbb4d181911d26dfc0", "sentence": "강아지가 달려요."},
       {"id": "a2", "word": "고양이", "asset": "603fe7a76102b23450dad811aa04150e", "sentence": "고양이가 자요."},
@@ -89,6 +90,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "9a74d5b9bfd8d98ac24d537d8abe3699", "points": [{"x": 0.155, "y": 0.34, "word": "할머니"}, {"x": 0.835, "y": 0.31, "word": "할아버지"}, {"x": 0.341, "y": 0.46, "word": "엄마"}, {"x": 0.635, "y": 0.435, "word": "아빠"}, {"x": 0.485, "y": 0.88, "word": "아기"}, {"x": 0.165, "y": 0.86, "word": "강아지"}, {"x": 0.8, "y": 0.85, "word": "고양이"}]},
     "pairs": [
       {"id": "kfam1", "word": "할머니", "asset": "3588007654f30a1b5463279619f1d72f", "sentence": "우리 할머니예요."},
       {"id": "kfam2", "word": "할아버지", "asset": "c8678dbb0e91043da8bd1b4da47ffb1f", "sentence": "우리 할아버지예요."},
@@ -384,6 +386,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "30bb693c133092cc7608bf5f5f014139", "points": [{"x": 0.346, "y": 0.233, "word": "먹어요"}, {"x": 0.758, "y": 0.228, "word": "자요"}, {"x": 0.228, "y": 0.463, "word": "읽어요"}, {"x": 0.746, "y": 0.424, "word": "써요"}, {"x": 0.275, "y": 0.64, "word": "마셔요"}, {"x": 0.71, "y": 0.617, "word": "입어요"}, {"x": 0.287, "y": 0.805, "word": "신어요"}, {"x": 0.793, "y": 0.84, "word": "그려요"}]},
     "pairs": [
       {"id": "ydo1", "word": "먹어요", "asset": "3ef3aac8a18d630fa85a4a4403d3171a", "sentence": "밥을 먹어요."},
       {"id": "ydo2", "word": "마셔요", "asset": "ce4f00513f30e01f3abc031c4343c2bd", "sentence": "물을 마셔요."},
@@ -596,6 +599,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "5fe2de7429625afff9d0ca4530116824", "points": [{"x": 0.19, "y": 0.235, "word": "밥"}, {"x": 0.48, "y": 0.195, "word": "김치"}, {"x": 0.798, "y": 0.175, "word": "빵"}, {"x": 0.308, "y": 0.48, "word": "과자"}, {"x": 0.668, "y": 0.388, "word": "아이스크림"}, {"x": 0.205, "y": 0.845, "word": "떡국"}, {"x": 0.522, "y": 0.82, "word": "물"}, {"x": 0.8, "y": 0.885, "word": "우유"}]},
     "pairs": [
       {"id": "zfo1", "word": "밥", "asset": "eed0317023da879615f7cac40418c1f0", "sentence": "밥 주세요."},
       {"id": "zfo2", "word": "김치", "asset": "facbc518fb2f946c3aa4d547275adc51", "sentence": "김치 주세요."},
@@ -914,6 +918,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "90ad9a236d923ce642835e25da87c0c9", "points": [{"x": 0.106, "y": 0.25, "word": "축구"}, {"x": 0.53, "y": 0.287, "word": "수영"}, {"x": 0.828, "y": 0.216, "word": "달리기"}, {"x": 0.223, "y": 0.5, "word": "태권도"}, {"x": 0.576, "y": 0.522, "word": "농구"}, {"x": 0.153, "y": 0.816, "word": "탁구"}, {"x": 0.459, "y": 0.828, "word": "테니스"}, {"x": 0.812, "y": 0.828, "word": "야구"}]},
     "pairs": [
       {"id": "bspo1", "word": "축구", "asset": "cbf3af1e60280a65ebe6948424454c24", "sentence": "저는 축구를 해요."},
       {"id": "bspo2", "word": "수영", "asset": "4a6b6d0976daac13a7ea47f6b57bcadc", "sentence": "저는 수영을 해요."},
@@ -1242,6 +1247,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "0b7f6341c9ff259c62204e2c39ba90d5", "points": [{"x": 0.1, "y": 0.39, "word": "바다"}, {"x": 0.49, "y": 0.19, "word": "산"}, {"x": 0.139, "y": 0.205, "word": "섬"}, {"x": 0.824, "y": 0.2, "word": "동물원"}, {"x": 0.748, "y": 0.56, "word": "미술관"}, {"x": 0.186, "y": 0.845, "word": "시장"}, {"x": 0.482, "y": 0.81, "word": "경복궁"}, {"x": 0.84, "y": 0.87, "word": "놀이공원"}]},
     "pairs": [
       {"id": "dtra1", "word": "바다", "asset": "4701cdcd8613ef2995934cb973468ef1", "sentence": "저는 바다에 가고 싶어요."},
       {"id": "dtra2", "word": "산", "asset": "00ffa08b15804f6ba52b35557938eeff", "sentence": "저는 산에 가고 싶어요."},
