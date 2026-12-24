@@ -24,7 +24,7 @@ import speech  # noqa: E402
 
 STORE, PICTURES = ROOT / "sets" / "sets.json", ROOT / "sets" / "pictures"
 PORT = int(os.environ.get("EDITOR_PORT", 8799))
-LIVE = "https://geegits.github.io/korean-word-library/"
+LIVE = "https://www.missleesgames.com/"
 PAGE_TYPES = {".m4a": "audio/mp4", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", **builder.PICTURE_TYPES}
 PUBLISHED = ["sets", "docs"]  # the only folders publishing commits
 CODE = ["src", "art", "build.py", "speech.py"]  # what docs/ is built from, besides the words
