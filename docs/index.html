@@ -3832,7 +3832,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "329695426c9d",
+const VERSION = "ad6a8aedd6fb",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -3885,7 +3885,7 @@ document.addEventListener("visibilitychange", lookForUpdate);
 addEventListener("online", lookForUpdate); // a device that was asleep can take a moment to connect
 setInterval(lookForUpdate, 5 * 60 * 1000);
 /* ---------- pictures and audio kept on the device ---------- */
-// src/sw.js does the keeping. It's left out of the word editor's preview, which always shows the newest files.
+// src/sw.js does the keeping. The pages in words/ start it too, from pages.py. It's left out of the word editor's preview, which always shows the newest files.
 if (location.pathname === "/" && navigator.serviceWorker) {
   navigator.serviceWorker.register("sw.js").catch(() => {}); // the site works without it
   addEventListener("load", () => setTimeout(dropOldFiles, 5000));

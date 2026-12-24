@@ -83,6 +83,16 @@ document.addEventListener("click", e => {
   voice.src = button.dataset.clip;
   voice.play().catch(() => {});
 });
+// Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
+if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+addEventListener("load", () => {
+  if (navigator.connection?.saveData) return;
+  for (const button of document.querySelectorAll("[data-clip]"))
+    fetch(button.dataset.clip)
+      .then(r => (r.ok ? r.blob() : Promise.reject(new Error("clip " + r.status))))
+      .then(b => (button.dataset.clip = URL.createObjectURL(b)))
+      .catch(() => {}); // it's still fetched when pressed
+});
 /* ---------- links in the home-screen app ---------- */
 // Opened from an iPad's home screen, or installed on another device. Newer versions may only answer the second question.
 const isApp = () => !!navigator.standalone || matchMedia("(display-mode: standalone)").matches;
