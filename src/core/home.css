@@ -167,7 +167,12 @@ dialog .list small {
 .styles button i {
   display: block;
   aspect-ratio: 16/9;
-  background: center/cover;
+}
+.styles button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .styles button span {
   display: block;

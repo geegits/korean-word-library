@@ -31,6 +31,7 @@ function home() {
   );
   scrollTo(0, 0);
   loadEarly([friendPicture(), ...sets.map(s => coverOf(s).img)]); // so the next page's pictures are ready
+  if (!pickedStyle()) loadStyles();
 }
 function levelTile(level, i) {
   const n = setsAt(level).length,

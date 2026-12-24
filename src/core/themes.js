@@ -225,6 +225,20 @@ const mapPictures = () => [0, 1, 2, 3].map(placePicture).concat(THEMES[theme].sc
 const scene = id => `url("${SCENES[id]}")`;
 // For holdPlace(), as a background can't say when it has loaded.
 const scenePicture = id => artwork(SCENES[id]);
+// A small copy of each style's picture, for choosing between them. They are fetched before they're needed, and the same ones are
+// shown every time, so that they appear at once.
+const smallScenes = {};
+function smallScene(id) {
+  if (!smallScenes[id]) {
+    const im = (smallScenes[id] = artwork(`art/themes/${id}-small.webp`));
+    im.decoding = "sync"; // shows with the rest of the page, instead of a moment later
+    im.onerror = () => delete smallScenes[id]; // so it's tried again next time
+  }
+  return smallScenes[id];
+}
+function loadStyles() {
+  if (!navigator.connection?.saveData) Object.keys(THEMES).forEach(smallScene);
+}
 // The style picked on this device, if there is one.
 function pickedStyle() {
   const saved = prefs.get("theme") || "";
@@ -262,9 +276,7 @@ const styleTiles = done =>
     "div",
     { class: "styles" },
     ...Object.entries(THEMES).map(([id, t]) => {
-      const i = el("i");
-      i.style.backgroundImage = scene(id);
-      holdPlace(i, scenePicture(id));
+      const im = smallScene(id);
       return el(
         "button",
         {
@@ -275,7 +287,7 @@ const styleTiles = done =>
             done();
           },
         },
-        i,
+        holdPlace(el("i", {}, im), im),
         el("span", {}, t.name),
       );
     }),
@@ -296,7 +308,10 @@ function chooseStyle(then) {
   d.showModal();
 }
 // then: what to do once a style is picked, for pages that need drawing again.
-const styleButton = then => el("button", { class: "btn", onclick: () => chooseStyle(then) }, "🎨 Choose your style");
+function styleButton(then) {
+  loadStyles();
+  return el("button", { class: "btn", onclick: () => chooseStyle(then) }, "🎨 Choose your style");
+}
 const bookBg = c =>
   `url("${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 100"><rect x="4" y="10" width="242" height="87" rx="18" fill="#111"/><rect x="4" y="3" width="242" height="86" rx="18" fill="${c}" stroke="#111" stroke-width="6"/></svg>`)}")`;
 const I = {

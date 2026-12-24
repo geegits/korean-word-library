@@ -172,10 +172,11 @@ class BuildTest(ProjectCopy):
         self.write_sets([word_set(word(1, "사과"), word(2, "딸기"))])
         self.assertNotEqual(version(), first)
 
-    def test_every_style_has_its_character(self):
+    def test_every_style_has_its_pictures(self):
         [names] = re.findall(r"\{\{themes: (.+?)\}\}", (PROJECT / "src" / "page.html").read_text(encoding="utf-8"))
         for name in names.split():
-            self.assertTrue((PROJECT / "art" / "themes" / f"{name}-friend.webp").exists(), name)
+            for copy in ("friend", "small"):
+                self.assertTrue((PROJECT / "art" / "themes" / f"{name}-{copy}.webp").exists(), f"{name} {copy}")
             for place in range(1, 5):
                 self.assertTrue((PROJECT / "art" / "maps" / f"{name}-{place}.webp").exists(), f"{name} {place}")
         listed = re.findall(r"scenery: \[(.+?)\]", (PROJECT / "src" / "core" / "themes.js").read_text(encoding="utf-8"))
