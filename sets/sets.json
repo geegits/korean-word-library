@@ -363,6 +363,32 @@
     ]
   },
   {
+    "id": "set-pyae",
+    "title": "Vowels ㅒ ㅖ",
+    "level": "1",
+    "group": "Letters and sounds",
+    "perRound": 8,
+    "speed": "slow",
+    "question": "belong",
+    "questions": [
+      {"id": "q1", "clue": "Words with ㅒ", "auto": false, "words": ["pyae1", "pyae2"]},
+      {"id": "q2", "clue": "Words with ㅖ", "auto": false, "words": ["pyae3", "pyae4", "pyae5"]}
+    ],
+    "pairs": [
+      {"id": "pyae1", "word": "얘기", "asset": "3cb81693eeff64288527113459fb8b6b"},
+      {"id": "pyae2", "word": "얘들아", "asset": "b4e8e88c74bafa38ba7d1d031dc92bf6"},
+      {"id": "pyae3", "word": "시계", "asset": "49f5520b71d3395e6eb6beb7960279fc"},
+      {"id": "pyae4", "word": "계단", "asset": "f6d48fb8ec6e50ca4bf7521e86a4fbdf"},
+      {"id": "pyae5", "word": "계란", "asset": "0e6e49d79f0272ad896eb27c6a7f608a"}
+    ],
+    "distractors": [
+      {"id": "pyaex1", "word": "배", "asset": "869a14311bcbc752afb005a2ed13d843"},
+      {"id": "pyaex2", "word": "게", "asset": "19455b73c892e644e45a73d1f308f2e6"},
+      {"id": "pyaex3", "word": "여우", "asset": "4153bb0b7ac6b9d2a62056efe49c6e21"},
+      {"id": "pyaex4", "word": "야구", "asset": "0fca222888ca4818693d8f1364aa9708"}
+    ]
+  },
+  {
     "id": "set-pbot",
     "title": "Bottom letters ㅇ ㅁ ㅂ",
     "level": "1",
@@ -530,7 +556,7 @@
   },
   {
     "id": "set-qbot",
-    "title": "Bottom letters ㄱ ㄴ ㄹ ㅅ",
+    "title": "Bottom letters ㄱ ㄴ ㄷ ㄹ ㅅ",
     "level": "2",
     "group": "Letters and sounds",
     "perRound": 8,
@@ -539,6 +565,7 @@
     "questions": [
       {"id": "q1", "clue": "Words that end with ㄱ", "auto": false, "words": ["qbot1", "qbot2", "qbot3"]},
       {"id": "q2", "clue": "Words that end with ㄴ", "auto": false, "words": ["qbot4", "qbot5"]},
+      {"id": "q5", "clue": "Words with ㄷ at the bottom", "auto": false, "words": ["qbot11", "qbot12"]},
       {"id": "q3", "clue": "Words that end with ㄹ", "auto": false, "words": ["qbot6", "qbot7", "qbot8"]},
       {"id": "q4", "clue": "Words that end with ㅅ", "auto": false, "words": ["qbot9", "qbot10"]}
     ],
@@ -548,6 +575,8 @@
       {"id": "qbot3", "word": "떡", "asset": "6eab0857846a5dc71d57b8b8cd49a566"},
       {"id": "qbot4", "word": "눈", "asset": "617c58a80d290d60eca89828eab673bb"},
       {"id": "qbot5", "word": "산", "asset": "00ffa08b15804f6ba52b35557938eeff"},
+      {"id": "qbot11", "word": "걷다", "asset": "dbaf32572894ad243e9b2f746938559a"},
+      {"id": "qbot12", "word": "닫다", "asset": "779c2b58ec826e23c66b5b90d0219925"},
       {"id": "qbot6", "word": "달", "asset": "1e105664c4046971fe7963a3d2df99a5"},
       {"id": "qbot7", "word": "발", "asset": "431cfe6d64c56ae0ae3d8c3e585c6b24"},
       {"id": "qbot8", "word": "물", "asset": "205440811da1d53c1466f488148532c5"},
@@ -877,7 +906,7 @@
     "speed": "slow",
     "question": "belong",
     "questions": [
-      {"id": "q1", "clue": "Words that end with the ㄱ sound", "auto": false, "words": ["sfn11", "sfn12", "sfn13"]},
+      {"id": "q1", "clue": "Words that end with the ㄱ sound", "auto": false, "words": ["sfn11", "sfn12", "sfn13", "sfn111"]},
       {"id": "q2", "clue": "Words that end with the ㄴ sound", "auto": false, "words": ["sfn14", "sfn15"]},
       {"id": "q3", "clue": "Words that end with the ㄷ sound", "auto": false, "words": ["sfn16", "sfn17", "sfn18"]},
       {"id": "q4", "clue": "Words that end with the ㄹ sound", "auto": false, "words": ["sfn19", "sfn110"]}
@@ -886,6 +915,7 @@
       {"id": "sfn11", "word": "국", "asset": "d3e6e45cceab1ea421dc069bb53d77fc"},
       {"id": "sfn12", "word": "책", "asset": "967833bf68bfd6c006fdf19572759909"},
       {"id": "sfn13", "word": "부엌", "asset": "ae59d7e62eae93235d52b9b3e14469cc"},
+      {"id": "sfn111", "word": "밖", "asset": "dff723cbf1282d4a20e96905f850453d"},
       {"id": "sfn14", "word": "산", "asset": "00ffa08b15804f6ba52b35557938eeff"},
       {"id": "sfn15", "word": "문", "asset": "933037f69fc466095a5260e0ced0332b"},
       {"id": "sfn16", "word": "옷", "asset": "d157a8ac87eb3bf6e55bfb2867888bb6"},
@@ -1021,7 +1051,7 @@
     "speed": "slow",
     "question": "belong",
     "questions": [
-      {"id": "q1", "clue": "The two final letters sound like ㄱ", "auto": false, "words": ["tfn11", "tfn12", "tfn13"]},
+      {"id": "q1", "clue": "The two final letters sound like ㄱ", "auto": false, "words": ["tfn11", "tfn12", "tfn13", "tfn110"]},
       {"id": "q2", "clue": "The two final letters sound like ㄴ", "auto": false, "words": ["tfn14", "tfn15", "tfn16"]},
       {"id": "q3", "clue": "The two final letters sound like ㅁ", "auto": false, "words": ["tfn17", "tfn18", "tfn19"]}
     ],
@@ -1029,6 +1059,7 @@
       {"id": "tfn11", "word": "닭", "asset": "78f6fbf6487ef2b264550588fb2cc336"},
       {"id": "tfn12", "word": "흙", "asset": "e82e539824b96c8902ecdd79f63c4d0a"},
       {"id": "tfn13", "word": "읽다", "asset": "e2996f3c4a61d4027b2f43fb4817c20a"},
+      {"id": "tfn110", "word": "몫", "asset": "5832bec314d737af1d651f48bc932423"},
       {"id": "tfn14", "word": "앉다", "asset": "8a0b43c7d55a46a059948581cc01c519"},
       {"id": "tfn15", "word": "많다", "asset": "79d066881bfb8d186df3f7ebed001eca"},
       {"id": "tfn16", "word": "끊다", "asset": "a6d7c354b0bbf04c692955da53c7e6ce"},
@@ -1047,7 +1078,7 @@
     "question": "belong",
     "questions": [
       {"id": "q1", "clue": "The two final letters sound like ㄹ", "auto": false, "words": ["tfn21", "tfn22", "tfn23", "tfn24", "tfn25"]},
-      {"id": "q2", "clue": "The two final letters sound like ㅂ", "auto": false, "words": ["tfn26", "tfn27", "tfn28"]}
+      {"id": "q2", "clue": "The two final letters sound like ㅂ", "auto": false, "words": ["tfn26", "tfn27", "tfn28", "tfn29"]}
     ],
     "pairs": [
       {"id": "tfn21", "word": "여덟", "asset": "24a1b738ea3cf68e40858164dfed0d33"},
@@ -1057,7 +1088,8 @@
       {"id": "tfn25", "word": "끓다", "asset": "f6c3ccece0485a6f547b7d7c560a67bf"},
       {"id": "tfn26", "word": "값", "asset": "d040bb446351397dd0d4400b3bf06434"},
       {"id": "tfn27", "word": "없다", "asset": "9e76a2febfea2a6535551ae0b0da0f53"},
-      {"id": "tfn28", "word": "밟다", "asset": "cbfce529218410bc98d7f677cdf2ca84"}
+      {"id": "tfn28", "word": "밟다", "asset": "cbfce529218410bc98d7f677cdf2ca84"},
+      {"id": "tfn29", "word": "읊다", "asset": "f7cedc3778b954e34f9d5e06af5967ee"}
     ]
   },
   {

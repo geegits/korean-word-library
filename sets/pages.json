@@ -66,5 +66,6 @@
   "set-vsub": "environment-and-history",
   "set-vlnk": "linking-sounds-in-sentences",
   "set-vchg": "sound-changes",
-  "set-pvo2": "vowels-eo-eu-ae-e"
+  "set-pvo2": "vowels-eo-eu-ae-e",
+  "set-pyae": "vowels-yae-ye"
 }
