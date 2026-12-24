@@ -55,6 +55,7 @@ const busy = () =>
   dirty ||
   stuck ||
   uploads > 0 ||
+  !!press ||
   sets.some(untouched) ||
   !!$("dialog") ||
   [...document.querySelectorAll("textarea")].some(box => clean(box.value)) ||

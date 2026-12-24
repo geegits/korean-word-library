@@ -68,6 +68,8 @@ function levelGroup(level, list, find) {
       : []),
   );
 }
+// Lets a set be dragged. While searching, only some of the sets are showing, so they stay put.
+const dragging = s => ({ "data-set": s.id });
 // What the list and the landing page say about a set.
 function summary(s) {
   const n = s.pairs.filter(ready).length,
@@ -89,6 +91,7 @@ function navItem(s, find) {
       "button",
       {
         "data-key": s.id,
+        ...(find ? {} : dragging(s)),
         "aria-current": String(s.id === current),
         onclick: () => openSet(s.id),
       },

@@ -119,7 +119,7 @@ function drawHome() {
       return [levelCards(level, list, find)];
     });
   $("#total").textContent =
-    `${sets.length === 1 ? "1 set" : sets.length + " sets"}, ${words === 1 ? "1 word" : words + " words"}`;
+    `${sets.length === 1 ? "1 set" : sets.length + " sets"}, ${words === 1 ? "1 word" : words + " words"}. Drag a set to move it.`;
   $("#site-title").hidden = !siteTitle || !!find;
   $("#site-title b").textContent = siteTitle;
   $("#home-sets").replaceChildren(
@@ -144,7 +144,12 @@ function levelCards(level, list, find) {
     add = name =>
       el(
         "button",
-        { class: "card add-set", "data-key": `add-${level}-${name}`, onclick: () => newSet(level, name) },
+        {
+          class: "card add-set",
+          "data-key": `add-${level}-${name}`,
+          "data-end": JSON.stringify([level, name]),
+          onclick: () => newSet(level, name),
+        },
         "+ New set",
       );
   const open = !!find || !folded.has(level);
@@ -201,11 +206,15 @@ function setCard(s, key, find) {
     found = find ? wordsFound(s, find) : [];
   return el(
     "button",
-    { class: "card", "data-key": key + s.id, onclick: () => openSet(s.id) },
+    { class: "card", "data-key": key + s.id, ...(key || find ? {} : dragging(s)), onclick: () => openSet(s.id) },
     el(
       "span",
       { class: "thumb", "aria-hidden": "true" },
-      p?.asset ? el("img", { src: "/pictures/" + p.asset, alt: "", loading: "lazy" }) : p ? clean(p.emoji) : null,
+      p?.asset
+        ? el("img", { src: "/pictures/" + p.asset, alt: "", loading: "lazy", draggable: false })
+        : p
+          ? clean(p.emoji)
+          : null,
     ),
     el(
       "span",

@@ -36,6 +36,8 @@ Each set belongs to a **level**, saved as `level`. Press **Add level** to make a
 
 Within a level, sets can go under headings, such as "Topics" and "Letters and sounds". Choose a set's **Group**, or **New group…** to type another; it's saved as `group`. Groups appear in the order of their first sets, then any sets without one under "Other sets". A level with no groups has no headings.
 
+To change the order, drag a set on the editor's first page or in its side list, also into another group or level. **Move set up** and **Move set down**, at the bottom of a set, do the same within its group.
+
 A set can also have **distraction words**, saved as `distractors` in `sets.json`. Games offer them as wrong answers but never ask for them, which suits sets like "words that start with ㄱ". Their pictures are optional.
 
 Each set has a **question type**. "Match words and pictures" is the usual one. "Find all that belong" lets you write several questions about one list of words, saved as `questions`. Each has a clue, such as "ㄱ" or "Animals", and the words that belong to it. Every other word in the set is a wrong answer. A clue about a first letter ticks its words by itself. Picture ninja, Whack-a-mole and Balloon pop play each question as a round, or just one, and Group sort uses them as its groups. The other games work as usual.

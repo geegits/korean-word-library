@@ -379,6 +379,62 @@ main.drop {
 .card .about .todo {
   color: var(--todo);
 }
+[data-set],
+[data-end] {
+  position: relative;
+}
+.dragging {
+  opacity: 0.4;
+}
+.sorting,
+.sorting * {
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  padding: 12px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 6px 18px #0004;
+  font-weight: 700;
+  pointer-events: none;
+}
+.drop-before::after,
+.drop-after::after {
+  content: "";
+  position: absolute;
+  border-radius: 3px;
+  background: #2a7fc4;
+  pointer-events: none;
+}
+.card.drop-before::after,
+.card.drop-after::after {
+  top: -2px;
+  bottom: -2px;
+  left: -10px;
+  width: 5px;
+}
+.card.drop-after::after {
+  left: auto;
+  right: -10px;
+}
+nav .drop-before::after,
+nav .drop-after::after {
+  left: 8px;
+  right: 8px;
+  top: -4px;
+  height: 4px;
+}
+nav .drop-after::after {
+  top: auto;
+  bottom: -4px;
+}
 .card.add-set {
   justify-content: center;
   border-style: dashed;
