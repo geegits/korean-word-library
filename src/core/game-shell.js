@@ -14,6 +14,8 @@ function stopGame() {
   game.replaceChildren();
   hush();
 }
+// Back to the map, with the list this game was picked from open again.
+const leaveGame = g => menu(g.set, GAMES[g.mode].group);
 // only: the id of the one question to ask, in a set with questions. Without it, they're all asked.
 function play(set, mode, only) {
   stopGame();
@@ -160,7 +162,7 @@ function play(set, mode, only) {
   );
   v.classList.add("intro");
   holdPlace(v, scenePicture(theme));
-  v.append(backButton("Back to the map", () => menu(set)));
+  v.append(backButton("Back to the map", () => leaveGame(g)));
   go.focus();
 }
 function veil(content) {
@@ -194,7 +196,7 @@ function pause() {
         "Keep playing",
       ),
       el("button", { class: "btn", onclick: () => play(g.set, g.mode, g.only) }, "Start again"),
-      el("button", { class: "btn", onclick: () => menu(g.set) }, "Back to the map"),
+      el("button", { class: "btn", onclick: () => leaveGame(g) }, "Back to the map"),
     ),
   );
 }
@@ -217,7 +219,6 @@ function finish(g) {
   g.paused = true;
   g.submit.hidden = true;
   const cards = GAMES[g.mode].cards,
-    next = nextGame(g.set, g.mode),
     perfect = g.score === g.total;
   let line = cards ? `You went through all ${g.total} ${g.total === 1 ? "word" : "words"}.` : "";
   if (cards || perfect) snd.win();
@@ -263,10 +264,7 @@ function finish(g) {
             "Show all the words",
           )
         : null,
-      next !== g.mode
-        ? el("button", { class: "btn", onclick: () => play(g.set, next, g.only) }, "Play " + GAMES[next].name)
-        : null,
-      el("button", { class: "btn", onclick: () => menu(g.set) }, "Back to the map"),
+      el("button", { class: "btn", onclick: () => leaveGame(g) }, "Back to the map"),
     ),
   );
 }

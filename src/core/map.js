@@ -7,7 +7,8 @@ function preload(s) {
   for (const src of [friendPicture(), ...GAME_PICTURES]) new Image().src = src;
   loadClips(s);
 }
-function menu(s) {
+// open: the kind of game whose list to show at once, if any.
+function menu(s, open) {
   if (visit({ set: s.id })) return;
   const last = GAMES[s.last],
     played = GROUPS.indexOf(last?.group);
@@ -48,6 +49,7 @@ function menu(s) {
   drawMap(map, places);
   preload(s); // after the map, so its own pictures come first
   places[played]?.focus({ preventScroll: true });
+  if (open) openPlace(s, open, THEMES[theme].places[GROUPS.indexOf(open)]);
 }
 // Fills the map's space, whatever its shape: the places in a square, or a zigzag on a tall phone, or a row on a wide one.
 // Then it draws the path between them, and puts scenery in the gaps.

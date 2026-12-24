@@ -3600,7 +3600,8 @@ function preload(s) {
   for (const src of [friendPicture(), ...GAME_PICTURES]) new Image().src = src;
   loadClips(s);
 }
-function menu(s) {
+// open: the kind of game whose list to show at once, if any.
+function menu(s, open) {
   if (visit({ set: s.id })) return;
   const last = GAMES[s.last],
     played = GROUPS.indexOf(last?.group);
@@ -3641,6 +3642,7 @@ function menu(s) {
   drawMap(map, places);
   preload(s); // after the map, so its own pictures come first
   places[played]?.focus({ preventScroll: true });
+  if (open) openPlace(s, open, THEMES[theme].places[GROUPS.indexOf(open)]);
 }
 // Fills the map's space, whatever its shape: the places in a square, or a zigzag on a tall phone, or a row on a wide one.
 // Then it draws the path between them, and puts scenery in the gaps.
@@ -3832,7 +3834,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "ad6a8aedd6fb",
+const VERSION = "192a60035409",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -4108,10 +4110,6 @@ const GAMES = {
 };
 const wordsIn = (set, mode, only) => (GAMES[mode].pairs ? GAMES[mode].pairs(set, only) : set.pairs.filter(ready));
 const gamesFor = set => Object.keys(GAMES).filter(m => wordsIn(set, m).length >= (GAMES[m].min || 2));
-const nextGame = (set, mode) => {
-  const k = gamesFor(set);
-  return k[(k.indexOf(mode) + 1) % k.length];
-};
 /* ---------- game shell ---------- */
 const game = $("#game");
 let G = null;
@@ -4128,6 +4126,8 @@ function stopGame() {
   game.replaceChildren();
   hush();
 }
+// Back to the map, with the list this game was picked from open again.
+const leaveGame = g => menu(g.set, GAMES[g.mode].group);
 // only: the id of the one question to ask, in a set with questions. Without it, they're all asked.
 function play(set, mode, only) {
   stopGame();
@@ -4274,7 +4274,7 @@ function play(set, mode, only) {
   );
   v.classList.add("intro");
   holdPlace(v, scenePicture(theme));
-  v.append(backButton("Back to the map", () => menu(set)));
+  v.append(backButton("Back to the map", () => leaveGame(g)));
   go.focus();
 }
 function veil(content) {
@@ -4308,7 +4308,7 @@ function pause() {
         "Keep playing",
       ),
       el("button", { class: "btn", onclick: () => play(g.set, g.mode, g.only) }, "Start again"),
-      el("button", { class: "btn", onclick: () => menu(g.set) }, "Back to the map"),
+      el("button", { class: "btn", onclick: () => leaveGame(g) }, "Back to the map"),
     ),
   );
 }
@@ -4331,7 +4331,6 @@ function finish(g) {
   g.paused = true;
   g.submit.hidden = true;
   const cards = GAMES[g.mode].cards,
-    next = nextGame(g.set, g.mode),
     perfect = g.score === g.total;
   let line = cards ? `You went through all ${g.total} ${g.total === 1 ? "word" : "words"}.` : "";
   if (cards || perfect) snd.win();
@@ -4377,10 +4376,7 @@ function finish(g) {
             "Show all the words",
           )
         : null,
-      next !== g.mode
-        ? el("button", { class: "btn", onclick: () => play(g.set, next, g.only) }, "Play " + GAMES[next].name)
-        : null,
-      el("button", { class: "btn", onclick: () => menu(g.set) }, "Back to the map"),
+      el("button", { class: "btn", onclick: () => leaveGame(g) }, "Back to the map"),
     ),
   );
 }

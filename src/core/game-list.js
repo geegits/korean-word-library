@@ -206,7 +206,3 @@ const GAMES = {
 };
 const wordsIn = (set, mode, only) => (GAMES[mode].pairs ? GAMES[mode].pairs(set, only) : set.pairs.filter(ready));
 const gamesFor = set => Object.keys(GAMES).filter(m => wordsIn(set, m).length >= (GAMES[m].min || 2));
-const nextGame = (set, mode) => {
-  const k = gamesFor(set);
-  return k[(k.indexOf(mode) + 1) % k.length];
-};
