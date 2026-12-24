@@ -548,7 +548,7 @@ label.field select {
 }
 .rows > li {
   display: grid;
-  grid-template-columns: 72px minmax(120px, 1.1fr) 84px minmax(150px, 1.6fr) 84px auto;
+  grid-template-columns: 88px minmax(110px, 1.1fr) 84px minmax(130px, 1.6fr) auto;
   gap: 4px 12px;
   align-items: center;
   padding: 8px;
@@ -600,6 +600,62 @@ label.field select {
 }
 .rows .sentence {
   font-family: var(--kr);
+}
+/* Everything in a word's row is the same height and on one line, with its state above the picture. */
+.rows > li > * {
+  grid-row: 2;
+}
+.rows input,
+.rows .play {
+  height: 46px;
+}
+.rows > li > .state {
+  grid-column: 1;
+  grid-row: 1;
+  text-align: center;
+}
+.rows > li > .note {
+  grid-row: 5;
+}
+.rows .state .pill {
+  padding: 3px 10px;
+}
+.rows .pic {
+  justify-self: center;
+}
+.rows > li > .actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.sound .play {
+  width: 114px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  padding: 6px 11px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+.sound .play:hover {
+  border-color: var(--ink);
+  background: #f3f0ea;
+}
+.sound .quiet {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.play::before {
+  content: "🔊";
+  content: "🔊" / ""; /* not read aloud */
+  margin-right: 6px;
 }
 .note {
   grid-column: 2/-1;
@@ -718,7 +774,8 @@ dialog div {
   color: var(--blue);
 }
 .pill.published {
-  background: none;
+  background: #fff;
+  border-color: var(--ok);
   color: var(--ok);
 }
 .pill.unfinished {
@@ -943,14 +1000,13 @@ dialog.takes {
 .toast a {
   color: #bfe4ff;
 }
-@media (max-width: 1150px) {
+@media (max-width: 1130px) {
   .rows > li {
-    grid-template-columns: 72px minmax(120px, 1.1fr) 84px minmax(150px, 1.6fr) auto;
+    grid-template-columns: 88px minmax(110px, 1.1fr) 84px minmax(130px, 1.6fr);
   }
-  .rows > li > .state {
-    grid-column: 1;
-    grid-row: 2;
-    text-align: center;
+  .rows > li > .actions {
+    grid-column: 2/-1;
+    grid-row: 3;
   }
 }
 @media (max-width: 820px) {
@@ -963,19 +1019,14 @@ dialog.takes {
     max-height: 45vh;
   }
   .rows > li {
-    grid-template-columns: 72px 1fr 76px;
+    grid-template-columns: 88px 1fr 76px;
   }
-  .rows .sentence {
+  .rows > li > .sentence {
     grid-column: 2/-1;
-    grid-row: 2;
-  }
-  .rows > li > .state {
-    grid-column: 1;
     grid-row: 3;
-    text-align: center;
   }
   .rows > li > .actions {
     grid-column: 2/-1;
-    grid-row: 3;
+    grid-row: 4;
   }
 }

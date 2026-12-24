@@ -325,11 +325,9 @@ function row(p, key = "pairs") {
     el(
       "div",
       { class: "actions" },
-      el("button", { class: "quiet", "aria-label": "Listen", title: "Listen", onclick: () => speak(p.word) }, "🔊"),
-      el(
-        "button",
-        { class: "quiet", onclick: () => chooseTake(p.word, distracts ? "" : p.sentence) },
-        "Try other takes",
+      soundButtons(
+        () => p.word,
+        () => (distracts ? "" : p.sentence),
       ),
       el(
         "button",

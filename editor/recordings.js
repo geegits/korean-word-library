@@ -1,9 +1,33 @@
 /* ---------- recordings ---------- */
 // Plays the clip students will hear, making it if needed. Without one, this uses the computer's own voice.
 const voice = new Audio();
-async function speak(text) {
+let playing = null; // the Play button whose sound is on
+function showPlaying(button) {
+  if (playing) playing.textContent = "Play";
+  playing = button;
+  if (playing) playing.textContent = "Playing…";
+}
+for (const event of ["ended", "pause", "error"])
+  voice.addEventListener(event, () => (voice.paused || voice.ended) && showPlaying(null));
+// Play, and the way to other recordings. Each of texts gives a word or sentence when pressed, and Play says the first.
+const soundButtons = (...texts) =>
+  el(
+    "div",
+    { class: "sound", role: "group", "aria-label": "Recording" },
+    el("button", { class: "play", onclick: e => speak(texts[0](), e.currentTarget) }, "Play"),
+    el(
+      "button",
+      {
+        class: "quiet",
+        title: "Make new recordings to choose from",
+        onclick: () => chooseTake(...texts.map(t => t())),
+      },
+      "Try new takes",
+    ),
+  );
+async function speak(text, button) {
   text = clean(text);
-  if (!text) return;
+  if (!text) return toast("Type a word first.");
   voice.pause();
   speechSynthesis.cancel();
   try {
@@ -12,18 +36,21 @@ async function speak(text) {
     voice.src = URL.createObjectURL(await res.blob());
     voice.onended = () => URL.revokeObjectURL(voice.src);
     await voice.play();
+    showPlaying(button);
   } catch (e) {
     if (e.name === "AbortError") return; // another word was chosen
     toast(`This is your computer's voice, not the one students hear. ${e.message}`);
-    deviceSpeak(text);
+    deviceSpeak(text, button);
   }
 }
-function deviceSpeak(text) {
+function deviceSpeak(text, button) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "ko-KR";
   u.rate = 0.8;
   const v = speechSynthesis.getVoices().filter(v => v.lang.replace("_", "-").startsWith("ko"));
   u.voice = v.find(v => /yuna|유나|google|sunhi/i.test(v.name)) || v[0] || null;
+  u.onstart = () => showPlaying(button);
+  u.onend = u.onerror = () => playing === button && showPlaying(null);
   speechSynthesis.speak(u);
 }
 
@@ -54,11 +81,12 @@ function takesFor(text, now) {
   function add(take, name) {
     const use = el("button", { class: "btn", "data-take": take.id, onclick: () => choose(take.id) });
     const play = () => {
+      showPlaying(null);
       voice.onended = null;
       voice.src = "data:audio/mp4;base64," + take.audio;
       voice.play().catch(() => {});
     };
-    list.append(el("li", {}, el("button", { class: "quiet", onclick: play }, "🔊 " + name), use));
+    list.append(el("li", {}, el("button", { class: "quiet play", onclick: play }, name), use));
   }
   function mark() {
     for (const b of list.querySelectorAll("[data-take]")) {
@@ -73,7 +101,7 @@ function takesFor(text, now) {
       const { current, takes } = await api("takes", text);
       if (!used) {
         used = current.id;
-        add(current, "Current clip");
+        add(current, "Current recording");
       }
       for (const t of takes) add(t, `Take ${++made}, ${t.slow ? "slow" : "normal speed"}`);
       mark();

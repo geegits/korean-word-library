@@ -69,8 +69,7 @@ function diagram(s) {
               touch();
             },
           }),
-          el("button", { class: "quiet", "aria-label": "Listen", title: "Listen", onclick: () => speak(q.word) }, "🔊"),
-          el("button", { class: "quiet", onclick: () => chooseTake(q.word) }, "Try other takes"),
+          soundButtons(() => q.word),
           el(
             "button",
             {

@@ -42,7 +42,7 @@ A set can also have **distraction words**, saved as `distractors` in `sets.json`
 
 Each set has a **question type**. "Match words and pictures" is the usual one. "Find all that belong" lets you write several questions about one list of words, saved as `questions`. Each has a clue, such as "ㄱ" or "Animals", and the words that belong to it. Every other word in the set is a wrong answer. A clue about a first letter ticks its words by itself. Picture ninja, Whack-a-mole and Balloon pop play each question as a round, or just one, and Group sort uses them as its groups. The other games work as usual.
 
-If a word sounds odd, press **Try other takes** beside it. The editor makes four new recordings to choose from, and your choice is kept until the voice or speed changes.
+If a word sounds odd, press **Try new takes** beside it. The editor makes four new recordings to choose from, and your choice is kept until the voice or speed changes.
 
 To do this without the editor, change `sets/sets.json`, run `python3 speech.py` and `python3 build.py`, then commit and push.
 
