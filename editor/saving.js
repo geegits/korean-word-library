@@ -5,7 +5,7 @@ async function api(path, body) {
     res = await fetch("/api/" + path, body === undefined ? {} : { method: "POST", headers: { "X-Editor": "1" }, body });
   } catch {
     throw Object.assign(
-      new Error("The editor has stopped. Double-click “Edit words” in your project folder to start it again."),
+      new Error("The editor has stopped. Double-click “Miss Lee's Word Studio” in your project folder to start it again."),
       { offline: true },
     );
   }

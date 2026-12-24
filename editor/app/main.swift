@@ -1,4 +1,4 @@
-// "Edit words", a Mac app that runs the word editor (editor/server.py) and shows it in a window of its own.
+// "Miss Lee's Word Studio", a Mac app that runs the word editor (editor/server.py) and shows it in a window of its own.
 // Build it with editor/app/build.sh.
 import AppKit
 import UniformTypeIdentifiers
@@ -24,13 +24,13 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigation
     func applicationDidFinishLaunching(_ note: Notification) {
         makeMenu()
         guard findProject() != nil else {
-            return stop("The korean-word-library folder can't be found.", "Put “Edit words” back in that folder, then open it again.")
+            return stop("The korean-word-library folder can't be found.", "Put “Miss Lee's Word Studio” back in that folder, then open it again.")
         }
         let settings = WKWebViewConfiguration()
         settings.mediaTypesRequiringUserActionForPlayback = []
         settings.preferences.isElementFullscreenEnabled = true
         settings.preferences.javaScriptCanOpenWindowsAutomatically = true
-        editor = makeWindow(settings, title: "Edit words", name: "editor", size: NSSize(width: 1180, height: 820))
+        editor = makeWindow(settings, title: "Miss Lee's Word Studio", name: "editor", size: NSSize(width: 1180, height: 820))
         connect()
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -55,7 +55,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigation
                 if answer?["sets"] != nil {
                     self.editor.load(URLRequest(url: address))
                 } else if tries > 100 {
-                    self.stop("The word editor couldn't start.", "Your words are safe. Ask Claude to check it.")
+                    self.stop("Miss Lee's Word Studio couldn't start.", "Your words are safe. Ask Claude to check it.")
                 } else {
                     if self.server?.isRunning != true { self.startServer() }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { self.connect(tries: tries + 1) }
@@ -85,7 +85,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigation
             try process.run()
             (server, serverInput) = (process, input)
         } catch {
-            stop("The word editor couldn't start.", error.localizedDescription)
+            stop("Miss Lee's Word Studio couldn't start.", error.localizedDescription)
         }
     }
 
@@ -232,7 +232,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigation
             holder.submenu = menu
             bar.addItem(holder)
         }
-        add("Edit words", [("Hide Edit words", #selector(NSApplication.hide(_:)), "h"), ("", nil, ""), ("Quit Edit words", #selector(NSApplication.terminate(_:)), "q")])
+        add("Miss Lee's Word Studio", [("Hide Miss Lee's Word Studio", #selector(NSApplication.hide(_:)), "h"), ("", nil, ""), ("Quit Miss Lee's Word Studio", #selector(NSApplication.terminate(_:)), "q")])
         add("File", [("Close", #selector(NSWindow.performClose(_:)), "w")])
         add("Edit", [
             ("Undo", Selector(("undo:")), "z"), ("Redo", Selector(("redo:")), "Z"), ("", nil, ""),

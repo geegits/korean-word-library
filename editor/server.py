@@ -403,13 +403,13 @@ if __name__ == "__main__":
     try:
         server = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     except OSError:
-        print("The word editor is already open.")
+        print("Miss Lee's Word Studio is already open.")
         if not os.environ.get("EDITOR_QUIET"):
             webbrowser.open(address)
         sys.exit()
     if os.environ.get("EDITOR_APP"):
         threading.Thread(target=stop_with_app, daemon=True).start()
-    print(f"\n  The word editor is open in your browser: {address}\n\n  Keep this window open while you edit. Close it when you've finished.\n")
+    print(f"\n  Miss Lee's Word Studio is open in your browser: {address}\n\n  Keep this window open while you edit. Close it when you've finished.\n")
     if not os.environ.get("EDITOR_QUIET"):
         webbrowser.open(address)
     try:

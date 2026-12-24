@@ -14,7 +14,7 @@ There are 24 games, including flash cards, matching pairs, quizzes, a listening 
   - `games/`: the games, each with its own styling beside it in a `.css` file. Close relatives share a file, such as Anagram and Unjumble in `word-order.js`.
   - `worksheets/`: the printable worksheets.
   - `core/`: everything shared. `game-list.js` lists every game, `game-shell.js` runs them, and `game-tools.js` has parts that several games use. The styling is split into `base.css` (buttons and text), `home.css` (the pages before a game), `map.css` (the map of games), `game.css` (shared by games), `small-screens.css` and `themes.css`.
-- `editor/`: the word editor, which runs only on your own computer. `editor/app/` makes it into a Mac app, `Edit words.app`, which isn't kept in Git.
+- `editor/`: the word editor, which runs only on your own computer. `editor/app/` makes it into a Mac app, `Miss Lee's Word Studio.app`, which isn't kept in Git.
 - `sets/sets.json`: the word sets, with any uploaded pictures in `sets/pictures/` and audio clips in `sets/audio/`. The editor saves here.
 - `sets/levels.json`: the levels, in the order students see them.
 - `sets/site.json`: the title on the website's first page.
@@ -26,7 +26,7 @@ There are 24 games, including flash cards, matching pairs, quizzes, a listening 
 
 ## Changing the words
 
-1. Double-click `Edit words.app`. The first time on a Mac, make it by running `editor/app/build.sh`. On other computers, run `python3 editor/server.py` to use the editor in a browser. Both need Python 3 and Git, and publishing needs permission to push to this project.
+1. Double-click `Miss Lee's Word Studio.app`. The first time on a Mac, make it by running `editor/app/build.sh`. On other computers, run `python3 editor/server.py` to use the editor in a browser. Both need Python 3 and Git, and publishing needs permission to push to this project.
 2. Choose a set, or press **+ New set** in a level, and make your changes. They save automatically to `sets/`.
 3. Each word and set is marked **New**, **Edited**, **Unfinished** or **Published**, compared with the version on GitHub. Press **Publish to students** to see everything that will change, then **Publish**. This makes audio for new words, rebuilds the website, commits `sets/` and `docs/`, and pushes to GitHub. It refuses while there are uncommitted changes to the code.
 
@@ -46,7 +46,7 @@ To do this without the editor, change `sets/sets.json`, run `python3 speech.py` 
 
 Making audio needs a Google Cloud key in the Mac's Keychain, as explained in `speech.py`. Without one, everything else works, and new words use each device's own voice.
 
-The website and the word editor pick up changes by themselves. An open page compares itself with `docs/version.txt` when it comes back on screen and every five minutes, then reloads, but never during a game. `Edit words` does the same when the word sets or its own code were changed elsewhere, once nothing is being typed. Only a change to `editor/app/` needs the app to be rebuilt and opened again.
+The website and the word editor pick up changes by themselves. An open page compares itself with `docs/version.txt` when it comes back on screen and every five minutes, then reloads, but never during a game. `Miss Lee's Word Studio` does the same when the word sets or its own code were changed elsewhere, once nothing is being typed. Only a change to `editor/app/` needs the app to be rebuilt and opened again.
 
 Everything pushed here is public and stays in the project's history, so leave out names and photos of children.
 

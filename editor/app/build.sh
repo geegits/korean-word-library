@@ -1,13 +1,14 @@
 #!/bin/bash
-# Makes "Edit words.app" in the project folder. It needs Apple's command line tools (xcode-select --install).
+# Makes "Miss Lee's Word Studio.app" in the project folder. It needs Apple's command line tools (xcode-select --install).
+# Its identifier keeps the app's first name, so that macOS remembers its window and settings.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 new=$(mktemp -d)
 trap 'rm -rf "$new"' EXIT
-app="$new/Edit words.app"
+app="$new/Miss Lee's Word Studio.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$new/icon.iconset"
 
-swiftc -O -swift-version 5 editor/app/main.swift -o "$app/Contents/MacOS/EditWords"
+swiftc -O -swift-version 5 editor/app/main.swift -o "$app/Contents/MacOS/WordStudio"
 
 for size in 16 32 128 256; do
   sips -z $size $size docs/icon.png --out "$new/icon.iconset/icon_${size}x${size}.png" >/dev/null
@@ -20,9 +21,9 @@ cat > "$plist" <<'PLIST'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>Edit words</string>
+  <key>CFBundleName</key><string>Miss Lee's Word Studio</string>
   <key>CFBundleIdentifier</key><string>local.korean-word-library.edit-words</string>
-  <key>CFBundleExecutable</key><string>EditWords</string>
+  <key>CFBundleExecutable</key><string>WordStudio</string>
   <key>CFBundleIconFile</key><string>icon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>
@@ -37,6 +38,6 @@ PLIST
 plutil -insert ProjectFolder -string "$PWD" "$plist"
 codesign --force --sign - "$app"
 
-rm -rf "Edit words.app"
+rm -rf "Miss Lee's Word Studio.app"
 mv "$app" .
-echo "Made Edit words.app"
+echo "Made Miss Lee's Word Studio.app"
