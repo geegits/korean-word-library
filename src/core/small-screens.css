@@ -1,6 +1,7 @@
 @media (prefers-reduced-motion: reduce) {
   .zoom,
   .shake,
+  .word-list .more svg,
   .friend.talk,
   .friend.cheer,
   .runner.dizzy,

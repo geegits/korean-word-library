@@ -37,3 +37,38 @@
 .word-list .cards .heard {
   box-shadow: 0 0 0 5px var(--gold);
 }
+.word-list .more {
+  position: sticky;
+  bottom: 8px;
+  z-index: 2;
+  height: 0;
+  margin-top: -12px; /* takes up no space */
+}
+.word-list .more button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: translateY(-100%);
+  box-shadow: 0 4px 14px #0006;
+}
+.word-list .more button[hidden] {
+  display: none;
+}
+.word-list .more svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: rotate(90deg);
+  animation: nudge 1.2s ease-in-out infinite alternate;
+}
+@keyframes nudge {
+  from {
+    translate: 0 -2px;
+  }
+  to {
+    translate: 0 3px;
+  }
+}
