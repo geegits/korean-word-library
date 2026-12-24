@@ -14,7 +14,7 @@ function drawNav() {
   lastShown = shown;
   const groups = LEVELS.flatMap(level => {
     const all = sets.filter(s => s.level === level),
-      list = all.filter(s => !find || clean(s.title).toLowerCase().includes(find) || wordsFound(s, find).length);
+      list = all.filter(s => fits(s, find));
     return list.length ? [levelGroup(level, list, find)] : [];
   });
   nav.replaceChildren(...groups);
@@ -22,13 +22,21 @@ function drawNav() {
   if (focused) nav.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
   if (moved) nav.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
   showChanges();
+  if (!set()) drawHome();
 }
+const fits = (s, find) => !find || clean(s.title).toLowerCase().includes(find) || wordsFound(s, find).length > 0;
 const wordsFound = (s, find) =>
   [...s.pairs, ...extras(s)].map(p => clean(p.word)).filter(w => w.toLowerCase().includes(find));
+// What a folded level says about the sets inside it.
+function hiddenNotes(list) {
+  const edits = list.filter(s => changes.byId.get(s.id).state !== "published").length;
+  return [
+    list.some(s => summary(s).problem) ? el("small", { class: "todo" }, "Unfinished") : null,
+    edits ? el("small", { class: "pill edited" }, `${edits} changed`) : null,
+  ];
+}
 function levelGroup(level, list, find) {
-  const open = !!find || unfolded.has(level),
-    needsWork = list.some(s => todo(s) || s.pairs.filter(ready).length < 2),
-    edits = list.filter(s => changes.byId.get(s.id).state !== "published").length;
+  const open = !!find || unfolded.has(level);
   return el(
     "li",
     {},
@@ -45,19 +53,26 @@ function levelGroup(level, list, find) {
         },
       },
       el("span", {}, levelName(level)),
-      needsWork && !open ? el("small", { class: "todo" }, "Unfinished") : null,
-      edits && !open ? el("small", { class: "pill edited" }, `${edits} changed`) : null,
+      ...(open ? [] : hiddenNotes(list)),
       el("small", { title: list.length === 1 ? "1 set" : list.length + " sets" }, String(list.length)),
     ),
     open ? el("ul", {}, ...list.map(s => navItem(s, find))) : null,
   );
 }
-function navItem(s, find) {
+// What the list and the landing page say about a set.
+function summary(s) {
   const n = s.pairs.filter(ready).length,
-    t = todo(s),
-    found = find ? wordsFound(s, find) : [],
-    state = changes.byId.get(s.id).state,
-    problem = n < 2 ? "Needs at least 2 finished words" : t ? `${t} unfinished` : "";
+    t = todo(s);
+  return {
+    n,
+    count: n === 1 ? "1 word" : n + " words",
+    state: changes.byId.get(s.id).state,
+    problem: n < 2 ? "Needs at least 2 finished words" : t ? `${t} unfinished` : "",
+  };
+}
+function navItem(s, find) {
+  const { state, problem, count, n } = summary(s),
+    found = find ? wordsFound(s, find) : [];
   return el(
     "li",
     {},
@@ -66,16 +81,11 @@ function navItem(s, find) {
       {
         "data-key": s.id,
         "aria-current": String(s.id === current),
-        onclick: () => {
-          current = s.id;
-          lastKey = "";
-          draw();
-          scrollTo(0, 0);
-        },
+        onclick: () => openSet(s.id),
       },
       el("span", {}, s.title || "Untitled set"),
       state === "published" ? null : pill(state),
-      el("small", { title: n === 1 ? "1 word" : n + " words" }, String(n)),
+      el("small", { title: count }, String(n)),
       problem ? el("small", { class: "todo line" }, problem) : null,
       found.length ? el("small", { class: "line" }, found.slice(0, 4).join(", ")) : null,
     ),

@@ -67,13 +67,21 @@ const forSaving = () =>
       ? { diagram: { asset: diagram.asset, points: diagram.points.map(q => ({ ...q, word: clean(q.word) })) } }
       : {}),
   }));
+// Each set as it was last saved, to tell which ones have really been edited.
+let savedSets = new Map();
+const setTexts = list => new Map(list.map(s => [s.id, JSON.stringify(s)]));
 function save() {
   clearTimeout(timer);
   return (saving = saving.then(async () => {
     if (!dirty || stuck) return !dirty;
     dirty = false;
     try {
-      took(await api("sets", JSON.stringify({ rev, sets: forSaving() })));
+      const list = forSaving(),
+        state = await api("sets", JSON.stringify({ rev, sets: list })),
+        texts = setTexts(list);
+      noteEdited([...texts.keys()].filter(id => texts.get(id) !== savedSets.get(id)));
+      savedSets = texts;
+      took(state);
       if (!dirty) say(changed ? "Saved. Not published yet" : "Saved");
       return true;
     } catch (e) {

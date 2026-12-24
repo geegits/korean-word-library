@@ -130,10 +130,7 @@ function reviewChanges(warnings) {
   return new Promise(done => {
     const go = id => {
       d.close();
-      current = id;
-      lastKey = "";
-      draw();
-      scrollTo(0, 0);
+      openSet(id);
     };
     const line = (label, items, state) =>
       items.length

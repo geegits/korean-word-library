@@ -11,23 +11,7 @@ $("#find").onkeydown = e => {
 new ResizeObserver(() => document.documentElement.style.setProperty("--head", $("header").offsetHeight + "px")).observe(
   $("header"),
 );
-$("#new").onclick = () => {
-  $("#find").value = "";
-  remember();
-  const s = {
-    id: "set-" + uid(),
-    title: "New set",
-    level: set()?.level || "general",
-    perRound: 8,
-    speed: "slow",
-    pairs: [],
-  };
-  sets.push(s);
-  current = s.id;
-  draw();
-  touch();
-  $(".name").select();
-};
+$("#new").onclick = () => newSet(set().level);
 $("#undo").onclick = undo;
 $("#preview").onclick = async () => {
   const w = open("", "word-preview");
@@ -44,7 +28,7 @@ const files = e => [...(e.dataTransfer || e.clipboardData).files].filter(f => f.
 addEventListener("dragover", e => {
   e.preventDefault();
   document.querySelectorAll(".drop").forEach(x => x.classList.remove("drop"));
-  (e.target.closest?.(".rows>li") || $("#main")).classList.add("drop");
+  if (set()) (e.target.closest?.(".rows>li") || $("#main")).classList.add("drop");
 });
 addEventListener("dragleave", e => {
   if (!e.relatedTarget) document.querySelectorAll(".drop").forEach(x => x.classList.remove("drop"));
@@ -67,8 +51,8 @@ if (location.protocol !== "file:")
     .then(s => {
       sets = s.sets;
       for (const q of sets) if (!LEVELS.includes(q.level)) q.level = "general";
+      savedSets = setTexts(forSaving());
       took(s);
-      current = sets[0]?.id || "";
       draw();
       say(changed ? "Not published yet" : "Students have your latest words");
     })

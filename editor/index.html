@@ -9,8 +9,7 @@
 </head>
 <body>
 <header>
-  <img src="/icon.png" alt="">
-  <h1>Word editor</h1>
+  <h1><button id="to-home" title="All sets"><img src="/icon.png" alt="">Word editor</button></h1>
   <span id="status" role="status">Opening…</span>
   <button class="quiet" id="undo" disabled>Undo</button>
   <button class="btn" id="changes" hidden></button>
@@ -22,9 +21,21 @@
   <p>Your sets are safe. This is only the editor's file, so it can't load them by itself.</p>
   <p>In Finder, open your korean-word-library folder and double-click “Edit words”. If macOS asks whether it can access your Documents folder, choose Allow.</p>
 </main>
-<div class="cols">
+<main id="home" hidden>
+  <div class="intro">
+    <div>
+      <h2>Your word sets</h2>
+      <p class="hint" id="total"></p>
+    </div>
+    <button class="quiet" id="fold-all"></button>
+    <input type="search" id="home-find" placeholder="Find a set or word" aria-label="Find a set or word" autocomplete="off">
+  </div>
+  <div id="home-sets"></div>
+</main>
+<div class="cols" hidden>
   <nav aria-label="Word sets">
     <div class="tools">
+      <button class="btn" id="all-sets">‹ All sets</button>
       <input type="search" id="find" placeholder="Find a set or word" aria-label="Find a set or word" autocomplete="off">
       <button class="btn" id="new">New set</button>
     </div>
@@ -36,7 +47,7 @@
 <script>
 // Opened as a file, this page can't reach the sets, so explain how to start the editor instead.
 if (location.protocol === "file:") {
-  for (const e of document.querySelectorAll("header, .cols")) e.hidden = true;
+  for (const e of document.querySelectorAll("header, .cols, #home")) e.hidden = true;
   document.getElementById("help").hidden = false;
 }
 </script>
@@ -44,6 +55,7 @@ if (location.protocol === "file:") {
 <script src="saving.js"></script>
 <script src="pictures.js"></script>
 <script src="set-list.js"></script>
+<script src="home.js"></script>
 <script src="set-page.js"></script>
 <script src="questions.js"></script>
 <script src="diagram.js"></script>

@@ -40,14 +40,12 @@ function addList(text, key) {
 }
 function draw() {
   questions.show = null;
-  const s = set() || sets[0],
+  const s = set(),
     main = $("#main");
+  $("#home").hidden = !!s;
+  $(".cols").hidden = !s;
   drawNav();
-  if (!s) return main.replaceChildren(el("p", {}, "No sets yet. Choose “New set” to add your first words."));
-  if (current !== s.id) {
-    current = s.id;
-    drawNav();
-  }
+  if (!s) return main.replaceChildren();
   const choice = (label, key, options) =>
     el(
       "label",
@@ -140,7 +138,7 @@ function draw() {
           onclick: () => {
             remember();
             sets.splice(i, 1);
-            current = (peers[at + 1] || peers[at - 1] || sets[0])?.id || "";
+            current = (peers[at + 1] || peers[at - 1])?.id || "";
             draw();
             touch();
             toast(`Deleted ${s.title || "the set"}.`, "Undo", undo);

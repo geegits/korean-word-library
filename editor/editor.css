@@ -110,6 +110,16 @@ header h1 {
   font-size: 19px;
   margin: 0 auto 0 0;
 }
+header h1 button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  padding: 0;
+  font-weight: 700;
+}
 #status {
   color: var(--soft);
   font-size: 14px;
@@ -190,11 +200,11 @@ nav li .level {
   padding: 8px 10px 8px 28px;
   font-weight: 700;
 }
-nav .level:disabled {
+.level:disabled {
   cursor: default;
   color: inherit;
 }
-nav .level::before {
+.level::before {
   content: "";
   position: absolute;
   left: 9px;
@@ -205,7 +215,7 @@ nav .level::before {
   border-width: 0 2px 2px 0;
   transform: rotate(-45deg);
 }
-nav .level[aria-expanded="true"]::before {
+.level[aria-expanded="true"]::before {
   top: 14px;
   transform: rotate(45deg);
 }
@@ -225,6 +235,119 @@ main {
 }
 main.drop {
   box-shadow: inset 0 0 0 5px #2a7fc4;
+}
+#home {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.intro > div {
+  margin-right: auto;
+}
+.intro h2 {
+  margin: 0;
+  font-size: 30px;
+}
+.intro p {
+  margin: 0;
+}
+.intro input {
+  width: 260px;
+}
+#home h3 {
+  margin: 26px 0 10px;
+  font-size: 19px;
+}
+#home h3 .level {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  padding: 6px 10px 6px 28px;
+  font-weight: 700;
+  text-align: left;
+}
+#home h3 .level:hover:enabled {
+  background: #f3f0ea;
+}
+#home h3 .level::before {
+  top: 14px;
+}
+#home h3 .level[aria-expanded="true"]::before {
+  top: 12px;
+}
+#home h3 small {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--soft);
+}
+#home h3 .todo {
+  color: var(--todo);
+}
+#home h3 .pill {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blue);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 84px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  padding: 10px 12px;
+  text-align: left;
+}
+.card:hover {
+  border-color: var(--ink);
+}
+.card .thumb {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  font-size: 40px;
+  line-height: 1;
+}
+.card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.card .about {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  overflow-wrap: anywhere;
+}
+.card .about small {
+  color: var(--soft);
+}
+.card .about .todo {
+  color: var(--todo);
+}
+.card.add-set {
+  justify-content: center;
+  border-style: dashed;
+  color: var(--soft);
+  font-weight: 600;
 }
 .top {
   display: flex;
