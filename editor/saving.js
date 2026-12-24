@@ -18,7 +18,7 @@ const say = (text, bad) => {
   $("#status").className = bad ? "bad" : "";
 };
 function took(s) {
-  rev = s.rev;
+  ({ rev, base } = s);
   changed = s.changed;
   newPictures = s.newPictures;
   if (s.published) ({ published, publishedLevels } = s);

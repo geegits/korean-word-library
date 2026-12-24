@@ -10,6 +10,7 @@ function inGroups(list) {
 }
 // Students pick a level, then a style, then a word set.
 function home() {
+  if (visit({})) return;
   stopGame();
   dress();
   app.replaceChildren(
@@ -40,6 +41,7 @@ function levelTile(level, i) {
   return tile;
 }
 function stylePage(level) {
+  if (visit({ level, styles: true })) return;
   app.replaceChildren(
     el("nav", { class: "top-bar" }, el("div", {}, backButton("All levels", home))),
     el(
@@ -53,6 +55,7 @@ function stylePage(level) {
 }
 // last: the set to come back to, if there is one.
 function setList(level, last) {
+  if (visit({ level })) return;
   const groups = inGroups(setsAt(level));
   stopGame();
   dress();

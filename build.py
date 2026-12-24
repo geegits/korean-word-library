@@ -157,7 +157,10 @@ def build(root=ROOT):
         sync_folder(docs / "art" / kind, {f.name: f.read_bytes() for f in (root / "art" / kind).glob("*.webp")})
     sync_folder(docs / "pictures", pictures)
     sync_folder(docs / "audio", {names[text]: data for text, data in sounds.items()})
-    (docs / "index.html").write_text(page, encoding="utf-8")
+    # Open pages compare their own version with this file, to know when to update.
+    version = hashlib.sha256(page.encode()).hexdigest()[:12]
+    (docs / "index.html").write_text(page.replace("{{version}}", version), encoding="utf-8")
+    (docs / "version.txt").write_text(version + "\n", encoding="utf-8")
     return len(sets)
 
 

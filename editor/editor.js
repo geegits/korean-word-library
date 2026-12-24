@@ -46,14 +46,60 @@ addEventListener("drop", e => {
 });
 addEventListener("paste", e => receive(e, files(e)));
 
+/* ---------- starting, and picking up changes made elsewhere ---------- */
+// Loads the editor again when its code or the word sets were changed somewhere else, such as by Claude. It waits until
+// nothing is being typed, saved or chosen, then opens the same set again.
+const RETURN = "editor-return";
+let code = "";
+const busy = () =>
+  dirty ||
+  stuck ||
+  !!$("dialog") ||
+  [...document.querySelectorAll("textarea")].some(box => clean(box.value)) ||
+  (document.hasFocus() && !!document.activeElement?.matches("input, textarea, select"));
+async function lookForChanges() {
+  if (document.hidden || !code || busy()) return;
+  try {
+    const now = await api("version");
+    if (busy() || (now.code === code && now.rev === rev && now.base === base)) return;
+    if (now.restart) {
+      await api("restart", "").catch(() => {});
+      await untilBack();
+    }
+  } catch {
+    return; // stopped, or an older server
+  }
+  if (busy()) return;
+  sessionStorage.setItem(RETURN, JSON.stringify({ id: current, y: scrollY }));
+  location.reload();
+}
+// Waits for the Mac app to start the server again.
+async function untilBack() {
+  for (let i = 0; i < 40; i++) {
+    await new Promise(done => setTimeout(done, 250));
+    if (await api("version").catch(() => null)) return;
+  }
+  throw new Error("The editor didn't start again.");
+}
+function returnTo() {
+  const { id = "", y = 0 } = JSON.parse(sessionStorage.getItem(RETURN)) || {};
+  sessionStorage.removeItem(RETURN);
+  if (sets.some(s => s.id === id)) current = id;
+  draw();
+  scrollTo(0, y);
+}
 if (location.protocol !== "file:")
   api("state")
-    .then(s => {
+    .then(async s => {
       ({ sets, levels, maxLevels } = s);
       for (const q of sets) if (!levels.some(v => v.id === q.level)) q.level = "general";
       savedSets = setTexts(forSaving());
       took(s);
-      draw();
+      returnTo();
       say(changed ? "Not published yet" : "Students have your latest words");
+      ({ code } = await api("version"));
+      addEventListener("focus", lookForChanges);
+      document.addEventListener("visibilitychange", lookForChanges);
+      setInterval(lookForChanges, 20000);
     })
     .catch(e => say(e.message, true));

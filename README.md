@@ -43,6 +43,8 @@ To do this without the editor, change `sets/sets.json`, run `python3 speech.py` 
 
 Making audio needs a Google Cloud key in the Mac's Keychain, as explained in `speech.py`. Without one, everything else works, and new words use each device's own voice.
 
+The website and the word editor pick up changes by themselves. An open page compares itself with `docs/version.txt` when it comes back on screen and every five minutes, then reloads, but never during a game. `Edit words` does the same when the word sets or its own code were changed elsewhere, once nothing is being typed. Only a change to `editor/app/` needs the app to be rebuilt and opened again.
+
 Everything pushed here is public and stays in the project's history, so leave out names and photos of children.
 
 ## Changing the code

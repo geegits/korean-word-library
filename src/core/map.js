@@ -2,6 +2,7 @@
 // Each kind of game is a place on the map, in this order along the path.
 const GROUPS = ["Learn the words", "Match and choose", "Spell and build", "Action games"];
 function menu(s) {
+  if (visit({ set: s.id })) return;
   const played = G?.set === s ? GROUPS.indexOf(GAMES[G.mode].group) : -1;
   stopGame();
   dress();

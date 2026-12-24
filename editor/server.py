@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 import threading
+import time
 import urllib.request
 import webbrowser
 
@@ -28,6 +29,7 @@ LIVE = "https://www.missleesgames.com/"
 PAGE_TYPES = {".m4a": "audio/mp4", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", **builder.PICTURE_TYPES}
 PUBLISHED = ["sets", "docs"]  # the only folders publishing commits
 CODE = ["src", "art", "build.py", "speech.py"]  # what docs/ is built from, besides the words
+APP = bool(os.environ.get("EDITOR_APP"))  # the Mac app starts this server again whenever it stops
 lock = threading.Lock()
 stage = ""  # what publishing is doing now: "audio", "build", "send", or nothing
 takes = {}  # recordings offered for each text while the editor is open: {text: {id: data}}
@@ -58,6 +60,30 @@ def rev():
     return hashlib.sha256(STORE.read_bytes() + builder.format_levels(builder.read_levels(ROOT)).encode()).hexdigest()[:16]
 
 
+def fingerprint(*files):
+    return hashlib.sha256(b"".join(f.read_bytes() for f in sorted(files))).hexdigest()[:16]
+
+
+def server_code():
+    return [ROOT / "build.py", ROOT / "speech.py", ROOT / "editor" / "server.py"]
+
+
+STARTED_WITH = fingerprint(*server_code())
+
+
+def version():
+    """What the open editor compares with its own, to know when to load itself again."""
+    pages = [f for f in (ROOT / "editor").iterdir() if f.suffix in (".js", ".css", ".html")]
+    return {"rev": rev(), "base": base(), "code": fingerprint(*pages, *server_code()), "restart": APP and must_restart()}
+
+
+def must_restart():
+    """Whether this server's own code has changed, and the new code is finished and starts."""
+    if fingerprint(*server_code()) == STARTED_WITH or time.time() - max(f.stat().st_mtime for f in server_code()) < 5:
+        return False
+    return run(sys.executable, "-B", "-c", "import sys; sys.path.insert(0, 'editor'); import server").returncode == 0
+
+
 def saved_sets():
     return json.loads(STORE.read_text(encoding="utf-8"))
 
@@ -71,6 +97,11 @@ def new_audio():
 def last_published():
     """The version on GitHub, as far as this computer knows."""
     return "@{u}" if run("git", "rev-parse", "--verify", "-q", "@{u}").returncode == 0 else "HEAD"
+
+
+def base():
+    """The commit that was last published."""
+    return run("git", "rev-parse", last_published()).stdout.strip()
 
 
 def published_sets():
@@ -96,7 +127,7 @@ def status():
     new = git("ls-files", "--others", "--exclude-standard", "--", "sets/pictures").split()
     sets = saved_sets()
     used = json.dumps(sets)
-    return {"rev": rev(), "changed": changed or waiting, "newPictures": sum(pathlib.Path(n).stem in used for n in new), "newSounds": new_sounds(sets)}
+    return {"rev": rev(), "base": base(), "changed": changed or waiting, "newPictures": sum(pathlib.Path(n).stem in used for n in new), "newSounds": new_sounds(sets)}
 
 
 def save(body):
@@ -286,6 +317,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == "/api/state":
             with lock:
                 self.reply({**status(), "sets": saved_sets(), "levels": builder.read_levels(ROOT), "maxLevels": builder.MAX_LEVELS, "published": published_sets(), "publishedLevels": published_levels()})
+        elif path == "/api/version":
+            with lock:
+                self.reply(version())
         elif path == "/api/stage":  # without the lock, which publishing holds
             self.reply({"stage": stage})
         elif path == "/api/live":
@@ -323,6 +357,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self.reply(offer_takes(data.decode("utf-8", "replace")))
             elif path == "/api/take":
                 self.reply(choose_take(json.loads(data)))
+            elif path == "/api/restart" and APP:
+                self.reply({})
+                os._exit(0)
             elif path == "/api/publish":
                 self.reply(publish())
             else:
@@ -348,7 +385,7 @@ if __name__ == "__main__":
         if not os.environ.get("EDITOR_QUIET"):
             webbrowser.open(address)
         sys.exit()
-    if os.environ.get("EDITOR_APP"):
+    if APP:
         threading.Thread(target=stop_with_app, daemon=True).start()
     print(f"\n  The word editor is open in your browser: {address}\n\n  Keep this window open while you edit. Close it when you've finished.\n")
     if not os.environ.get("EDITOR_QUIET"):

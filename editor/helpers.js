@@ -52,6 +52,7 @@ const IDEAS = new Map(
 
 let sets = [],
   rev = "",
+  base = "",
   current = "",
   changed = false,
   newPictures = 0,

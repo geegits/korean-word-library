@@ -122,6 +122,18 @@ class BuildTest(ProjectCopy):
         self.assertIn('{"id":"x1","name":"Holidays"}', self.page())
         self.assertIn('"level":"x1"', self.page())
 
+    def test_the_version_changes_only_when_the_page_does(self):
+        def version():
+            builder.build(self.root)
+            found = (self.root / "docs" / "version.txt").read_text(encoding="utf-8").strip()
+            self.assertIn(f'VERSION = "{found}"', self.page())
+            return found
+
+        first = version()
+        self.assertEqual(version(), first)
+        self.write_sets([word_set(word(1, "사과"), word(2, "딸기"))])
+        self.assertNotEqual(version(), first)
+
     def test_every_style_has_its_character(self):
         [names] = re.findall(r"\{\{themes: (.+?)\}\}", (PROJECT / "src" / "page.html").read_text(encoding="utf-8"))
         for name in names.split():
@@ -387,7 +399,7 @@ class EditorTest(PublishedCopy):
         self.assertEqual(state["published"], self.call("/api/state")[1]["sets"])
         self.assertIn("key", state["audioProblem"], "without audio, the words are still published")
         sent = self.git("show", "--name-only", "--format=", "main", cwd=self.remote).split()
-        self.assertEqual(sorted(sent), ["docs/index.html", f"docs/pictures/{asset}.jpg", f"sets/pictures/{asset}.jpg", "sets/sets.json"])
+        self.assertEqual(sorted(sent), ["docs/index.html", f"docs/pictures/{asset}.jpg", "docs/version.txt", f"sets/pictures/{asset}.jpg", "sets/sets.json"])
 
     def test_unfinished_code_is_not_published(self):
         with (self.root / "src" / "core" / "base.css").open("a") as code:
@@ -413,6 +425,33 @@ class EditorTest(PublishedCopy):
         clips = sorted("sets/audio/" + speech.clip_name(t) for t in ("하나", "둘"))
         self.assertEqual(sorted(f for f in sent if f.startswith("sets/audio/")), clips)
         self.assertEqual(len([f for f in sent if f.startswith("docs/audio/")]), 1, "these two sound the same")
+
+    def test_an_open_editor_can_tell_when_something_changed(self):
+        first, state = self.call("/api/version")[1], self.call("/api/state")[1]
+        self.assertEqual((first["rev"], first["base"], first["restart"]), (state["rev"], state["base"], False))
+        with (self.root / "editor" / "home.js").open("a") as code:
+            code.write("// newer\n")
+        self.assertNotEqual(self.call("/api/version")[1]["code"], first["code"])
+        self.save([word_set(word(1, "하나"), word(2, "둘"))])
+        published = self.call("/api/publish", b"")[1]
+        self.assertNotEqual(published["base"], first["base"])
+        now = self.call("/api/version")[1]
+        self.assertEqual((now["rev"], now["base"]), (published["rev"], published["base"]))
+        self.assertEqual(self.call("/api/restart", b"")[0], 404, "only the Mac app can start it again")
+
+    def test_it_only_restarts_for_finished_code(self):
+        spec = importlib.util.spec_from_file_location("copied_server", self.root / "editor" / "server.py")
+        server = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(server)
+        self.assertFalse(server.must_restart())
+        for old in server.server_code():
+            os.utime(old, (time.time() - 60,) * 2)
+        file = self.root / "speech.py"
+        whole = file.read_text(encoding="utf-8")
+        for text, age, expected in ((whole + "# newer\n", 0, False), (whole + "# newer\n", 60, True), (whole + "def half(", 60, False)):
+            file.write_text(text, encoding="utf-8")
+            os.utime(file, (time.time() - age,) * 2)
+            self.assertEqual(server.must_restart(), expected)
 
     def test_levels_are_saved_and_published(self):
         def save(levels):
