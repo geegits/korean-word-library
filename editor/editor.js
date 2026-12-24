@@ -11,7 +11,7 @@ $("#find").onkeydown = e => {
 new ResizeObserver(() => document.documentElement.style.setProperty("--head", $("header").offsetHeight + "px")).observe(
   $("header"),
 );
-$("#new").onclick = () => newSet(set().level);
+$("#new").onclick = () => newSet(set().level, groupOf(set()));
 $("#undo").onclick = undo;
 $("#preview").onclick = async () => {
   const w = open("", "word-preview");

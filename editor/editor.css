@@ -219,6 +219,11 @@ nav li .level {
   top: 14px;
   transform: rotate(45deg);
 }
+nav .group {
+  margin: 8px 10px 2px 28px;
+  font-size: 13px;
+  color: var(--soft);
+}
 nav small {
   font-weight: 400;
   color: var(--soft);
@@ -304,6 +309,14 @@ main.drop {
   font-size: 12px;
   font-weight: 600;
   color: var(--blue);
+}
+#home .group {
+  margin: 16px 0 8px;
+  font-size: 16px;
+  color: var(--soft);
+}
+#home h3 + .group {
+  margin-top: 0;
 }
 .cards {
   display: grid;

@@ -3,6 +3,11 @@ const app = $("#app");
 const LEVELS = JSON.parse($("#levels").textContent);
 const levelName = id => LEVELS.find(v => v.id === id).name;
 const setsAt = level => sets.filter(s => s.level === level);
+// Splits sets into their groups, in the order the groups first appear. Sets without a group come last.
+function inGroups(list) {
+  const names = [...new Set(list.map(s => s.group || ""))].sort((a, b) => !a - !b);
+  return names.map(name => ({ name, sets: list.filter(s => (s.group || "") === name) }));
+}
 // Students pick a level, then a style, then a word set.
 function home() {
   stopGame();
@@ -46,30 +51,50 @@ function stylePage(level) {
   );
   scrollTo(0, 0);
 }
-function setList(level) {
+// last: the set to come back to, if there is one.
+function setList(level, last) {
+  const groups = inGroups(setsAt(level));
   stopGame();
   dress();
   for (const src of mapPictures()) new Image().src = src; // so the map is ready when a set is chosen
   app.replaceChildren(
-    el("nav", { class: "top-bar" }, el("div", {}, backButton("All levels", home), styleButton())),
+    el(
+      "nav",
+      { class: "top-bar" },
+      el(
+        "div",
+        {},
+        backButton("All levels", home),
+        styleButton(() => setList(level)),
+      ),
+    ),
     el(
       "div",
       { class: "page" },
-      el("div", { class: "head" }, el("h1", {}, levelName(level))),
-      el("div", { class: "sets" }, ...setsAt(level).map(card)),
+      el("div", { class: "head small" }, artwork(friendPicture()), el("h1", {}, levelName(level))),
+      ...groups.flatMap(({ name, sets }) => [
+        groups.length > 1 || name ? el("h2", { class: "group-title" }, name || "Other sets") : null,
+        el("div", { class: "sets" }, ...sets.map(card)),
+      ]),
     ),
   );
   scrollTo(0, 0);
+  const button = last && $(`[data-set="${last.id}"]`);
+  button?.closest(".set").scrollIntoView({ block: "center" });
+  button?.focus({ preventScroll: true });
 }
 function card(s) {
   return el(
     "section",
     { class: "set light" },
-    el("h2", {}, s.title),
-    el("div", { class: "thumbs" }, ...s.pairs.slice(0, 4).map(pic)),
-    el("p", {}, `${s.pairs.length} words`),
-    el("button", { class: "btn main", style: "flex:none;margin-top:auto", onclick: () => menu(s) }, "Play"),
-    el("button", { class: "btn", style: "flex:none", onclick: () => chooseSheet(s) }, "Worksheets"),
+    pic(s.pairs[0]),
+    el("div", {}, el("h3", {}, s.title), el("p", {}, `${s.pairs.length} words`)),
+    el(
+      "div",
+      { class: "choices" },
+      el("button", { class: "btn main", "data-set": s.id, onclick: () => menu(s) }, "Play"),
+      el("button", { class: "btn", onclick: () => chooseSheet(s) }, "Worksheets"),
+    ),
   );
 }
 // An arrow back to the page before, always at the top left.

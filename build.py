@@ -19,6 +19,7 @@ PICTURE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png
 # "questions" each have a clue, such as "Words that start with ㄱ", and the ids of the pairs that belong to it.
 LISTS = ("questions", "pairs", "distractors")
 # Students pick a level first. They are kept in sets/levels.json, in the order students see them. A set without one is general.
+# A set can also have a "group", such as "Topics": the heading it goes under in its level.
 LEVELS = [{"id": str(n), "name": f"Level {n}"} for n in range(1, 8)] + [{"id": "general", "name": "General"}]
 MAX_LEVELS = 12  # so that each can have its own colour
 
@@ -82,6 +83,9 @@ def finished(sets, levels=LEVELS):
                 word_set["diagram"] = diagram
         if word_set.get("level") not in [level["id"] for level in levels]:
             word_set["level"] = "general"
+        group = speech.clean(word_set.pop("group", ""))
+        if group:
+            word_set["group"] = group
         if len(word_set["pairs"]) > 1:
             result.append(word_set)
     return result

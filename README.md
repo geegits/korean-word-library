@@ -29,7 +29,9 @@ There are 24 games, including flash cards, matching pairs, quizzes, a listening 
 2. Choose a set, or press **+ New set** in a level, and make your changes. They save automatically to `sets/`.
 3. Each word and set is marked **New**, **Edited**, **Unfinished** or **Published**, compared with the version on GitHub. Press **Publish to students** to see everything that will change, then **Publish**. This makes audio for new words, rebuilds the website, commits `sets/` and `docs/`, and pushes to GitHub. It refuses while there are uncommitted changes to the code.
 
-Each set belongs to a **level**, saved as `level`. Press **Add level** to make another, up to 12, or **Rename** beside one. An empty level can be deleted, except General, which holds any set without a level. A level with no finished sets shows "Coming soon". Group sort only borrows groups from sets in the same level.
+Each set belongs to a **level**, saved as `level`. Press **Add level** to make another, up to 12, or **Rename** beside one. An empty level can be deleted, except General, which holds any set without a level. A level with no finished sets shows "Coming soon". Group sort only borrows words from sets in the same level.
+
+Within a level, sets can go under headings, such as "Topics" and "Letters and sounds". Choose a set's **Group**, or **New group…** to type another; it's saved as `group`. Groups appear in the order of their first sets, then any sets without one under "Other sets". A level with no groups has no headings.
 
 A set can also have **distraction words**, saved as `distractors` in `sets.json`. Games offer them as wrong answers but never ask for them, which suits sets like "words that start with ㄱ". Their pictures are optional.
 

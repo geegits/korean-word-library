@@ -58,6 +58,7 @@ function draw() {
             remember();
             s[key] = key === "perRound" ? +e.target.value : e.target.value;
             if (s.question === "belong" && !s.questions?.length) s.questions = [newQuestion()];
+            if (key === "level") place(s);
             if (key === "question" || key === "level") draw();
             touch();
           },
@@ -66,9 +67,9 @@ function draw() {
       ),
     );
   const list = listBox("pairs", "Add words", "사과, 바나나 🍌, 딸기");
-  // Sets move among the others in their level.
+  // Sets move among the others in their level and group.
   const i = sets.indexOf(s),
-    peers = sets.filter(q => q.level === s.level),
+    peers = sets.filter(q => together(q, s)),
     at = peers.indexOf(s),
     move = by => {
       const j = sets.indexOf(peers[at + by]);
@@ -96,6 +97,7 @@ function draw() {
         "level",
         levelIds().map(level => [level, levelName(level)]),
       ),
+      groupChoice(s),
       choice("Words per round", "perRound", [
         [4, "4"],
         [6, "6"],
@@ -152,6 +154,41 @@ function draw() {
   ];
   main.replaceChildren(...parts.filter(Boolean));
   showChanges();
+}
+// The heading a set goes under in its level: one that's used already, a new one, or none.
+function groupChoice(s) {
+  const now = groupOf(s),
+    names = [...new Set([...sets.map(groupOf), now])].filter(Boolean).sort((a, b) => a.localeCompare(b)),
+    NEW = "+";
+  const change = async e => {
+    let name = e.target.value === NEW ? "" : e.target.value.slice(1);
+    if (e.target.value === NEW) {
+      e.target.value = "=" + now;
+      const typed = await askText("New group", "", "Add group", v => (v ? "" : "Type a name for the group."));
+      if (!typed) return;
+      name = names.find(v => v.toLowerCase() === typed.toLowerCase()) || typed;
+    }
+    if (name === now) return;
+    remember();
+    if (name) s.group = name;
+    else delete s.group;
+    place(s);
+    draw();
+    touch();
+  };
+  const option = (value, text) => el("option", { value, selected: value === "=" + now }, text);
+  return el(
+    "label",
+    { class: "field" },
+    "Group",
+    el(
+      "select",
+      { onchange: change },
+      option("=", "None"),
+      ...names.map(v => option("=" + v, v)),
+      option(NEW, "New group…"),
+    ),
+  );
 }
 // A box for typing or pasting several words into one of the set's lists.
 function listBox(key, label, placeholder) {

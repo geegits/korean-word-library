@@ -49,6 +49,21 @@
   width: 100%;
   padding: 14px;
 }
+/* On the list of sets, the character stands beside the open right side of the picture. */
+[data-theme] .head.small {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  height: clamp(96px, 15vh, 150px);
+  min-height: 0;
+  margin-bottom: 18px;
+  padding: 8px 14px;
+  background-size: 210% auto;
+  background-position: 100% 48%;
+}
+.head.small img {
+  height: 100%;
+}
 [data-theme] .head h1 {
   width: 47%;
   text-align: center;
@@ -65,10 +80,10 @@
   justify-content: center;
 }
 [data-theme] .set {
-  border: 4px solid #111;
-  border-radius: 20px;
+  border: var(--line);
+  border-radius: 18px;
 }
-[data-theme] .thumbs .pic {
+[data-theme] .set .pic {
   border: 2px solid #111;
 }
 [data-theme] dialog {

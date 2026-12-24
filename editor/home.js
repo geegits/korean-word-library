@@ -37,12 +37,20 @@ function goHome() {
   draw();
   scrollTo(0, 0);
 }
-function newSet(level) {
+function newSet(level, group) {
   $("#find").value = "";
   dropUntouched();
   remember();
-  const s = { id: "set-" + uid(), title: "New set", level, perRound: 8, speed: "slow", pairs: [] };
-  sets.push(s);
+  const s = {
+    id: "set-" + uid(),
+    title: "New set",
+    level,
+    ...(group ? { group } : {}),
+    perRound: 8,
+    speed: "slow",
+    pairs: [],
+  };
+  place(s);
   newest = { id: s.id, text: JSON.stringify(asSaved(s)), before: past.at(-1) };
   openSet(s.id);
   $(".name").select();
@@ -98,12 +106,7 @@ function drawHome() {
     groups = levelIds().flatMap(level => {
       const list = sets.filter(s => s.level === level && fits(s, find));
       if (find && !list.length) return [];
-      const add = el(
-        "button",
-        { class: "card add-set", "data-key": "add-" + level, onclick: () => newSet(level) },
-        "+ New set",
-      );
-      return [levelCards(level, list, find, add)];
+      return [levelCards(level, list, find)];
     });
   $("#total").textContent =
     `${sets.length === 1 ? "1 set" : sets.length + " sets"}, ${words === 1 ? "1 word" : words + " words"}`;
@@ -123,8 +126,15 @@ function drawHome() {
   if (focused) home.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 }
 const cards = list => el("div", { class: "cards" }, ...list);
-// A level folds away, except while searching.
-function levelCards(level, list, find, add) {
+// A level folds away, except while searching. A new set goes in the group it's added from.
+function levelCards(level, list, find) {
+  const groups = list.length ? inGroups(list) : [{ name: "", sets: [] }],
+    add = name =>
+      el(
+        "button",
+        { class: "card add-set", "data-key": `add-${level}-${name}`, onclick: () => newSet(level, name) },
+        "+ New set",
+      );
   const open = !!find || !folded.has(level);
   return el(
     "section",
@@ -165,7 +175,12 @@ function levelCards(level, list, find, add) {
             "Delete",
           ),
     ),
-    open ? cards([...list.map(s => setCard(s, "", find)), ...(find ? [] : [add])]) : null,
+    ...(open
+      ? groups.flatMap(({ name, sets }) => [
+          groupTitle("h4", groups, name),
+          cards([...sets.map(s => setCard(s, "", find)), ...(find ? [] : [add(name)])]),
+        ])
+      : []),
   );
 }
 function setCard(s, key, find) {

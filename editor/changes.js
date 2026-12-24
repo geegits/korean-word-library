@@ -76,6 +76,7 @@ function setNotes(s, old, matches) {
   return [
     (clean(s.title) || "Untitled set") !== clean(old.title) ? `Name was “${clean(old.title)}”` : "",
     differs("level", "general") ? `Moved from ${levelName(old.level || "general")}` : "",
+    groupOf(s) !== groupOf(old) ? (groupOf(s) ? `Group is now “${groupOf(s)}”` : "No group now") : "",
     differs("perRound", 8) ? "Words per round" : "",
     differs("speed", "slow") ? "Game speed" : "",
     differs("question", "match") ? "Question type" : "",
@@ -96,13 +97,14 @@ function compare() {
       ),
     ),
     removed = published.filter(o => !sets.some(s => s.id === o.id));
-  const inOrder = (all, level, other) =>
-    all
-      .filter(
-        s => (s.level || "general") === level && other.some(o => o.id === s.id && (o.level || "general") === level),
-      )
-      .map(s => s.id)
-      .join();
+  // Only counts sets that are in the same level and group in both versions.
+  const home = s => (s.level || "general") + " " + groupOf(s),
+    inOrder = (all, level, other) =>
+      inGroups(all.filter(s => (s.level || "general") === level))
+        .flatMap(g => g.sets)
+        .filter(s => other.some(o => o.id === s.id && home(o) === home(s)))
+        .map(s => s.id)
+        .join();
   changes = {
     byId: new Map(list.map(c => [c.set.id, c])),
     list: list.filter(c => c.state !== "published" && !untouched(c.set)),

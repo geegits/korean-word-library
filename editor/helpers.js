@@ -22,6 +22,12 @@ let levels = [],
   maxLevels = 0;
 const levelIds = () => ["general", ...levels.map(v => v.id).filter(id => id !== "general")];
 const levelName = id => [...levels, ...publishedLevels].find(v => v.id === id)?.name || "General";
+const groupOf = s => clean(s.group);
+// Splits sets into their groups, in the order students see them. Sets without a group come last.
+function inGroups(list) {
+  const names = [...new Set(list.map(groupOf))].sort((a, b) => !a - !b);
+  return names.map(name => ({ name, sets: list.filter(s => groupOf(s) === name) }));
+}
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const hasPic = p => !!(p.asset || clean(p.emoji));
 const ready = p => !!clean(p.word) && hasPic(p);
@@ -55,6 +61,13 @@ let sets = [],
   timer,
   saving = Promise.resolve(),
   stuck = false;
+const together = (a, b) => a.level === b.level && groupOf(a) === groupOf(b);
+// Puts a set after the others in its level and group.
+function place(s) {
+  sets = sets.filter(q => q !== s);
+  const last = sets.findLastIndex(q => together(q, s));
+  sets.splice(last < 0 ? sets.length : last + 1, 0, s);
+}
 const set = () => sets.find(s => s.id === current);
 
 /* ---------- messages ---------- */

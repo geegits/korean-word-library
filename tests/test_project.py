@@ -107,6 +107,12 @@ class BuildTest(ProjectCopy):
 
         self.assertEqual([level(level="1"), level(level="general"), level(), level(level="12")], ["1", "general", "general", "general"])
 
+    def test_a_group_is_kept_only_if_it_has_a_name(self):
+        def group(**more):
+            return builder.finished([word_set(word(1, "곰"), word(2, "나비"), **more)])[0].get("group")
+
+        self.assertEqual([group(group=" Topics "), group(group=" "), group()], ["Topics", None, None])
+
     def test_a_new_level_reaches_the_page(self):
         levels = [*builder.LEVELS, {"id": "x1", "name": "Holidays"}]
         (self.root / "sets" / "levels.json").write_text(builder.format_levels(levels), encoding="utf-8")

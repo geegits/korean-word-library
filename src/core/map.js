@@ -28,7 +28,7 @@ function menu(s) {
       el(
         "div",
         {},
-        backButton("All sets", () => setList(s.level)),
+        backButton("All sets", () => setList(s.level, s)),
         styleButton(() => menu(s)),
       ),
     ),

@@ -27,6 +27,9 @@ function drawNav() {
 const fits = (s, find) => !find || clean(s.title).toLowerCase().includes(find) || wordsFound(s, find).length > 0;
 const wordsFound = (s, find) =>
   [...s.pairs, ...extras(s)].map(p => clean(p.word)).filter(w => w.toLowerCase().includes(find));
+// A heading for a group, unless none of the sets have one.
+const groupTitle = (tag, groups, name) =>
+  groups.length > 1 || name ? el(tag, { class: "group" }, name || "Other sets") : null;
 // What a folded level says about the sets inside it.
 function hiddenNotes(list) {
   const edits = list.filter(s => changes.byId.get(s.id).state !== "published").length;
@@ -36,7 +39,8 @@ function hiddenNotes(list) {
   ];
 }
 function levelGroup(level, list, find) {
-  const open = !!find || unfolded.has(level);
+  const open = !!find || unfolded.has(level),
+    groups = inGroups(list);
   return el(
     "li",
     {},
@@ -56,7 +60,12 @@ function levelGroup(level, list, find) {
       ...(open ? [] : hiddenNotes(list)),
       el("small", { title: list.length === 1 ? "1 set" : list.length + " sets" }, String(list.length)),
     ),
-    open ? el("ul", {}, ...list.map(s => navItem(s, find))) : null,
+    ...(open
+      ? groups.flatMap(({ name, sets }) => [
+          groupTitle("h4", groups, name),
+          el("ul", {}, ...sets.map(s => navItem(s, find))),
+        ])
+      : []),
   );
 }
 // What the list and the landing page say about a set.
