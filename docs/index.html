@@ -1233,6 +1233,45 @@ dialog.wide {
   border-radius: 8px;
   box-shadow: 0 0 24px #a58bff99;
 }
+.word-list {
+  display: grid;
+  gap: 12px;
+  align-content: safe center;
+  justify-items: center;
+  padding: 8px 14px;
+  overflow-y: auto;
+}
+#stage.word-list {
+  touch-action: pan-y;
+}
+.word-list .cards {
+  display: grid;
+  gap: 12px;
+  justify-content: center;
+}
+.word-list .cards button {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 4px;
+  padding: 8px;
+  border: var(--line, 0);
+  border-radius: 14px;
+  font-size: inherit;
+  background: #fff;
+  color: var(--ink);
+}
+.word-list .pic {
+  width: 100%;
+  height: 100%;
+}
+.word-list b {
+  font: 600 1em var(--kr);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.word-list .cards .heard {
+  box-shadow: 0 0 0 5px var(--gold);
+}
 .flash {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -2715,7 +2754,8 @@ dialog.wide {
   box-shadow: none;
 }
 [data-theme] #stage .face .pic,
-[data-theme] #stage .gcard .pic {
+[data-theme] #stage .gcard .pic,
+[data-theme] #stage .cards .pic {
   border: 0;
 }
 [data-theme] .answers .miss {
@@ -3746,7 +3786,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "f534bc689129",
+const VERSION = "b4461e7f8731",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -3803,11 +3843,20 @@ const withSentence = set => set.pairs.filter(p => ready(p) && clean(p.sentence))
 // howAll: for games that can also ask for every word that belongs to a clue, in sets with questions. words: they show words, so pictures aren't needed.
 // pairs: the words a game can use, when it can't use them all. min: how many it needs. size: words per round, when the set doesn't decide.
 const GAMES = {
+  list: {
+    group: "Learn the words",
+    icon: "📖",
+    name: "Word list",
+    how: "See every word with its picture. Tap a card to hear it.",
+    cards: true,
+    min: 1,
+    start: g => wordList(g),
+  },
   flash: {
     group: "Learn the words",
     icon: "🃏",
     name: "Flash cards",
-    how: "Say the word for each picture, then tap the card to check.",
+    how: "Say the word for each picture, then tap the card to hear it. Then you can go to the next card.",
     cards: true,
     min: 1,
     start: g => flashStart(g),
@@ -4249,20 +4298,22 @@ function finish(g) {
           ),
       line ? el("div", {}, line) : null,
       el("button", { class: "btn main", onclick: () => play(g.set, g.mode, g.only) }, "Start again"),
-      el(
-        "button",
-        {
-          class: "btn",
-          onclick: () => {
-            v.hidden = true;
-            const a = answers(g, () => {
-              a.remove();
-              v.hidden = false;
-            });
-          },
-        },
-        "Show all the words",
-      ),
+      g.mode !== "list"
+        ? el(
+            "button",
+            {
+              class: "btn",
+              onclick: () => {
+                v.hidden = true;
+                const a = answers(g, () => {
+                  a.remove();
+                  v.hidden = false;
+                });
+              },
+            },
+            "Show all the words",
+          )
+        : null,
       next !== g.mode
         ? el("button", { class: "btn", onclick: () => play(g.set, next, g.only) }, "Play " + GAMES[next].name)
         : null,
@@ -4719,13 +4770,63 @@ function matchRound(g) {
     g.after(done + 1200, () => nextRound(g, matchRound));
   };
 }
+/* ---------- Word list ---------- */
+// Every word with its picture, in the set's own order, to look through and listen to before playing.
+function wordList(g) {
+  const words = unique(wordsIn(g.set, g.mode));
+  g.timeEl.style.visibility = "hidden";
+  g.msg.textContent = "Tap a card to hear the word.";
+  const cards = words.map(p => {
+    const card = el(
+      "button",
+      {
+        lang: "ko",
+        onclick: () => {
+          if (g.paused) return;
+          cards.forEach(c => c.classList.toggle("heard", c === card));
+          speak(p.word);
+        },
+      },
+      pic(p),
+      el("b", {}, p.word),
+    );
+    return card;
+  });
+  const grid = el("div", { class: "cards" }, ...cards),
+    done = el("button", { class: "btn main", onclick: () => !g.paused && finish(g) }, "I've learned them");
+  g.stage.className = "word-list";
+  g.stage.replaceChildren(grid, done);
+  // The biggest cards that all fit at once. On small screens they stop shrinking, and the page scrolls instead.
+  g.layout = () => {
+    const gap = 12,
+      n = words.length,
+      W = g.stage.clientWidth - 28,
+      H = g.stage.clientHeight - done.offsetHeight - 28;
+    let size = 0,
+      columns = 1;
+    for (let c = 1; c <= n; c++) {
+      const rows = Math.ceil(n / c),
+        s = Math.min((W + gap) / c - gap, ((H + gap) / rows - gap) / 1.3, 260);
+      if (s > size) [size, columns] = [s, c];
+    }
+    if (size < 140) {
+      columns = Math.max(2, Math.floor((W + gap) / (150 + gap)));
+      size = Math.min(200, (W + gap) / columns - gap);
+    }
+    grid.style.gridTemplateColumns = `repeat(${columns}, ${size}px)`;
+    grid.style.gridAutoRows = size * 1.3 + "px";
+    grid.style.fontSize = Math.min(...words.map(p => textSize(p.word, size * 0.84, size * 0.24))) + "px";
+  };
+  g.layout();
+}
 /* ---------- Flash cards ---------- */
 function flashStart(g) {
   let i = 0,
     card,
     x0 = null,
     swiped = false;
-  const n = g.all.length;
+  const n = g.all.length,
+    heard = new Set(); // the next card stays locked until this one has been turned over and heard
   g.timeEl.style.visibility = "hidden";
   const turn = (icon, label, step) => {
     const b = el("button", { class: "turn", "aria-label": label, onclick: () => go(step) });
@@ -4734,6 +4835,7 @@ function flashStart(g) {
   };
   const prev = turn("prev", "Previous card", -1),
     next = turn("next", "Next card", 1);
+  const place = () => `${i + 1} of ${n}` + (heard.has(i) ? "" : " · Tap the card");
   const show = () => {
     const p = g.all[i],
       word = el("b", {}, p.word),
@@ -4744,8 +4846,12 @@ function flashStart(g) {
     card.onclick = () => {
       if (g.paused || swiped) return (swiped = false);
       card.classList.toggle("up");
-      if (up()) speak(p.word);
-      else snd.drop();
+      if (up()) {
+        speak(p.word);
+        heard.add(i);
+        next.disabled = false;
+        g.msg.textContent = place();
+      } else snd.drop();
       card.setAttribute("aria-label", up() ? p.word : "Picture card. Tap to see the word");
     };
     // Swiping left or right also changes card.
@@ -4764,13 +4870,15 @@ function flashStart(g) {
     };
     g.stage.className = "flash";
     g.stage.replaceChildren(prev, card, next);
-    g.msg.textContent = `${i + 1} of ${n}`;
+    g.msg.textContent = place();
     prev.disabled = !i;
+    next.disabled = !heard.has(i);
     g.layout = () => (word.style.fontSize = textSize(p.word, card.clientWidth * 0.8, card.clientHeight * 0.4) + "px");
     g.layout();
   };
   const go = step => {
     if (g.paused || i + step < 0) return;
+    if (step > 0 && !heard.has(i)) return shake(card);
     if (i + step >= n) return finish(g);
     i += step;
     snd.drop();

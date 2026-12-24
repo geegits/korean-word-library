@@ -246,20 +246,22 @@ function finish(g) {
           ),
       line ? el("div", {}, line) : null,
       el("button", { class: "btn main", onclick: () => play(g.set, g.mode, g.only) }, "Start again"),
-      el(
-        "button",
-        {
-          class: "btn",
-          onclick: () => {
-            v.hidden = true;
-            const a = answers(g, () => {
-              a.remove();
-              v.hidden = false;
-            });
-          },
-        },
-        "Show all the words",
-      ),
+      g.mode !== "list"
+        ? el(
+            "button",
+            {
+              class: "btn",
+              onclick: () => {
+                v.hidden = true;
+                const a = answers(g, () => {
+                  a.remove();
+                  v.hidden = false;
+                });
+              },
+            },
+            "Show all the words",
+          )
+        : null,
       next !== g.mode
         ? el("button", { class: "btn", onclick: () => play(g.set, next, g.only) }, "Play " + GAMES[next].name)
         : null,

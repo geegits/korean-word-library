@@ -3,11 +3,20 @@ const withSentence = set => set.pairs.filter(p => ready(p) && clean(p.sentence))
 // howAll: for games that can also ask for every word that belongs to a clue, in sets with questions. words: they show words, so pictures aren't needed.
 // pairs: the words a game can use, when it can't use them all. min: how many it needs. size: words per round, when the set doesn't decide.
 const GAMES = {
+  list: {
+    group: "Learn the words",
+    icon: "📖",
+    name: "Word list",
+    how: "See every word with its picture. Tap a card to hear it.",
+    cards: true,
+    min: 1,
+    start: g => wordList(g),
+  },
   flash: {
     group: "Learn the words",
     icon: "🃏",
     name: "Flash cards",
-    how: "Say the word for each picture, then tap the card to check.",
+    how: "Say the word for each picture, then tap the card to hear it. Then you can go to the next card.",
     cards: true,
     min: 1,
     start: g => flashStart(g),

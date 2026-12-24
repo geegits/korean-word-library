@@ -188,7 +188,8 @@
   box-shadow: none;
 }
 [data-theme] #stage .face .pic,
-[data-theme] #stage .gcard .pic {
+[data-theme] #stage .gcard .pic,
+[data-theme] #stage .cards .pic {
   border: 0;
 }
 [data-theme] .answers .miss {

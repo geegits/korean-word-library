@@ -1,0 +1,39 @@
+.word-list {
+  display: grid;
+  gap: 12px;
+  align-content: safe center;
+  justify-items: center;
+  padding: 8px 14px;
+  overflow-y: auto;
+}
+#stage.word-list {
+  touch-action: pan-y;
+}
+.word-list .cards {
+  display: grid;
+  gap: 12px;
+  justify-content: center;
+}
+.word-list .cards button {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 4px;
+  padding: 8px;
+  border: var(--line, 0);
+  border-radius: 14px;
+  font-size: inherit;
+  background: #fff;
+  color: var(--ink);
+}
+.word-list .pic {
+  width: 100%;
+  height: 100%;
+}
+.word-list b {
+  font: 600 1em var(--kr);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.word-list .cards .heard {
+  box-shadow: 0 0 0 5px var(--gold);
+}
