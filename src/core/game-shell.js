@@ -88,7 +88,7 @@ function play(set, mode, only) {
           muted = !muted;
           prefs.set("muted", muted ? 1 : 0);
           if (muted) hush();
-          else unlockSpeech();
+          else unlockSpeech(set);
           b.innerHTML = I[muted ? "off" : "on"];
         })),
         document.fullscreenEnabled || document.webkitFullscreenEnabled
@@ -124,7 +124,7 @@ function play(set, mode, only) {
     class: "go",
     onclick: () => {
       v.remove();
-      unlockSpeech();
+      unlockSpeech(set);
       g.paused = false;
       set.last = mode; // the map shows it, until the page is closed
       GAMES[mode].start(g);

@@ -2,6 +2,9 @@
 let muted = prefs.get("muted") === "1",
   ac;
 function startAudio() {
+  // On an iPad, tones are muted in silent mode but clips aren't, and changing from one to the other can swallow the first sound.
+  // This makes everything count as playback, like a clip, from the start.
+  if (navigator.audioSession) navigator.audioSession.type = "playback";
   ac ||= new (window.AudioContext || window.webkitAudioContext)();
   ac.resume();
 }
@@ -92,22 +95,26 @@ const CLIPS = JSON.parse($("#clips").textContent);
 const voice = new Audio();
 const loaded = {};
 let saying = 0;
+// Everything a set can say.
+const textsIn = set =>
+  [...set.pairs, ...(set.distractors || []), ...(set.diagram?.points || [])]
+    .flatMap(p => [clean(p.word), clean(p.sentence)])
+    .filter(Boolean);
 // Fetches a set's clips early, so that they play at once.
 function loadClips(set) {
-  for (const p of [...set.pairs, ...(set.distractors || []), ...(set.diagram?.points || [])])
-    for (const text of [clean(p.word), clean(p.sentence)]) {
-      if (!CLIPS[text] || loaded[text]) continue;
-      loaded[text] = CLIPS[text];
-      fetch(CLIPS[text])
-        .then(r => (r.ok ? r.blob() : Promise.reject(new Error("clip " + r.status))))
-        .then(b => (loaded[text] = URL.createObjectURL(b)))
-        .catch(() => delete loaded[text]);
-    }
+  for (const text of textsIn(set)) {
+    if (!CLIPS[text] || loaded[text]) continue;
+    loaded[text] = CLIPS[text];
+    fetch(CLIPS[text])
+      .then(r => (r.ok ? r.blob() : Promise.reject(new Error("clip " + r.status))))
+      .then(b => (loaded[text] = URL.createObjectURL(b)))
+      .catch(() => delete loaded[text]);
+  }
 }
 function hush() {
   saying++;
   voice.pause();
-  window.speechSynthesis?.cancel();
+  if (window.speechSynthesis?.speaking || window.speechSynthesis?.pending) speechSynthesis.cancel();
 }
 function speak(text) {
   if (muted) return;
@@ -150,11 +157,15 @@ const SILENCE = (() => {
   new Uint8Array(d.buffer, 44).fill(128);
   return URL.createObjectURL(new Blob([d], { type: "audio/wav" }));
 })();
-const unlockSpeech = () => {
+const unlockSpeech = set => {
   if (muted) return;
+  try {
+    startAudio(); // now, so that it's awake before the first sound
+  } catch {}
   voice.src = SILENCE;
   voice.play().catch(() => {});
-  if (window.speechSynthesis) {
+  // The device's own voice can cut off a clip, so it's only woken if this set needs it.
+  if (window.speechSynthesis && textsIn(set).some(text => !CLIPS[text])) {
     const u = new SpeechSynthesisUtterance(" ");
     u.volume = 0;
     speechSynthesis.speak(u);
