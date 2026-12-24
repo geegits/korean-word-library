@@ -3063,11 +3063,15 @@ const placePicture = i => `art/maps/${theme}-${i + 1}.webp`;
 const sceneryPicture = name => `art/scenery/${name}.webp`;
 const mapPictures = () => [0, 1, 2, 3].map(placePicture).concat(THEMES[theme].scenery.map(sceneryPicture));
 const scene = id => `url("${SCENES[id]}")`;
-// Uses the style picked on this device, or Puppy picnic.
+// The style picked on this device, if there is one.
+function pickedStyle() {
+  const saved = prefs.get("theme") || "";
+  return Object.hasOwn(SCENES, saved) ? saved : "";
+}
+// Uses the picked style, or Puppy picnic.
 function dress() {
-  const saved = prefs.get("theme"),
-    root = document.documentElement;
-  theme = Object.hasOwn(SCENES, saved || "") ? saved : "puppy";
+  const root = document.documentElement;
+  theme = pickedStyle() || "puppy";
   const t = THEMES[theme];
   COLORS.splice(0, 8, ...t.colors);
   if (root.dataset.theme !== theme) {
@@ -3329,7 +3333,7 @@ function inGroups(list) {
   const names = [...new Set(list.map(s => s.group || ""))].sort((a, b) => !a - !b);
   return names.map(name => ({ name, sets: list.filter(s => (s.group || "") === name) }));
 }
-// Students pick a level, then a style, then a word set.
+// Students pick a level, then a style if they never have on this device, then a word set.
 function home() {
   if (visit({})) return;
   stopGame();
@@ -3355,7 +3359,7 @@ function levelTile(level, i) {
   const n = setsAt(level).length,
     tile = el(
       "button",
-      { disabled: !n, onclick: () => stylePage(level) },
+      { disabled: !n, onclick: () => (pickedStyle() ? setList(level) : stylePage(level)) },
       el("b", {}, levelName(level)),
       el("small", {}, n ? `${n} word set${n === 1 ? "" : "s"}` : "Coming soon"),
     );
@@ -3655,7 +3659,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "758b95510488",
+const VERSION = "c778cc93996d",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";

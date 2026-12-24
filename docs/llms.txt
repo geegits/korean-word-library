@@ -2,7 +2,7 @@
 
 > Free Korean word games and printable worksheets for primary school children. They run in the browser on tablets, phones and computers, with no sign-up.
 
-Students choose a level, then a visual style, then a set of words. Each word has a picture and is read aloud in Korean. The instructions are in English.
+Students choose a level, then a set of words, and can pick a visual style. Each word has a picture and is read aloud in Korean. The instructions are in English.
 
 - Who it's for: primary school children learning Korean, and their teachers and parents
 - Levels: 1 to 7, from the first year of school (Kindergarten) to Year 6, plus a General level

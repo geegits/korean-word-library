@@ -127,11 +127,15 @@ const placePicture = i => `art/maps/${theme}-${i + 1}.webp`;
 const sceneryPicture = name => `art/scenery/${name}.webp`;
 const mapPictures = () => [0, 1, 2, 3].map(placePicture).concat(THEMES[theme].scenery.map(sceneryPicture));
 const scene = id => `url("${SCENES[id]}")`;
-// Uses the style picked on this device, or Puppy picnic.
+// The style picked on this device, if there is one.
+function pickedStyle() {
+  const saved = prefs.get("theme") || "";
+  return Object.hasOwn(SCENES, saved) ? saved : "";
+}
+// Uses the picked style, or Puppy picnic.
 function dress() {
-  const saved = prefs.get("theme"),
-    root = document.documentElement;
-  theme = Object.hasOwn(SCENES, saved || "") ? saved : "puppy";
+  const root = document.documentElement;
+  theme = pickedStyle() || "puppy";
   const t = THEMES[theme];
   COLORS.splice(0, 8, ...t.colors);
   if (root.dataset.theme !== theme) {

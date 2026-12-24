@@ -9,7 +9,7 @@ function inGroups(list) {
   const names = [...new Set(list.map(s => s.group || ""))].sort((a, b) => !a - !b);
   return names.map(name => ({ name, sets: list.filter(s => (s.group || "") === name) }));
 }
-// Students pick a level, then a style, then a word set.
+// Students pick a level, then a style if they never have on this device, then a word set.
 function home() {
   if (visit({})) return;
   stopGame();
@@ -35,7 +35,7 @@ function levelTile(level, i) {
   const n = setsAt(level).length,
     tile = el(
       "button",
-      { disabled: !n, onclick: () => stylePage(level) },
+      { disabled: !n, onclick: () => (pickedStyle() ? setList(level) : stylePage(level)) },
       el("b", {}, levelName(level)),
       el("small", {}, n ? `${n} word set${n === 1 ? "" : "s"}` : "Coming soon"),
     );
