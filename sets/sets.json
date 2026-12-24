@@ -683,7 +683,7 @@
       {"id": "dphr1", "word": "잘 먹겠습니다", "asset": "9b5ace154c4452902ef59a7cd1a491ff"},
       {"id": "dphr2", "word": "잘 먹었습니다", "asset": "371f26f7a6003e47614d6dab6aa997e9"},
       {"id": "dphr3", "word": "어서 오세요", "asset": "b721e3d88b46ead397b0e99c30e1982b"},
-      {"id": "dphr4", "word": "얼마예요", "asset": "02dcbbbe270ba435960fbff371085d28"},
+      {"id": "dphr4", "word": "얼마예요?", "asset": "02dcbbbe270ba435960fbff371085d28"},
       {"id": "dphr5", "word": "모르겠어요", "asset": "7b0ebac473646fc9475c8e4822407d38"},
       {"id": "dphr6", "word": "다시 말해 주세요", "asset": "7972fc18d82543cbe9d9b02c9eefb164"},
       {"id": "dphr7", "word": "안녕히 주무세요", "asset": "af89e220aeb9367b489d6ee59dd1a184"},

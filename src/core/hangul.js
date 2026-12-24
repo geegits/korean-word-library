@@ -1,5 +1,6 @@
 /* ---------- taking words and sentences apart ---------- */
-const joined = w => w.replace(/\s/g, "");
+// Spaces and marks like "?" aren't part of the spelling.
+const joined = w => w.replace(/[\s\p{P}]/gu, "");
 const syllables = w => [...joined(w)];
 const chunksOf = s => clean(s).split(/\s+/);
 const JAMO = [
