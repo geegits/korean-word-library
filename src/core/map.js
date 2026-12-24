@@ -12,7 +12,6 @@ function menu(s) {
   const played = G?.set === s ? GROUPS.indexOf(GAMES[G.mode].group) : -1;
   stopGame();
   dress();
-  preload(s);
   const places = GROUPS.map((group, i) => {
     const place = THEMES[theme].places[i];
     return el(
@@ -40,12 +39,14 @@ function menu(s) {
   );
   scrollTo(0, 0);
   drawMap(map, places);
+  preload(s); // after the map, so its own pictures come first
   places[played]?.focus({ preventScroll: true });
 }
 // Fills the map's space, whatever its shape: the places in a square, or a zigzag on a tall phone, or a row on a wide one.
 // Then it draws the path between them, and puts scenery in the gaps.
 function drawMap(map, places) {
   const { ground, path, scenery } = THEMES[theme],
+    buildings = [...map.querySelectorAll(".building")],
     under = el("div", { class: "under" });
   map.prepend(under);
   map.style.setProperty("--ground", ground);
@@ -53,7 +54,7 @@ function drawMap(map, places) {
   const draw = () => {
     const w = map.clientWidth,
       h = map.clientHeight;
-    if (!w || !h) return;
+    if (!w || !h || map.classList.contains("loading")) return;
     map.dataset.shape = w / h < 0.72 ? "tall" : w / h > 2.2 ? "wide" : "square";
     // Where each drawing really is, as it can be narrower than its image, and its label.
     const spots = places.map(p => {
@@ -94,12 +95,17 @@ function drawMap(map, places) {
       if (steps.some(q => Math.hypot(q.x - x - s / 2, q.y - y - s / 2) < s / 2 + 3 * unit)) continue;
       const im = artwork(sceneryPicture(scenery[n++ % scenery.length]));
       im.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px`;
-      under.append(im);
+      under.append(holdPlace(im, im));
       taken.push({ x: x - s * 0.4, y: y - s * 0.4, w: s * 1.8, h: s * 1.8 });
     }
   };
+  // The path goes between the pictures, so everything waits for all four, then appears together.
+  if (buildings.some(im => !im.complete)) map.classList.add("loading", "fades");
   new ResizeObserver(draw).observe(map);
-  Promise.allSettled([...map.querySelectorAll(".building")].map(im => im.decode())).then(draw);
+  Promise.allSettled(buildings.map(im => im.decode())).then(() => {
+    map.classList.remove("loading");
+    draw();
+  });
 }
 // A smooth line through the middle of each place, for an SVG path.
 function roadThrough(points) {

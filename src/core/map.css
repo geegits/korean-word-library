@@ -31,6 +31,10 @@
 .under > img {
   inset: auto;
   object-fit: contain;
+  transition: opacity 0.25s;
+}
+.under > .loading {
+  opacity: 0;
 }
 .under path {
   fill: none;
@@ -67,6 +71,24 @@
   min-height: 0;
   width: 94%;
   object-fit: contain;
+}
+/* While the pictures load, each place is a plain shape. */
+.map.loading .building {
+  --shimmer: linear-gradient(100deg, #ffffff59 35%, #ffffffb3 50%, #ffffff59 65%) 0 0 / 250% 100%;
+  height: 62%;
+  width: 70%;
+  border-radius: 22px;
+  object-position: -9999px 0;
+  background: var(--shimmer);
+  animation:
+    shimmer 1.4s linear infinite,
+    appear 0.2s 0.15s backwards;
+}
+.map.loading .here {
+  visibility: hidden;
+}
+.map.fades:not(.loading) :is(.building, .under) {
+  animation: appear 0.25s;
 }
 .place > span {
   position: relative; /* in front of the character */

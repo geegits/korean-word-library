@@ -158,6 +158,7 @@ function play(set, mode, only) {
     ),
   );
   v.classList.add("intro");
+  holdPlace(v, scenePicture(theme));
   v.append(backButton("Back to the map", () => menu(set)));
   go.focus();
 }

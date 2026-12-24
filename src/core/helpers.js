@@ -50,10 +50,23 @@ const prefs = {
     } catch {}
   },
 };
+// Shows a shimmering placeholder in the box until its pictures have loaded, or failed to.
+function holdPlace(box, ...images) {
+  const waiting = images.filter(im => !im.complete);
+  if (!waiting.length) return box;
+  box.classList.add("loading");
+  const loaded = im =>
+    new Promise(done => ["load", "error"].forEach(e => im.addEventListener(e, done, { once: true })));
+  Promise.all(waiting.map(loaded)).then(() => box.classList.remove("loading"));
+  return box;
+}
 function pic(pair) {
   const d = el("div", { class: "pic" });
-  if (pair.img) d.append(el("img", { src: pair.img, alt: "", draggable: false }));
-  else if (pair.emoji) d.append(el("span", {}, pair.emoji));
+  if (pair.img) {
+    const im = el("img", { src: pair.img, alt: "", draggable: false });
+    d.append(im);
+    holdPlace(d, im);
+  } else if (pair.emoji) d.append(el("span", {}, pair.emoji));
   return d;
 }
 const hasPic = p => !!(p.img || clean(p.emoji));

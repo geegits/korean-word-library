@@ -127,6 +127,8 @@ const placePicture = i => `art/maps/${theme}-${i + 1}.webp`;
 const sceneryPicture = name => `art/scenery/${name}.webp`;
 const mapPictures = () => [0, 1, 2, 3].map(placePicture).concat(THEMES[theme].scenery.map(sceneryPicture));
 const scene = id => `url("${SCENES[id]}")`;
+// For holdPlace(), as a background can't say when it has loaded.
+const scenePicture = id => artwork(SCENES[id]);
 // The style picked on this device, if there is one.
 function pickedStyle() {
   const saved = prefs.get("theme") || "";
@@ -166,6 +168,7 @@ const styleTiles = done =>
     ...Object.entries(THEMES).map(([id, t]) => {
       const i = el("i");
       i.style.backgroundImage = scene(id);
+      holdPlace(i, scenePicture(id));
       return el(
         "button",
         {

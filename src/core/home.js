@@ -18,7 +18,7 @@ function home() {
     el(
       "div",
       { class: "page" },
-      el("div", { class: "head" }, el("h1", {}, TITLE)),
+      holdPlace(el("div", { class: "head" }, el("h1", {}, TITLE)), scenePicture(theme)),
       el("h2", { class: "step-title" }, "Choose your level"),
       el("div", { class: "levels" }, ...LEVELS.map((v, i) => levelTile(v.id, i))),
       el(
@@ -61,6 +61,7 @@ function setList(level, last) {
   const groups = inGroups(setsAt(level));
   stopGame();
   dress();
+  const friend = artwork(friendPicture());
   for (const src of mapPictures()) new Image().src = src; // so the map is ready when a set is chosen
   app.replaceChildren(
     el(
@@ -76,7 +77,11 @@ function setList(level, last) {
     el(
       "div",
       { class: "page" },
-      el("div", { class: "head small" }, artwork(friendPicture()), el("h1", {}, levelName(level))),
+      holdPlace(
+        el("div", { class: "head small" }, friend, el("h1", {}, levelName(level))),
+        scenePicture(theme),
+        friend,
+      ),
       ...groups.flatMap(({ name, sets }) => [
         groups.length > 1 || name ? el("h2", { class: "group-title" }, name || "Other sets") : null,
         el("div", { class: "sets" }, ...sets.map(card)),

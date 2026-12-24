@@ -141,6 +141,42 @@ h2 {
   display: block;
   pointer-events: none;
   -webkit-user-drag: none;
+  transition: opacity 0.2s;
+}
+/* A placeholder while pictures load, from holdPlace(). It waits a moment, so it doesn't flash when they're quick. */
+:where(.loading) {
+  position: relative;
+}
+.loading {
+  isolation: isolate;
+  --shimmer: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%;
+}
+.loading:not(.map)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--shimmer);
+  animation:
+    shimmer 1.4s linear infinite,
+    appear 0.2s 0.15s backwards;
+}
+.loading > img {
+  opacity: 0;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -67% 0;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 .pic span {
   font-size: 72cqmin;
