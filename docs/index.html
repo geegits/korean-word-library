@@ -3319,6 +3319,7 @@ const unlockSpeech = () => {
 };
 /* ---------- home ---------- */
 const app = $("#app");
+const TITLE = $("h1", app).textContent; // set in the word editor
 const LEVELS = JSON.parse($("#levels").textContent);
 const levelName = id => LEVELS.find(v => v.id === id).name;
 const setsAt = level => sets.filter(s => s.level === level);
@@ -3336,7 +3337,7 @@ function home() {
     el(
       "div",
       { class: "page" },
-      el("div", { class: "head" }, el("h1", {}, "Korean Word Library")),
+      el("div", { class: "head" }, el("h1", {}, TITLE)),
       el("h2", { class: "step-title" }, "Choose your level"),
       el("div", { class: "levels" }, ...LEVELS.map((v, i) => levelTile(v.id, i))),
       el(
@@ -3574,7 +3575,7 @@ function openPlace(s, group, place) {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "27e9735b6dc1",
+const VERSION = "36680a9364c1",
   UPDATE = "update"; // kept until the site is closed: the version already tried, and the page to return to
 let newer = "",
   here = {};

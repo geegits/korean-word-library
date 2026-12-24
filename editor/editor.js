@@ -61,7 +61,7 @@ async function lookForChanges() {
   if (document.hidden || !code || busy()) return;
   try {
     const now = await api("version");
-    if (busy() || (now.code === code && now.rev === rev && now.base === base)) return;
+    if (busy() || (!now.restart && now.code === code && now.rev === rev && now.base === base)) return;
     if (now.restart) {
       await api("restart", "").catch(() => {});
       await untilBack();
@@ -91,7 +91,7 @@ function returnTo() {
 if (location.protocol !== "file:")
   api("state")
     .then(async s => {
-      ({ sets, levels, maxLevels } = s);
+      ({ sets, levels, maxLevels, title: siteTitle = "", maxTitle } = s);
       for (const q of sets) if (!levels.some(v => v.id === q.level)) q.level = "general";
       savedSets = setTexts(forSaving());
       took(s);

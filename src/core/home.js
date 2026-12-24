@@ -1,5 +1,6 @@
 /* ---------- home ---------- */
 const app = $("#app");
+const TITLE = $("h1", app).textContent; // set in the word editor
 const LEVELS = JSON.parse($("#levels").textContent);
 const levelName = id => LEVELS.find(v => v.id === id).name;
 const setsAt = level => sets.filter(s => s.level === level);
@@ -17,7 +18,7 @@ function home() {
     el(
       "div",
       { class: "page" },
-      el("div", { class: "head" }, el("h1", {}, "Korean Word Library")),
+      el("div", { class: "head" }, el("h1", {}, TITLE)),
       el("h2", { class: "step-title" }, "Choose your level"),
       el("div", { class: "levels" }, ...LEVELS.map((v, i) => levelTile(v.id, i))),
       el(

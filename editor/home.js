@@ -55,6 +55,16 @@ function newSet(level, group) {
   openSet(s.id);
   $(".name").select();
 }
+/* ---------- the website's title ---------- */
+async function renameSite() {
+  const problem = text => (text ? "" : "Type a title for the website."),
+    title = await askText("Change the website's title", siteTitle, "Change", problem, maxTitle);
+  if (!title || title === siteTitle) return;
+  remember();
+  siteTitle = title;
+  touch();
+}
+$("#rename-site").onclick = renameSite;
 /* ---------- levels ---------- */
 const levelProblem = id => name =>
   !name
@@ -110,6 +120,8 @@ function drawHome() {
     });
   $("#total").textContent =
     `${sets.length === 1 ? "1 set" : sets.length + " sets"}, ${words === 1 ? "1 word" : words + " words"}`;
+  $("#site-title").hidden = !siteTitle || !!find;
+  $("#site-title b").textContent = siteTitle;
   $("#home-sets").replaceChildren(
     ...(recent.length
       ? [el("section", {}, el("h3", {}, "Carry on editing"), cards(recent.map(s => setCard(s, "recent-", find))))]

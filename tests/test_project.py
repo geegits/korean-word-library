@@ -122,6 +122,13 @@ class BuildTest(ProjectCopy):
         self.assertIn('{"id":"x1","name":"Holidays"}', self.page())
         self.assertIn('"level":"x1"', self.page())
 
+    def test_the_title_reaches_the_page(self):
+        builder.build(self.root)
+        self.assertIn("<h1>Korean Word Library</h1>", self.page())
+        (self.root / "sets" / "site.json").write_text(builder.format_title("한글 <b> & \"fun\""), encoding="utf-8")
+        builder.build(self.root)
+        self.assertIn("<h1>한글 &lt;b&gt; &amp; &quot;fun&quot;</h1>", self.page())
+
     def test_the_version_changes_only_when_the_page_does(self):
         def version():
             builder.build(self.root)
@@ -468,6 +475,21 @@ class EditorTest(PublishedCopy):
         for bad in ([], builder.LEVELS[:-1], [*new, new[0]], [*new, {"id": "x2", "name": " "}], [*many, builder.LEVELS[-1]]):
             self.assertEqual(save(bad)[0], 400)
         self.assertEqual(self.call("/api/state")[1]["levels"], new)
+
+    def test_the_title_is_saved_and_published(self):
+        def save(title):
+            state = self.call("/api/state")[1]
+            return self.call("/api/sets", json.dumps({"rev": state["rev"], "sets": state["sets"], "title": title}).encode())
+
+        old = self.call("/api/state")[1]
+        self.assertTrue(save(" 한글 게임 ")[1]["changed"])
+        state = self.call("/api/state")[1]
+        self.assertEqual((state["title"], state["publishedTitle"]), ("한글 게임", builder.TITLE))
+        self.assertNotEqual(state["rev"], old["rev"])
+        for bad in ("", " ", 5, "a" * 41):
+            self.assertEqual(save(bad)[0], 400)
+        self.assertEqual(self.call("/api/publish", b"")[1]["publishedTitle"], "한글 게임")
+        self.assertIn("sets/site.json", self.published())
 
     def test_an_older_copy_cannot_overwrite_newer_words(self):
         old = self.call("/api/state")[1]["rev"]

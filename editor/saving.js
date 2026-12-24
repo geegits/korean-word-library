@@ -21,7 +21,7 @@ function took(s) {
   ({ rev, base } = s);
   changed = s.changed;
   newPictures = s.newPictures;
-  if (s.published) ({ published, publishedLevels } = s);
+  if (s.published) ({ published, publishedLevels, publishedTitle = "" } = s);
   newSounds = new Set(s.newSounds);
   $("#publish").disabled = !changed;
   drawNav();
@@ -81,6 +81,7 @@ function dropUntouched(next) {
 // Each set as it was last saved, to tell which ones have really been edited.
 let savedSets = new Map();
 const setTexts = list => new Map(list.map(s => [s.id, JSON.stringify(s)]));
+const toSend = list => JSON.stringify({ rev, sets: list, levels, title: siteTitle || undefined });
 function save() {
   clearTimeout(timer);
   return (saving = saving.then(async () => {
@@ -88,7 +89,7 @@ function save() {
     dirty = false;
     try {
       const list = forSaving(),
-        state = await api("sets", JSON.stringify({ rev, sets: list, levels })),
+        state = await api("sets", toSend(list)),
         texts = setTexts(list);
       noteEdited([...texts.keys()].filter(id => texts.get(id) !== savedSets.get(id)));
       savedSets = texts;
@@ -133,7 +134,7 @@ addEventListener("pagehide", () => {
       method: "POST",
       keepalive: true,
       headers: { "X-Editor": "1" },
-      body: JSON.stringify({ rev, sets: forSaving(), levels }),
+      body: toSend(forSaving()),
     });
 });
 
@@ -142,13 +143,13 @@ addEventListener("pagehide", () => {
 function remember(key = "") {
   if (key && key === lastKey) return;
   lastKey = key;
-  past.push(JSON.stringify({ sets, levels, current }));
+  past.push(JSON.stringify({ sets, levels, siteTitle, current }));
   if (past.length > 100) past.shift();
   $("#undo").disabled = false;
 }
 function undo() {
   if (!past.length) return;
-  ({ sets, levels, current } = JSON.parse(past.pop()));
+  ({ sets, levels, siteTitle, current } = JSON.parse(past.pop()));
   lastKey = "";
   $("#undo").disabled = !past.length;
   $(".toast")?.remove();

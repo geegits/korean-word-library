@@ -116,12 +116,13 @@ function compare() {
     added = levels.filter(v => !was(v.id)),
     renamed = levels.filter(v => was(v.id) && was(v.id).name !== v.name),
     gone = publishedLevels.filter(v => !levels.some(l => l.id === v.id));
-  changes.levels = [
+  changes.names = [
+    siteTitle !== publishedTitle ? `Website title: ${publishedTitle} is now ${siteTitle}` : "",
     added.length ? "New level: " + named(added) : "",
     ...renamed.map(v => `Level renamed: ${was(v.id).name} is now ${v.name}`),
     gone.length ? "Deleted level: " + named(gone) : "",
   ].filter(Boolean);
-  changes.count = changes.list.length + removed.length + changes.moved.length + changes.levels.length;
+  changes.count = changes.list.length + removed.length + changes.moved.length + changes.names.length;
 }
 // Marks each word on the page, and counts the changes beside the Publish button.
 function showChanges() {
@@ -182,7 +183,7 @@ function reviewChanges(warnings) {
       );
     };
     const others = [
-      ...changes.levels,
+      ...changes.names,
       changes.removed.length ? "Deleted: " + changes.removed.map(s => clean(s.title)).join(", ") : "",
       changes.moved.length ? "New order of sets in " + changes.moved.map(levelName).join(", ") : "",
     ].filter(Boolean);

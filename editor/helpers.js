@@ -20,6 +20,10 @@ const clean = s =>
 let levels = [],
   publishedLevels = [],
   maxLevels = 0;
+// The title on the first page of the students' website.
+let siteTitle = "",
+  publishedTitle = "",
+  maxTitle = 0;
 const levelIds = () => ["general", ...levels.map(v => v.id).filter(id => id !== "general")];
 const levelName = id => [...levels, ...publishedLevels].find(v => v.id === id)?.name || "General";
 const groupOf = s => clean(s.group);
@@ -94,9 +98,9 @@ function ask(text, yes = "OK", no) {
   });
 }
 // Asks for a short text. problem(text) says what's wrong with it, if anything. Resolves to "" if cancelled.
-function askText(title, value, yes, problem) {
+function askText(title, value, yes, problem, max = 24) {
   return new Promise(done => {
-    const input = el("input", { value, "aria-label": title, maxlength: "24", autocomplete: "off" }),
+    const input = el("input", { value, "aria-label": title, maxlength: String(max), autocomplete: "off" }),
       note = el("p", { class: "note", role: "alert" });
     let answer = "";
     const send = e => {

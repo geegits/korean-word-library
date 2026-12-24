@@ -1,6 +1,6 @@
 """The word editor. Runs only on this computer: python3 editor/server.py
 
-It edits sets/sets.json, sets/levels.json and sets/pictures/. "Publish to students" rebuilds docs/, then commits and pushes both.
+It edits sets/sets.json, sets/levels.json, sets/site.json and sets/pictures/. "Publish to students" rebuilds docs/, then commits and pushes both.
 """
 import base64
 import hashlib
@@ -23,7 +23,8 @@ sys.dont_write_bytecode = True
 import build as builder  # noqa: E402  (build.py and speech.py are in the folder above)
 import speech  # noqa: E402
 
-STORE, LEVELS, PICTURES = ROOT / "sets" / "sets.json", ROOT / "sets" / "levels.json", ROOT / "sets" / "pictures"
+STORE, LEVELS, SITE, PICTURES = ROOT / "sets" / "sets.json", ROOT / "sets" / "levels.json", ROOT / "sets" / "site.json", ROOT / "sets" / "pictures"
+MAX_TITLE = 40
 PORT = int(os.environ.get("EDITOR_PORT", 8799))
 LIVE = "https://www.missleesgames.com/"
 PAGE_TYPES = {".m4a": "audio/mp4", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", **builder.PICTURE_TYPES}
@@ -57,7 +58,8 @@ def git(*args):
 
 
 def rev():
-    return hashlib.sha256(STORE.read_bytes() + builder.format_levels(builder.read_levels(ROOT)).encode()).hexdigest()[:16]
+    names = builder.format_levels(builder.read_levels(ROOT)) + builder.format_title(builder.read_title(ROOT))
+    return hashlib.sha256(STORE.read_bytes() + names.encode()).hexdigest()[:16]
 
 
 def fingerprint(*files):
@@ -114,6 +116,16 @@ def published_levels():
     return json.loads(done.stdout) if done.returncode == 0 else builder.LEVELS
 
 
+def published_title():
+    done = run("git", "show", last_published() + ":sets/site.json")
+    return json.loads(done.stdout)["title"] if done.returncode == 0 else builder.TITLE
+
+
+def published():
+    """What students have now, for the editor to compare with."""
+    return {"published": published_sets(), "publishedLevels": published_levels(), "publishedTitle": published_title()}
+
+
 def new_sounds(sets):
     """The texts whose recording isn't the one that was last published."""
     names = git("diff", "--name-only", last_published(), "--", "sets/audio") + git("ls-files", "--others", "--exclude-standard", "--", "sets/audio")
@@ -136,9 +148,14 @@ def save(body):
     sets = body["sets"]
     if not isinstance(sets, list) or not all(isinstance(s, dict) and s.get("id") and all(isinstance(s.get(k, []), list) for k in builder.LISTS) and "pairs" in s for s in sets):
         raise Problem("Those word sets don't look right, so they weren't saved.")
-    levels = body.get("levels")
+    levels, title = body.get("levels"), body.get("title")
     if levels is not None:
         check_levels(levels)
+    if title is not None and not (isinstance(title, str) and 0 < len(title.strip()) <= MAX_TITLE):
+        raise Problem("That title doesn't look right, so nothing was saved.")
+    if title is not None:
+        replace(SITE, builder.format_title(title.strip()))
+    if levels is not None:
         replace(LEVELS, builder.format_levels(levels))
     replace(STORE, builder.format_sets(sets))
     return status()
@@ -265,7 +282,7 @@ def publish_sets():
         if "rejected" in text:
             raise Problem("GitHub has newer changes than this Mac, so nothing was sent. Ask Claude to bring them together.", 500)
         raise Problem("Your words are saved, but couldn't be sent to GitHub. Check your internet connection and try again. (" + text.strip()[-200:] + ")", 500)
-    return {**status(), "published": published_sets(), "publishedLevels": published_levels(), "audioProblem": audio_problem}
+    return {**status(), **published(), "audioProblem": audio_problem}
 
 
 def live():
@@ -316,7 +333,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def get(self, path):
         if path == "/api/state":
             with lock:
-                self.reply({**status(), "sets": saved_sets(), "levels": builder.read_levels(ROOT), "maxLevels": builder.MAX_LEVELS, "published": published_sets(), "publishedLevels": published_levels()})
+                self.reply({**status(), "sets": saved_sets(), "levels": builder.read_levels(ROOT), "maxLevels": builder.MAX_LEVELS, "title": builder.read_title(ROOT), "maxTitle": MAX_TITLE, **published()})
         elif path == "/api/version":
             with lock:
                 self.reply(version())

@@ -17,6 +17,7 @@ There are 24 games, including flash cards, matching pairs, quizzes, a listening 
 - `editor/`: the word editor, which runs only on your own computer. `editor/app/` makes it into a Mac app, `Edit words.app`, which isn't kept in Git.
 - `sets/sets.json`: the word sets, with any uploaded pictures in `sets/pictures/` and audio clips in `sets/audio/`. The editor saves here.
 - `sets/levels.json`: the levels, in the order students see them.
+- `sets/site.json`: the title on the website's first page.
 - `docs/`: the website, served by GitHub Pages, which can use only the whole project or a folder with this name. `icon.png`, `CNAME` (the website's own address), `share.jpg` (the picture shown with shared links), `robots.txt` and `sitemap.xml` (for search engines) and `llms.txt` (a summary for AI assistants) are kept there. Everything else in it is generated, so don't edit it by hand.
 - `build.py`: joins `src/`, `art/` and the word sets into the website, with its pictures and audio as separate files so each loads only when needed.
 - `speech.py`: makes the audio clips with Google Cloud Text-to-Speech. The voice and speed are set at the top.
@@ -28,6 +29,8 @@ There are 24 games, including flash cards, matching pairs, quizzes, a listening 
 1. Double-click `Edit words.app`. The first time on a Mac, make it by running `editor/app/build.sh`. On other computers, run `python3 editor/server.py` to use the editor in a browser. Both need Python 3 and Git, and publishing needs permission to push to this project.
 2. Choose a set, or press **+ New set** in a level, and make your changes. They save automatically to `sets/`.
 3. Each word and set is marked **New**, **Edited**, **Unfinished** or **Published**, compared with the version on GitHub. Press **Publish to students** to see everything that will change, then **Publish**. This makes audio for new words, rebuilds the website, commits `sets/` and `docs/`, and pushes to GitHub. It refuses while there are uncommitted changes to the code.
+
+To change the title on the website's first page, press **Change** beside **Website title** on the editor's first page. The name shown in browser tabs and search results is separate, in `src/page.html`.
 
 Each set belongs to a **level**, saved as `level`. Press **Add level** to make another, up to 12, or **Rename** beside one. An empty level can be deleted, except General, which holds any set without a level. A level with no finished sets shows "Coming soon". Group sort only borrows words from sets in the same level.
 

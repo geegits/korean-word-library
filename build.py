@@ -7,6 +7,7 @@ sets/pictures/<id>.jpg (or .png, .webp, .gif).
 """
 import copy
 import hashlib
+import html
 import json
 import pathlib
 import re
@@ -21,6 +22,8 @@ LISTS = ("questions", "pairs", "distractors")
 # Students pick a level first. They are kept in sets/levels.json, in the order students see them. A set without one is general.
 # A set can also have a "group", such as "Topics": the heading it goes under in its level.
 LEVELS = [{"id": str(n), "name": f"Level {n}"} for n in range(1, 8)] + [{"id": "general", "name": "General"}]
+# The title on the first page. It's kept in sets/site.json.
+TITLE = "Korean Word Library"
 MAX_LEVELS = 12  # so that each can have its own colour
 
 
@@ -52,6 +55,15 @@ def read_levels(root):
 
 def format_levels(levels):
     return "[\n" + ",\n".join("  " + json.dumps({"id": v["id"], "name": v["name"]}, ensure_ascii=False) for v in levels) + "\n]\n"
+
+
+def read_title(root):
+    file = root / "sets" / "site.json"
+    return json.loads(file.read_text(encoding="utf-8"))["title"] if file.exists() else TITLE
+
+
+def format_title(title):
+    return json.dumps({"title": title}, ensure_ascii=False) + "\n"
 
 
 def finished(sets, levels=LEVELS):
@@ -96,12 +108,14 @@ def find_picture(root, asset):
     return next((f for f in sorted((root / "sets" / "pictures").glob(asset + ".*")) if f.suffix.lower() in PICTURE_TYPES), None)
 
 
-def assemble(root, sets, clips, levels):
-    """Fills in src/page.html: {{file}} becomes that file, {{sets}} the word sets, {{levels}} their levels, {{clips}} the audio for each text, and {{themes: a b}} the addresses of the pictures for styles a and b."""
+def assemble(root, sets, clips, levels, title):
+    """Fills in src/page.html: {{file}} becomes that file, {{sets}} the word sets, {{levels}} their levels, {{title}} the title, {{clips}} the audio for each text, and {{themes: a b}} the addresses of the pictures for styles a and b."""
     src, used, data = root / "src", set(), {"sets": sets, "clips": clips, "levels": levels}
 
     def fill(match):
         name = match.group(1)
+        if name == "title":
+            return html.escape(title)
         if name in data:
             return json.dumps(data[name], ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
         if name.startswith("themes:"):
@@ -151,7 +165,7 @@ def build(root=ROOT):
     files = {text: root / "sets" / "audio" / speech.clip_name(text) for text in speech.spoken(sets)}
     sounds = {text: file.read_bytes() for text, file in files.items() if file.exists()}
     names = {text: hashlib.sha256(data).hexdigest()[:32] + ".m4a" for text, data in sounds.items()}
-    page = assemble(root, sets, {text: f"audio/{name}" for text, name in names.items()}, levels)
+    page = assemble(root, sets, {text: f"audio/{name}" for text, name in names.items()}, levels, read_title(root))
     docs = root / "docs"
     for kind in ("themes", "maps", "scenery", "games"):
         sync_folder(docs / "art" / kind, {f.name: f.read_bytes() for f in (root / "art" / kind).glob("*.webp")})
