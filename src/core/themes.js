@@ -147,6 +147,30 @@ const THEMES = {
     y: "22%",
     colors: [RED, TEAL, PURPLE, GREEN, BLUE, ORANGE, PINK, BROWN],
   },
+  river: {
+    name: "Han River park",
+    places: ["Riverside library", "Convenience store", "Ramyeon corner", "Bike path"],
+    ground: "#b5ee51",
+    path: "#e9e4dc",
+    scenery: ["ginkgo", "gimbap", "bicycle"],
+    heroName: "haechi",
+    page: "#d3f0ff",
+    accent: TEAL,
+    y: "20%",
+    colors: [TEAL, ORANGE, BLUE, PINK, GREEN, PURPLE, RED, BROWN],
+  },
+  night: {
+    name: "Seoul at night",
+    places: ["Bookshop café", "Night market", "Street food tent", "K-pop stage"],
+    ground: "#a393ff",
+    path: "#fff0b8",
+    scenery: ["street-lamp", "light-stick", "tteokbokki"],
+    heroName: "cat",
+    page: "#e0d8ff",
+    accent: PINK,
+    y: "35%",
+    colors: [PINK, PURPLE, TEAL, ORANGE, BLUE, RED, GREEN, BROWN],
+  },
 };
 // Only iPads and iPhones have navigator.standalone.
 document.documentElement.classList.toggle("home-screen", !!navigator.standalone);
