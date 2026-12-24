@@ -11,6 +11,9 @@ import html
 import json
 import pathlib
 import re
+import subprocess
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 import pages
 import speech
@@ -25,6 +28,7 @@ LISTS = ("questions", "pairs", "distractors")
 LEVELS = [{"id": str(n), "name": f"Level {n}"} for n in range(1, 8)] + [{"id": "general", "name": "General"}]
 # The title on the first page. It's kept in sets/site.json.
 TITLE = "Korean Word Library"
+COVER = 192  # pixels: the size of the small copies in the list of sets, sharp enough for any screen
 MAX_LEVELS = 12  # so that each can have its own colour
 
 
@@ -109,6 +113,22 @@ def find_picture(root, asset):
     return next((f for f in sorted((root / "sets" / "pictures").glob(asset + ".*")) if f.suffix.lower() in PICTURE_TYPES), None)
 
 
+def small_copy(picture, made):
+    """A small copy of a picture, as bytes, or None if it can't be made. One made before, in the folder made, is used again."""
+    if (made / picture.name).exists():
+        return (made / picture.name).read_bytes()
+    if picture.suffix.lower() not in (".jpg", ".jpeg", ".png"):
+        return None
+    with tempfile.TemporaryDirectory() as folder:
+        small = pathlib.Path(folder) / picture.name
+        try:  # sips comes with every Mac
+            subprocess.run(["sips", "-Z", str(COVER), "-s", "formatOptions", "65", picture, "--out", small], capture_output=True, check=True)
+            data = small.read_bytes()
+        except (OSError, subprocess.CalledProcessError):
+            return None
+    return data if len(data) < picture.stat().st_size else None
+
+
 def assemble(root, sets, clips, levels, title):
     """Fills in src/page.html: {{file}} becomes that file, {{sets}} the word sets, {{levels}} their levels, {{title}} the title, {{clips}} the audio for each text, and {{themes: a b}} the addresses of the pictures for styles a and b."""
     src, used, data = root / "src", set(), {"sets": sets, "clips": clips, "levels": levels}
@@ -129,7 +149,7 @@ def assemble(root, sets, clips, levels, title):
         return text.rstrip("\n")
 
     page = re.sub(r"\{\{([^{}]+)\}\}", fill, (src / "page.html").read_text(encoding="utf-8"))
-    unused = {f.relative_to(src).as_posix() for f in src.rglob("*") if f.suffix in (".js", ".css")} - used
+    unused = {f.relative_to(src).as_posix() for f in src.rglob("*") if f.suffix in (".js", ".css")} - used - {"sw.js"}
     if unused:
         raise BuildError("Add these to src/page.html: " + ", ".join(sorted(unused)))
     return page
@@ -168,6 +188,15 @@ def build(root=ROOT):
             pictures[found.name] = found.read_bytes()
             item["img"] = f"pictures/{found.name}"
 
+    # The list of sets shows each one's first picture, from a small copy.
+    covers = {s["id"]: root / "sets" / s["pairs"][0]["img"] for s in sets if "img" in s["pairs"][0]}
+    with ThreadPoolExecutor(8) as pool:
+        copies = dict(zip(covers, pool.map(lambda picture: small_copy(picture, root / "docs" / "small"), covers.values())))
+    small = {covers[i].name: data for i, data in copies.items() if data}
+    for word_set in sets:
+        if copies.get(word_set["id"]):
+            word_set["cover"] = "small/" + covers[word_set["id"]].name
+
     # A clip is published under a name made from its sound, so that devices fetch it again when another take is chosen.
     files = {text: root / "sets" / "audio" / speech.clip_name(text) for text in speech.spoken(sets)}
     sounds = {text: file.read_bytes() for text, file in files.items() if file.exists()}
@@ -180,6 +209,8 @@ def build(root=ROOT):
     for kind in ("themes", "maps", "scenery", "games"):
         sync_folder(docs / "art" / kind, {f.name: f.read_bytes() for f in (root / "art" / kind).glob("*.webp")})
     sync_folder(docs / "pictures", pictures)
+    sync_folder(docs / "small", small)
+    (docs / "sw.js").write_bytes((root / "src" / "sw.js").read_bytes())
     sync_folder(docs / "audio", {names[text]: data for text, data in sounds.items()})
     # Open pages compare their own version with this file, to know when to update.
     version = hashlib.sha256(page.encode()).hexdigest()[:12]

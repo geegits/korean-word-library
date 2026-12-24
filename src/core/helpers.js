@@ -50,6 +50,18 @@ const prefs = {
     } catch {}
   },
 };
+// Fetches pictures for the page after this one, once each, behind anything this page needs.
+const early = new Set();
+function loadEarly(pictures) {
+  if (navigator.connection?.saveData) return;
+  for (const src of pictures) {
+    if (!src || early.has(src)) continue;
+    early.add(src);
+    const im = new Image();
+    im.fetchPriority = "low";
+    im.src = src;
+  }
+}
 // Shows a shimmering placeholder in the box until its pictures have loaded, or failed to.
 function holdPlace(box, ...images) {
   const waiting = images.filter(im => !im.complete);

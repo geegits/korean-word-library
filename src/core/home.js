@@ -30,6 +30,7 @@ function home() {
     ),
   );
   scrollTo(0, 0);
+  loadEarly([friendPicture(), ...sets.map(s => coverOf(s).img)]); // so the next page's pictures are ready
 }
 function levelTile(level, i) {
   const n = setsAt(level).length,
@@ -62,7 +63,6 @@ function setList(level, last) {
   stopGame();
   dress();
   const friend = artwork(friendPicture());
-  for (const src of mapPictures()) new Image().src = src; // so the map is ready when a set is chosen
   app.replaceChildren(
     el(
       "nav",
@@ -92,12 +92,15 @@ function setList(level, last) {
   const button = last && $(`[data-set="${last.id}"]`);
   button?.closest(".set").scrollIntoView({ block: "center" });
   button?.focus({ preventScroll: true });
+  loadEarly(mapPictures()); // so the map is ready when a set is chosen
 }
+// The small copy of a set's first picture, if build.py made one.
+const coverOf = s => (s.cover ? { img: s.cover } : s.pairs[0]);
 function card(s) {
   return el(
     "section",
     { class: "set light" },
-    pic(s.pairs[0]),
+    pic(coverOf(s)),
     el("div", {}, el("h3", {}, s.title), el("p", {}, `${s.pairs.length} words`)),
     el(
       "div",

@@ -221,6 +221,20 @@ class BuildTest(ProjectCopy):
         self.assertEqual([f.name for f in (self.root / "docs" / "pictures").iterdir()], ["used.jpg"])
         self.assertIn("pictures/used.jpg", self.page())
 
+    def test_the_list_of_sets_uses_small_copies(self):
+        drawing = next(f for f in sorted((PROJECT / "sets" / "pictures").glob("*.jpg")) if f.stat().st_size > 40000)
+        shutil.copy(drawing, self.root / "sets" / "pictures" / "real.jpg")
+        (self.root / "sets" / "pictures" / "broken.jpg").write_bytes(JPEG)
+        self.write_sets([
+            word_set(word(1, "사과", asset="real"), word(2, "포도")),
+            {**word_set(word(1, "사과", asset="broken"), word(2, "포도")), "id": "s2"},
+        ])
+        builder.build(self.root)
+        [small] = (self.root / "docs" / "small").iterdir()
+        self.assertEqual(self.page().count('"cover":"small/real.jpg"'), 1)
+        self.assertNotIn("small/broken.jpg", self.page(), "the full picture is used if a small one can't be made")
+        self.assertLess(small.stat().st_size, drawing.stat().st_size)
+
     def test_old_files_are_cleared_from_docs(self):
         folder = self.root / "docs" / "pictures"
         (folder / "a folder").mkdir(parents=True)
