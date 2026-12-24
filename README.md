@@ -6,7 +6,7 @@ Picture and word games that help primary school children learn Korean. Works on 
 
 Students choose a level, then a word set. The first time on a device, they also choose a visual style, which they can change later with **Choose your style**.
 
-There are 25 games, including a word list, flash cards, matching pairs, quizzes, a listening game, a car race, an alien chase, balloon pop, picture slicing, a gold mine, a maze and spelling, and thirteen visual styles to choose from. Each set also has up to six printable worksheets: tracing, match up, word search, crossword, flash cards and bingo. Words are read aloud from saved audio clips, so they sound the same on every device. There are no accounts: style choices and best results stay on the device. Visits to the real website are counted, without cookies, by Cloudflare Web Analytics (`src/core/visits.js`).
+There are 25 games, including a word list, flash cards, matching pairs, quizzes, a listening game, a car race, an alien chase, balloon pop, picture slicing, a gold mine, a maze and spelling, and sixteen visual styles to choose from. Each set also has up to six printable worksheets: tracing, match up, word search, crossword, flash cards and bingo. Words are read aloud from saved audio clips, so they sound the same on every device. There are no accounts: style choices and best results stay on the device. Visits to the real website are counted, without cookies, by Cloudflare Web Analytics (`src/core/visits.js`).
 
 ## Files
 
