@@ -41,7 +41,7 @@ function wordList(g) {
     const gap = 12,
       n = words.length,
       W = g.stage.clientWidth - 28,
-      H = g.stage.clientHeight - done.offsetHeight - 28;
+      H = g.stage.clientHeight - done.offsetHeight - 44; // the edges, the gaps around More words, and the button's shadow
     let size = 0,
       columns = 1,
       height = 0;
