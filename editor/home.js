@@ -1,6 +1,6 @@
 /* ---------- the landing page ---------- */
-// Shown whenever no set is open: the sets edited lately, then every set by level. Both lists are remembered on this
-// computer, as a convenience.
+// Shown whenever no set is open: the sets with edits that students don't have yet, then every set by level. The order
+// they were edited in and the folded levels are remembered on this computer, as a convenience.
 const EDITED = "editor-edited",
   FOLDED = "editor-folded";
 function recall(key) {
@@ -92,6 +92,7 @@ function drawHome() {
       ? []
       : recall(EDITED)
           .flatMap(id => sets.find(s => s.id === id) || [])
+          .filter(s => changes.byId.get(s.id).state !== "published")
           .slice(0, 4),
     words = sets.reduce((n, s) => n + s.pairs.filter(ready).length, 0),
     groups = levelIds().flatMap(level => {
