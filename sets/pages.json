@@ -67,5 +67,9 @@
   "set-vlnk": "linking-sounds-in-sentences",
   "set-vchg": "sound-changes",
   "set-pvo2": "vowels-eo-eu-ae-e",
-  "set-pyae": "vowels-yae-ye"
+  "set-pyae": "vowels-yae-ye",
+  "set-qsib": "brothers-and-sisters",
+  "set-rsin": "numbers-il-to-sip",
+  "set-stim": "telling-the-time",
+  "set-uhob": "hobbies"
 }

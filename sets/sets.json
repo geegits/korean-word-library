@@ -507,6 +507,24 @@
     ]
   },
   {
+    "id": "set-qsib",
+    "title": "Brothers and sisters",
+    "level": "2",
+    "group": "Topics",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "qsib1", "word": "언니", "asset": "140dd11c1cafaf6565df8fb11d94f73f", "sentence": "우리 언니는 키가 커요."},
+      {"id": "qsib2", "word": "오빠", "asset": "b3aa3dd500d7a7be0a8f65414dadcc6d", "sentence": "오빠는 축구를 해요."},
+      {"id": "qsib3", "word": "누나", "asset": "7cdfbcc553c695b1eafae06c642aedf7", "sentence": "누나는 책을 읽어요."},
+      {"id": "qsib4", "word": "형", "asset": "1217c8e02692e35614b58fe547a75a5c", "sentence": "형은 자전거를 타요."},
+      {"id": "qsib5", "word": "여동생", "asset": "ef1bff66b5db8efe20c617a3e515730d", "sentence": "여동생이 귀여워요."},
+      {"id": "qsib6", "word": "남동생", "asset": "dbaac43d54284b471370b97f4eefe6bb", "sentence": "남동생은 우유를 마셔요."},
+      {"id": "qsib7", "word": "쌍둥이", "asset": "0d36492624ee43dd52988524feb41fea", "sentence": "우리는 쌍둥이예요."},
+      {"id": "qsib8", "word": "나", "asset": "52d9420d4e93659519c33c8109d6827a", "sentence": "나는 학생이에요."}
+    ]
+  },
+  {
     "id": "set-y4-bdbl",
     "title": "Double letters ㄲ ㄸ ㅃ",
     "level": "2",
@@ -706,6 +724,26 @@
     ]
   },
   {
+    "id": "set-rsin",
+    "title": "Numbers 일 to 십",
+    "level": "3",
+    "group": "Topics",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "rsin1", "word": "일", "asset": "a515fc2af72a120cfa9b19cfa56c0f5f"},
+      {"id": "rsin2", "word": "이", "asset": "dc7e20d7fd3b2d9dc1e407f225d4b7f1"},
+      {"id": "rsin3", "word": "삼", "asset": "f64056e6c351789cb6be4f512eb65c1f"},
+      {"id": "rsin4", "word": "사", "asset": "70deed4c8223b8f62101f05c2578424d"},
+      {"id": "rsin5", "word": "오", "asset": "1aa5b3d9e4bc8a904d2e4388f9a6a20b"},
+      {"id": "rsin6", "word": "육", "asset": "8f35f4318ed50ee3bab4ccbe1209c1b9"},
+      {"id": "rsin7", "word": "칠", "asset": "a8bd572780be585d9939a69df810c16d"},
+      {"id": "rsin8", "word": "팔", "asset": "20fc2c91abd837645c589b47db16ded1"},
+      {"id": "rsin9", "word": "구", "asset": "0445b9bcfd3e628232a09ea4d3c944e0"},
+      {"id": "rsin10", "word": "십", "asset": "d29014f8ac468346dc0b5deab05d92e3"}
+    ]
+  },
+  {
     "id": "set-y2-zpa",
     "title": "One sound different",
     "level": "3",
@@ -895,6 +933,24 @@
       {"id": "anoi6", "word": "빵빵", "asset": "35e50a53c5a9ae5117d0ce1cd737d550", "sentence": "자동차가 빵빵 소리를 내요."},
       {"id": "anoi7", "word": "칙칙폭폭", "asset": "585b2b85fcc6410926652cef70a3c569", "sentence": "기차가 칙칙폭폭 달려요."},
       {"id": "anoi8", "word": "똑딱똑딱", "asset": "4f9ae05ea66044ab4b5c550a3b22e1c1", "sentence": "시계가 똑딱똑딱 가요."}
+    ]
+  },
+  {
+    "id": "set-stim",
+    "title": "Telling the time",
+    "level": "4",
+    "group": "Topics",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "stim1", "word": "한 시", "asset": "7fdeeae00b1b5a05404ec972bff6b9c7", "sentence": "한 시에 공부해요."},
+      {"id": "stim2", "word": "두 시", "asset": "90364100b81944a96a7ef825c5ce28b7", "sentence": "두 시에 책을 읽어요."},
+      {"id": "stim3", "word": "세 시", "asset": "6acb67c6a96644a0d0c6ed331582bbd0", "sentence": "세 시에 집에 가요."},
+      {"id": "stim4", "word": "네 시", "asset": "df7db82ff78b61c7cb7311b83511c75e", "sentence": "네 시에 친구와 놀아요."},
+      {"id": "stim5", "word": "여덟 시", "asset": "1050d28133c19e022eb5fcab96771680", "sentence": "여덟 시에 밥을 먹어요."},
+      {"id": "stim6", "word": "아홉 시", "asset": "2dc2161d714fbfc34f3b398770034313", "sentence": "아홉 시에 학교에 가요."},
+      {"id": "stim7", "word": "열 시", "asset": "55cc7b99ff9f64f4acdc9612267aec86", "sentence": "열 시에 과자를 먹어요."},
+      {"id": "stim8", "word": "열두 시", "asset": "e85058cd2aed60f301a596a8aff7c8c5", "sentence": "열두 시에 점심을 먹어요."}
     ]
   },
   {
@@ -1225,6 +1281,24 @@
       {"id": "usub6", "word": "생태계", "asset": "69cc7be5a63928e21a3610ba1f847ec8", "sentence": "생태계는 중요해요."},
       {"id": "usub7", "word": "전통", "asset": "052596965e5d9d7587770fa149063689", "sentence": "전통 놀이를 해요."},
       {"id": "usub8", "word": "역사", "asset": "3eaf7a5283776e2e2ccba9affd059568", "sentence": "한국 역사를 배워요."}
+    ]
+  },
+  {
+    "id": "set-uhob",
+    "title": "Hobbies",
+    "level": "6",
+    "group": "Topics",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "uhob1", "word": "독서", "asset": "535857e7a4360c73b5989c3c8ee34b59", "sentence": "제 취미는 독서예요."},
+      {"id": "uhob2", "word": "요리", "asset": "e58193855bd00bb5a1d021ba8fee2dd5", "sentence": "저는 요리를 좋아해요."},
+      {"id": "uhob3", "word": "등산", "asset": "4cb2ae30ec2ed10ed13028f4aecde8b7", "sentence": "주말에 등산을 가요."},
+      {"id": "uhob4", "word": "낚시", "asset": "5672bfa04cda49f2f8f120b7cf263603", "sentence": "아빠와 낚시를 해요."},
+      {"id": "uhob5", "word": "캠핑", "asset": "5a9b285ce646c97f1d562c6605de3edb", "sentence": "가족과 캠핑을 가요."},
+      {"id": "uhob6", "word": "게임", "asset": "1da1a113ab429c52482dcd0f35188cd7", "sentence": "친구와 게임을 해요."},
+      {"id": "uhob7", "word": "종이접기", "asset": "514a427e9812c248c9d02deca127f36c", "sentence": "저는 종이접기를 잘해요."},
+      {"id": "uhob8", "word": "영화 보기", "asset": "8c2a5f0bef40056f7852b5c65128e71c", "sentence": "제 취미는 영화 보기예요."}
     ]
   },
   {
