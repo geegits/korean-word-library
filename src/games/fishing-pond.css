@@ -1,0 +1,160 @@
+/* The scene carries on behind the buttons along the bottom. */
+.arena.open {
+  overflow: visible;
+}
+.clue-word.hear {
+  width: min(92%, 330px);
+  cursor: pointer;
+}
+.clue-word.hear em {
+  font: 700 20px var(--ui);
+}
+.water,
+.school,
+.fishing-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.fishing-line,
+.angler,
+.float,
+.bucket-of-fish {
+  pointer-events: none;
+}
+.water svg,
+.fishing-line svg {
+  display: block;
+}
+.weed,
+.angler,
+.float,
+.bucket-of-fish,
+.fish {
+  position: absolute;
+  max-width: none;
+}
+.dock {
+  position: absolute;
+  left: -8px;
+  height: 26px;
+  border: 5px solid #111;
+  border-radius: 6px;
+  background: repeating-linear-gradient(90deg, #c98a4f 0 78px, #111 78px 82px);
+}
+.dock::before,
+.dock::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 24%;
+  width: 20px;
+  height: 58px;
+  border: 5px solid #111;
+  background: #8a5a33;
+}
+.dock::after {
+  left: 76%;
+}
+.angler {
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform-origin: 50% 100%;
+}
+.angler.talk {
+  animation: talk 0.28s ease-in-out 5;
+}
+.angler.cheer {
+  animation: cheer 0.45s ease-out 3;
+}
+.bucket-of-fish img {
+  display: block;
+  width: 100%;
+}
+.bucket-of-fish b {
+  position: absolute;
+  inset: 48% 0 0;
+  display: grid;
+  place-items: center;
+  color: #111;
+}
+.bucket-of-fish.plop {
+  animation: cheer 0.35s ease-out;
+}
+.float {
+  left: 0;
+  top: 0;
+  width: 26px;
+}
+.fishing-line path {
+  fill: none;
+  stroke: #111;
+  stroke-width: 2.5;
+}
+.fishing-line .rod {
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+.fishing-line .rod.in {
+  stroke: #e0a03c;
+  stroke-width: 5;
+}
+.fishing-line .hook {
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.fishing-line .hook.in {
+  stroke: #dfe5ec;
+  stroke-width: 4;
+}
+/* Shows where the hook will go. */
+.fishing-line .aim-line {
+  stroke: #ffffffc0;
+  stroke-width: 4;
+  stroke-dasharray: 1 11;
+  stroke-linecap: round;
+}
+.arena:has(.water) {
+  touch-action: none;
+  cursor: pointer;
+}
+.fish {
+  left: 0;
+  top: 0;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.fish.caught {
+  z-index: 2;
+}
+.fish > img {
+  position: absolute;
+  inset: 3% 0 0;
+  width: 100%;
+}
+.fish.left > img {
+  scale: -1 1;
+}
+[data-theme] #stage .fish .pic {
+  position: absolute;
+  left: 51.2%;
+  top: 50.2%;
+  width: 51%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 0;
+  border-radius: 50%;
+}
+.fish.left .pic {
+  left: 48.8%;
+}
+.fish .pic img {
+  scale: 0.88;
+}
+@media (prefers-reduced-motion: reduce) {
+  .angler.talk,
+  .angler.cheer,
+  .bucket-of-fish.plop {
+    animation: none;
+  }
+}

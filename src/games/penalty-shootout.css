@@ -1,0 +1,84 @@
+.goal,
+.aims,
+.saver,
+.football {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.goal svg {
+  display: block;
+}
+.goal .posts {
+  fill: none;
+  stroke: #111;
+  stroke-width: 22;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.goal .posts.in {
+  stroke: #fff;
+  stroke-width: 13;
+}
+.goal.ripple .net {
+  animation: ripple 0.18s ease-in-out 3 alternate;
+}
+@keyframes ripple {
+  to {
+    transform: translateY(-6px);
+  }
+}
+.saver,
+.kicker,
+.football {
+  max-width: none;
+  object-fit: contain;
+  object-position: 50% 100%;
+  pointer-events: none;
+}
+.saver.front,
+.football {
+  z-index: 2;
+}
+.kicker {
+  position: absolute;
+}
+.kicker.kicking {
+  animation: run-up 0.4s ease-out;
+}
+.kicker.cheer {
+  animation: cheer 0.45s ease-out 2;
+}
+@keyframes run-up {
+  40% {
+    transform: translateX(14%) rotate(9deg);
+  }
+}
+.aim {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: #fff;
+  color: #1d1b1a;
+  border: 4px solid #111;
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 7px #ff5a4f;
+}
+.arena .aim b {
+  white-space: pre;
+}
+.aim.scored {
+  background: #d9f7e4;
+  box-shadow: inset 0 0 0 7px #2fae66;
+}
+.aim:disabled {
+  opacity: 0.55;
+}
+@media (prefers-reduced-motion: reduce) {
+  .goal.ripple .net,
+  .kicker.kicking,
+  .kicker.cheer {
+    animation: none;
+  }
+}

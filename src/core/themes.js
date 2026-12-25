@@ -217,9 +217,9 @@ let theme = "";
 // The style's character, for games where it talks to the student or is the one to steer.
 const friendPicture = (id = theme) => drawing(`themes/${id}-friend`);
 // Pictures used by single games, whatever the style.
-const GAME_PICTURES = ["alien", "ghost", "gift", "hammer", "miner", "mole", "mound", "plane", "rocket"].map(
-  name => drawing(`games/${name}`),
-);
+const GAME_PICTURES = Object.keys(ART)
+  .filter(name => name.startsWith("games/"))
+  .map(drawing);
 const artwork = (src, cls = "") => el("img", { class: cls, src, alt: "", draggable: false });
 const gamePicture = (name, cls) => artwork(drawing(`games/${name}`), cls);
 const placePicture = (i, id = theme) => drawing(`maps/${id}-${i + 1}`);

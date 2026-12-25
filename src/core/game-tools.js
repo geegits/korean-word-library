@@ -147,6 +147,18 @@ const pickPairs = (g, p, n) =>
     g.distractors.filter(ready),
     n,
   );
+// Makes a word as big as fits, up to a limit. A phrase goes on two lines if that makes it bigger.
+function fitWord(b, word, w, h, limit) {
+  const parts = word.split(" "),
+    size = lines => Math.min(limit, ...lines.map(line => textSize(line, w, (h / lines.length) * (lines[1] ? 0.86 : 1))));
+  let best = [word];
+  for (let i = 1; i < parts.length; i++) {
+    const lines = [parts.slice(0, i).join(" "), parts.slice(i).join(" ")];
+    if (size(lines) > size(best)) best = lines;
+  }
+  b.textContent = best.join("\n");
+  b.style.fontSize = size(best) + "px";
+}
 const clueWord = p => el("div", { class: "clue-word", lang: "ko" }, el("b", {}, p.word));
 function fitClue(clue) {
   const b = $("b", clue);

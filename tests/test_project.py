@@ -204,8 +204,10 @@ class BuildTest(ProjectCopy):
             self.assertEqual((len(used), len(set(used))), (builder.MAX_LEVELS, builder.MAX_LEVELS), colours)
 
     def test_every_game_picture_exists(self):
-        [names] = re.findall(r"GAME_PICTURES = \[(.+?)\]", (PROJECT / "src" / "core" / "themes.js").read_text(encoding="utf-8"))
-        for name in re.findall(r'"(\w+)"', names):
+        code = "".join(file.read_text(encoding="utf-8") for file in (PROJECT / "src" / "games").glob("*.js"))
+        names = re.findall(r'gamePicture\("([\w-]+)"[,)]', code)
+        self.assertGreater(len(names), 10)
+        for name in names + [f"fish-{n}" for n in range(1, 7)] + [f"cake-{n}" for n in range(1, 6)]:
             self.assertTrue((PROJECT / "art" / "games" / f"{name}.webp").exists(), name)
 
     def test_a_diagram_needs_two_named_places(self):

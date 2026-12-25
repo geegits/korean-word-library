@@ -114,6 +114,15 @@ const snd = {
     wind(1400, 250, 0, 0.3, 0.4);
     tone(260, 0, 0.2, "sine", 0.2, 90);
   },
+  // Boots on a ball, and a fish landing in a bucket.
+  kick: () => {
+    tone(150, 0, 0.12, "sine", 0.4, 55);
+    wind(900, 300, 0, 0.12, 0.3);
+  },
+  splash: () => {
+    wind(700, 2400, 0, 0.22, 0.35);
+    tone(420, 0, 0.12, "sine", 0.15, 180);
+  },
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.32)),
 };
 // Each text has its own clip in #clips, so it sounds the same everywhere. Without one, the device's own voice is used.
