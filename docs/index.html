@@ -2842,6 +2842,10 @@ dialog.guide {
 .arena.open {
   overflow: visible;
 }
+/* The whole screen drops the hook, so a finger that slides while it's held mustn't scroll. */
+#game:has(.school) {
+  touch-action: none;
+}
 .clue-word.hear {
   width: min(92%, 330px);
   cursor: pointer;
@@ -2953,23 +2957,6 @@ dialog.guide {
   stroke-width: 4;
   stroke-dasharray: 1 11;
   stroke-linecap: round;
-}
-/* Between the pause and sound buttons. */
-.arena .lower {
-  position: absolute;
-  left: 50%;
-  top: calc(100% + (var(--tools) - var(--edge) - var(--icon)) / 2);
-  z-index: 3;
-  translate: -50%;
-  width: min(300px, 100% - 2 * (var(--icon) + var(--edge)) - 20px);
-  height: var(--icon);
-  padding: 0 8px;
-  font-size: 20px;
-  white-space: nowrap;
-  touch-action: none;
-}
-.arena .lower.busy {
-  opacity: 0.55;
 }
 .fish {
   left: 0;
@@ -5471,7 +5458,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "e3ca84c2eaaf",
+const VERSION = "c10d3809d294",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -5704,8 +5691,8 @@ const GAMES = {
     group: "Action games",
     icon: "🎣",
     name: "Fishing pond",
-    how: "Listen to the word. When the fish with the right picture swims under the hook, press the button to drop it. Turn your sound on!",
-    keys: "You can also press the space bar.",
+    how: "Listen to the word. Press anywhere and hold to drop the hook onto the fish with the right picture. Let go to bring it back up. Turn your sound on!",
+    keys: "You can also hold the space bar.",
     start: g => fishingGame(g),
   },
   stacker: {
@@ -8097,6 +8084,7 @@ function mazeGame(g) {
 addEventListener("keydown", e => {
   if (G && !G.paused && G.key?.(e.key)) e.preventDefault();
 });
+addEventListener("keyup", () => G?.keyUp?.());
 /* ---------- Airplane ---------- */
 function planeGame(g) {
   g.lives = 3;
@@ -8485,13 +8473,15 @@ function alienGame(g) {
   });
 }
 /* ---------- Fishing pond ---------- */
-// The student hears a word, and drops the hook when the fish with its picture swims underneath. The word isn't shown until
-// the fish is caught. The hook takes the first fish it touches, and a drop that touches none costs nothing.
+// The student hears a word, and catches the fish with its picture. The word isn't shown until the fish is caught.
+// Holding anywhere on the screen drops the hook, and letting go brings it back up. It takes the first fish it touches, on the way
+// down, waiting at the bottom or on the way up, and only one each time. A drop that touches none costs nothing.
 const FISH_TIME = 9, // seconds a fish takes to swim across
-  HOOK_SPEED = { down: 1.4, up: 1.6 }, // in arena heights a second
-  // How near the middle of a fish the hook must be, as a part of its size. Nearly the whole fish counts from side to side,
-  // because the fish near the bottom swim on while the hook drops.
+  HOOK_SPEED = { down: 0.6, up: 1.6 }, // in arena heights a second
+  // How near the middle of a fish the hook must be, as a part of its size.
   TOUCH = { x: 0.42, y: 0.3 },
+  FEW = 4, // how many fish there are on an upright phone, so that they're big, with gaps to drop the hook through
+  FISH_SPEEDS = [1, 0.88], // of each row
   DART = 7; // how much faster it leaves after a wrong answer
 function fishingGame(g) {
   g.lives = 3;
@@ -8503,17 +8493,18 @@ function fishingGame(g) {
     bucket = el("div", { class: "bucket-of-fish" }, gamePicture("bucket"), count),
     line = svgEl("", "fishing-line"),
     float = gamePicture("float", "float"),
-    school = el("div", { class: "school" }),
-    lower = el("button", { class: "btn main lower", onclick: e => e.detail || drop() }, "🪝 Drop the hook");
-  // As soon as it's pressed, not when the finger lifts, because the fish keep moving.
-  lower.onpointerdown = e => e.button || drop();
+    school = el("div", { class: "school" });
   let W, H, top, size, loop, tip, rod;
+  let floor = 0; // how far down the hook can go
   let word = "",
     fish = [],
     caught = null, // the fish on the hook
     done = false, // whether this word's fish has been caught
     state = "rest", // what the hook is doing: "rest", "down" or "up"
     deep = 0, // how far down it is
+    spent = false, // whether it has touched a fish on this drop, as it only takes one
+    held = false, // whether a finger, the mouse or a key is still down
+    finger = null, // which finger that is
     hook = null; // where it is while it's lifting a fish
   // The button also turns the sound back on, as the game can't be played without it.
   const say = () => {
@@ -8528,7 +8519,7 @@ function fishingGame(g) {
   const build = () => {
     const arena = arcade(g, null, clue);
     arena.classList.add("open");
-    arena.append(water, dock, bucket, hero, school, line, float, lower);
+    arena.append(water, dock, bucket, hero, school, line, float);
   };
   const waves = () => {
     const under = 120, // it carries on behind the buttons
@@ -8552,25 +8543,35 @@ function fishingGame(g) {
     W = arena.clientWidth;
     H = arena.clientHeight;
     const wide = W > H;
+    if (!wide && W < 520 && fish.length > FEW) {
+      const wrong = fish.filter(f => f.pair.word !== f.p.word).slice(FEW - 1);
+      wrong.forEach(f => f.e.remove());
+      fish = fish.filter(f => !wrong.includes(f));
+    }
     top = H * (wide ? 0.33 : 0.27);
     const surface = top + Math.min(40, H * 0.06); // the fish swim below the waiting hook
     // As many rows as makes the fish biggest, or one more if they hardly shrink, as that shows more of them at once.
-    // There must also be gaps to drop the hook through, unless there's only one row.
+    // There are never more than two, and gaps in them to drop the hook through, or the lower fish would be too hard to reach.
     size = 0;
-    let rows = 1;
-    for (const n of [1, 2, 3]) {
-      const each = Math.ceil(fish.length / n),
-        s = Math.min((H - surface) / n / 1.02, W / ((n > 1 ? 1.9 : 1.15) * each - 1), W * 0.42, 185);
-      if (s >= size * 0.84) [size, rows] = [s, n];
+    let n = 1;
+    for (const some of [1, 2]) {
+      const each = Math.ceil(fish.length / some),
+        s = Math.min((H - surface) / some / 1.02, W / ((some > 1 ? 1.9 : 1.15) * each - 1), W * 0.42, 185);
+      if (s >= size * 0.84) [size, n] = [s, some];
     }
     loop = W + size;
+    const gap = (H - surface) / n;
+    floor = surface + gap * (n - 0.5);
+    // A hook that's on its way down starts again, as the rows have moved.
+    if (state === "down") state = "rest";
+    if (state === "rest") deep = 0;
+    // Fish that change rows, as when a phone is turned, are spread out again. Otherwise some would be on top of others.
+    const same = before && fish.every((f, i) => f.of === n && f.row === i % n);
     fish.forEach((f, i) => {
-      const row = i % rows,
-        inRow = Math.ceil((fish.length - row) / rows);
-      f.y = surface + ((H - surface) * (row + 0.5)) / rows;
-      f.way = row % 2 ? -1 : 1;
-      f.speed = [1, 0.88, 1.25][row];
-      f.x = before ? (f.x / before) * loop : (((i / rows) | 0) + 0.45 + row * 0.2) * (loop / inRow);
+      const r = i % n,
+        inRow = Math.ceil((fish.length - r) / n);
+      Object.assign(f, { row: r, of: n, y: surface + gap * (r + 0.5), way: r % 2 ? -1 : 1, speed: FISH_SPEEDS[r] });
+      f.x = same ? (f.x / before) * loop : (((i / n) | 0) + 0.45 + r * 0.2) * (loop / inRow);
       f.x %= loop;
       f.e.style.width = size + "px";
       f.e.classList.toggle("left", f.way < 0);
@@ -8602,37 +8603,53 @@ function fishingGame(g) {
       "</svg>";
     float.style.transform = `translate(${tip.x - 13}px,${top - 24 + bob}px)`;
     float.hidden = !!hook;
-    lower.classList.toggle("busy", done || state !== "rest");
     for (const f of fish) if (f !== caught) place(f, middle(f), f.y + Math.sin(f.x / 45) * size * 0.03);
   };
   const drop = () => {
-    if (g.paused || !g.step || done || state !== "rest") return;
+    if (g.paused || !g.step || done || state !== "rest") return false;
     state = "down";
+    spent = false;
+    held = true;
+    finger = null;
     snd.unwind();
+    return true;
+  };
+  // Anywhere on the screen but the buttons. It starts as soon as it's pressed, because the fish keep moving.
+  game.onpointerdown = e => {
+    if (G !== g || e.button || e.target.closest("button, .veil") || !drop()) return;
+    finger = e.pointerId;
+    try {
+      game.setPointerCapture(finger); // so that letting go outside the window counts
+    } catch {} // it has let go already
+  };
+  game.onpointerup = game.onpointercancel = game.onlostpointercapture = e => {
+    if (e.pointerId === finger) held = false;
   };
   g.key = k => {
     if (k !== " " && k !== "ArrowDown" && k !== "Enter") return false;
     drop();
     return true;
   };
+  g.keyUp = () => {
+    if (finger === null) held = false;
+  };
   const sink = dt => {
-    if (state === "down") {
-      const from = waiting() + deep;
-      deep += dt * H * HOOK_SPEED.down;
-      const to = waiting() + deep,
-        near = size * TOUCH.y,
-        [touched] = fish
-          .filter(f => !f.away && Math.abs(middle(f) - tip.x) < size * TOUCH.x && to >= f.y - near && from <= f.y + near)
-          .sort((a, b) => a.y - b.y);
-      if (touched) {
-        deep = touched.y - near - waiting();
-        state = "up";
-        touch(touched);
-      } else if (to > H) state = "up";
-    } else if (state === "up") {
-      deep = Math.max(0, deep - dt * H * HOOK_SPEED.up);
-      if (!deep) state = "rest";
-    }
+    if (state === "rest") return;
+    const from = deep;
+    if (state === "down") deep = Math.min(floor - waiting(), deep + dt * H * HOOK_SPEED.down);
+    else deep = Math.max(0, deep - dt * H * HOOK_SPEED.up);
+    // Everywhere it has been since the last frame counts, so it can't skip a fish.
+    const high = waiting() + Math.min(from, deep) - size * TOUCH.y,
+      low = waiting() + Math.max(from, deep) + size * TOUCH.y,
+      [touched] = fish
+        .filter(f => !spent && !f.away && Math.abs(middle(f) - tip.x) < size * TOUCH.x && f.y >= high && f.y <= low)
+        .sort((a, b) => (state === "down" ? a.y - b.y : b.y - a.y));
+    if (touched) {
+      spent = true;
+      state = "up";
+      touch(touched);
+    } else if (state === "down" && !held) state = "up";
+    else if (state === "up" && !deep) state = "rest";
   };
   const swim = dt => {
     for (const f of [...fish]) {
@@ -8655,7 +8672,7 @@ function fishingGame(g) {
       between = (a, b, k) => a + (b - a) * k,
       { offsetLeft, offsetTop, offsetWidth } = bucket,
       home = { x: offsetLeft + offsetWidth / 2, y: offsetTop + offsetWidth * 0.3 },
-      grip = size * TOUCH.y; // from the hook to the middle of the fish
+      grip = between(f.from.grip, size * TOUCH.y, part(0, 0.2)); // from the hook to the middle of the fish
     f.t += dt;
     const up = part(0.05, 0.6),
       over = part(0.6, 1.05);
@@ -8691,7 +8708,7 @@ function fishingGame(g) {
       return;
     }
     done = true;
-    caught = Object.assign(f, { t: 0, from: { x: middle(f), y: f.y } });
+    caught = Object.assign(f, { t: 0, from: { x: middle(f), y: f.y, grip: f.y - waiting() - deep } });
     f.e.classList.add("caught");
     hit(g, p);
     clue.replaceChildren(el("b", { lang: "ko" }, p.word));
@@ -8705,8 +8722,9 @@ function fishingGame(g) {
     if (!school.parentNode) build();
     word = p.word;
     done = false;
-    W = loop = caught = hook = null;
+    W = loop = caught = hook = finger = null;
     deep = 0;
+    held = false;
     state = "rest";
     clue.classList.remove("good");
     ask();

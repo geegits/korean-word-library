@@ -163,8 +163,8 @@ const GAMES = {
     group: "Action games",
     icon: "🎣",
     name: "Fishing pond",
-    how: "Listen to the word. When the fish with the right picture swims under the hook, press the button to drop it. Turn your sound on!",
-    keys: "You can also press the space bar.",
+    how: "Listen to the word. Press anywhere and hold to drop the hook onto the fish with the right picture. Let go to bring it back up. Turn your sound on!",
+    keys: "You can also hold the space bar.",
     start: g => fishingGame(g),
   },
   stacker: {

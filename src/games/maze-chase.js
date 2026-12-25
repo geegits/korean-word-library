@@ -241,3 +241,4 @@ function mazeGame(g) {
 addEventListener("keydown", e => {
   if (G && !G.paused && G.key?.(e.key)) e.preventDefault();
 });
+addEventListener("keyup", () => G?.keyUp?.());
