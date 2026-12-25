@@ -1,0 +1,291 @@
+// Makes every worksheet for the sets it is given, and lists anything that breaks a rule.
+// test_worksheets.py runs this with the website's own code for the worksheets.
+
+// The "random" numbers are the same in every run, so that a problem can be found again.
+let seed = 1;
+Math.random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+
+// A stand-in for the web page. Its canvas only writes down what is drawn, and where, in millimetres.
+const document = {
+  addEventListener() {},
+  createElement() {
+    const drawn = { texts: [], pics: [], boxes: [], lines: [] },
+      add = (kind, name, left, top, width, height, more) =>
+        drawn[kind].push({ name, left, top, right: left + width, bottom: top + height, ...more });
+    const size = () => parseFloat(x.font.split(" ")[1]);
+    const unused = ["scale", "setLineDash", "fillRect", "beginPath", "stroke", "arc", "fill"];
+    let from;
+    const x = {
+      drawn,
+      measureText: text => ({
+        width: widthOf(text) * size(),
+        actualBoundingBoxAscent: UP * size(),
+        actualBoundingBoxDescent: DOWN * size(),
+      }),
+      fillText(text, a, b) {
+        const width = widthOf(text) * size(),
+          left = a - { left: 0, center: width / 2, right: width }[x.textAlign];
+        if (text) add("texts", text, left, b - UP * size(), width, (UP + DOWN) * size(), { size: size() });
+      },
+      drawImage: (im, ...place) => add("pics", im.word, ...place, { id: im.id }),
+      strokeRect: (...place) => add("boxes", "a box", ...place),
+      moveTo: (a, b) => (from = [a, b]),
+      lineTo: (a, b) => add("lines", "a line", from[0], from[1], a - from[0], b - from[1]),
+      ...Object.fromEntries(unused.map(name => [name, () => {}])),
+    };
+    return { append() {}, getContext: () => x };
+  },
+};
+// How far letters reach above and below their line, and at least how wide each is, in the fonts the sheets use.
+const UP = 0.81,
+  DOWN = 0.08;
+const widthOf = text =>
+  [...text]
+    .map(ch => (/[ !'(),.:;|Ifijlrt-]/.test(ch) ? 0.35 : ch > "\u2000" ? 0.95 : /[A-Zmw]/.test(ch) ? 0.88 : 0.62))
+    .reduce((sum, w) => sum + w, 0);
+
+const SAME_EACH_TIME = ["trace", "cards"];
+const broken = {};
+let where; // the set and sheet being checked
+const fail = (rule, what) => (broken[rule] ??= new Set()).add(`${where}: ${what}`);
+
+/* ---------- where things are ---------- */
+const TOUCH = 0.2; // things may touch by this much
+const over = (p, q) =>
+  p.left + TOUCH < q.right && q.left + TOUCH < p.right && p.top + TOUCH < q.bottom && q.top + TOUCH < p.bottom;
+const within = (p, q) =>
+  p.left > q.left - TOUCH && p.right < q.right + TOUCH && p.top > q.top - TOUCH && p.bottom < q.bottom + TOUCH;
+const apart = (p, q) =>
+  Math.hypot(Math.max(0, q.left - p.right, p.left - q.right), Math.max(0, q.top - p.bottom, p.top - q.bottom));
+const wide = b => b.right - b.left;
+const middle = b => (b.top + b.bottom) / 2;
+const isSquare = b => Math.abs(wide(b) - (b.bottom - b.top)) < 0.01;
+const inOrder = list =>
+  [...list].sort((p, q) => (Math.abs(middle(p) - middle(q)) > 2 ? middle(p) - middle(q) : p.left - q.left));
+const names = list => list.map(t => t.name);
+// How many squares a word needs. A space between words is half a square.
+const lengthOf = word => [...word].reduce((sum, ch) => sum + (/\s/.test(ch) ? 0.5 : 1), 0);
+const same = (a, b) => [...a].sort().join("|") === [...b].sort().join("|");
+// The lines of squares to write in, as text. An empty square is □, a gap is a space, and a wide gap is three.
+function squareLines({ boxes, texts }) {
+  const lines = [];
+  let last;
+  for (const s of inOrder(boxes.filter(isSquare))) {
+    const ch = texts.find(t => within(t, s))?.name || "□",
+      gap = last && Math.abs(middle(last) - middle(s)) < 1 ? (s.left - last.right) / wide(s) : -1;
+    if (gap < -0.1) lines.push(ch);
+    else lines.push(lines.pop() + (gap > 1 ? "   " : gap > 0.1 ? " " : "") + ch);
+    last = s;
+  }
+  return lines;
+}
+
+/* ---------- rules for every sheet ---------- */
+function checkPage({ texts, pics, boxes, lines }, words) {
+  const things = [...texts, ...pics];
+  for (const t of [...things, ...boxes])
+    if (t.left < 5 || t.right > 205 || t.top < 5 || t.bottom > 290)
+      fail("Everything is on the page, clear of the edges and the page number", t.name);
+  things.forEach((t, i) => {
+    for (const other of things.slice(i + 1))
+      if (over(t, other)) fail("Nothing is on top of anything else", `${t.name} and ${other.name}`);
+  });
+  for (const b of boxes)
+    for (const t of [...things, ...lines, ...boxes])
+      if (t !== b && over(t, b) && !within(t, b) && !(boxes.includes(t) && within(b, t)))
+        fail("Nothing sticks out of its box", t.name);
+  // A square has guide lines behind its letter.
+  for (const line of lines)
+    for (const t of things)
+      if (over(line, t) && !boxes.some(b => isSquare(b) && within(line, b) && within(t, b)))
+        fail("Nothing is across a line to cut, fold or write on", t.name);
+  // Long phrases have to be smaller to fit.
+  for (const t of texts)
+    if (t.size < (!words.includes(t.name) ? 3 : lengthOf(t.name) <= 9 ? 4 : lengthOf(t.name) <= 13 ? 2.7 : 0))
+      fail("Text is big enough to read", t.name);
+  for (const p of pics) if (wide(p) < 10) fail("Pictures are big enough to see", p.name);
+}
+const longest = page => Math.max(...page.pics.map(p => lengthOf(p.name)));
+function checkSquares(page) {
+  if (longest(page) <= 13 && page.boxes.some(b => isSquare(b) && wide(b) < 10))
+    fail("Squares are big enough to write in", longest(page));
+}
+// The word nearest to each picture is its own, or the one that shares its box.
+function checkLabels({ texts, pics, boxes }, words) {
+  const labels = texts.filter(t => words.includes(t.name));
+  for (const p of pics) {
+    const box = boxes.find(b => within(p, b)),
+      near = labels.filter(t => !box || within(t, box)).sort((a, b) => apart(a, p) - apart(b, p))[0];
+    if (near?.name !== p.name) fail("Each picture has its own word beside it", `${p.name} has ${near?.name}`);
+  }
+}
+
+/* ---------- rules for each sheet ---------- */
+const RULES = {
+  trace(pages, words) {
+    for (const page of pages) {
+      const lines = squareLines(page);
+      checkSquares(page);
+      checkLabels(page, words);
+      names(inOrder(page.pics)).forEach((word, i) => {
+        const [letters = "", empty] = lines.slice(i * 2);
+        if (letters.split(/\s/.test(word) ? "   " : " ").some(part => part !== word))
+          fail("Tracing spells out each word, with repeats further apart than the words in a phrase", letters);
+        if (empty !== letters.replace(/\S/g, "□")) fail("Tracing has an empty square under each letter", word);
+      });
+    }
+  },
+  match(pages, words) {
+    for (const page of pages) {
+      const pics = inOrder(page.pics);
+      inOrder(page.texts.filter(t => words.includes(t.name))).forEach((t, i) => {
+        if (Math.abs(middle(t) - middle(pics[i])) > 1) fail("Match up has a picture level with each word", t.name);
+        if (t.name === pics[i].name && words.indexOf(t.name) === words.lastIndexOf(t.name))
+          fail("Match up never puts a picture beside its own word", t.name);
+      });
+    }
+  },
+  write(pages, words) {
+    for (const page of pages) {
+      const box = page.boxes.find(b => !isSquare(b)),
+        boxed = inOrder(page.texts.filter(t => within(t, box))),
+        choices = names(boxed),
+        answers = names(inOrder(page.pics)),
+        lines = squareLines(page);
+      checkSquares(page);
+      if (!same(choices, answers)) fail("Write the word has each answer once in its box", choices);
+      if (longest(page) <= 13 && boxed.some(t => t.size !== boxed[0].size))
+        fail("Write the word has the same size of text for every word in its box", choices);
+      if (choices.some((w, i) => w === answers[i] && words.indexOf(w) === words.lastIndexOf(w)))
+        fail("Write the word never lists a word in the same place as its picture", choices);
+      if (lines.join("|") !== answers.map(w => w.replace(/\S/g, "□")).join("|"))
+        fail("Write the word has a square for each letter, with gaps where the spaces are", lines);
+    }
+  },
+  search(pages, words) {
+    const hidden = names(pages.flatMap(page => page.pics)),
+      single = words.filter(w => /^[가-힣]{2,10}[?!.]?$/.test(w));
+    if (!same(hidden, new Set(single))) fail("A word search hides every single word of two or more syllables", hidden);
+    if (hidden.length < 5 || hidden.length <= words.length / 2)
+      fail("A word search has at least five words, and most of the set", hidden);
+    for (const page of pages) {
+      checkLabels(page, words);
+      checkGrid(page);
+    }
+  },
+  cards(pages, words) {
+    for (const page of pages) checkLabels(page, words);
+  },
+  bingo(pages, words) {
+    const size = words.length < 8 ? 4 : 6,
+      note = `all ${size} pictures`,
+      isCaller = page => page.texts.some(t => /caller's list$/.test(t.name)),
+      callers = pages.filter(isCaller),
+      cards = [];
+    for (const page of pages) checkLabels(page, words);
+    if (!same(names(callers.flatMap(page => page.pics)), words))
+      fail("The caller's list has every word once", names(callers.flatMap(page => page.pics)));
+    if (!callers.every(page => page.texts.some(t => t.name.includes(note))))
+      fail("Bingo says how to win", "caller's list");
+    for (const page of pages.filter(page => !isCaller(page)))
+      for (const part of [0, 1, 2, 3]) {
+        const here = t => (t.left > 105 ? 1 : 0) + (t.top > 148.5 ? 2 : 0) === part;
+        cards.push(page.pics.filter(here).map(p => p.id));
+        if (!page.texts.some(t => here(t) && t.name.includes(note))) fail("Bingo says how to win", "a card");
+      }
+    if (cards.length !== 24 || cards.some(card => card.length !== size || new Set(card).size !== size))
+      fail("Bingo has 24 cards, with six different pictures on each, or four for a small set", cards.length);
+    // How many cards can be all different, and so how many times each choice of pictures may be used.
+    let choices = 1;
+    for (let i = 0; i < size; i++) choices = (choices * (words.length - i)) / (i + 1);
+    const used = cards.map(card => cards.filter(other => same(card, other)).length);
+    if (Math.max(...used) > Math.ceil(24 / choices))
+      fail("Few bingo cards are the same, so that few children win together", used);
+  },
+};
+const backwards = text => [...text].reverse().join("");
+const hasBottom = ch => (ch.charCodeAt(0) - 0xac00) % 28 > 0;
+function countIn(text, word) {
+  let n = 0;
+  for (let i = text.indexOf(word); i >= 0; i = text.indexOf(word, i + 1)) n++;
+  return n;
+}
+const bottoms = { grids: [], words: [] }; // which syllables have a bottom letter, in one set's word searches
+function checkGrid(page) {
+  const squares = inOrder(page.boxes.filter(isSquare)),
+    letters = squares.map(s => page.texts.find(t => within(t, s)).name),
+    size = Math.sqrt(letters.length),
+    hidden = names(page.pics).map(w => w.replace(/[?!.]/g, "")),
+    ends = [...Array(size).keys()];
+  const line = (r, c, down, across) =>
+    r >= 0 && c >= 0 && r < size && c < size ? letters[r * size + c] + line(r + down, c + across, down, across) : "";
+  const straight = ends.flatMap(i => [line(i, 0, 0, 1), line(0, i, 1, 0)]).join("|"),
+    slanted = ends.flatMap(i => [
+      line(0, i, 1, 1),
+      line(0, i, 1, -1),
+      line(i + 1, 0, 1, 1),
+      line(i + 1, size - 1, 1, -1),
+    ]),
+    ways = [straight, ...slanted].join("|"),
+    everyWay = ways + "|" + backwards(ways);
+  // How often a word can be read in the grid, and how often it should be, because it's part of a hidden word.
+  const found = w => (w.length > 1 ? countIn(everyWay, w) : letters.filter(ch => ch === w).length),
+    due = w => hidden.reduce((n, h) => n + countIn(h, w) + (w.length > 1 ? countIn(backwards(h), w) : 0), 0);
+  for (const w of hidden) {
+    if (!countIn(straight, w)) fail("Every word in a word search can be found, across or down", w);
+    if (found(w) !== due(w)) fail("Every word in a word search has one place of its own", w);
+  }
+  for (const w of NEVER) if (found(w) > due(w)) fail("A word search never spells a word to avoid", w);
+  bottoms.grids.push(...letters.map(hasBottom));
+  bottoms.words.push(...hidden.flatMap(w => [...w].map(hasBottom)));
+}
+
+// Makes every sheet for each set, a number of times, and returns the broken rules and the sheets each set is offered.
+function checkSheets(sets, times) {
+  const offered = {},
+    share = list => list.filter(Boolean).length / list.length;
+  let made = 0;
+  for (const set of sets) {
+    const words = set.words.map(clean),
+      rows = words.map((word, id) => ({ word, im: { naturalWidth: 640, naturalHeight: 640, word, id } })),
+      sheets = sheetsFor(words).filter(([, sheet]) => words.length >= sheet.min);
+    offered[set.title] = sheets.map(([kind]) => kind);
+    bottoms.grids = [];
+    bottoms.words = [];
+    for (const [kind, sheet] of sheets) {
+      const versions = new Set();
+      where = `${set.title}, ${sheet.name}`;
+      for (let t = 0; t < times; t++) {
+        let pages;
+        try {
+          // The quotes keep the title apart from a word that is the same.
+          pages = sheet.make(`“${set.title}”`, rows).map(make => make().drawn);
+        } catch (e) {
+          fail("Every sheet can be made", e);
+          break;
+        }
+        made++;
+        versions.add(JSON.stringify(pages));
+        for (const page of pages) checkPage(page, words);
+        if (kind !== "bingo") {
+          const counts = pages.map(page => page.pics.length);
+          if (Math.max(...counts) - Math.min(...counts) > 1) fail("Words are shared evenly between the pages", counts);
+          if (kind !== "search" && !same(names(pages.flatMap(page => page.pics)), words))
+            fail("Every word is on the sheet once, with its picture", kind);
+        }
+        RULES[kind]?.(pages, words);
+      }
+      const varies = !SAME_EACH_TIME.includes(kind);
+      if (varies && versions.size === 1 && times >= 10 && words.length >= 5) fail("Puzzles are new each time", kind);
+      if (!varies && versions.size > 1) fail("Tracing and flash cards are the same each time", kind);
+    }
+    const [grids, own] = [share(bottoms.grids), share(bottoms.words)];
+    if (bottoms.grids.length > 400 && Math.abs(grids - own) > 0.1)
+      fail("Spare squares have bottom letters as often as the words", `${grids.toFixed(2)}, not ${own.toFixed(2)}`);
+  }
+  where = "NEVER, in word-search.js";
+  NEVER.forEach((w, i) => {
+    if (!/^[가-힣]{1,3}$/.test(w) || NEVER.indexOf(w) !== i) fail("Words to avoid are whole syllables, listed once", w);
+  });
+  return { broken: Object.entries(broken).map(([rule, list]) => [rule, ...list]), offered, made };
+}

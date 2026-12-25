@@ -2,14 +2,16 @@
 // Pages are drawn on a canvas at 200 dots per inch, so Hangul prints without embedding a font, then wrapped in a PDF.
 const MM = 200 / 25.4,
   KR = "'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif";
+// min is how many words a sheet needs. A sheet with suits is only offered for the sets that pass it.
 const SHEETS = {
   trace: { name: "Tracing", how: "Trace each word, then copy it", min: 1, make: traceSheet },
   match: { name: "Match up", how: "Draw a line from each word to its picture", min: 2, make: matchSheet },
-  search: { name: "Word search", how: "Find the hidden words", min: 2, make: searchSheet },
-  cross: { name: "Crossword", how: "One syllable in each square, with picture clues", min: 2, make: crossSheet },
+  write: { name: "Write the word", how: "Choose each picture's word from the box", min: 2, make: writeSheet },
+  search: { name: "Word search", how: "Find the hidden words", min: 5, suits: suitsSearch, make: searchSheet },
   cards: { name: "Flash cards", how: "Cut out, then fold, or play matching pairs", min: 1, make: cardSheet },
-  bingo: { name: "Bingo", how: "24 different cards and a caller's list", min: 5, make: bingoSheet },
+  bingo: { name: "Bingo", how: "24 cards and a caller's list", min: 5, make: bingoSheet },
 };
+const sheetsFor = words => Object.entries(SHEETS).filter(([, s]) => !s.suits || s.suits(words));
 async function loadPic(p) {
   if (!p.img) return null;
   const im = new Image();
@@ -17,9 +19,30 @@ async function loadPic(p) {
   await im.decode();
   return im;
 }
-const pageCount = (n, per) => Math.ceil(n / per);
-const pagesOf = (list, per) =>
-  Array.from({ length: pageCount(list.length, per) }, (_, i) => list.slice(i * per, i * per + per));
+// Shares a list out, in order, between as few pages as possible, so that no page has only a word or two left over.
+function pagesOf(list, per) {
+  const pages = Math.ceil(list.length / per),
+    start = i => Math.round((i * list.length) / pages);
+  return Array.from({ length: pages }, (_, i) => list.slice(start(i), start(i + 1)));
+}
+// Mixes a list up so that nothing stays in its place.
+function mixed(list) {
+  const order = shuffle(list.map((_, i) => i)),
+    out = [];
+  order.forEach((from, i) => (out[order[(i + 1) % order.length]] = list[from]));
+  return out;
+}
+// A square for each syllable or mark, with its place, in squares, from the start. Words are half a square apart.
+function squaresOf(word) {
+  let at = 0;
+  const squares = [];
+  for (const ch of word) {
+    const space = /\s/.test(ch);
+    if (!space) squares.push({ ch, at });
+    at += space ? 0.5 : 1;
+  }
+  return { squares, length: at };
+}
 function newPage(title, note, name = true) {
   const c = el("canvas", { width: Math.round(210 * MM), height: Math.round(297 * MM) }),
     x = c.getContext("2d");
@@ -59,6 +82,12 @@ function newPage(title, note, name = true) {
     x.setLineDash(dash);
     x.strokeRect(a, b, w, h);
     x.setLineDash([]);
+  };
+  // A square to write in, with dotted guides.
+  x.square = (a, b, S) => {
+    x.box(a, b, S, S);
+    x.line(a + S / 2, b, a + S / 2, b + S, "#cfcfcf", 0.2, [1, 1]);
+    x.line(a, b + S / 2, a + S, b + S / 2, "#cfcfcf", 0.2, [1, 1]);
   };
   x.pic = ({ im, emoji }, px, py, S) => {
     if (im) {

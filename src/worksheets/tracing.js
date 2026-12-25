@@ -7,27 +7,20 @@ function traceSheet(title, rows) {
         S = 34;
       x.pic(row, 14, top, S);
       x.put(word, 14 + S / 2, top + 43, 6.5, { align: "center", weight: 600, width: S });
-      // One square per syllable, with half a square between words. Long phrases use smaller squares.
-      const units = [...word].map(ch => (/\s/.test(ch) ? 0.5 : 1)),
-        len = units.reduce((a, b) => a + b, 0),
+      // Long phrases use smaller squares. Short ones are repeated, further apart than the words in a phrase.
+      const { squares, length } = squaresOf(word),
+        gap = /\s/.test(word) ? 1.5 : 0.5,
         room = 142,
-        cell = Math.min(20.5, room / len);
-      const reps = Math.max(1, Math.floor((room / cell + 0.5 + 1e-6) / (len + 0.5)));
+        cell = Math.min(20.5, room / length),
+        reps = Math.max(1, Math.floor((room / cell + gap + 1e-6) / (length + gap)));
       [0, 1].forEach(line => {
-        let cx = 54;
         const cy = top + line * (cell + 2.5);
-        for (let n = 0; n < reps; n++) {
-          [...word].forEach((ch, j) => {
-            if (units[j] === 1) {
-              x.box(cx, cy, cell, cell);
-              x.line(cx + cell / 2, cy, cx + cell / 2, cy + cell, "#cfcfcf", 0.2, [1, 1]);
-              x.line(cx, cy + cell / 2, cx + cell, cy + cell / 2, "#cfcfcf", 0.2, [1, 1]);
-              if (!line) x.mid(ch, cx + cell / 2, cy + cell / 2, cell * 0.8, { color: "#c4c4c4" });
-            }
-            cx += units[j] * cell;
-          });
-          cx += cell / 2;
-        }
+        for (let n = 0; n < reps; n++)
+          for (const { ch, at } of squares) {
+            const cx = 54 + (n * (length + gap) + at) * cell;
+            x.square(cx, cy, cell);
+            if (!line) x.mid(ch, cx + cell / 2, cy + cell / 2, cell * 0.8, { color: "#c4c4c4" });
+          }
       });
     });
     return x;

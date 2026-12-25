@@ -72,22 +72,23 @@ async function worksheet(set, kind, status) {
   }
 }
 function chooseSheet(set) {
-  const n = set.pairs.filter(ready).length,
+  const words = set.pairs.filter(ready).map(p => clean(p.word)),
+    sheets = sheetsFor(words),
     status = el("p", { role: "status" });
-  const buttons = Object.entries(SHEETS).map(([kind, s]) =>
+  const buttons = sheets.map(([kind, s]) =>
     el(
       "button",
       {
         class: "btn",
-        disabled: n < s.min,
+        disabled: words.length < s.min,
         onclick: async () => {
           buttons.forEach(b => (b.disabled = true));
           await worksheet(set, kind, status);
-          buttons.forEach((b, i) => (b.disabled = n < Object.values(SHEETS)[i].min));
+          buttons.forEach((b, i) => (b.disabled = words.length < sheets[i][1].min));
         },
       },
       s.name,
-      el("small", {}, n < s.min ? `Needs at least ${s.min} words` : s.how),
+      el("small", {}, words.length < s.min ? `Needs at least ${s.min} words` : s.how),
     ),
   );
   const d = el(

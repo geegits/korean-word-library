@@ -1,13 +1,9 @@
 function matchSheet(title, rows) {
-  // Each page is filled before the next one starts.
-  return pagesOf(rows, 10).map(list => () => {
+  return pagesOf(rows, 12).map(list => () => {
     const x = newPage(title, "Draw a line from each word to its picture."),
       h = Math.min(43, 256 / list.length),
-      S = Math.min(30, h - 4);
-    let pics,
-      tries = 0;
-    do pics = shuffle(list);
-    while (pics.some((p, i) => p === list[i]) && tries++ < 50);
+      S = Math.min(30, h - 4),
+      pics = mixed(list);
     const dot = (cx, cy) => {
       x.beginPath();
       x.arc(cx, cy, 1.3, 0, 7);

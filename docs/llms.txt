@@ -8,7 +8,7 @@ Students choose a level, then a set of words, and can pick a visual style. Each 
 - Levels: 1 to 7, from the first year of school (Kindergarten) to Year 6, plus a General level
 - Topics: family, numbers, colours, feelings, food, places, transport, sports, school, celebrations, Korean culture and Hangul letter sounds
 - Games: flash cards, matching pairs, quizzes, listening, spelling, sentence building, and action games such as a word race and whack-a-mole
-- Printable worksheets: tracing, match up, word search, crossword, flash cards and bingo
+- Printable worksheets: tracing, match up, write the word, word search, flash cards and bingo
 - Cost: free, with no accounts
 
 ## Pages

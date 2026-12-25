@@ -4809,7 +4809,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "7925dbc7e00b",
+const VERSION = "f45ee89644aa",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -8087,14 +8087,16 @@ function findRound(g) {
 // Pages are drawn on a canvas at 200 dots per inch, so Hangul prints without embedding a font, then wrapped in a PDF.
 const MM = 200 / 25.4,
   KR = "'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif";
+// min is how many words a sheet needs. A sheet with suits is only offered for the sets that pass it.
 const SHEETS = {
   trace: { name: "Tracing", how: "Trace each word, then copy it", min: 1, make: traceSheet },
   match: { name: "Match up", how: "Draw a line from each word to its picture", min: 2, make: matchSheet },
-  search: { name: "Word search", how: "Find the hidden words", min: 2, make: searchSheet },
-  cross: { name: "Crossword", how: "One syllable in each square, with picture clues", min: 2, make: crossSheet },
+  write: { name: "Write the word", how: "Choose each picture's word from the box", min: 2, make: writeSheet },
+  search: { name: "Word search", how: "Find the hidden words", min: 5, suits: suitsSearch, make: searchSheet },
   cards: { name: "Flash cards", how: "Cut out, then fold, or play matching pairs", min: 1, make: cardSheet },
-  bingo: { name: "Bingo", how: "24 different cards and a caller's list", min: 5, make: bingoSheet },
+  bingo: { name: "Bingo", how: "24 cards and a caller's list", min: 5, make: bingoSheet },
 };
+const sheetsFor = words => Object.entries(SHEETS).filter(([, s]) => !s.suits || s.suits(words));
 async function loadPic(p) {
   if (!p.img) return null;
   const im = new Image();
@@ -8102,9 +8104,30 @@ async function loadPic(p) {
   await im.decode();
   return im;
 }
-const pageCount = (n, per) => Math.ceil(n / per);
-const pagesOf = (list, per) =>
-  Array.from({ length: pageCount(list.length, per) }, (_, i) => list.slice(i * per, i * per + per));
+// Shares a list out, in order, between as few pages as possible, so that no page has only a word or two left over.
+function pagesOf(list, per) {
+  const pages = Math.ceil(list.length / per),
+    start = i => Math.round((i * list.length) / pages);
+  return Array.from({ length: pages }, (_, i) => list.slice(start(i), start(i + 1)));
+}
+// Mixes a list up so that nothing stays in its place.
+function mixed(list) {
+  const order = shuffle(list.map((_, i) => i)),
+    out = [];
+  order.forEach((from, i) => (out[order[(i + 1) % order.length]] = list[from]));
+  return out;
+}
+// A square for each syllable or mark, with its place, in squares, from the start. Words are half a square apart.
+function squaresOf(word) {
+  let at = 0;
+  const squares = [];
+  for (const ch of word) {
+    const space = /\s/.test(ch);
+    if (!space) squares.push({ ch, at });
+    at += space ? 0.5 : 1;
+  }
+  return { squares, length: at };
+}
 function newPage(title, note, name = true) {
   const c = el("canvas", { width: Math.round(210 * MM), height: Math.round(297 * MM) }),
     x = c.getContext("2d");
@@ -8145,6 +8168,12 @@ function newPage(title, note, name = true) {
     x.strokeRect(a, b, w, h);
     x.setLineDash([]);
   };
+  // A square to write in, with dotted guides.
+  x.square = (a, b, S) => {
+    x.box(a, b, S, S);
+    x.line(a + S / 2, b, a + S / 2, b + S, "#cfcfcf", 0.2, [1, 1]);
+    x.line(a, b + S / 2, a + S, b + S / 2, "#cfcfcf", 0.2, [1, 1]);
+  };
   x.pic = ({ im, emoji }, px, py, S) => {
     if (im) {
       const w = im.naturalWidth || 1,
@@ -8181,42 +8210,31 @@ function traceSheet(title, rows) {
         S = 34;
       x.pic(row, 14, top, S);
       x.put(word, 14 + S / 2, top + 43, 6.5, { align: "center", weight: 600, width: S });
-      // One square per syllable, with half a square between words. Long phrases use smaller squares.
-      const units = [...word].map(ch => (/\s/.test(ch) ? 0.5 : 1)),
-        len = units.reduce((a, b) => a + b, 0),
+      // Long phrases use smaller squares. Short ones are repeated, further apart than the words in a phrase.
+      const { squares, length } = squaresOf(word),
+        gap = /\s/.test(word) ? 1.5 : 0.5,
         room = 142,
-        cell = Math.min(20.5, room / len);
-      const reps = Math.max(1, Math.floor((room / cell + 0.5 + 1e-6) / (len + 0.5)));
+        cell = Math.min(20.5, room / length),
+        reps = Math.max(1, Math.floor((room / cell + gap + 1e-6) / (length + gap)));
       [0, 1].forEach(line => {
-        let cx = 54;
         const cy = top + line * (cell + 2.5);
-        for (let n = 0; n < reps; n++) {
-          [...word].forEach((ch, j) => {
-            if (units[j] === 1) {
-              x.box(cx, cy, cell, cell);
-              x.line(cx + cell / 2, cy, cx + cell / 2, cy + cell, "#cfcfcf", 0.2, [1, 1]);
-              x.line(cx, cy + cell / 2, cx + cell, cy + cell / 2, "#cfcfcf", 0.2, [1, 1]);
-              if (!line) x.mid(ch, cx + cell / 2, cy + cell / 2, cell * 0.8, { color: "#c4c4c4" });
-            }
-            cx += units[j] * cell;
-          });
-          cx += cell / 2;
-        }
+        for (let n = 0; n < reps; n++)
+          for (const { ch, at } of squares) {
+            const cx = 54 + (n * (length + gap) + at) * cell;
+            x.square(cx, cy, cell);
+            if (!line) x.mid(ch, cx + cell / 2, cy + cell / 2, cell * 0.8, { color: "#c4c4c4" });
+          }
       });
     });
     return x;
   });
 }
 function matchSheet(title, rows) {
-  // Each page is filled before the next one starts.
-  return pagesOf(rows, 10).map(list => () => {
+  return pagesOf(rows, 12).map(list => () => {
     const x = newPage(title, "Draw a line from each word to its picture."),
       h = Math.min(43, 256 / list.length),
-      S = Math.min(30, h - 4);
-    let pics,
-      tries = 0;
-    do pics = shuffle(list);
-    while (pics.some((p, i) => p === list[i]) && tries++ < 50);
+      S = Math.min(30, h - 4),
+      pics = mixed(list);
     const dot = (cx, cy) => {
       x.beginPath();
       x.arc(cx, cy, 1.3, 0, 7);
@@ -8233,174 +8251,156 @@ function matchSheet(title, rows) {
     return x;
   });
 }
-const FILL = [
-  ..."가나다라마바사아자차카타파하고노도로모보소오조초구누두루무부수우주기니디리미비시이지치게네데레세제개내대래매배새해여야요유여어거너더러머버서저",
-];
-function makeSearch(words) {
-  const letters = words.map(w => [...joined(w)]),
-    longest = Math.max(...letters.map(l => l.length)),
-    count = letters.flat().length;
-  let best = null;
-  const fill = FILL.filter(ch => !words.some(w => joined(w) === ch));
-  for (let size = Math.max(7, longest, Math.ceil(Math.sqrt(count * 2.2))); size <= 16; size++)
-    for (let t = 0; t < 40; t++) {
-      const grid = Array.from({ length: size }, () => Array(size).fill("")),
-        spots = [];
-      const ok = letters
-        .map((l, i) => [l, i])
-        .sort((a, b) => b[0].length - a[0].length)
-        .every(([l, i]) => {
-          for (let n = 0; n < 120; n++) {
-            const down = Math.random() < 0.5 ? 1 : 0,
-              r = (Math.random() * (size - (down ? l.length - 1 : 0))) | 0,
-              c = (Math.random() * (size - (down ? 0 : l.length - 1))) | 0;
-            if (
-              l.every((ch, k) => {
-                const q = grid[r + k * down][c + k * (1 - down)];
-                return !q || q === ch;
-              })
-            ) {
-              l.forEach((ch, k) => (grid[r + k * down][c + k * (1 - down)] = ch));
-              spots[i] = { r, c, down, n: l.length };
-              return true;
-            }
-          }
-          return false;
-        });
-      if (!ok) continue;
-      grid.forEach(row => row.forEach((ch, c) => (row[c] = ch || fill[(Math.random() * fill.length) | 0])));
-      const lines = [...grid.map(r => r.join("")), ...grid.map((_, c) => grid.map(r => r[c]).join(""))].join("|");
-      best = { grid, spots, size };
-      // Each word should be there only once.
-      if (words.every(w => w.length === 1 || lines.split(joined(w)).length === 2)) return best;
-    }
-  return best;
-}
-function searchSheet(title, rows) {
-  const lists = chunks(
-      rows.filter(r => [...joined(r.word)].length <= 16),
-      10,
-    ),
-    puzzles = lists.map(l => makeSearch(l.map(r => r.word)));
-  return lists.map((list, i) => () => {
-    const { grid, size } = puzzles[i],
-      x = newPage(title, "Find each word. Look across and down."),
-      cell = Math.min(182 / size, 17),
-      left = 105 - (cell * size) / 2,
-      top = 34;
-    grid.forEach((row, r) =>
-      row.forEach((ch, c) => {
-        x.box(left + c * cell, top + r * cell, cell, cell, "#bbb");
-        x.mid(ch, left + (c + 0.5) * cell, top + (r + 0.5) * cell, cell * 0.6);
+// Each picture has empty squares for its word, which is in the box at the top.
+function writeSheet(title, rows) {
+  return pagesOf(rows, 10).map(list => () => {
+    const x = newPage(title, "Find each picture's word in the box. Then write it in the squares.");
+    // Up to five words go on each line of the box, or fewer if they are long.
+    x.font = `600 6.5px ${KR}`;
+    const widest = Math.max(...list.map(r => x.measureText(r.word).width)),
+      lines = Math.ceil(list.length / Math.min(5, Math.max(2, Math.floor(182 / (widest + 6))))),
+      across = Math.ceil(list.length / lines),
+      box = lines * 10 + 5;
+    x.box(14, 34, 182, box);
+    mixed(list).forEach((r, i) =>
+      x.mid(r.word, 14 + (182 / across) * ((i % across) + 0.5), 36.5 + 10 * (((i / across) | 0) + 0.5), 6.5, {
+        weight: 600,
+        width: 182 / across - 4,
       }),
     );
-    const y0 = top + size * cell + 7,
-      h = Math.min(30, (285 - y0) / 2);
-    list.forEach((r, k) => {
-      const cx = 14 + (k % 5) * 36.4,
-        cy = y0 + ((k / 5) | 0) * h;
-      x.pic(r, cx + 18 - (h - 9) / 2, cy, h - 9);
-      x.put(r.word, cx + 18, cy + h - 3, 5, { align: "center", weight: 600, width: 34 });
+    const top = 40 + box,
+      h = Math.min(31, (283 - top) / list.length),
+      S = h - 4,
+      words = list.map(r => squaresOf(r.word)),
+      cell = Math.min(20, h - 6, 138 / Math.max(...words.map(w => w.length)));
+    list.forEach((r, i) => {
+      const y = top + i * h;
+      x.pic(r, 18, y, S);
+      for (const { at } of words[i].squares) x.square(58 + at * cell, y + (S - cell) / 2, cell);
     });
     return x;
   });
 }
-// Words cross where they share a syllable. The rest get a place of their own nearby.
-function makeCross(words, W = 13, H = 12) {
-  let best = null;
-  for (let t = 0; t < 60; t++) {
-    const grid = new Map(),
-      spots = [],
-      key = (r, c) => r * 100 + c;
-    let crossings = 0,
-      box = null;
-    const order = shuffle(words.map((_, i) => i)).sort(
-      (a, b) => [...joined(words[b])].length - [...joined(words[a])].length,
-    );
-    for (const i of order) {
-      const l = [...joined(words[i])];
-      let pick = null;
-      for (const down of [0, 1])
-        for (let r = 0; r <= H - (down ? l.length : 1); r++)
-          for (let c = 0; c <= W - (down ? 1 : l.length); c++) {
-            const dr = down,
-              dc = 1 - down,
-              has = (a, b) => grid.has(key(a, b));
-            if ((r - dr >= 0 && c - dc >= 0 && has(r - dr, c - dc)) || has(r + dr * l.length, c + dc * l.length))
-              continue;
-            let cross = 0;
-            const fits = l.every((ch, k) => {
-              const a = r + dr * k,
-                b = c + dc * k,
-                q = grid.get(key(a, b));
-              if (q) {
-                cross++;
-                return q.ch === ch && !q.dirs.includes(down);
-              }
-              return !((a - dc >= 0 && b - dr >= 0 && has(a - dc, b - dr)) || has(a + dc, b + dr));
-            });
-            if (!fits) continue;
-            const e = [r, c, r + dr * (l.length - 1), c + dc * (l.length - 1)],
-              nb = box
-                ? [Math.min(box[0], e[0]), Math.min(box[1], e[1]), Math.max(box[2], e[2]), Math.max(box[3], e[3])]
-                : e;
-            const score =
-              cross * 1000 -
-              (nb[2] - nb[0] + 1) * (nb[3] - nb[1] + 1) -
-              Math.abs(nb[2] - nb[0] - nb[3] + nb[1]) +
-              Math.random();
-            if (!pick || score > pick.score) pick = { r, c, down, l, i, score, cross, nb };
-          }
-      if (!pick) continue;
-      pick.l.forEach((ch, k) => {
-        const kk = key(pick.r + pick.down * k, pick.c + (1 - pick.down) * k),
-          q = grid.get(kk);
-        if (q) q.dirs.push(pick.down);
-        else grid.set(kk, { ch, dirs: [pick.down] });
-      });
-      box = pick.nb;
-      crossings += pick.cross;
-      spots.push(pick);
-    }
-    const score =
-      spots.length * 100 + crossings * 10 - (box ? ((box[2] - box[0] + 1) * (box[3] - box[1] + 1)) / 20 : 0);
-    if (!best || score > best.score) best = { grid, spots, box, score };
-  }
-  const starts = [...new Set(best.spots.map(s => s.r * 100 + s.c))].sort((a, b) => a - b);
-  best.spots.forEach(s => (s.no = starts.indexOf(s.r * 100 + s.c) + 1));
-  best.spots.sort((a, b) => a.no - b.no || a.down - b.down);
-  return best;
+// Only a single word of two or more syllables can be hidden: one syllable is just a square, and a phrase loses its
+// spaces.
+const hides = word => /^[가-힣]{2,10}$/.test(joined(word)) && !/\s/.test(word);
+// A set suits a word search if at least five of its words can be hidden, and they are most of the set.
+function suitsSearch(words) {
+  const n = new Set(words.filter(hides)).size;
+  return n >= 5 && n > words.length / 2;
 }
-function crossSheet(title, rows) {
-  const lists = chunks(
-      rows.filter(r => [...joined(r.word)].length <= 12),
-      10,
-    ),
-    puzzles = lists.map(l => makeCross(l.map(r => r.word)));
-  return lists.map((list, i) => () => {
-    const { grid, spots, box } = puzzles[i],
-      cols = box[3] - box[1] + 1,
-      lines = box[2] - box[0] + 1,
-      x = newPage(title, "Write one syllable in each square. → across, ↓ down.");
-    const cell = Math.min(182 / cols, 160 / lines, 20),
-      left = 105 - (cell * cols) / 2,
-      top = 35,
-      at = (r, c) => [left + (c - box[1]) * cell, top + (r - box[0]) * cell];
-    grid.forEach((_, k) => {
-      const [a, b] = at((k / 100) | 0, k % 100);
-      x.box(a, b, cell, cell, "#333", 0.4);
+// Everyday syllables to go in the empty squares: ones without a bottom letter, then ones with.
+const COMMON = [
+  [..."가나다라마바사아자차카타파하거너더러머버서어저고노도로모소오조초구누두루무부수우주기니디리미비시이치개내대래매배새해게네데레세제야여요유"],
+  [..."강공국군글길김날남눈달동들말문물반밤밥방별봄북산상손송숲식실안양연영옷용운원은일잎잠장전점종줄집책천청촌춤칠콩탈통풀학한할행형홍활힘"],
+];
+// What the squares must never spell by accident: rude, unkind or grim words. They are in separate letters here, so that
+// the words themselves aren't in the page.
+const NEVER = [
+  "ㅂㅗ ㅈㅣ,ㅈㅏ ㅈㅣ,ㅈㅏㅁ ㅈㅣ,ㅂㅜㄹ ㅇㅏㄹ,ㅂㅜ ㄹㅏㄹ,ㅂㅜㅇ ㅇㅏㄹ,ㅈㅗㅈ,ㅈㅗㅅ,ㅆㅣㅂ,ㅅㅔㄱ ㅅㅡ,ㅅㅔㄱ ㅅㅣ,ㅇㅑ ㄷㅗㅇ,ㅇㅑ ㅅㅓㄹ,ㅈㅏ ㅇㅟ,ㄱㅏㅇ ㄱㅏㄴ,ㅅㅓㅇ ㄱㅛ",
+  "ㅅㅓㅇ ㄱㅣ,ㅇㅡㅁ ㄱㅕㅇ,ㅇㅡㅁ ㅂㅜ,ㅇㅡㅁ ㅁㅗ,ㅈㅓㅈ,ㅈㅓㅇ ㅇㅐㄱ,ㅅㅏ ㅈㅓㅇ,ㅇㅐ ㅁㅜ,ㅂㅕㄴ ㅌㅐ,ㅋㅗㄴ ㄷㅗㅁ,ㅊㅏㅇ ㄴㅕ,ㅁㅐ ㅊㅜㄴ,ㄱㅓㄹ ㄹㅔ,ㄴㅜ ㄷㅡ,ㄴㅏ ㅊㅔ",
+  "ㅇㅏㄹ ㅁㅗㅁ,ㅎㅜ ㅈㅏㅇ,ㄱㅗ ㅈㅏ,ㅈㅏ ㄱㅜㅇ,ㅇㅠ ㅂㅏㅇ,ㄱㅗ ㅎㅘㄴ,ㅎㅏㅇ ㅁㅜㄴ,ㅈㅗ ㄹㅜ,ㅂㅏㄹ ㄱㅣ,ㄸㅓㄱ ㅊㅣ,ㅅㅣ ㅂㅏㄹ,ㅆㅣ ㅂㅏㄹ,ㅅㅣ ㅂㅏ,ㅆㅣ ㅂㅏ,ㅅㅟ ㅂㅏㄹ",
+  "ㅅㅠ ㅂㅏㄹ,ㅆㅡ ㅂㅏㄹ,ㅅㅣ ㅂㅓㄹ,ㅆㅣ ㅂㅓㄹ,ㅅㅣ ㅍㅏㄹ,ㅆㅣ ㅍㅏㄹ,ㅅㅣ ㅂㅜㄹ,ㅆㅣ ㅂㅜㄹ,ㅇㅕㅁ ㅂㅕㅇ,ㅈㅣ ㄹㅏㄹ,ㄴㅣ ㅁㅣ,ㅈㅗ ㄲㅏ,ㅂㅕㅇ ㅅㅣㄴ,ㅂㅣㅇ ㅅㅣㄴ,ㄷㅡㅇ ㅅㅣㄴ",
+  "ㅁㅣ ㅊㅣㄴ,ㅅㅐ ㄲㅣ,ㅅㅐ ㅋㅣ,ㄱㅐ ㅅㅐ,ㅆㅑㅇ,ㄴㅗㅁ,ㅆㅏㅇ ㄴㅕㄴ,ㅅㅏㅇ ㄴㅕㄴ,ㅈㅏㅂ ㄴㅕㄴ,ㄱㅐ ㄴㅕㄴ,ㅇㅣ ㄴㅕㄴ,ㅈㅓ ㄴㅕㄴ,ㄱㅡ ㄴㅕㄴ,ㄴㅔ ㄴㅕㄴ,ㅈㅗㄴ ㄴㅏ,ㅈㅗㄹ ㄹㅏ",
+  "ㅇㅕㅅ ㅁㅓㄱ,ㄲㅓ ㅈㅕ,ㄷㅏㄱ ㅊㅕ,ㄷㅏㄱ ㅊㅣ,ㄷㅟ ㅈㅕ,ㄷㅟ ㅈㅣㄹ,ㄷㅣ ㅈㅕ,ㅈㅔㄴ ㅈㅏㅇ,ㅈㅔ ㄱㅣㄹ,ㅁㅏㅇ ㅎㅏㄹ,ㅇㅐ ㅁㅣ,ㅇㅐ ㅂㅣ,ㅇㅔ ㅁㅣ,ㅇㅔ ㅂㅣ,ㄴㅡ ㄱㅡㅁ,ㅇㅔㅁ ㅊㅏㅇ",
+  "ㄷㅗㄹ ㅇㅏ ㅇㅣ,ㄸㅗ ㄹㅏ ㅇㅣ,ㄸㅗㄹ ㅇㅏ ㅇㅣ,ㅁㅗ ㄱㅏ ㅈㅣ,ㄷㅐ ㄱㅏ ㄹㅣ,ㅇㅏ ㄱㅏ ㄹㅣ,ㅉㅣㄴ ㄸㅏ,ㅉㅣ ㅈㅣㄹ,ㄲㅗㄹ ㅌㅗㅇ,ㅁㅓㅇ ㅊㅓㅇ,ㅂㅏ ㅂㅗ,ㅈㅓ ㄴㅡㅇ,ㅇㅐ ㅈㅏ",
+  "ㅈㅏㅇ ㅇㅐ,ㄱㅓ ㅈㅣ,ㄱㅗ ㅇㅏ,ㅊㅣ ㅁㅐ,ㅁㅣ ㄱㅐ,ㅇㅘㅇ ㄸㅏ,ㅉㅗㄱ ㅂㅏㄹ,ㅉㅏㅇ ㄲㅐ,ㄲㅏㅁ ㄷㅜㅇ,ㅎㅏㄴ ㄴㅏㅁ,ㄴㅏ ㅊㅣ,ㅈㅜㄱ ㅇㅓ,ㅈㅜㄱ ㅇㅕ,ㅈㅜㄱ ㅇㅡㄹ,ㅈㅜㄱ ㅇㅣㄹ",
+  "ㅈㅏ ㅅㅏㄹ,ㅈㅏ ㅎㅐ,ㅅㅏㄹ ㅇㅣㄴ,ㅅㅏㄹ ㅎㅐ,ㅅㅣ ㅊㅔ,ㅇㅠ ㅅㅓ,ㅁㅏ ㅇㅑㄱ,ㄷㅐ ㅁㅏ,ㄷㅏㅁ ㅂㅐ,ㅅㅗ ㅈㅜ,ㅁㅐㄱ ㅈㅜ,ㄸㅗㅇ ㄲㅗ,ㅇㅗ ㅈㅜㅁ,ㅂㅏㅇ ㄱㅜ,ㅂㅏㅇ ㄱㅟ,ㅅㅓㄹ ㅅㅏ",
+].flatMap(line => line.split(",").map(word => word.split(" ").map(s => compose([...s])).join("")));
+// Every place where one of these words can be read, in any direction, as a list of squares.
+function readings(grid, size, words) {
+  const found = [];
+  grid.forEach((ch, q) => {
+    for (const word of words.filter(w => w[0] === ch))
+      for (const down of [-1, 0, 1])
+        for (const across of [-1, 0, 1]) {
+          const squares = [...word].map((_, k) => {
+            const r = ((q / size) | 0) + k * down,
+              c = (q % size) + k * across;
+            return r >= 0 && c >= 0 && r < size && c < size ? r * size + c : -1;
+          });
+          if ((down || across) && squares.every((p, k) => grid[p] === word[k])) found.push(squares);
+        }
+  });
+  return found;
+}
+// Puts the words in the grid, longest first, half across and half down. Two words can share one square, but no more.
+function placeWords(words, grid, size) {
+  const down = shuffle(words.map((_, i) => i % 2)),
+    order = words.map((_, i) => i).sort((a, b) => words[b].length - words[a].length),
+    spots = [];
+  for (const i of order) {
+    const word = words[i];
+    let spot;
+    for (let n = 0; n < 120 && !spot; n++) {
+      const line = (Math.random() * size) | 0,
+        start = (Math.random() * (size - word.length + 1)) | 0,
+        squares = [...word].map((_, k) => (down[i] ? (start + k) * size + line : line * size + start + k));
+      if (
+        squares.every((q, k) => !grid[q] || grid[q] === word[k]) &&
+        spots.every(other => squares.filter(q => other.includes(q)).length < 2)
+      )
+        spot = squares;
+    }
+    if (!spot) return null;
+    spot.forEach((q, k) => (grid[q] = word[k]));
+    spots[i] = spot;
+  }
+  return spots;
+}
+function makeSearch(list) {
+  const words = list.map(joined),
+    own = [...words.join("")],
+    never = [...new Set([...words, ...NEVER])],
+    any = from => from[(Math.random() * from.length) | 0];
+  // The other squares have syllables from the words themselves, or everyday ones. They have a bottom letter as often as
+  // the words do, so that no word stands out.
+  const other = () => {
+    const ch = any(own);
+    return Math.random() < 0.5 ? ch : any(COMMON[letters(ch).length > 2 ? 1 : 0]);
+  };
+  const smallest = Math.max(7, ...words.map(w => w.length), Math.ceil(Math.sqrt(own.length * 2.2)));
+  for (let t = 0; t < 400; t++) {
+    const size = smallest + ((t / 40) | 0),
+      grid = Array(size * size).fill(""),
+      spots = placeWords(words, grid, size);
+    if (!spots) continue;
+    const empty = new Set(grid.keys());
+    spots.flat().forEach(q => empty.delete(q));
+    empty.forEach(q => (grid[q] = other()));
+    // Change any squares that spell a word again, or something they never should, until none do.
+    for (let n = 0; n < 100; n++) {
+      const wrong = readings(grid, size, never).filter(at => !spots.some(spot => at.every(q => spot.includes(q))));
+      if (!wrong.length) return { grid, size, spots };
+      if (wrong.some(at => !at.some(q => empty.has(q)))) break; // the words do it by themselves, so they have to move
+      wrong.flat().forEach(q => empty.has(q) && (grid[q] = other()));
+    }
+  }
+  throw Error("These words don't fit in a word search");
+}
+function searchSheet(title, rows) {
+  const list = rows.filter((r, i) => hides(r.word) && rows.findIndex(other => other.word === r.word) === i);
+  return pagesOf(list, 10).map(list => () => {
+    const { grid, size } = makeSearch(list.map(r => r.word)),
+      x = newPage(title, "Find each word. Look across and down."),
+      cell = Math.min(182 / size, 21),
+      left = 105 - (cell * size) / 2,
+      top = 34;
+    grid.forEach((ch, q) => {
+      const a = left + (q % size) * cell,
+        b = top + ((q / size) | 0) * cell;
+      x.box(a, b, cell, cell, "#bbb");
+      x.mid(ch, a + cell / 2, b + cell / 2, cell * 0.6);
     });
-    spots.forEach(s => {
-      const [a, b] = at(s.r, s.c);
-      x.put(String(s.no), a + 0.9, b + cell * 0.24, cell * 0.22, { weight: 700 });
-    });
-    const y0 = top + lines * cell + 9,
+    const across = list.length > 5 ? Math.ceil(list.length / 2) : list.length,
+      wide = 182 / across,
+      y0 = top + size * cell + 7,
       h = Math.min(36, (285 - y0) / 2);
-    spots.forEach((s, k) => {
-      const cx = 14 + (k % 5) * 36.4,
-        cy = y0 + ((k / 5) | 0) * h;
-      x.put(`${s.no} ${s.down ? "↓" : "→"}`, cx, cy + 6, 5, { weight: 700 });
-      x.pic(list[s.i], cx + 11, cy, Math.min(24, h - 4));
+    list.forEach((r, k) => {
+      const cx = 14 + wide * ((k % across) + 0.5),
+        cy = y0 + ((k / across) | 0) * h;
+      x.pic(r, cx - (h - 9) / 2, cy, h - 9);
+      x.put(r.word, cx, cy + h - 3, 5, { align: "center", weight: 600, width: 34 });
     });
     return x;
   });
@@ -8425,44 +8425,63 @@ function cardSheet(title, rows) {
     return x;
   });
 }
-function bingoSheet(title, rows) {
-  const n = rows.length >= 8 ? 3 : 2,
-    cards = [],
-    seen = new Set();
-  let tries = 0;
-  while (cards.length < 24 && tries++ < 5000) {
-    const c = shuffle(rows).slice(0, n === 3 ? 8 : 4),
-      id = c.map(r => rows.indexOf(r)).join();
-    if (seen.has(id) && tries < 4000) continue;
-    seen.add(id);
-    if (n === 3) c.splice(4, 0, null);
-    cards.push(c);
+// Each card has six of the pictures, or four if there are few words, and wins when they are all covered. Every choice
+// of pictures is used once before any is used again, so that few cards win together.
+function bingoCards(rows) {
+  const size = rows.length < 8 ? 4 : 6,
+    cards = [];
+  let choices = 1,
+    used = new Set();
+  for (let i = 0; i < size; i++) choices = (choices * (rows.length - i)) / (i + 1);
+  while (cards.length < 24) {
+    const card = shuffle(rows).slice(0, size),
+      id = card
+        .map(r => rows.indexOf(r))
+        .sort()
+        .join();
+    if (used.has(id)) continue;
+    used.add(id);
+    cards.push(card);
+    if (used.size >= choices) used = new Set();
   }
+  return cards;
+}
+function bingoSheet(title, rows) {
+  const cards = bingoCards(rows),
+    size = cards[0].length;
   const pages = pagesOf(cards, 4).map(list => () => {
     const x = newPage("", "", false),
       S = 84,
-      cell = S / n;
+      w = S / 2,
+      h = Math.min(50, 216 / size);
     x.line(105, 6, 105, 291, "#bbb", 0.3, [2, 2]);
     x.line(6, 148.5, 204, 148.5, "#bbb", 0.3, [2, 2]);
-    list.forEach((c, i) => {
+    list.forEach((card, i) => {
       const left = 11 + (i % 2) * 104,
-        top = 32 + ((i / 2) | 0) * 141;
-      x.put("빙고 Bingo", left, top - 13, 8, { weight: 700 });
-      x.put(title, left, top - 5, 4.5, { color: "#555", width: S });
-      c.forEach((r, k) => {
-        const a = left + (k % n) * cell,
-          b = top + ((k / n) | 0) * cell;
-        x.box(a, b, cell, cell, "#333", 0.5);
-        if (!r) return x.mid("★", a + cell / 2, b + cell / 2, cell * 0.5, { color: "#e0ac4e" });
-        const s = cell * 0.62;
-        x.pic(r, a + (cell - s) / 2, b + cell * 0.05, s);
-        x.put(r.word, a + cell / 2, b + cell * 0.9, cell * 0.17, { align: "center", weight: 600, width: cell * 0.9 });
+        top = 28 + ((i / 2) | 0) * 143;
+      x.put("빙고 Bingo", left, top - 11, 8, { weight: 700 });
+      x.put(title, left, top - 4, 4.5, { color: "#555", width: S });
+      card.forEach((r, k) => {
+        const a = left + (k % 2) * w,
+          b = top + ((k / 2) | 0) * h,
+          s = h - 11;
+        x.box(a, b, w, h, "#333", 0.5);
+        x.pic(r, a + (w - s) / 2, b + 2, s);
+        x.put(r.word, a + w / 2, b + h - 3, 5.5, { align: "center", weight: 600, width: w - 4 });
+      });
+      x.put(`Cover all ${size} pictures to win!`, left + w, top + (h * size) / 2 + 5.5, 4, {
+        align: "center",
+        color: "#555",
       });
     });
     return x;
   });
   const callers = pagesOf(shuffle(rows), 36).map(list => () => {
-    const x = newPage(title + " bingo: caller's list", "Read the words out in this order and tick them off.", false);
+    const x = newPage(
+      title + " bingo: caller's list",
+      `Read the words out in this order and tick them off. The first to cover all ${size} pictures wins.`,
+      false,
+    );
     list.forEach((r, i) => {
       const a = 14 + ((i / 18) | 0) * 93,
         b = 36 + (i % 18) * 14;
@@ -8548,22 +8567,23 @@ async function worksheet(set, kind, status) {
   }
 }
 function chooseSheet(set) {
-  const n = set.pairs.filter(ready).length,
+  const words = set.pairs.filter(ready).map(p => clean(p.word)),
+    sheets = sheetsFor(words),
     status = el("p", { role: "status" });
-  const buttons = Object.entries(SHEETS).map(([kind, s]) =>
+  const buttons = sheets.map(([kind, s]) =>
     el(
       "button",
       {
         class: "btn",
-        disabled: n < s.min,
+        disabled: words.length < s.min,
         onclick: async () => {
           buttons.forEach(b => (b.disabled = true));
           await worksheet(set, kind, status);
-          buttons.forEach((b, i) => (b.disabled = n < Object.values(SHEETS)[i].min));
+          buttons.forEach((b, i) => (b.disabled = words.length < sheets[i][1].min));
         },
       },
       s.name,
-      el("small", {}, n < s.min ? `Needs at least ${s.min} words` : s.how),
+      el("small", {}, words.length < s.min ? `Needs at least ${s.min} words` : s.how),
     ),
   );
   const d = el(

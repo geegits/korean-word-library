@@ -18,7 +18,7 @@
       games++;
     }
     const words = await Promise.all(set.pairs.map(async p => ({ word: p.word, emoji: p.emoji, im: await loadPic(p) })));
-    for (const sheet of Object.values(SHEETS)) {
+    for (const [, sheet] of sheetsFor(words.map(w => clean(w.word)))) {
       if (words.length < sheet.min) continue;
       if (!(await makePdf(sheet.make(set.title, words))).size) errors.push(`${set.title}: ${sheet.name} is empty`);
       sheets++;

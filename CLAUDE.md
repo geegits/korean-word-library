@@ -121,8 +121,17 @@ with tempfile.TemporaryDirectory() as folder:
 
 To make one again, delete its clip (`speech.clip_name(text)` gives the name) and run `speech.py`. Delete only clips you just made. You can't judge pronunciation, so ask the owner to listen, especially to one-syllable words and words that sound different from their spelling. **Try new takes** in the editor gives them others to choose from.
 
-## 5. Check and hand over
+## 5. Worksheets
 
-1. Run `python3 build.py`, then `python3 -m unittest discover tests`.
+These are made from the words by themselves, so a new set needs nothing extra. Two things depend on the words:
+
+- Word search is offered only when at least five of the set's words, and more than half, are single words of two or more syllables. Don't change the words just to get one, but tell the owner if a new set won't have it.
+- Keep a phrase to 13 squares, counting one for each syllable or mark and half for each space. Longer ones make the squares too small to write in, and the tests will name them.
+
+If a worksheet test fails for any reason but a long phrase, fix the code in `src/worksheets/`, not the words or the rule. If a word search ever shows something rude or unkind, add it to `NEVER` in `word-search.js`, in separate letters like the others.
+
+## 6. Check and hand over
+
+1. Run `python3 build.py`, then `python3 -m unittest discover tests`, which also makes and checks every worksheet for every set.
 2. Run every game with `tests/games.js`, as explained in `README.md`.
 3. Tell the owner, in a table, the sets, the words and their English, which words you added yourself, and what they should listen to. Then ask before committing and pushing.

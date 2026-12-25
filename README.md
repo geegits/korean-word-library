@@ -6,7 +6,7 @@ Picture and word games that help primary school children learn Korean. Works on 
 
 The first time on a device, students pick a character to play with, which sets the visual style. They can change it later with **Change character**. Then they choose a level and a word set. A link to a level or a set skips the character page.
 
-There are 25 games, including a word list, flash cards, matching pairs, quizzes, a listening game, a car race, an alien chase, balloon pop, picture slicing, a gold mine, a maze and spelling, and sixteen visual styles to choose from. Each set also has up to six printable worksheets: tracing, match up, word search, crossword, flash cards and bingo. Words are read aloud from saved audio clips, so they sound the same on every device. The four games for learning words have an **English** switch, which shows what each word means. There are no accounts: style choices, the English switch and best results stay on the device. Visits to the real website are counted, without cookies, by Cloudflare Web Analytics (`src/core/visits.js`).
+There are 25 games, including a word list, flash cards, matching pairs, quizzes, a listening game, a car race, an alien chase, balloon pop, picture slicing, a gold mine, a maze and spelling, and sixteen visual styles to choose from. Each set also has five or six printable worksheets: tracing, match up, write the word, word search, flash cards and bingo. Word search is only offered when at least five of the set's words, and more than half, are single words of two or more syllables. Words are read aloud from saved audio clips, so they sound the same on every device. The four games for learning words have an **English** switch, which shows what each word means. There are no accounts: style choices, the English switch and best results stay on the device. Visits to the real website are counted, without cookies, by Cloudflare Web Analytics (`src/core/visits.js`).
 
 ## Files
 
@@ -24,7 +24,7 @@ There are 25 games, including a word list, flash cards, matching pairs, quizzes,
 - `pages.py`: used by `build.py` to make a page for each word set in `docs/words/`, a list of them all, and `docs/sitemap.xml`, so that search engines can find each set. It also makes `docs/404.html`, which GitHub Pages shows for a mistyped address.
 - `speech.py`: makes the audio clips with Google Cloud Text-to-Speech. The voice and speed are set at the top.
 - `art/`: the drawings. `themes/` has the picture for each visual style, its character on its own (`<name>-friend.webp`), and a small copy of the character for choosing between them (`<name>-friend-small.webp`). `maps/` has each style's four places on the map of games, numbered in the order of `GROUPS` in `src/core/map.js`, and `scenery/` has what goes between them. `games/` has the pictures used by single games, such as the alien, listed under `GAME_PICTURES` in `src/core/themes.js`.
-- `tests/`: automatic checks for the build, the word editor and the games.
+- `tests/`: automatic checks for the build, the word editor, the worksheets and the games. The rules that every worksheet keeps are in `worksheets.js`.
 
 ## Changing the words
 
@@ -65,12 +65,12 @@ Everything pushed here is public and stays in the project's history, so leave ou
 Edit the files in `src/`, then run `python3 build.py`. All the files are joined into one script, so they can use each other's functions without imports, and no two files can define the same name. The order of the `.css` files in `src/page.html` matters, as later ones win: shared styling, then games, then small screens, then themes.
 
 - **To add a game:** create its file in `src/games/`, list it in `src/page.html`, and add it to `GAMES` in `src/core/game-list.js`. Any styling goes in a `.css` file with the same name, also listed in `page.html`. A game appears for a set only when the set has what it needs, such as sentences for Unjumble.
-- **To add a worksheet:** create its file in `src/worksheets/`, list it in `src/page.html`, and add it to `SHEETS` in `src/worksheets/shared.js`.
+- **To add a worksheet:** create its file in `src/worksheets/`, list it in `src/page.html`, and add it to `SHEETS` in `src/worksheets/shared.js`. If it doesn't work for every set, give it a `suits` rule there, as Word search has. The tests then make it for every set and check that nothing overlaps, runs off the page or is too small. Add any rules of its own to `tests/worksheets.js`.
 - **To add a style:** save its picture as `art/themes/<name>.webp`, and add an entry to `THEMES` in `src/core/themes.js`. Pictures are 1672 by 941, with the character on the left and open space on the right. Also save the character by itself, on a transparent background, as `art/themes/<name>-friend.webp`, a copy of that 280 pixels high as `art/themes/<name>-friend-small.webp`, and the four places on its map, also on transparent backgrounds, as `art/maps/<name>-1.webp` to `-4.webp`. Name the places in `THEMES`, and choose the map's colours and scenery there. The page arranges the map to fit any screen.
 
 Before pushing, check your changes:
 
-1. Run `python3 -m unittest discover tests`. It tests the build and the word editor on a temporary copy, without contacting Google.
+1. Run `python3 -m unittest discover tests`. It tests the build and the word editor on a temporary copy, without contacting Google. It also makes every worksheet for every set, and for about 200 made-up ones, and names any that break a rule.
 2. Open **Preview games** in the word editor and paste `tests/games.js` into its console (in the app, right-click the page and choose **Inspect Element**). It starts every game, makes every worksheet and lists any errors. Keep the page in view, as browsers slow down hidden ones.
 
 The JavaScript and CSS are laid out with [Prettier](https://prettier.io), using the settings in `.prettierrc.json`.
