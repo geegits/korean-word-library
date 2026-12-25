@@ -166,7 +166,7 @@ function play(set, mode, only) {
     ),
   );
   v.classList.add("intro");
-  holdPlace(v, scenePicture(theme));
+  v.prepend(holdPlace(el("div", { class: "scene" }), scenePicture(theme)));
   v.append(backButton("Back to the map", () => leaveGame(g)));
   go.focus();
 }

@@ -2731,6 +2731,9 @@ dialog.pick {
     width: 100px;
     height: 84px;
   }
+  #game .start .go svg {
+    width: 40px;
+  }
 }
 /* the smallest phones, which have square corners */
 @media (max-width: 340px) {
@@ -2889,8 +2892,13 @@ dialog.pick {
   color: #fff;
 }
 [data-theme] .veil.intro {
-  background: var(--scene) 0 50% / cover;
+  background: var(--page);
   padding: 0;
+}
+.intro .scene {
+  position: absolute;
+  inset: 0;
+  background: var(--scene) 0 50% / cover;
 }
 [data-theme] .intro .start {
   color: var(--ink);
@@ -3106,20 +3114,32 @@ dialog.pick {
   filter: none;
 }
 @media (orientation: portrait) {
+  /* The picture, then the box, together in the middle of the screen. */
   [data-theme] .veil.intro {
-    background-size: auto 58%;
-    background-position: 4% 0;
-    background-repeat: no-repeat;
-    background-color: var(--page);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 14px;
+    padding: calc(72px + var(--top)) 12px 12px; /* below the back button */
+  }
+  .intro .scene {
+    position: relative;
+    inset: auto;
+    flex: 0 1000 min(50vh, 88vw); /* gets smaller before the box does */
+    min-height: 90px;
+    overflow: hidden;
+    border: 4px solid #111;
+    border-radius: 24px;
+    background-position: 4% 50%;
   }
   [data-theme] .intro .start {
+    position: static;
+    flex: 0 1 auto;
     width: auto;
-    left: 12px;
-    right: 12px;
-    top: auto;
-    bottom: 12px;
+    min-height: 0;
+    max-height: none;
     transform: none;
-    max-height: min(82%, 100% - 24px);
   }
 }
 </style>
@@ -4197,7 +4217,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "0fab9756e9fb",
+const VERSION = "6e0ab56928d7",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -4641,7 +4661,7 @@ function play(set, mode, only) {
     ),
   );
   v.classList.add("intro");
-  holdPlace(v, scenePicture(theme));
+  v.prepend(holdPlace(el("div", { class: "scene" }), scenePicture(theme)));
   v.append(backButton("Back to the map", () => leaveGame(g)));
   go.focus();
 }
