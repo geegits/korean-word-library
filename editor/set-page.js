@@ -309,6 +309,9 @@ function row(p, key = "pairs") {
       touch();
     },
   });
+  // At the end of the sentence's box, once there's a sentence.
+  const saySentence = playButton(() => p.sentence, "Play the sentence");
+  saySentence.classList.add("in-box");
   function show() {
     const w = clean(p.word),
       t = clean(p.sentence);
@@ -316,6 +319,7 @@ function row(p, key = "pairs") {
       p.asset ? el("img", { src: "/pictures/" + p.asset, alt: "" }) : "Add picture",
     );
     sentence.title = t; // a long one doesn't all fit
+    saySentence.hidden = !t;
     li.classList.toggle("todo", distracts ? hasPic(p) && !w : started(p) && !ready(p));
     if (distracts) {
       note.textContent =
@@ -353,8 +357,8 @@ function row(p, key = "pairs") {
   li.append(
     tile,
     word,
-    ...(distracts ? [] : [english, sentence]),
-    playButton(sound),
+    ...(distracts ? [] : [english, sentence, saySentence]),
+    playButton(sound, "Play the word"),
     ...menu("More for " + (clean(p.word) || "this word"), () => [
       ["Try new takes", () => chooseTake(p.word, distracts ? "" : p.sentence)],
       ...(p.asset ? [["Remove picture", removePicture]] : []),
