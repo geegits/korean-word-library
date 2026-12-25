@@ -9,12 +9,19 @@ function inGroups(list) {
   const names = [...new Set(list.map(s => s.group || ""))].sort((a, b) => !a - !b);
   return names.map(name => ({ name, sets: list.filter(s => (s.group || "") === name) }));
 }
-// Students pick a level, then a style if they never have on this device, then a word set.
+const wordLists = () => el("a", { href: "words/" }, "See all the word lists");
+// Students pick a level, then a word set. The first time on a device, they pick a character before that, which sets the style.
 function home() {
   if (visit({})) return;
   stopGame();
   dress();
+  if (!pickedStyle()) return pickFriend();
   app.replaceChildren(
+    el(
+      "nav",
+      { class: "top-bar" },
+      el("div", {}, el("b", { class: "brand" }, "Miss Lee's Games"), styleButton(home)),
+    ),
     el(
       "div",
       { class: "page" },
@@ -25,14 +32,32 @@ function home() {
         "p",
         { class: "site" },
         "Miss Lee's Games: free Korean word games and printable worksheets for primary school children. ",
-        el("a", { href: "words/" }, "See all the word lists"),
+        wordLists(),
       ),
     ),
   );
   scrollTo(0, 0);
   loadEarly([friendPicture()]);
-  if (pickedStyle()) loadMap();
-  else loadStyles();
+  loadMap();
+}
+function pickFriend() {
+  const tiles = Object.entries(THEMES).map(([id, t]) => {
+    const im = smallFriend(id),
+      tile = styleTile(id, home, holdPlace(el("i", {}, im), im), el("span", {}, t.name));
+    tile.style.setProperty("--tile", t.page);
+    return tile;
+  });
+  app.replaceChildren(
+    el(
+      "div",
+      { class: "page pick-friend" },
+      el("p", { class: "brand" }, "Miss Lee's Games"),
+      el("h1", {}, "Who do you want to play with?"),
+      el("div", { class: "friends" }, ...tiles),
+      el("p", {}, "You can change this at any time. ", wordLists()),
+    ),
+  );
+  scrollTo(0, 0);
 }
 function levelTile(level, i) {
   const n = setsAt(level).length,
@@ -41,27 +66,13 @@ function levelTile(level, i) {
       {
         disabled: !n,
         onpointerenter: () => loadCovers(level), // a moment before the tap
-        onclick: () => (pickedStyle() ? setList(level) : stylePage(level)),
+        onclick: () => setList(level),
       },
       el("b", {}, levelName(level)),
       el("small", {}, n ? `${n} word set${n === 1 ? "" : "s"}` : "Coming soon"),
     );
   tile.style.setProperty("--c", [...COLORS, ...MORE_COLORS][i]);
   return tile;
-}
-function stylePage(level) {
-  if (visit({ level, styles: true })) return;
-  loadCovers(level);
-  app.replaceChildren(
-    el("nav", { class: "top-bar" }, el("div", {}, backButton("All levels", home))),
-    el(
-      "div",
-      { class: "page" },
-      el("h1", { class: "step-title" }, "Choose your style"),
-      styleTiles(() => setList(level)),
-    ),
-  );
-  scrollTo(0, 0);
 }
 // last: the set to come back to, if there is one.
 function setList(level, last) {

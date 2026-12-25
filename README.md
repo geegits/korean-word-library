@@ -4,7 +4,7 @@ Picture and word games that help primary school children learn Korean. Works on 
 
 **Play: https://www.missleesgames.com/**
 
-Students choose a level, then a word set. The first time on a device, they also choose a visual style, which they can change later with **Choose your style**.
+The first time on a device, students pick a character to play with, which sets the visual style. They can change it later with **Change style**. Then they choose a level and a word set. A link to a level or a set skips the character page.
 
 There are 25 games, including a word list, flash cards, matching pairs, quizzes, a listening game, a car race, an alien chase, balloon pop, picture slicing, a gold mine, a maze and spelling, and sixteen visual styles to choose from. Each set also has up to six printable worksheets: tracing, match up, word search, crossword, flash cards and bingo. Words are read aloud from saved audio clips, so they sound the same on every device. There are no accounts: style choices and best results stay on the device. Visits to the real website are counted, without cookies, by Cloudflare Web Analytics (`src/core/visits.js`).
 
@@ -23,7 +23,7 @@ There are 25 games, including a word list, flash cards, matching pairs, quizzes,
 - `build.py`: joins `src/`, `art/` and the word sets into the website, with its pictures and audio as separate files so each loads only when needed. It also makes small copies of the pictures in the list of sets, and a much lighter AVIF copy of every picture, with `sips`, which comes with every Mac. Devices that can't show AVIF, such as iPads before iPadOS 16, get the original.
 - `pages.py`: used by `build.py` to make a page for each word set in `docs/words/`, a list of them all, and `docs/sitemap.xml`, so that search engines can find each set.
 - `speech.py`: makes the audio clips with Google Cloud Text-to-Speech. The voice and speed are set at the top.
-- `art/`: the drawings. `themes/` has the picture for each visual style, its character on its own (`<name>-friend.webp`), and a small copy for the page where students choose (`<name>-small.webp`). `maps/` has each style's four places on the map of games, numbered in the order of `GROUPS` in `src/core/map.js`, and `scenery/` has what goes between them. `games/` has the pictures used by single games, such as the alien, listed under `GAME_PICTURES` in `src/core/themes.js`.
+- `art/`: the drawings. `themes/` has the picture for each visual style, its character on its own (`<name>-friend.webp`), and small copies of both for choosing between them (`<name>-small.webp` and `<name>-friend-small.webp`). `maps/` has each style's four places on the map of games, numbered in the order of `GROUPS` in `src/core/map.js`, and `scenery/` has what goes between them. `games/` has the pictures used by single games, such as the alien, listed under `GAME_PICTURES` in `src/core/themes.js`.
 - `tests/`: automatic checks for the build, the word editor and the games.
 
 ## Changing the words
@@ -64,7 +64,7 @@ Edit the files in `src/`, then run `python3 build.py`. All the files are joined 
 
 - **To add a game:** create its file in `src/games/`, list it in `src/page.html`, and add it to `GAMES` in `src/core/game-list.js`. Any styling goes in a `.css` file with the same name, also listed in `page.html`. A game appears for a set only when the set has what it needs, such as sentences for Unjumble.
 - **To add a worksheet:** create its file in `src/worksheets/`, list it in `src/page.html`, and add it to `SHEETS` in `src/worksheets/shared.js`.
-- **To add a style:** save its picture as `art/themes/<name>.webp`, add the name to the `themes` line in `src/page.html`, and add an entry to `THEMES` in `src/core/themes.js`. Pictures are 1672 by 941, with the character on the left and open space on the right. Also save the character by itself, on a transparent background, as `art/themes/<name>-friend.webp`, a copy of the picture 560 pixels wide as `art/themes/<name>-small.webp`, and the four places on its map, also on transparent backgrounds, as `art/maps/<name>-1.webp` to `-4.webp`. Name the places in `THEMES`, and choose the map's colours and scenery there. The page arranges the map to fit any screen.
+- **To add a style:** save its picture as `art/themes/<name>.webp`, and add an entry to `THEMES` in `src/core/themes.js`. Pictures are 1672 by 941, with the character on the left and open space on the right. Also save the character by itself, on a transparent background, as `art/themes/<name>-friend.webp`, a copy of that 280 pixels high as `art/themes/<name>-friend-small.webp`, a copy of the picture 560 pixels wide as `art/themes/<name>-small.webp`, and the four places on its map, also on transparent backgrounds, as `art/maps/<name>-1.webp` to `-4.webp`. Name the places in `THEMES`, and choose the map's colours and scenery there. The page arranges the map to fit any screen.
 
 Before pushing, check your changes:
 

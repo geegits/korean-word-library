@@ -13,6 +13,7 @@
 }
 .top-bar > div {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
   max-width: 920px;
@@ -21,6 +22,89 @@
 }
 .top-bar .btn {
   white-space: nowrap;
+}
+.brand {
+  font-size: clamp(17px, 2.6vw, 22px);
+  font-weight: 700;
+}
+/* It shows the style's character. */
+.style-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 0 10px;
+}
+.style-button img {
+  width: 46px;
+  height: 46px;
+  margin: 2px 0;
+  object-fit: contain;
+}
+/* Picking a character, on the first visit. All of them fit on an iPad or most phones without scrolling. */
+.pick-friend {
+  padding-top: calc(20px + var(--top));
+  padding-bottom: 20px;
+  text-align: center;
+}
+.pick-friend p {
+  margin: 14px 0 0;
+}
+.pick-friend .brand {
+  margin: 0;
+}
+.pick-friend h1 {
+  margin: 4px 0 16px;
+  font-size: clamp(25px, 4.4vw, 40px);
+  line-height: 1.15;
+}
+.friends {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.friends button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: clamp(116px, 17.6vh, 170px);
+  padding: 10px 4px 8px;
+  border: 4px solid #111;
+  border-radius: 20px;
+  background: var(--tile);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.friends button:hover {
+  filter: brightness(1.04);
+}
+.friends button[aria-pressed="true"] {
+  box-shadow: 0 0 0 5px var(--gold);
+}
+.friends i {
+  flex: 1;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  border-radius: 12px;
+}
+.friends img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@media (max-width: 600px) {
+  .friends {
+    gap: 8px;
+  }
+  .friends button {
+    height: 142px;
+    border-width: 3px;
+    border-radius: 16px;
+    font-size: 13px;
+  }
 }
 .top-bar + .page {
   padding-top: 18px;
@@ -78,12 +162,8 @@
 .levels small {
   font-size: 14px;
 }
-.page > .styles {
-  grid-template-columns: repeat(4, 1fr);
-}
 @media (max-width: 600px) {
-  .levels,
-  .page > .styles {
+  .levels {
     grid-template-columns: 1fr 1fr;
   }
   .levels button {

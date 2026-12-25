@@ -244,6 +244,8 @@ function readyArt(src, cls) {
 }
 // A small copy of each style's picture, for choosing between them.
 const smallScene = id => readyArt(drawing(`themes/${id}-small`));
+// And of its character.
+const smallFriend = id => readyArt(drawing(`themes/${id}-friend-small`));
 // The map's drawings depend only on the style, so they can be ready long before a set is chosen.
 function loadMap() {
   if (!navigator.connection?.saveData) mapPictures().forEach(src => readyArt(src));
@@ -251,9 +253,10 @@ function loadMap() {
 function loadStyles() {
   if (!navigator.connection?.saveData) Object.keys(THEMES).forEach(smallScene);
 }
-// The style picked on this device, if there is one.
+// The style picked on this device, if there is one. chosen is for browsers that don't let the site save it.
+let chosen = "";
 function pickedStyle() {
-  const saved = prefs.get("theme") || "";
+  const saved = chosen || prefs.get("theme") || "";
   return Object.hasOwn(THEMES, saved) ? saved : "";
 }
 // Uses the picked style, or Puppy picnic.
@@ -285,6 +288,7 @@ function backdrop() {
 // What this page needs to change to a style.
 const stylePictures = id => [
   scenePicture(id),
+  smallFriend(id), // on the style button
   ...($(".map") ? mapPictures(id) : [friendPicture(id)]).map(src => readyArt(src)),
 ];
 // Changes to a style, then calls done, which draws the page again. It first waits a moment for the style's pictures, so that the
@@ -296,6 +300,7 @@ async function pickStyle(id, tile, done) {
   await Promise.race([loaded, new Promise(late => setTimeout(late, 1500))]);
   if (picked !== tile || !tile.isConnected) return; // another one was tapped in the meantime, or the page was left
   const change = () => {
+    chosen = id;
     prefs.set("theme", id);
     dress();
     done();
@@ -303,27 +308,30 @@ async function pickStyle(id, tile, done) {
   if (document.startViewTransition) document.startViewTransition(change).ready.catch(() => {});
   else change();
 }
-// A picture button for each style. Tapping one uses it, then calls done.
+// A button that uses a style, then calls done.
+const styleTile = (id, done, ...inside) =>
+  el(
+    "button",
+    {
+      onpointerdown: () => stylePictures(id), // a moment before the tap
+      onclick: e => {
+        const tile = e.currentTarget;
+        for (const b of tile.parentNode.children) b.setAttribute("aria-pressed", String(b === tile));
+        pickStyle(id, tile, done);
+      },
+    },
+    ...inside,
+  );
+// A picture for each style.
 const styleTiles = done =>
   el(
     "div",
     { class: "styles" },
     ...Object.entries(THEMES).map(([id, t]) => {
       const im = smallScene(id);
-      return el(
-        "button",
-        {
-          "aria-pressed": String(id === theme),
-          onpointerdown: () => stylePictures(id), // a moment before the tap
-          onclick: e => {
-            const tile = e.currentTarget;
-            for (const b of tile.parentNode.children) b.setAttribute("aria-pressed", String(b === tile));
-            pickStyle(id, tile, done);
-          },
-        },
-        holdPlace(el("i", {}, im), im),
-        el("span", {}, t.name),
-      );
+      const tile = styleTile(id, done, holdPlace(el("i", {}, im), im), el("span", {}, t.name));
+      tile.setAttribute("aria-pressed", String(id === theme));
+      return tile;
     }),
   );
 function chooseStyle(then) {
@@ -344,7 +352,7 @@ function chooseStyle(then) {
 // then: what to do once a style is picked, for pages that need drawing again.
 function styleButton(then) {
   loadStyles();
-  return el("button", { class: "btn", onclick: () => chooseStyle(then) }, "🎨 Choose your style");
+  return el("button", { class: "btn style-button", onclick: () => chooseStyle(then) }, smallFriend(theme), "Change style");
 }
 const bookBg = c =>
   `url("${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 100"><rect x="4" y="10" width="242" height="87" rx="18" fill="#111"/><rect x="4" y="3" width="242" height="86" rx="18" fill="${c}" stroke="#111" stroke-width="6"/></svg>`)}")`;
