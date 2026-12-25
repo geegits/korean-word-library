@@ -48,6 +48,7 @@ The sources are the NSW syllabus (NESA, *Modern Languages K–6, Language-specif
 - Every set id, and every word id in a set, must be unique. Never change an existing id: links and best scores use them.
 - Sets show in file order, so put a new one after the last set of its level and group.
 - A question set also has `"question": "belong"` and `"questions": [{"id": "q1", "clue": "Words with ㅏ", "auto": false, "words": ["<word ids>"]}]`.
+- Group sort puts a set beside others under the same heading in its level. If a word could belong in both, such as 게임 in "Hobbies" and "Words from English", add `"apart": ["<the other set's id>"]` to one of them.
 - Distraction words are `"distractors": [{"id": "…", "word": "…"}]`, and need no picture.
 - A word with no `asset` stays hidden from students, and shows as **Unfinished** in the editor. A set needs two finished words to appear.
 - If another set already has the word with the same meaning, reuse its `asset`. Its recording is reused by itself.

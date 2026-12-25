@@ -1,14 +1,21 @@
 /* ---------- Group sort ---------- */
-// A set with questions uses them as the groups. Otherwise they are this set and up to two others from its level, but never
-// one with questions, as its words could belong in other groups too. A word that fits more than one group is left out.
+// A set with questions uses them as the groups. Otherwise they are this set and up to two others under the same heading in its
+// level, but never one with questions, as its words could belong in other groups too. Nor are two sets used together if one
+// names the other in "apart", because some words suit both, such as 게임 in Hobbies and Words from English. A word that's in
+// more than one group is left out.
+const apart = (a, b) => !!(a.apart?.includes(b.id) || b.apart?.includes(a.id));
 function groupPairs(set, only) {
   const questions = questionsFor(set, "sort");
   if (questions.length) return questionGroups(questions, only);
-  const others = setsAt(set.level).filter(s => s !== set && !s.questions && s.pairs.filter(ready).length > 1),
-    at = sets.indexOf(set);
-  const near = [...others.filter(s => sets.indexOf(s) > at), ...others.filter(s => sets.indexOf(s) < at)].slice(0, 2);
+  const others = setsAt(set.level).filter(
+      s => s !== set && s.group === set.group && !s.questions && s.pairs.filter(ready).length > 1,
+    ),
+    at = sets.indexOf(set),
+    chosen = [set];
+  for (const s of [...others.filter(s => sets.indexOf(s) > at), ...others.filter(s => sets.indexOf(s) < at)])
+    if (chosen.length < 3 && !chosen.some(c => apart(c, s))) chosen.push(s);
   return sortInto(
-    [set, ...near].map(s => ({ title: s.title || "Untitled set", words: unique(s.pairs.filter(ready)) })),
+    chosen.map(s => ({ title: s.title || "Untitled set", words: unique(s.pairs.filter(ready)) })),
   );
 }
 // Up to three questions, chosen at random. If too few words fit only one of them, or there's only one question, its other

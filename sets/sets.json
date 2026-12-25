@@ -944,6 +944,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "apart": ["set-y3-ahom"],
     "pairs": [
       {"id": "stim1", "word": "한 시", "asset": "7fdeeae00b1b5a05404ec972bff6b9c7", "sentence": "한 시에 공부해요."},
       {"id": "stim2", "word": "두 시", "asset": "90364100b81944a96a7ef825c5ce28b7", "sentence": "두 시에 책을 읽어요."},
@@ -1094,6 +1095,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "apart": ["set-y4-bclo"],
     "pairs": [
       {"id": "bcel1", "word": "생일", "asset": "48f3d68935e9b314f40abda0c3a09266", "sentence": "오늘은 생일이에요."},
       {"id": "bcel2", "word": "설날", "asset": "740430d774aa0b56e0c902d7f398da74", "sentence": "오늘은 설날이에요."},
@@ -1280,6 +1282,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "apart": ["set-y5-csub"],
     "pairs": [
       {"id": "usub1", "word": "식물", "asset": "0f7b5c85748499f3510f44b91fefbf08", "sentence": "식물은 햇빛과 물이 필요해요."},
       {"id": "usub2", "word": "환경", "asset": "8428995f4082b731b5ae80c7278474ad", "sentence": "환경을 보호해요."},
@@ -1299,6 +1302,7 @@
     "perRound": 8,
     "speed": "slow",
     "diagram": {"asset": "16d36df909e90d3fc97b055267b2810e", "points": [{"x": 0.21, "y": 0.24, "word": "등산"}, {"x": 0.765, "y": 0.27, "word": "영화 보기"}, {"x": 0.14, "y": 0.555, "word": "낚시"}, {"x": 0.41, "y": 0.38, "word": "캠핑"}, {"x": 0.83, "y": 0.58, "word": "요리"}, {"x": 0.15, "y": 0.925, "word": "독서"}, {"x": 0.4, "y": 0.935, "word": "게임"}, {"x": 0.825, "y": 0.94, "word": "종이접기"}]},
+    "apart": ["set-y5-csub", "set-y5-cfoo", "set-y5-cloa"],
     "pairs": [
       {"id": "uhob1", "word": "독서", "asset": "535857e7a4360c73b5989c3c8ee34b59", "sentence": "제 취미는 독서예요."},
       {"id": "uhob2", "word": "요리", "asset": "e58193855bd00bb5a1d021ba8fee2dd5", "sentence": "저는 요리를 좋아해요."},
@@ -1335,6 +1339,7 @@
     "group": "Letters and sounds",
     "perRound": 8,
     "speed": "slow",
+    "apart": ["set-y5-csim"],
     "pairs": [
       {"id": "ulnk1", "word": "읽어요", "asset": "e2996f3c4a61d4027b2f43fb4817c20a", "sentence": "책을 읽어요."},
       {"id": "ulnk2", "word": "앉아요", "asset": "8a0b43c7d55a46a059948581cc01c519", "sentence": "의자에 앉아요."},
@@ -1390,6 +1395,7 @@
     "perRound": 8,
     "speed": "slow",
     "diagram": {"asset": "0b7f6341c9ff259c62204e2c39ba90d5", "points": [{"x": 0.1, "y": 0.39, "word": "바다"}, {"x": 0.49, "y": 0.19, "word": "산"}, {"x": 0.139, "y": 0.205, "word": "섬"}, {"x": 0.824, "y": 0.2, "word": "동물원"}, {"x": 0.748, "y": 0.56, "word": "미술관"}, {"x": 0.186, "y": 0.845, "word": "시장"}, {"x": 0.482, "y": 0.81, "word": "경복궁"}, {"x": 0.84, "y": 0.87, "word": "놀이공원"}]},
+    "apart": ["set-y6-dart", "set-vsub"],
     "pairs": [
       {"id": "dtra1", "word": "바다", "asset": "4701cdcd8613ef2995934cb973468ef1", "sentence": "저는 바다에 가고 싶어요."},
       {"id": "dtra2", "word": "산", "asset": "00ffa08b15804f6ba52b35557938eeff", "sentence": "저는 산에 가고 싶어요."},
@@ -1433,6 +1439,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "apart": ["set-y6-dtra", "set-y6-dart", "set-vsub"],
     "pairs": [
       {"id": "dcul1", "word": "태극기", "asset": "06368d32c30191711538c4f5e0808ccf", "sentence": "저는 태극기를 그리고 싶어요."},
       {"id": "dcul2", "word": "한글", "asset": "0b1f71992d369bb92d2e12aa4ce3f711", "sentence": "저는 한글을 배우고 싶어요."},

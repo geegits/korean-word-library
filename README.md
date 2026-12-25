@@ -36,7 +36,7 @@ Every page of the website has its own address, which changes as you move around.
 
 To change the title on the website's first page, press **Change** beside **Website title** on the editor's first page. The name shown in browser tabs and search results is separate, in `src/page.html`.
 
-Each set belongs to a **level**, saved as `level`. Press **Add level** to make another, up to 12, or **Rename** beside one. An empty level can be deleted, except General, which holds any set without a level. A level with no finished sets shows "Coming soon". Group sort only borrows words from sets in the same level.
+Each set belongs to a **level**, saved as `level`. Press **Add level** to make another, up to 12, or **Rename** beside one. An empty level can be deleted, except General, which holds any set without a level. A level with no finished sets shows "Coming soon". Group sort only borrows words from sets in the same level, under the same heading.
 
 Within a level, sets can go under headings, such as "Topics" and "Letters and sounds". Choose a set's **Group**, or **New group…** to type another; it's saved as `group`. Groups appear in the order of their first sets, then any sets without one under "Other sets". A level with no groups has no headings.
 
@@ -44,7 +44,7 @@ To change the order, drag a set on the editor's first page or in its side list, 
 
 A set can also have **distraction words**, saved as `distractors` in `sets.json`. Games offer them as wrong answers but never ask for them, which suits sets like "words that start with ㄱ". Their pictures are optional.
 
-Each set has a **question type**. "Match words and pictures" is the usual one. "Find all that belong" lets you write several questions about one list of words, saved as `questions`. Each has a clue, such as "ㄱ" or "Animals", and the words that belong to it. Every other word in the set is a wrong answer. A clue about a first letter ticks its words by itself. Picture ninja, Whack-a-mole and Balloon pop play each question as a round, or just one, and Group sort uses them as its groups. The other games work as usual.
+Each set has a **question type**. "Match words and pictures" is the usual one. "Find all that belong" lets you write several questions about one list of words, saved as `questions`. Each has a clue, such as "ㄱ" or "Animals", and the words that belong to it. Every other word in the set is a wrong answer. A clue about a first letter ticks its words by itself. Picture ninja, Whack-a-mole and Balloon pop play each question as a round, or just one, and Group sort uses them as its groups. In other sets, `apart` in `sets/sets.json` lists the ids of sets that Group sort never puts with this one, because a word could belong in both. The other games work as usual.
 
 If a word sounds odd, press **Try new takes** beside it. The editor makes four new recordings to choose from, and your choice is kept until the voice or speed changes.
 
