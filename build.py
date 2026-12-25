@@ -28,7 +28,7 @@ LISTS = ("questions", "pairs", "distractors")
 LEVELS = [{"id": str(n), "name": f"Level {n}"} for n in range(1, 8)] + [{"id": "general", "name": "General"}]
 # The title on the first page. It's kept in sets/site.json.
 TITLE = "Korean Word Library"
-LIGHT = 60  # the quality of the lighter copies of the pictures. They are made only once, so to change it, delete docs/pictures/*.avif too, and give them a new name.
+LIGHT = 60  # the quality of the lighter copies of the pictures. They are made only once, so to change it, delete the .avif files in docs/ too, and give them a new name.
 COVER = 192  # pixels: the size of the small copies in the list of sets, sharp enough for any screen
 MAX_LEVELS = 12  # so that each can have its own colour
 
@@ -119,9 +119,9 @@ def small_copy(picture, made):
     return converted(picture, made / picture.name, "-Z", str(COVER), "-s", "formatOptions", "65")
 
 
-def light_copy(picture, made):
+def light_copy(picture, made, *options):
     """The same picture in AVIF, which is about a third of the size, or None. iPads need iPadOS 16 for it, so the picture itself is published too."""
-    return converted(picture, made / (picture.stem + ".avif"), "-s", "format", "avif", "-s", "formatOptions", str(LIGHT))
+    return converted(picture, made / (picture.stem + ".avif"), *options, "-s", "format", "avif", "-s", "formatOptions", str(LIGHT))
 
 
 def converted(picture, made, *options):
@@ -211,10 +211,14 @@ def build(root=ROOT):
     covers = {s["id"]: root / "sets" / s["pairs"][0]["img"] for s in sets if "img" in s["pairs"][0]}
     with ThreadPoolExecutor(8) as pool:
         copies = dict(zip(covers, pool.map(lambda picture: small_copy(picture, root / "docs" / "small"), covers.values())))
+        lighter = dict(zip(covers, pool.map(lambda picture: light_copy(picture, root / "docs" / "small", "-Z", str(COVER)), covers.values())))
     small = {covers[i].name: data for i, data in copies.items() if data}
+    small.update({covers[i].stem + ".avif": data for i, data in lighter.items() if data and copies[i]})
     for word_set in sets:
         if copies.get(word_set["id"]):
             word_set["cover"] = "small/" + covers[word_set["id"]].name
+            if lighter[word_set["id"]]:
+                word_set["lightCover"] = 1
 
     # A clip is published under a name made from its sound, so that devices fetch it again when another take is chosen.
     files = {text: root / "sets" / "audio" / speech.clip_name(text) for text in speech.spoken(sets)}

@@ -16,9 +16,11 @@ function choosePictures() {
     const im = new Image();
     im.onerror = done;
     im.onload = () => {
-      for (const s of sets)
-        for (const p of [...s.pairs, ...(s.distractors || []), s.diagram || {}])
-          if (p.light) p.img = p.img.replace(/\.\w+$/, ".avif");
+      const avif = file => file.replace(/\.\w+$/, ".avif");
+      for (const s of sets) {
+        if (s.lightCover) s.cover = avif(s.cover);
+        for (const p of [...s.pairs, ...(s.distractors || []), s.diagram || {}]) if (p.light) p.img = avif(p.img);
+      }
       done();
     };
     im.src =

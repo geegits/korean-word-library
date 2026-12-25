@@ -233,8 +233,10 @@ class BuildTest(ProjectCopy):
             {**word_set(word(1, "사과", asset="broken"), word(2, "포도")), "id": "s2"},
         ])
         builder.build(self.root)
-        [small] = (self.root / "docs" / "small").iterdir()
-        self.assertEqual(self.page().count('"cover":"small/real.jpg"'), 1)
+        small, light = (self.root / "docs" / "small" / name for name in ("real.jpg", "real.avif"))
+        self.assertEqual(set((self.root / "docs" / "small").iterdir()), {small, light})
+        self.assertEqual(self.page().count('"cover":"small/real.jpg","lightCover":1'), 1)
+        self.assertLess(light.stat().st_size, small.stat().st_size)
         self.assertNotIn("small/broken.jpg", self.page(), "the full picture is used if a small one can't be made")
         self.assertLess(small.stat().st_size, drawing.stat().st_size)
 
