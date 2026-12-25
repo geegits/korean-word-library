@@ -10,9 +10,12 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$new/icon.iconset"
 
 swiftc -O -swift-version 5 editor/app/main.swift -o "$app/Contents/MacOS/WordStudio"
 
+# Each size, and one twice as sharp for Retina screens.
 for size in 16 32 128 256; do
-  sips -z $size $size docs/icon.png --out "$new/icon.iconset/icon_${size}x${size}.png" >/dev/null
+  sips -z $size $size docs/icon-512.png --out "$new/icon.iconset/icon_${size}x${size}.png" >/dev/null
+  sips -z $((size * 2)) $((size * 2)) docs/icon-512.png --out "$new/icon.iconset/icon_${size}x${size}@2x.png" >/dev/null
 done
+cp docs/icon-512.png "$new/icon.iconset/icon_512x512.png"
 iconutil -c icns "$new/icon.iconset" -o "$app/Contents/Resources/icon.icns"
 
 plist="$app/Contents/Info.plist"
