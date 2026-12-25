@@ -185,4 +185,10 @@
     --edge: 10px;
     --tools: 64px;
   }
+  /* on one line, so it doesn't cover the game */
+  #game #submit {
+    padding: 8px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
 }

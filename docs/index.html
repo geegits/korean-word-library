@@ -1325,6 +1325,21 @@ dialog.pick {
 .book:has(.mark) b {
   transform: translateX(-10%) scale(0.8);
 }
+/* two columns on a phone held upright */
+.match.two .board {
+  column-gap: 14px;
+}
+.two .cell {
+  gap: 6px;
+}
+.two .cell .pic {
+  width: var(--pw);
+  height: min(var(--pw), calc(var(--rh) - 6px));
+}
+.two .book b {
+  align-content: center;
+  row-gap: 2px;
+}
 .find .tiles {
   position: absolute;
   left: 2%;
@@ -2742,6 +2757,12 @@ dialog.pick {
     --edge: 10px;
     --tools: 64px;
   }
+  /* on one line, so it doesn't cover the game */
+  #game #submit {
+    padding: 8px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
 }
 :root[data-theme] {
   --line: 3px solid #111;
@@ -3621,7 +3642,7 @@ function styleButton(then) {
   return el("button", { class: "btn style-button", onclick: () => chooseStyle(then) }, smallFriend(theme), "Change character");
 }
 const bookBg = c =>
-  `url("${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 100"><rect x="4" y="10" width="242" height="87" rx="18" fill="#111"/><rect x="4" y="3" width="242" height="86" rx="18" fill="${c}" stroke="#111" stroke-width="6"/></svg>`)}")`;
+  `url("${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 100" preserveAspectRatio="none"><rect x="4" y="10" width="242" height="87" rx="18" fill="#111"/><rect x="4" y="3" width="242" height="86" rx="18" fill="${c}" stroke="#111" stroke-width="6"/></svg>`)}")`;
 const I = {
   pause: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.5 8v8M14.5 8v8"/></svg>',
   on: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
@@ -4217,7 +4238,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "6e0ab56928d7",
+const VERSION = "ae9c614d7b16",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -5098,8 +5119,23 @@ function matchRound(g) {
         br = b;
       }
     }
-    const bh = bw / 2.5;
-    const rh = Math.min((H - tr * bh * 1.08) / br, bh * 1.9);
+    // On a phone held upright, two columns of pictures fit if the gaps are small.
+    const two = tall && W < 600 && n > 4;
+    g.stage.classList.toggle("two", two);
+    let bh = bw / 2.5,
+      rh = Math.min((H - tr * bh * 1.08) / br, bh * 1.9);
+    if (two) {
+      const half = (W - 16 - 14) / 2;
+      bc = 2;
+      br = Math.ceil(n / 2);
+      bw = Math.min(half * 0.62, 150);
+      tc = 3;
+      tr = Math.ceil(books.length / 3);
+      bh = Math.min(bw / 1.9, Math.max(bw / 2.6, H / (tr * 1.08 + br * 1.7)));
+      const pw = Math.min(half - bw - 6, 110);
+      rh = Math.min((H - tr * bh * 1.08 - 12) / br, pw * 1.6);
+      g.stage.style.setProperty("--pw", pw + "px");
+    }
     for (const [k, v] of Object.entries({
       "--tc": tc,
       "--bc": bc,
@@ -5110,7 +5146,24 @@ function matchRound(g) {
       g.stage.style.setProperty(k, v);
     tray.style.minHeight = tr * bh * 1.08 + "px";
     tray.style.minWidth = tc * bw * 1.06 + "px";
-    books.forEach(b => (b.firstChild.style.fontSize = textSize(b.word, bw * 0.74, bh * 0.5) + "px"));
+    books.forEach(b => {
+      const label = b.firstChild,
+        words = b.word.split(" ");
+      let size = textSize(b.word, bw * 0.74, bh * 0.5),
+        lines = [b.word];
+      // A long phrase goes on two lines when that makes the writing bigger.
+      if (two)
+        for (let i = 1; i < words.length; i++) {
+          const pair = [words.slice(0, i).join(" "), words.slice(i).join(" ")],
+            s = Math.min(...pair.map(x => textSize(x, bw * 0.8, bh * 0.34)));
+          if (s > size * 1.1) {
+            size = s;
+            lines = pair;
+          }
+        }
+      label.replaceChildren(...lines.map(x => el("span", {}, x)));
+      label.style.fontSize = size + "px";
+    });
   };
   g.layout();
   const select = b => {

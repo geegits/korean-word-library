@@ -58,8 +58,23 @@ function matchRound(g) {
         br = b;
       }
     }
-    const bh = bw / 2.5;
-    const rh = Math.min((H - tr * bh * 1.08) / br, bh * 1.9);
+    // On a phone held upright, two columns of pictures fit if the gaps are small.
+    const two = tall && W < 600 && n > 4;
+    g.stage.classList.toggle("two", two);
+    let bh = bw / 2.5,
+      rh = Math.min((H - tr * bh * 1.08) / br, bh * 1.9);
+    if (two) {
+      const half = (W - 16 - 14) / 2;
+      bc = 2;
+      br = Math.ceil(n / 2);
+      bw = Math.min(half * 0.62, 150);
+      tc = 3;
+      tr = Math.ceil(books.length / 3);
+      bh = Math.min(bw / 1.9, Math.max(bw / 2.6, H / (tr * 1.08 + br * 1.7)));
+      const pw = Math.min(half - bw - 6, 110);
+      rh = Math.min((H - tr * bh * 1.08 - 12) / br, pw * 1.6);
+      g.stage.style.setProperty("--pw", pw + "px");
+    }
     for (const [k, v] of Object.entries({
       "--tc": tc,
       "--bc": bc,
@@ -70,7 +85,24 @@ function matchRound(g) {
       g.stage.style.setProperty(k, v);
     tray.style.minHeight = tr * bh * 1.08 + "px";
     tray.style.minWidth = tc * bw * 1.06 + "px";
-    books.forEach(b => (b.firstChild.style.fontSize = textSize(b.word, bw * 0.74, bh * 0.5) + "px"));
+    books.forEach(b => {
+      const label = b.firstChild,
+        words = b.word.split(" ");
+      let size = textSize(b.word, bw * 0.74, bh * 0.5),
+        lines = [b.word];
+      // A long phrase goes on two lines when that makes the writing bigger.
+      if (two)
+        for (let i = 1; i < words.length; i++) {
+          const pair = [words.slice(0, i).join(" "), words.slice(i).join(" ")],
+            s = Math.min(...pair.map(x => textSize(x, bw * 0.8, bh * 0.34)));
+          if (s > size * 1.1) {
+            size = s;
+            lines = pair;
+          }
+        }
+      label.replaceChildren(...lines.map(x => el("span", {}, x)));
+      label.style.fontSize = size + "px";
+    });
   };
   g.layout();
   const select = b => {

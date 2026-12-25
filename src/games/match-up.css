@@ -84,3 +84,18 @@
 .book:has(.mark) b {
   transform: translateX(-10%) scale(0.8);
 }
+/* two columns on a phone held upright */
+.match.two .board {
+  column-gap: 14px;
+}
+.two .cell {
+  gap: 6px;
+}
+.two .cell .pic {
+  width: var(--pw);
+  height: min(var(--pw), calc(var(--rh) - 6px));
+}
+.two .book b {
+  align-content: center;
+  row-gap: 2px;
+}
