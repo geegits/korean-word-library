@@ -58,22 +58,32 @@ function matchRound(g) {
         br = b;
       }
     }
-    // On a phone held upright, two columns of pictures fit if the gaps are small.
-    const two = tall && W < 600 && n > 4;
+    // On a screen held upright, there are always two columns of pictures. On a phone they fit if the gaps are small.
+    const two = tall && n > 4;
     g.stage.classList.toggle("two", two);
     let bh = bw / 2.5,
       rh = Math.min((H - tr * bh * 1.08) / br, bh * 1.9);
     if (two) {
-      const half = (W - 16 - 14) / 2;
+      const gap = W < 600 ? 6 : 14,
+        between = W < 600 ? 14 : 36,
+        half = (W - 16 - between) / 2;
       bc = 2;
       br = Math.ceil(n / 2);
-      bw = Math.min(half * 0.62, 150);
+      bw = Math.min(half * 0.62, 300);
       tc = 3;
       tr = Math.ceil(books.length / 3);
       bh = Math.min(bw / 1.9, Math.max(bw / 2.6, H / (tr * 1.08 + br * 1.7)));
-      const pw = Math.min(half - bw - 6, 110);
+      // With a lot of words, everything is made smaller to fit.
+      const most = (H - 12) / (tr * 1.08 + br * 1.06);
+      if (bh > most) {
+        bh = most;
+        bw = Math.min(bw, bh * 2.6);
+      }
+      const pw = Math.min(half - bw - gap, 190);
       rh = Math.min((H - tr * bh * 1.08 - 12) / br, pw * 1.6);
       g.stage.style.setProperty("--pw", pw + "px");
+      g.stage.style.setProperty("--gap", gap + "px");
+      g.stage.style.setProperty("--between", between + "px");
     }
     for (const [k, v] of Object.entries({
       "--tc": tc,

@@ -258,6 +258,14 @@
   background: #fff6cf;
   box-shadow: none;
 }
+/* A word that's been put in covers its box exactly, outline and all. The box shows again while a word is being moved out of it or over it. */
+[data-theme] .slot .book {
+  margin: -3px;
+}
+[data-theme] .cell:not(.over) .slot:has(.book:not(.drag)) {
+  background: none;
+  border-color: transparent;
+}
 [data-theme] .book {
   filter: none;
 }
