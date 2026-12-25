@@ -25,8 +25,8 @@ body {
 }
 body {
   font: 16px/1.45 var(--ui);
-  color: var(--paper);
-  background: var(--plum);
+  color: var(--ink);
+  background: #dcdcff; /* until the style is known: the same as the opening screen */
 }
 button,
 input,
