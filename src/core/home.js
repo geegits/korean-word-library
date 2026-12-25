@@ -69,7 +69,7 @@ function setList(level, last) {
   const groups = inGroups(setsAt(level));
   stopGame();
   dress();
-  const friend = artwork(friendPicture());
+  const friend = readyArt(friendPicture(), "beside");
   app.replaceChildren(
     el(
       "nav",

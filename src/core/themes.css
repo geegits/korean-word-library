@@ -61,8 +61,18 @@
   background-size: 210% auto;
   background-position: 100% 48%;
 }
+/* Every character gets the same space, so the title stays where it is when the style changes. */
 .head.small img {
   height: 100%;
+  aspect-ratio: 1.2;
+  object-fit: contain;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
 }
 [data-theme] .head h1 {
   width: 47%;

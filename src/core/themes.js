@@ -214,28 +214,32 @@ const THEMES = {
 document.documentElement.classList.toggle("home-screen", !!navigator.standalone);
 let theme = "";
 // The style's character, for games where it talks to the student or is the one to steer.
-const friendPicture = () => drawing(`themes/${theme}-friend`);
+const friendPicture = (id = theme) => drawing(`themes/${id}-friend`);
 // Pictures used by single games, whatever the style.
 const GAME_PICTURES = ["alien", "ghost", "gift", "hammer", "miner", "mole", "mound", "plane", "rocket"].map(
   name => drawing(`games/${name}`),
 );
 const artwork = (src, cls = "") => el("img", { class: cls, src, alt: "", draggable: false });
 const gamePicture = (name, cls) => artwork(drawing(`games/${name}`), cls);
-const placePicture = i => drawing(`maps/${theme}-${i + 1}`);
+const placePicture = (i, id = theme) => drawing(`maps/${id}-${i + 1}`);
 const sceneryPicture = name => drawing(`scenery/${name}`);
-const mapPictures = () => [...[0, 1, 2, 3].map(placePicture), ...THEMES[theme].scenery.map(sceneryPicture), friendPicture()];
+const mapPictures = (id = theme) => [
+  ...[0, 1, 2, 3].map(i => placePicture(i, id)),
+  ...THEMES[id].scenery.map(sceneryPicture),
+  friendPicture(id),
+];
 const scene = id => `url("${drawing(`themes/${id}`)}")`;
 // For holdPlace(), as a background can't say when it has loaded.
-const scenePicture = id => artwork(drawing(`themes/${id}`));
+const scenePicture = id => readyArt(drawing(`themes/${id}`));
 // Drawings that are fetched before they're needed. The same ones are shown every time, so that they appear at once.
 const readied = {};
-function readyArt(src, cls = "") {
+function readyArt(src, cls) {
   if (!readied[src]) {
     const im = (readied[src] = artwork(src));
     im.decoding = "sync"; // shows with the rest of the page, instead of a moment later
     im.onerror = () => delete readied[src]; // so it's tried again next time
   }
-  readied[src].className = cls;
+  if (cls) readied[src].className = cls;
   return readied[src];
 }
 // A small copy of each style's picture, for choosing between them.
@@ -278,6 +282,27 @@ function backdrop() {
   s.backgroundSize = `${1672 * k}px ${941 * k}px`;
   s.backgroundPosition = "100% 45%";
 }
+// What this page needs to change to a style.
+const stylePictures = id => [
+  scenePicture(id),
+  ...($(".map") ? mapPictures(id) : [friendPicture(id)]).map(src => readyArt(src)),
+];
+// Changes to a style, then calls done, which draws the page again. It first waits a moment for the style's pictures, so that the
+// page doesn't change bit by bit, then fades from one to the other if the browser can.
+let picked;
+async function pickStyle(id, tile, done) {
+  picked = tile;
+  const loaded = Promise.allSettled(stylePictures(id).map(im => im.decode()));
+  await Promise.race([loaded, new Promise(late => setTimeout(late, 1500))]);
+  if (picked !== tile || !tile.isConnected) return; // another one was tapped in the meantime, or the page was left
+  const change = () => {
+    prefs.set("theme", id);
+    dress();
+    done();
+  };
+  if (document.startViewTransition) document.startViewTransition(change).ready.catch(() => {});
+  else change();
+}
 // A picture button for each style. Tapping one uses it, then calls done.
 const styleTiles = done =>
   el(
@@ -289,10 +314,11 @@ const styleTiles = done =>
         "button",
         {
           "aria-pressed": String(id === theme),
-          onclick: () => {
-            prefs.set("theme", id);
-            dress();
-            done();
+          onpointerdown: () => stylePictures(id), // a moment before the tap
+          onclick: e => {
+            const tile = e.currentTarget;
+            for (const b of tile.parentNode.children) b.setAttribute("aria-pressed", String(b === tile));
+            pickStyle(id, tile, done);
           },
         },
         holdPlace(el("i", {}, im), im),
