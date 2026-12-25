@@ -54,6 +54,11 @@
 <link rel="apple-touch-startup-image" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="opening/1366x1024-2.png">
 <link rel="apple-touch-startup-image" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="opening/1032x1376-2.png">
 <link rel="apple-touch-startup-image" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="opening/1376x1032-2.png">
+<link rel="apple-touch-startup-image" media="(device-width: 466px) and (device-height: 678px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="opening/466x678-3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 626px) and (device-height: 890px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="opening/626x890-3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 626px) and (device-height: 890px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="opening/890x626-3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 756px) and (device-height: 1158px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="opening/756x1158-2.png">
+<link rel="apple-touch-startup-image" media="(device-width: 756px) and (device-height: 1158px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="opening/1158x756-2.png">
 <style id="css">
 :root {
   --plum: #1d0d1c;
@@ -273,7 +278,7 @@ dialog {
   z-index: 1000;
   overflow: hidden;
   background: #dcdcff;
-  transition: opacity 0.9s ease-in-out;
+  transition: opacity 0.55s ease-in-out;
   animation: opening-over 0.4s 4s forwards; /* goes by itself if something is wrong with the page */
 }
 #opening img {
@@ -3394,7 +3399,7 @@ const closeOpening = (() => {
     const showing = [...document.querySelectorAll("#app img")].filter(im => im.getBoundingClientRect().top < innerHeight);
     await Promise.race([Promise.all(showing.map(im => im.decode().catch(() => {}))), new Promise(r => setTimeout(r, 500))]);
     // A short pause, as the device is still busy starting up and would skip the start of the fade.
-    await new Promise(r => setTimeout(r, 250));
+    await new Promise(r => setTimeout(r, 100));
     cover.addEventListener("transitionend", () => cover.remove()); // a set time could cut the fade short
     cover.classList.add("gone"); // taps go through to the page from here
   };
@@ -4616,7 +4621,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "8d54a09b46d8",
+const VERSION = "67613b28e588",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
