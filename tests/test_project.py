@@ -173,14 +173,16 @@ class BuildTest(ProjectCopy):
         self.assertNotEqual(version(), first)
 
     def test_every_style_has_its_pictures(self):
-        [names] = re.findall(r"\{\{themes: (.+?)\}\}", (PROJECT / "src" / "page.html").read_text(encoding="utf-8"))
-        for name in names.split():
-            for copy in ("friend", "small"):
-                self.assertTrue((PROJECT / "art" / "themes" / f"{name}-{copy}.webp").exists(), f"{name} {copy}")
+        code = (PROJECT / "src" / "core" / "themes.js").read_text(encoding="utf-8")
+        [styles] = re.findall(r"^const THEMES = \{\n(.+?)^\};", code, re.S | re.M)
+        names = re.findall(r"^  (\w+): \{", styles, re.M)
+        for name in names:
+            for copy in ("", "-friend", "-small"):
+                self.assertTrue((PROJECT / "art" / "themes" / f"{name}{copy}.webp").exists(), name + copy)
             for place in range(1, 5):
                 self.assertTrue((PROJECT / "art" / "maps" / f"{name}-{place}.webp").exists(), f"{name} {place}")
-        listed = re.findall(r"scenery: \[(.+?)\]", (PROJECT / "src" / "core" / "themes.js").read_text(encoding="utf-8"))
-        self.assertEqual(len(listed), len(names.split()))
+        listed = re.findall(r"scenery: \[(.+?)\]", code)
+        self.assertEqual(len(listed), len(names))
         for name in re.findall(r'"([\w-]+)"', " ".join(listed)):
             self.assertTrue((PROJECT / "art" / "scenery" / f"{name}.webp").exists(), name)
 
@@ -235,6 +237,28 @@ class BuildTest(ProjectCopy):
         self.assertEqual(self.page().count('"cover":"small/real.jpg"'), 1)
         self.assertNotIn("small/broken.jpg", self.page(), "the full picture is used if a small one can't be made")
         self.assertLess(small.stat().st_size, drawing.stat().st_size)
+
+    def test_pictures_get_a_lighter_copy(self):
+        drawing = next(f for f in sorted((PROJECT / "sets" / "pictures").glob("*.jpg")) if f.stat().st_size > 40000)
+        shutil.copy(drawing, self.root / "sets" / "pictures" / "real.jpg")
+        (self.root / "sets" / "pictures" / "broken.jpg").write_bytes(JPEG)
+        self.write_sets([word_set(word(1, "사과", asset="real"), word(2, "포도", asset="broken"))])
+        builder.build(self.root)
+        self.assertEqual({f.name for f in (self.root / "docs" / "pictures").iterdir()}, {"real.jpg", "real.avif", "broken.jpg"})
+        self.assertEqual(self.page().count('"img":"pictures/real.jpg","light":1'), 1)
+        self.assertNotIn('"img":"pictures/broken.jpg","light"', self.page())
+
+    def test_a_changed_drawing_gets_a_new_address(self):
+        def address():
+            builder.build(self.root)
+            [file] = (self.root / "docs" / "art" / "games").glob("mole-*.webp")
+            self.assertIn(f'"games/mole":"{file.stem[5:]}"', self.page())
+            return file.name
+
+        first = address()
+        self.assertEqual(address(), first)
+        (self.root / "art" / "games" / "mole.webp").write_bytes(b"another drawing")
+        self.assertNotEqual(address(), first)
 
     def test_old_files_are_cleared_from_docs(self):
         folder = self.root / "docs" / "pictures"
@@ -590,7 +614,8 @@ class EditorTest(PublishedCopy):
         self.assertEqual(self.call("/")[0], 200)
         self.assertEqual(self.call("/editor.js")[0], 200)
         self.assertEqual(self.call("/preview/")[0], 200)
-        self.assertEqual(self.call("/preview/art/themes/puppy.webp")[0], 200)
+        [drawing] = (self.root / "docs" / "art" / "themes").glob("puppy-????????.webp")
+        self.assertEqual(self.call(f"/preview/art/themes/{drawing.name}")[0], 200)
         for path in ("/../build.py", "/preview/../sets/sets.json", "/server.py", "/pictures/../sets", "/nothing"):
             self.assertEqual(self.call(path)[0], 404, path)
 

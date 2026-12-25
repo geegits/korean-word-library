@@ -31,6 +31,7 @@ h3 { margin: 20px 0 6px; }
 .go a:first-child { background: #ffd166; }
 .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
+.words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
@@ -50,14 +51,14 @@ h3 { margin: 20px 0 6px; }
 <h1>One sound different <small>Korean words with pictures and sound</small></h1>
 <p>8 Korean words from Level 3. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-y2-zpa">Play games with these words</a><a href="../?set=set-y2-zpa&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><img src="../pictures/6eacffe42d790f798daaf3db82944ad6.jpg" alt="소" width="130" height="130" loading="lazy"><b lang="ko">소</b><button data-clip="../audio/1299c7f7e2ecccbf73a426bd5ef6f69d.m4a" aria-label="Play 소">🔊 Play</button></li>
-<li><img src="../pictures/43ac6f0fb373569db81810f62b0413b3.jpg" alt="손" width="130" height="130" loading="lazy"><b lang="ko">손</b><button data-clip="../audio/bde599e10712772e329f7dd367fe302b.m4a" aria-label="Play 손">🔊 Play</button></li>
-<li><img src="../pictures/9d41507de3d7efd5be5ecac5d4bc2b24.jpg" alt="사" width="130" height="130" loading="lazy"><b lang="ko">사</b><button data-clip="../audio/0090a53b13b5eb8712dc73ece255fa45.m4a" aria-label="Play 사">🔊 Play</button></li>
-<li><img src="../pictures/bb36e0a33dc411b33898f81adc1e5ba3.jpg" alt="삼" width="130" height="130" loading="lazy"><b lang="ko">삼</b><button data-clip="../audio/4ada410ea05e3faff8e2c240ac8816a2.m4a" aria-label="Play 삼">🔊 Play</button></li>
-<li><img src="../pictures/f0a62705bcca40a7ed48cbee07a0bbc3.jpg" alt="파" width="130" height="130" loading="lazy"><b lang="ko">파</b><button data-clip="../audio/924fa6fa210a198c26f79d854f70724b.m4a" aria-label="Play 파">🔊 Play</button></li>
-<li><img src="../pictures/1de940b17ceea49fa6308b34ad18b75f.jpg" alt="팔" width="130" height="130" loading="lazy"><b lang="ko">팔</b><button data-clip="../audio/ee3436e2ebcf7d6bee956eae1de407dd.m4a" aria-label="Play 팔">🔊 Play</button></li>
-<li><img src="../pictures/8110947809ea392b304c6407cff74e6a.jpg" alt="코" width="130" height="130" loading="lazy"><b lang="ko">코</b><button data-clip="../audio/4b30e7920b77cf35272fbd7c6264d55f.m4a" aria-label="Play 코">🔊 Play</button></li>
-<li><img src="../pictures/83474eb9b193a7e09abf9a7050c939a9.jpg" alt="콩" width="130" height="130" loading="lazy"><b lang="ko">콩</b><button data-clip="../audio/048ed41f4166e4532965e1e53a076a5e.m4a" aria-label="Play 콩">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/6eacffe42d790f798daaf3db82944ad6.avif"><img src="../pictures/6eacffe42d790f798daaf3db82944ad6.jpg" alt="소" width="130" height="130" loading="lazy"></picture><b lang="ko">소</b><button data-clip="../audio/1299c7f7e2ecccbf73a426bd5ef6f69d.m4a" aria-label="Play 소">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/43ac6f0fb373569db81810f62b0413b3.avif"><img src="../pictures/43ac6f0fb373569db81810f62b0413b3.jpg" alt="손" width="130" height="130" loading="lazy"></picture><b lang="ko">손</b><button data-clip="../audio/bde599e10712772e329f7dd367fe302b.m4a" aria-label="Play 손">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/9d41507de3d7efd5be5ecac5d4bc2b24.avif"><img src="../pictures/9d41507de3d7efd5be5ecac5d4bc2b24.jpg" alt="사" width="130" height="130" loading="lazy"></picture><b lang="ko">사</b><button data-clip="../audio/0090a53b13b5eb8712dc73ece255fa45.m4a" aria-label="Play 사">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/bb36e0a33dc411b33898f81adc1e5ba3.avif"><img src="../pictures/bb36e0a33dc411b33898f81adc1e5ba3.jpg" alt="삼" width="130" height="130" loading="lazy"></picture><b lang="ko">삼</b><button data-clip="../audio/4ada410ea05e3faff8e2c240ac8816a2.m4a" aria-label="Play 삼">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/f0a62705bcca40a7ed48cbee07a0bbc3.avif"><img src="../pictures/f0a62705bcca40a7ed48cbee07a0bbc3.jpg" alt="파" width="130" height="130" loading="lazy"></picture><b lang="ko">파</b><button data-clip="../audio/924fa6fa210a198c26f79d854f70724b.m4a" aria-label="Play 파">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/1de940b17ceea49fa6308b34ad18b75f.avif"><img src="../pictures/1de940b17ceea49fa6308b34ad18b75f.jpg" alt="팔" width="130" height="130" loading="lazy"></picture><b lang="ko">팔</b><button data-clip="../audio/ee3436e2ebcf7d6bee956eae1de407dd.m4a" aria-label="Play 팔">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/8110947809ea392b304c6407cff74e6a.avif"><img src="../pictures/8110947809ea392b304c6407cff74e6a.jpg" alt="코" width="130" height="130" loading="lazy"></picture><b lang="ko">코</b><button data-clip="../audio/4b30e7920b77cf35272fbd7c6264d55f.m4a" aria-label="Play 코">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/83474eb9b193a7e09abf9a7050c939a9.avif"><img src="../pictures/83474eb9b193a7e09abf9a7050c939a9.jpg" alt="콩" width="130" height="130" loading="lazy"></picture><b lang="ko">콩</b><button data-clip="../audio/048ed41f4166e4532965e1e53a076a5e.m4a" aria-label="Play 콩">🔊 Play</button></li></ul>
 <h2>More Korean words from Level 3</h2><ul class="lists"><li><a href="getting-around.html">Getting around</a></li>
 <li><a href="places-i-go.html">Places I go</a></li>
 <li><a href="food-i-like.html">Food I like</a></li>

@@ -31,6 +31,7 @@ h3 { margin: 20px 0 6px; }
 .go a:first-child { background: #ffd166; }
 .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
+.words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
@@ -50,11 +51,11 @@ h3 { margin: 20px 0 6px; }
 <h1>Vowels ㅒ ㅖ <small>Korean words with pictures and sound</small></h1>
 <p>5 Korean words from Level 1. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-pyae">Play games with these words</a><a href="../?set=set-pyae&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><img src="../pictures/3cb81693eeff64288527113459fb8b6b.jpg" alt="얘기" width="130" height="130" loading="lazy"><b lang="ko">얘기</b><button data-clip="../audio/f767fca6acf90ab867d79ab6cd9f7b89.m4a" aria-label="Play 얘기">🔊 Play</button></li>
-<li><img src="../pictures/b4e8e88c74bafa38ba7d1d031dc92bf6.jpg" alt="얘들아" width="130" height="130" loading="lazy"><b lang="ko">얘들아</b><button data-clip="../audio/647da9ef58e19e7ff0cea7701163bb67.m4a" aria-label="Play 얘들아">🔊 Play</button></li>
-<li><img src="../pictures/49f5520b71d3395e6eb6beb7960279fc.jpg" alt="시계" width="130" height="130" loading="lazy"><b lang="ko">시계</b><button data-clip="../audio/b427d792bfc2bf9f7cb99ddfebc6fef1.m4a" aria-label="Play 시계">🔊 Play</button></li>
-<li><img src="../pictures/f6d48fb8ec6e50ca4bf7521e86a4fbdf.jpg" alt="계단" width="130" height="130" loading="lazy"><b lang="ko">계단</b><button data-clip="../audio/29ee0ab39df6853f3a8292067eb3b912.m4a" aria-label="Play 계단">🔊 Play</button></li>
-<li><img src="../pictures/0e6e49d79f0272ad896eb27c6a7f608a.jpg" alt="계란" width="130" height="130" loading="lazy"><b lang="ko">계란</b><button data-clip="../audio/a60d1b7a41fcfe433bb37ec6eb592f59.m4a" aria-label="Play 계란">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/3cb81693eeff64288527113459fb8b6b.avif"><img src="../pictures/3cb81693eeff64288527113459fb8b6b.jpg" alt="얘기" width="130" height="130" loading="lazy"></picture><b lang="ko">얘기</b><button data-clip="../audio/f767fca6acf90ab867d79ab6cd9f7b89.m4a" aria-label="Play 얘기">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/b4e8e88c74bafa38ba7d1d031dc92bf6.avif"><img src="../pictures/b4e8e88c74bafa38ba7d1d031dc92bf6.jpg" alt="얘들아" width="130" height="130" loading="lazy"></picture><b lang="ko">얘들아</b><button data-clip="../audio/647da9ef58e19e7ff0cea7701163bb67.m4a" aria-label="Play 얘들아">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/49f5520b71d3395e6eb6beb7960279fc.avif"><img src="../pictures/49f5520b71d3395e6eb6beb7960279fc.jpg" alt="시계" width="130" height="130" loading="lazy"></picture><b lang="ko">시계</b><button data-clip="../audio/b427d792bfc2bf9f7cb99ddfebc6fef1.m4a" aria-label="Play 시계">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/f6d48fb8ec6e50ca4bf7521e86a4fbdf.avif"><img src="../pictures/f6d48fb8ec6e50ca4bf7521e86a4fbdf.jpg" alt="계단" width="130" height="130" loading="lazy"></picture><b lang="ko">계단</b><button data-clip="../audio/29ee0ab39df6853f3a8292067eb3b912.m4a" aria-label="Play 계단">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/0e6e49d79f0272ad896eb27c6a7f608a.avif"><img src="../pictures/0e6e49d79f0272ad896eb27c6a7f608a.jpg" alt="계란" width="130" height="130" loading="lazy"></picture><b lang="ko">계란</b><button data-clip="../audio/a60d1b7a41fcfe433bb37ec6eb592f59.m4a" aria-label="Play 계란">🔊 Play</button></li></ul>
 <h2>Sorted</h2>
 <h3>Words with ㅒ</h3><p lang="ko">얘기, 얘들아</p>
 <h3>Words with ㅖ</h3><p lang="ko">시계, 계단, 계란</p>

@@ -31,6 +31,7 @@ h3 { margin: 20px 0 6px; }
 .go a:first-child { background: #ffd166; }
 .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
+.words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
@@ -50,14 +51,14 @@ h3 { margin: 20px 0 6px; }
 <h1>First sounds ㄹ ㅅ <small>Korean words with pictures and sound</small></h1>
 <p>8 Korean words from Level 1. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-plsn">Play games with these words</a><a href="../?set=set-plsn&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><img src="../pictures/8528e3fc9cc1932706326ded8e12cd4d.jpg" alt="라디오" width="130" height="130" loading="lazy"><b lang="ko">라디오</b><button data-clip="../audio/dd15e0dc4abaffcf85438e2d855375e2.m4a" aria-label="Play 라디오">🔊 Play</button></li>
-<li><img src="../pictures/01295bac78d964012dfed2c23db340fa.jpg" alt="로봇" width="130" height="130" loading="lazy"><b lang="ko">로봇</b><button data-clip="../audio/756815d52ed45f5cff49f417b67093c2.m4a" aria-label="Play 로봇">🔊 Play</button></li>
-<li><img src="../pictures/3ac07a3d81d35fe86f6760789681cc2f.jpg" alt="레몬" width="130" height="130" loading="lazy"><b lang="ko">레몬</b><button data-clip="../audio/8834ab6b59c2a30710d7c030043d3b07.m4a" aria-label="Play 레몬">🔊 Play</button></li>
-<li><img src="../pictures/c3d4ae0a0564629e8da5dc709818a0f0.jpg" alt="라면" width="130" height="130" loading="lazy"><b lang="ko">라면</b><button data-clip="../audio/a84a58d6b497c80d11a1023019657a3d.m4a" aria-label="Play 라면">🔊 Play</button></li>
-<li><img src="../pictures/f0dc9343c51565962238adaf5e5bf3b5.jpg" alt="사과" width="130" height="130" loading="lazy"><b lang="ko">사과</b><button data-clip="../audio/3a7d98dce7e1e936bd8542f7244b1956.m4a" aria-label="Play 사과">🔊 Play</button></li>
-<li><img src="../pictures/6eacffe42d790f798daaf3db82944ad6.jpg" alt="소" width="130" height="130" loading="lazy"><b lang="ko">소</b><button data-clip="../audio/1299c7f7e2ecccbf73a426bd5ef6f69d.m4a" aria-label="Play 소">🔊 Play</button></li>
-<li><img src="../pictures/9afd0ff2e0a57b3e96a85aa6329ef198.jpg" alt="수박" width="130" height="130" loading="lazy"><b lang="ko">수박</b><button data-clip="../audio/2112ea00c79c3fd7a4f796b7eed21477.m4a" aria-label="Play 수박">🔊 Play</button></li>
-<li><img src="../pictures/49f5520b71d3395e6eb6beb7960279fc.jpg" alt="시계" width="130" height="130" loading="lazy"><b lang="ko">시계</b><button data-clip="../audio/b427d792bfc2bf9f7cb99ddfebc6fef1.m4a" aria-label="Play 시계">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/8528e3fc9cc1932706326ded8e12cd4d.avif"><img src="../pictures/8528e3fc9cc1932706326ded8e12cd4d.jpg" alt="라디오" width="130" height="130" loading="lazy"></picture><b lang="ko">라디오</b><button data-clip="../audio/dd15e0dc4abaffcf85438e2d855375e2.m4a" aria-label="Play 라디오">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/01295bac78d964012dfed2c23db340fa.avif"><img src="../pictures/01295bac78d964012dfed2c23db340fa.jpg" alt="로봇" width="130" height="130" loading="lazy"></picture><b lang="ko">로봇</b><button data-clip="../audio/756815d52ed45f5cff49f417b67093c2.m4a" aria-label="Play 로봇">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/3ac07a3d81d35fe86f6760789681cc2f.avif"><img src="../pictures/3ac07a3d81d35fe86f6760789681cc2f.jpg" alt="레몬" width="130" height="130" loading="lazy"></picture><b lang="ko">레몬</b><button data-clip="../audio/8834ab6b59c2a30710d7c030043d3b07.m4a" aria-label="Play 레몬">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/c3d4ae0a0564629e8da5dc709818a0f0.avif"><img src="../pictures/c3d4ae0a0564629e8da5dc709818a0f0.jpg" alt="라면" width="130" height="130" loading="lazy"></picture><b lang="ko">라면</b><button data-clip="../audio/a84a58d6b497c80d11a1023019657a3d.m4a" aria-label="Play 라면">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/f0dc9343c51565962238adaf5e5bf3b5.avif"><img src="../pictures/f0dc9343c51565962238adaf5e5bf3b5.jpg" alt="사과" width="130" height="130" loading="lazy"></picture><b lang="ko">사과</b><button data-clip="../audio/3a7d98dce7e1e936bd8542f7244b1956.m4a" aria-label="Play 사과">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/6eacffe42d790f798daaf3db82944ad6.avif"><img src="../pictures/6eacffe42d790f798daaf3db82944ad6.jpg" alt="소" width="130" height="130" loading="lazy"></picture><b lang="ko">소</b><button data-clip="../audio/1299c7f7e2ecccbf73a426bd5ef6f69d.m4a" aria-label="Play 소">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/9afd0ff2e0a57b3e96a85aa6329ef198.avif"><img src="../pictures/9afd0ff2e0a57b3e96a85aa6329ef198.jpg" alt="수박" width="130" height="130" loading="lazy"></picture><b lang="ko">수박</b><button data-clip="../audio/2112ea00c79c3fd7a4f796b7eed21477.m4a" aria-label="Play 수박">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/49f5520b71d3395e6eb6beb7960279fc.avif"><img src="../pictures/49f5520b71d3395e6eb6beb7960279fc.jpg" alt="시계" width="130" height="130" loading="lazy"></picture><b lang="ko">시계</b><button data-clip="../audio/b427d792bfc2bf9f7cb99ddfebc6fef1.m4a" aria-label="Play 시계">🔊 Play</button></li></ul>
 <h2>Sorted</h2>
 <h3>Words that start with ㄹ</h3><p lang="ko">라디오, 로봇, 레몬, 라면</p>
 <h3>Words that start with ㅅ</h3><p lang="ko">사과, 소, 수박, 시계</p>

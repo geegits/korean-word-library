@@ -31,6 +31,7 @@ h3 { margin: 20px 0 6px; }
 .go a:first-child { background: #ffd166; }
 .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
+.words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
@@ -50,14 +51,14 @@ h3 { margin: 20px 0 6px; }
 <h1>Vowels ㅘ ㅝ <small>Korean words with pictures and sound</small></h1>
 <p>8 Korean words from Level 3. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-rwav">Play games with these words</a><a href="../?set=set-rwav&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><img src="../pictures/43d00f0c0fc3224406e23f7a488c6bfa.jpg" alt="과자" width="130" height="130" loading="lazy"><b lang="ko">과자</b><button data-clip="../audio/35137c3c5bcb14aa1e2864de0eb6c001.m4a" aria-label="Play 과자">🔊 Play</button></li>
-<li><img src="../pictures/f0dc9343c51565962238adaf5e5bf3b5.jpg" alt="사과" width="130" height="130" loading="lazy"><b lang="ko">사과</b><button data-clip="../audio/3a7d98dce7e1e936bd8542f7244b1956.m4a" aria-label="Play 사과">🔊 Play</button></li>
-<li><img src="../pictures/98fa0fd226748fe38cae7e3434a0bcc4.jpg" alt="전화" width="130" height="130" loading="lazy"><b lang="ko">전화</b><button data-clip="../audio/c344ab8def9615524c6a997fb03de575.m4a" aria-label="Play 전화">🔊 Play</button></li>
-<li><img src="../pictures/b7f54787de00500de704bb973b598511.jpg" alt="화가" width="130" height="130" loading="lazy"><b lang="ko">화가</b><button data-clip="../audio/21e6a509ae84f5a5fab80a93895ca1bb.m4a" aria-label="Play 화가">🔊 Play</button></li>
-<li><img src="../pictures/b1e60dd54122020290ab57cf759a5c5b.jpg" alt="원" width="130" height="130" loading="lazy"><b lang="ko">원</b><button data-clip="../audio/77db47e1443a5d7262cfa1fad28b942e.m4a" aria-label="Play 원">🔊 Play</button></li>
-<li><img src="../pictures/1de5225d858cd3a0742d114f998175c4.jpg" alt="병원" width="130" height="130" loading="lazy"><b lang="ko">병원</b><button data-clip="../audio/64709e106879891d3468afa59519d380.m4a" aria-label="Play 병원">🔊 Play</button></li>
-<li><img src="../pictures/e521da21122f8ef7ae4d8d8b3f5e84b0.jpg" alt="공원" width="130" height="130" loading="lazy"><b lang="ko">공원</b><button data-clip="../audio/fc6c1e4d6f8dc7c8e8f99a7509179647.m4a" aria-label="Play 공원">🔊 Play</button></li>
-<li><img src="../pictures/ac2d628f9ac2f4556ac6aa7adbcba2b4.jpg" alt="태권도" width="130" height="130" loading="lazy"><b lang="ko">태권도</b><button data-clip="../audio/a108e73d82ec56a4376849ecb70d1018.m4a" aria-label="Play 태권도">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/43d00f0c0fc3224406e23f7a488c6bfa.avif"><img src="../pictures/43d00f0c0fc3224406e23f7a488c6bfa.jpg" alt="과자" width="130" height="130" loading="lazy"></picture><b lang="ko">과자</b><button data-clip="../audio/35137c3c5bcb14aa1e2864de0eb6c001.m4a" aria-label="Play 과자">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/f0dc9343c51565962238adaf5e5bf3b5.avif"><img src="../pictures/f0dc9343c51565962238adaf5e5bf3b5.jpg" alt="사과" width="130" height="130" loading="lazy"></picture><b lang="ko">사과</b><button data-clip="../audio/3a7d98dce7e1e936bd8542f7244b1956.m4a" aria-label="Play 사과">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/98fa0fd226748fe38cae7e3434a0bcc4.avif"><img src="../pictures/98fa0fd226748fe38cae7e3434a0bcc4.jpg" alt="전화" width="130" height="130" loading="lazy"></picture><b lang="ko">전화</b><button data-clip="../audio/c344ab8def9615524c6a997fb03de575.m4a" aria-label="Play 전화">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/b7f54787de00500de704bb973b598511.avif"><img src="../pictures/b7f54787de00500de704bb973b598511.jpg" alt="화가" width="130" height="130" loading="lazy"></picture><b lang="ko">화가</b><button data-clip="../audio/21e6a509ae84f5a5fab80a93895ca1bb.m4a" aria-label="Play 화가">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/b1e60dd54122020290ab57cf759a5c5b.avif"><img src="../pictures/b1e60dd54122020290ab57cf759a5c5b.jpg" alt="원" width="130" height="130" loading="lazy"></picture><b lang="ko">원</b><button data-clip="../audio/77db47e1443a5d7262cfa1fad28b942e.m4a" aria-label="Play 원">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/1de5225d858cd3a0742d114f998175c4.avif"><img src="../pictures/1de5225d858cd3a0742d114f998175c4.jpg" alt="병원" width="130" height="130" loading="lazy"></picture><b lang="ko">병원</b><button data-clip="../audio/64709e106879891d3468afa59519d380.m4a" aria-label="Play 병원">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/e521da21122f8ef7ae4d8d8b3f5e84b0.avif"><img src="../pictures/e521da21122f8ef7ae4d8d8b3f5e84b0.jpg" alt="공원" width="130" height="130" loading="lazy"></picture><b lang="ko">공원</b><button data-clip="../audio/fc6c1e4d6f8dc7c8e8f99a7509179647.m4a" aria-label="Play 공원">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/ac2d628f9ac2f4556ac6aa7adbcba2b4.avif"><img src="../pictures/ac2d628f9ac2f4556ac6aa7adbcba2b4.jpg" alt="태권도" width="130" height="130" loading="lazy"></picture><b lang="ko">태권도</b><button data-clip="../audio/a108e73d82ec56a4376849ecb70d1018.m4a" aria-label="Play 태권도">🔊 Play</button></li></ul>
 <h2>Sorted</h2>
 <h3>Words with ㅘ</h3><p lang="ko">과자, 사과, 전화, 화가</p>
 <h3>Words with ㅝ</h3><p lang="ko">원, 병원, 공원, 태권도</p>

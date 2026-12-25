@@ -4,13 +4,13 @@ if (location.pathname === "/" && navigator.serviceWorker) {
   navigator.serviceWorker.register("sw.js").catch(() => {}); // the site works without it
   addEventListener("load", () => setTimeout(dropOldFiles, 5000));
 }
-// Deletes kept pictures and clips that no word uses any more.
+// Deletes kept files that nothing uses any more.
 async function dropOldFiles() {
   try {
     const cache = await caches.open("files"),
       pictures = sets.flatMap(s => [s.cover, s.diagram?.img, ...[...s.pairs, ...(s.distractors || [])].map(p => p.img)]),
-      used = new Set([...pictures, ...Object.values(CLIPS)].filter(Boolean).map(file => new URL(file, location.href).href));
+      used = new Set([...pictures, ...Object.values(CLIPS), ...Object.keys(ART).map(drawing)].filter(Boolean).map(file => new URL(file, location.href).href));
     for (const { url } of await cache.keys())
-      if (!used.has(url) && !new URL(url).pathname.startsWith("/art/")) await cache.delete(url);
+      if (!used.has(url)) await cache.delete(url);
   } catch {}
 }

@@ -31,6 +31,7 @@ h3 { margin: 20px 0 6px; }
 .go a:first-child { background: #ffd166; }
 .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
+.words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
@@ -50,14 +51,14 @@ h3 { margin: 20px 0 6px; }
 <h1>Double letters ㅆ ㅉ <small>Korean words with pictures and sound</small></h1>
 <p>8 Korean words from Level 2. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-qdbl">Play games with these words</a><a href="../?set=set-qdbl&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><img src="../pictures/6de6aaacaefbc3de0f79cc5044477feb.jpg" alt="씨" width="130" height="130" loading="lazy"><b lang="ko">씨</b><button data-clip="../audio/33850381efa29f5a115c4675cac0db90.m4a" aria-label="Play 씨">🔊 Play</button></li>
-<li><img src="../pictures/ecf12cccf8971c73ea90b9aff263faa2.jpg" alt="쌀" width="130" height="130" loading="lazy"><b lang="ko">쌀</b><button data-clip="../audio/b9d21b2cd4adff9b9919d958c8ed38f0.m4a" aria-label="Play 쌀">🔊 Play</button></li>
-<li><img src="../pictures/b0c887997e7f795f8dafd9daec778570.jpg" alt="씨름" width="130" height="130" loading="lazy"><b lang="ko">씨름</b><button data-clip="../audio/41e9d6092d8d2a56e7299aba468af858.m4a" aria-label="Play 씨름">🔊 Play</button></li>
-<li><img src="../pictures/e8b9aafb84968de25f3247142f34b048.jpg" alt="써요" width="130" height="130" loading="lazy"><b lang="ko">써요</b><button data-clip="../audio/ff08ed7b05b650dc65c745d684019c78.m4a" aria-label="Play 써요">🔊 Play</button></li>
-<li><img src="../pictures/5aec53c03f83e49eb12ba2b0fe33d0d5.jpg" alt="찌개" width="130" height="130" loading="lazy"><b lang="ko">찌개</b><button data-clip="../audio/96568d9ec7c83aa69455c7c276181657.m4a" aria-label="Play 찌개">🔊 Play</button></li>
-<li><img src="../pictures/31dbd3cef78368b6e82fca5a49a1d807.jpg" alt="짝짝" width="130" height="130" loading="lazy"><b lang="ko">짝짝</b><button data-clip="../audio/de28d0144c4742d645c206a2b2b4adfb.m4a" aria-label="Play 짝짝">🔊 Play</button></li>
-<li><img src="../pictures/061b1eba741844e5f07171e0f6b44fa7.jpg" alt="짜요" width="130" height="130" loading="lazy"><b lang="ko">짜요</b><button data-clip="../audio/fa9b2a017d346d99da6f6f774f43c165.m4a" aria-label="Play 짜요">🔊 Play</button></li>
-<li><img src="../pictures/f06be6d143d422cd824108d53a41f1a1.jpg" alt="찐빵" width="130" height="130" loading="lazy"><b lang="ko">찐빵</b><button data-clip="../audio/0e0f2428209382bd09ba664c9930993e.m4a" aria-label="Play 찐빵">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/6de6aaacaefbc3de0f79cc5044477feb.avif"><img src="../pictures/6de6aaacaefbc3de0f79cc5044477feb.jpg" alt="씨" width="130" height="130" loading="lazy"></picture><b lang="ko">씨</b><button data-clip="../audio/33850381efa29f5a115c4675cac0db90.m4a" aria-label="Play 씨">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/ecf12cccf8971c73ea90b9aff263faa2.avif"><img src="../pictures/ecf12cccf8971c73ea90b9aff263faa2.jpg" alt="쌀" width="130" height="130" loading="lazy"></picture><b lang="ko">쌀</b><button data-clip="../audio/b9d21b2cd4adff9b9919d958c8ed38f0.m4a" aria-label="Play 쌀">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/b0c887997e7f795f8dafd9daec778570.avif"><img src="../pictures/b0c887997e7f795f8dafd9daec778570.jpg" alt="씨름" width="130" height="130" loading="lazy"></picture><b lang="ko">씨름</b><button data-clip="../audio/41e9d6092d8d2a56e7299aba468af858.m4a" aria-label="Play 씨름">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/e8b9aafb84968de25f3247142f34b048.avif"><img src="../pictures/e8b9aafb84968de25f3247142f34b048.jpg" alt="써요" width="130" height="130" loading="lazy"></picture><b lang="ko">써요</b><button data-clip="../audio/ff08ed7b05b650dc65c745d684019c78.m4a" aria-label="Play 써요">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/5aec53c03f83e49eb12ba2b0fe33d0d5.avif"><img src="../pictures/5aec53c03f83e49eb12ba2b0fe33d0d5.jpg" alt="찌개" width="130" height="130" loading="lazy"></picture><b lang="ko">찌개</b><button data-clip="../audio/96568d9ec7c83aa69455c7c276181657.m4a" aria-label="Play 찌개">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/31dbd3cef78368b6e82fca5a49a1d807.avif"><img src="../pictures/31dbd3cef78368b6e82fca5a49a1d807.jpg" alt="짝짝" width="130" height="130" loading="lazy"></picture><b lang="ko">짝짝</b><button data-clip="../audio/de28d0144c4742d645c206a2b2b4adfb.m4a" aria-label="Play 짝짝">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/061b1eba741844e5f07171e0f6b44fa7.avif"><img src="../pictures/061b1eba741844e5f07171e0f6b44fa7.jpg" alt="짜요" width="130" height="130" loading="lazy"></picture><b lang="ko">짜요</b><button data-clip="../audio/fa9b2a017d346d99da6f6f774f43c165.m4a" aria-label="Play 짜요">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/f06be6d143d422cd824108d53a41f1a1.avif"><img src="../pictures/f06be6d143d422cd824108d53a41f1a1.jpg" alt="찐빵" width="130" height="130" loading="lazy"></picture><b lang="ko">찐빵</b><button data-clip="../audio/0e0f2428209382bd09ba664c9930993e.m4a" aria-label="Play 찐빵">🔊 Play</button></li></ul>
 <h2>Sorted</h2>
 <h3>Words that start with ㅆ</h3><p lang="ko">씨, 쌀, 씨름, 써요</p>
 <h3>Words that start with ㅉ</h3><p lang="ko">찌개, 짝짝, 짜요, 찐빵</p>

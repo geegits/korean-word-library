@@ -27,7 +27,7 @@ STORE, LEVELS, SITE, PICTURES = ROOT / "sets" / "sets.json", ROOT / "sets" / "le
 MAX_TITLE = 40
 PORT = int(os.environ.get("EDITOR_PORT", 8799))
 LIVE = "https://www.missleesgames.com/"
-PAGE_TYPES = {".m4a": "audio/mp4", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", **builder.PICTURE_TYPES}
+PAGE_TYPES = {".m4a": "audio/mp4", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".avif": "image/avif", **builder.PICTURE_TYPES}
 PUBLISHED = ["sets", "docs"]  # the only folders publishing commits
 CODE = ["src", "art", "build.py", "pages.py", "speech.py"]  # what docs/ is built from, besides the words
 lock = threading.Lock()

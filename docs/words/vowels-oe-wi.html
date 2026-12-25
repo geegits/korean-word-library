@@ -31,6 +31,7 @@ h3 { margin: 20px 0 6px; }
 .go a:first-child { background: #ffd166; }
 .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
+.words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
@@ -50,14 +51,14 @@ h3 { margin: 20px 0 6px; }
 <h1>Vowels ㅚ ㅟ <small>Korean words with pictures and sound</small></h1>
 <p>8 Korean words from Level 3. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-roev">Play games with these words</a><a href="../?set=set-roev&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><img src="../pictures/9cd0c7112a043bc19cd9e31abeab0a2d.jpg" alt="외투" width="130" height="130" loading="lazy"><b lang="ko">외투</b><button data-clip="../audio/858ac00c02d1a1c3dd96d85b7b38d49b.m4a" aria-label="Play 외투">🔊 Play</button></li>
-<li><img src="../pictures/f74487cddcd9d82472e98b43523c73a4.jpg" alt="회사" width="130" height="130" loading="lazy"><b lang="ko">회사</b><button data-clip="../audio/8b91e33c4bef9273953fcbe851a30f6f.m4a" aria-label="Play 회사">🔊 Play</button></li>
-<li><img src="../pictures/04a159e217d44641cbe8ebf73dc6bf57.jpg" alt="열쇠" width="130" height="130" loading="lazy"><b lang="ko">열쇠</b><button data-clip="../audio/48b96811b025361843167f2d5edc5c7a.m4a" aria-label="Play 열쇠">🔊 Play</button></li>
-<li><img src="../pictures/49a0d56d3df5ca22db7da31b45b2f5a9.jpg" alt="괴물" width="130" height="130" loading="lazy"><b lang="ko">괴물</b><button data-clip="../audio/d7f856ad446bef824df17b2b91fae6cc.m4a" aria-label="Play 괴물">🔊 Play</button></li>
-<li><img src="../pictures/4841abbd0f90fbbbfda785029dfd5425.jpg" alt="귀" width="130" height="130" loading="lazy"><b lang="ko">귀</b><button data-clip="../audio/e439b5ead6b9efe792545103e4ad8218.m4a" aria-label="Play 귀">🔊 Play</button></li>
-<li><img src="../pictures/456be86fa23dc1ff084104e313c612f8.jpg" alt="바퀴" width="130" height="130" loading="lazy"><b lang="ko">바퀴</b><button data-clip="../audio/cb08a6c7298945d98aecb71cef53467b.m4a" aria-label="Play 바퀴">🔊 Play</button></li>
-<li><img src="../pictures/2ae4ff6fd7b74ee5cc91ff2fd0078513.jpg" alt="쥐" width="130" height="130" loading="lazy"><b lang="ko">쥐</b><button data-clip="../audio/cf827adce88fd809efb6a2eed0783e9e.m4a" aria-label="Play 쥐">🔊 Play</button></li>
-<li><img src="../pictures/b17e7482da4e763403b2937bb9c33566.jpg" alt="튀김" width="130" height="130" loading="lazy"><b lang="ko">튀김</b><button data-clip="../audio/8cdea5f2c56d99713a34e6fde655e3cc.m4a" aria-label="Play 튀김">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/9cd0c7112a043bc19cd9e31abeab0a2d.avif"><img src="../pictures/9cd0c7112a043bc19cd9e31abeab0a2d.jpg" alt="외투" width="130" height="130" loading="lazy"></picture><b lang="ko">외투</b><button data-clip="../audio/858ac00c02d1a1c3dd96d85b7b38d49b.m4a" aria-label="Play 외투">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/f74487cddcd9d82472e98b43523c73a4.avif"><img src="../pictures/f74487cddcd9d82472e98b43523c73a4.jpg" alt="회사" width="130" height="130" loading="lazy"></picture><b lang="ko">회사</b><button data-clip="../audio/8b91e33c4bef9273953fcbe851a30f6f.m4a" aria-label="Play 회사">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/04a159e217d44641cbe8ebf73dc6bf57.avif"><img src="../pictures/04a159e217d44641cbe8ebf73dc6bf57.jpg" alt="열쇠" width="130" height="130" loading="lazy"></picture><b lang="ko">열쇠</b><button data-clip="../audio/48b96811b025361843167f2d5edc5c7a.m4a" aria-label="Play 열쇠">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/49a0d56d3df5ca22db7da31b45b2f5a9.avif"><img src="../pictures/49a0d56d3df5ca22db7da31b45b2f5a9.jpg" alt="괴물" width="130" height="130" loading="lazy"></picture><b lang="ko">괴물</b><button data-clip="../audio/d7f856ad446bef824df17b2b91fae6cc.m4a" aria-label="Play 괴물">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/4841abbd0f90fbbbfda785029dfd5425.avif"><img src="../pictures/4841abbd0f90fbbbfda785029dfd5425.jpg" alt="귀" width="130" height="130" loading="lazy"></picture><b lang="ko">귀</b><button data-clip="../audio/e439b5ead6b9efe792545103e4ad8218.m4a" aria-label="Play 귀">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/456be86fa23dc1ff084104e313c612f8.avif"><img src="../pictures/456be86fa23dc1ff084104e313c612f8.jpg" alt="바퀴" width="130" height="130" loading="lazy"></picture><b lang="ko">바퀴</b><button data-clip="../audio/cb08a6c7298945d98aecb71cef53467b.m4a" aria-label="Play 바퀴">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/2ae4ff6fd7b74ee5cc91ff2fd0078513.avif"><img src="../pictures/2ae4ff6fd7b74ee5cc91ff2fd0078513.jpg" alt="쥐" width="130" height="130" loading="lazy"></picture><b lang="ko">쥐</b><button data-clip="../audio/cf827adce88fd809efb6a2eed0783e9e.m4a" aria-label="Play 쥐">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/b17e7482da4e763403b2937bb9c33566.avif"><img src="../pictures/b17e7482da4e763403b2937bb9c33566.jpg" alt="튀김" width="130" height="130" loading="lazy"></picture><b lang="ko">튀김</b><button data-clip="../audio/8cdea5f2c56d99713a34e6fde655e3cc.m4a" aria-label="Play 튀김">🔊 Play</button></li></ul>
 <h2>Sorted</h2>
 <h3>Words with ㅚ</h3><p lang="ko">외투, 회사, 열쇠, 괴물</p>
 <h3>Words with ㅟ</h3><p lang="ko">귀, 바퀴, 쥐, 튀김</p>

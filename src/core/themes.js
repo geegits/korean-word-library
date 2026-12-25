@@ -5,7 +5,9 @@ const MORE_COLORS = ["#55661a", "#1f2f5c", "#8a6500", "#5b6470"];
 // Styles students can pick. page and accent colour the pages, colors the tiles (all eight different, one for each of the first levels), heroName is what the character is called,
 // places are the four places on its map, ground and path are its colours, scenery is what grows between the places,
 // and y says which part of the picture to show in a wide banner. The pictures are in #scenes.
-const SCENES = JSON.parse($("#scenes").textContent);
+// Each drawing's address has an ending that changes when the drawing does, so that devices can keep it until then.
+const ART = JSON.parse($("#art").textContent);
+const drawing = name => `art/${name}-${ART[name]}.webp`;
 const RED = "#d3222a",
   GREEN = "#1c7a38",
   BLUE = "#1757b8",
@@ -212,25 +214,25 @@ const THEMES = {
 document.documentElement.classList.toggle("home-screen", !!navigator.standalone);
 let theme = "";
 // The style's character, for games where it talks to the student or is the one to steer.
-const friendPicture = () => `art/themes/${theme}-friend.webp`;
+const friendPicture = () => drawing(`themes/${theme}-friend`);
 // Pictures used by single games, whatever the style.
 const GAME_PICTURES = ["alien", "ghost", "gift", "hammer", "miner", "mole", "mound", "plane", "rocket"].map(
-  name => `art/games/${name}.webp`,
+  name => drawing(`games/${name}`),
 );
 const artwork = (src, cls = "") => el("img", { class: cls, src, alt: "", draggable: false });
-const gamePicture = (name, cls) => artwork(`art/games/${name}.webp`, cls);
-const placePicture = i => `art/maps/${theme}-${i + 1}.webp`;
-const sceneryPicture = name => `art/scenery/${name}.webp`;
+const gamePicture = (name, cls) => artwork(drawing(`games/${name}`), cls);
+const placePicture = i => drawing(`maps/${theme}-${i + 1}`);
+const sceneryPicture = name => drawing(`scenery/${name}`);
 const mapPictures = () => [0, 1, 2, 3].map(placePicture).concat(THEMES[theme].scenery.map(sceneryPicture));
-const scene = id => `url("${SCENES[id]}")`;
+const scene = id => `url("${drawing(`themes/${id}`)}")`;
 // For holdPlace(), as a background can't say when it has loaded.
-const scenePicture = id => artwork(SCENES[id]);
+const scenePicture = id => artwork(drawing(`themes/${id}`));
 // A small copy of each style's picture, for choosing between them. They are fetched before they're needed, and the same ones are
 // shown every time, so that they appear at once.
 const smallScenes = {};
 function smallScene(id) {
   if (!smallScenes[id]) {
-    const im = (smallScenes[id] = artwork(`art/themes/${id}-small.webp`));
+    const im = (smallScenes[id] = artwork(drawing(`themes/${id}-small`)));
     im.decoding = "sync"; // shows with the rest of the page, instead of a moment later
     im.onerror = () => delete smallScenes[id]; // so it's tried again next time
   }
@@ -242,7 +244,7 @@ function loadStyles() {
 // The style picked on this device, if there is one.
 function pickedStyle() {
   const saved = prefs.get("theme") || "";
-  return Object.hasOwn(SCENES, saved) ? saved : "";
+  return Object.hasOwn(THEMES, saved) ? saved : "";
 }
 // Uses the picked style, or Puppy picnic.
 function dress() {

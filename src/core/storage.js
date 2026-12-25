@@ -9,4 +9,20 @@ const loadBest = () => {
 };
 const best = loadBest();
 const sets = JSON.parse($("#sets").textContent).map(s => ({ ...s, best: best[s.id] || {} }));
+// Most pictures also come in AVIF, a much smaller file. This uses it wherever a tiny one shows that the device can, which iPads can
+// from iPadOS 16.
+function choosePictures() {
+  return new Promise(done => {
+    const im = new Image();
+    im.onerror = done;
+    im.onload = () => {
+      for (const s of sets)
+        for (const p of [...s.pairs, ...(s.distractors || []), s.diagram || {}])
+          if (p.light) p.img = p.img.replace(/\.\w+$/, ".avif");
+      done();
+    };
+    im.src =
+      "data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAAB0AAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQ0MAAAAABNjb2xybmNseAACAAIAAYAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAACVtZGF0EgAKCBgANogQEAwgMg8f8D///8WfhwB8+ErK42A=";
+  });
+}
 const saveBest = () => prefs.set("best", JSON.stringify(Object.fromEntries(sets.map(s => [s.id, s.best]))));

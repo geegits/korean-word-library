@@ -31,6 +31,7 @@ h3 { margin: 20px 0 6px; }
 .go a:first-child { background: #ffd166; }
 .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
+.words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
@@ -146,8 +147,9 @@ def page(address, title, description, body, shared, trail):
 def word_card(pair, clips):
     e = html.escape
     word = pair["word"].strip()
+    light = f'<source type="image/avif" srcset="../{e(pair["img"].rsplit(".", 1)[0])}.avif">' if pair.get("light") else ""
     picture = (
-        f'<img src="../{e(pair["img"])}" alt="{e(word)}" width="130" height="130" loading="lazy">'
+        f'<picture>{light}<img src="../{e(pair["img"])}" alt="{e(word)}" width="130" height="130" loading="lazy"></picture>'
         if pair.get("img")
         else f'<span class="emoji" aria-hidden="true">{e(pair.get("emoji", ""))}</span>'
     )

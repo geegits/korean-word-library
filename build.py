@@ -28,6 +28,7 @@ LISTS = ("questions", "pairs", "distractors")
 LEVELS = [{"id": str(n), "name": f"Level {n}"} for n in range(1, 8)] + [{"id": "general", "name": "General"}]
 # The title on the first page. It's kept in sets/site.json.
 TITLE = "Korean Word Library"
+LIGHT = 60  # the quality of the lighter copies of the pictures. They are made only once, so to change it, delete docs/pictures/*.avif too, and give them a new name.
 COVER = 192  # pixels: the size of the small copies in the list of sets, sharp enough for any screen
 MAX_LEVELS = 12  # so that each can have its own colour
 
@@ -114,24 +115,34 @@ def find_picture(root, asset):
 
 
 def small_copy(picture, made):
-    """A small copy of a picture, as bytes, or None if it can't be made. One made before, in the folder made, is used again."""
-    if (made / picture.name).exists():
-        return (made / picture.name).read_bytes()
+    """A small copy of a picture, as bytes, or None if it can't be made."""
+    return converted(picture, made / picture.name, "-Z", str(COVER), "-s", "formatOptions", "65")
+
+
+def light_copy(picture, made):
+    """The same picture in AVIF, which is about a third of the size, or None. iPads need iPadOS 16 for it, so the picture itself is published too."""
+    return converted(picture, made / (picture.stem + ".avif"), "-s", "format", "avif", "-s", "formatOptions", str(LIGHT))
+
+
+def converted(picture, made, *options):
+    """The picture changed by sips, as bytes, or None if that fails or doesn't make it smaller. If made exists, it's used again."""
+    if made.exists():
+        return made.read_bytes()
     if picture.suffix.lower() not in (".jpg", ".jpeg", ".png"):
         return None
     with tempfile.TemporaryDirectory() as folder:
-        small = pathlib.Path(folder) / picture.name
+        small = pathlib.Path(folder) / made.name
         try:  # sips comes with every Mac
-            subprocess.run(["sips", "-Z", str(COVER), "-s", "formatOptions", "65", picture, "--out", small], capture_output=True, check=True)
+            subprocess.run(["sips", *options, picture, "--out", small], capture_output=True, check=True)
             data = small.read_bytes()
         except (OSError, subprocess.CalledProcessError):
             return None
     return data if len(data) < picture.stat().st_size else None
 
 
-def assemble(root, sets, clips, levels, title):
-    """Fills in src/page.html: {{file}} becomes that file, {{sets}} the word sets, {{levels}} their levels, {{title}} the title, {{clips}} the audio for each text, and {{themes: a b}} the addresses of the pictures for styles a and b."""
-    src, used, data = root / "src", set(), {"sets": sets, "clips": clips, "levels": levels}
+def assemble(root, sets, clips, levels, title, art):
+    """Fills in src/page.html: {{file}} becomes that file, {{sets}} the word sets, {{levels}} their levels, {{title}} the title, {{clips}} the audio for each text, and {{art}} the ending of each drawing's name."""
+    src, used, data = root / "src", set(), {"sets": sets, "clips": clips, "levels": levels, "art": art}
 
     def fill(match):
         name = match.group(1)
@@ -139,8 +150,6 @@ def assemble(root, sets, clips, levels, title):
             return html.escape(title)
         if name in data:
             return json.dumps(data[name], ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-        if name.startswith("themes:"):
-            return json.dumps({style: f"art/themes/{style}.webp" for style in name.split()[1:]})
         used.add(name)
         text = (src / name).read_text(encoding="utf-8")
         for bad in ("</script", "<!--"):  # either would end the page's code early
@@ -188,6 +197,16 @@ def build(root=ROOT):
             pictures[found.name] = found.read_bytes()
             item["img"] = f"pictures/{found.name}"
 
+    # Each picture also has a lighter copy, for the devices that can show it.
+    with ThreadPoolExecutor(8) as pool:
+        found = list(pool.map(lambda name: light_copy(root / "sets" / "pictures" / name, root / "docs" / "pictures"), pictures))
+    light = {name: data for name, data in zip(pictures, found) if data}
+    for word_set in sets:
+        for item in word_set["pairs"] + word_set.get("distractors", []) + ([word_set["diagram"]] if "diagram" in word_set else []):
+            if item.get("img", "").removeprefix("pictures/") in light:
+                item["light"] = 1
+    pictures.update({pathlib.Path(name).stem + ".avif": data for name, data in light.items()})
+
     # The list of sets shows each one's first picture, from a small copy.
     covers = {s["id"]: root / "sets" / s["pairs"][0]["img"] for s in sets if "img" in s["pairs"][0]}
     with ThreadPoolExecutor(8) as pool:
@@ -203,11 +222,19 @@ def build(root=ROOT):
     names = {text: hashlib.sha256(data).hexdigest()[:32] + ".m4a" for text, data in sounds.items()}
     clips, docs = {text: f"audio/{name}" for text, name in names.items()}, root / "docs"
     word_pages, sitemap = pages.make_pages(root, sets, levels, clips)
-    page = assemble(root, sets, clips, levels, read_title(root))
+    # Drawings are published under names that change when they do, so that they can be kept for a long time.
+    drawings, art = {}, {}
+    for kind in ("themes", "maps", "scenery", "games"):
+        drawings[kind] = {}
+        for file in sorted((root / "art" / kind).glob("*.webp")):
+            data = file.read_bytes()
+            art[f"{kind}/{file.stem}"] = mark = hashlib.sha256(data).hexdigest()[:8]
+            drawings[kind][f"{file.stem}-{mark}.webp"] = data
+    page = assemble(root, sets, clips, levels, read_title(root), art)
     sync_folder(docs / "words", word_pages)
     (docs / "sitemap.xml").write_text(sitemap, encoding="utf-8")
-    for kind in ("themes", "maps", "scenery", "games"):
-        sync_folder(docs / "art" / kind, {f.name: f.read_bytes() for f in (root / "art" / kind).glob("*.webp")})
+    for kind, files in drawings.items():
+        sync_folder(docs / "art" / kind, files)
     sync_folder(docs / "pictures", pictures)
     sync_folder(docs / "small", small)
     (docs / "sw.js").write_bytes((root / "src" / "sw.js").read_bytes())

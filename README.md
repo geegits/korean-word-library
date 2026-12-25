@@ -20,7 +20,7 @@ There are 25 games, including a word list, flash cards, matching pairs, quizzes,
 - `sets/site.json`: the title on the website's first page.
 - `sets/pages.json`: the address of each set's page, filled in when you publish. An address stays the same when a set's title changes, so links to it keep working.
 - `docs/`: the website, served by GitHub Pages, which can use only the whole project or a folder with this name. `icon.png`, `CNAME` (the website's own address), `share.jpg` (the picture shown with shared links), `robots.txt` and `sitemap.xml` (for search engines) and `llms.txt` (a summary for AI assistants) are kept there. Everything else in it is generated, so don't edit it by hand.
-- `build.py`: joins `src/`, `art/` and the word sets into the website, with its pictures and audio as separate files so each loads only when needed. It also makes small copies of the pictures in the list of sets, with `sips`, which comes with every Mac.
+- `build.py`: joins `src/`, `art/` and the word sets into the website, with its pictures and audio as separate files so each loads only when needed. It also makes small copies of the pictures in the list of sets, and a much lighter AVIF copy of every picture, with `sips`, which comes with every Mac. Devices that can't show AVIF, such as iPads before iPadOS 16, get the original.
 - `pages.py`: used by `build.py` to make a page for each word set in `docs/words/`, a list of them all, and `docs/sitemap.xml`, so that search engines can find each set.
 - `speech.py`: makes the audio clips with Google Cloud Text-to-Speech. The voice and speed are set at the top.
 - `art/`: the drawings. `themes/` has the picture for each visual style, its character on its own (`<name>-friend.webp`), and a small copy for the page where students choose (`<name>-small.webp`). `maps/` has each style's four places on the map of games, numbered in the order of `GROUPS` in `src/core/map.js`, and `scenery/` has what goes between them. `games/` has the pictures used by single games, such as the alien, listed under `GAME_PICTURES` in `src/core/themes.js`.
@@ -54,7 +54,7 @@ Making audio needs a Google Cloud key in the Mac's Keychain, as explained in `sp
 
 The website and the word editor pick up changes by themselves. An open page compares itself with `docs/version.txt` when it comes back on screen and every five minutes, then reloads, but never during a game. `Miss Lee's Word Studio` does the same when the word sets or its own code were changed elsewhere, once nothing is being typed. Only a change to `editor/app/` needs the app to be rebuilt and opened again.
 
-Pictures and audio are kept on each device after they first load, by `src/sw.js`, so they show at once on later visits. A changed picture or clip gets a new name, so it's always fetched again. A drawing in `art/` keeps its name, so a changed one can take one extra visit to appear.
+Pictures and audio are kept on each device after they first load, by `src/sw.js`, so they show at once on later visits. A changed picture, clip or drawing gets a new name, so it's always fetched again. Cloudflare keeps them for a year too, from a cache rule for `/pictures/`, `/small/`, `/audio/` and `/art/`.
 
 Everything pushed here is public and stays in the project's history, so leave out names and photos of children.
 

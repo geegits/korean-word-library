@@ -31,6 +31,7 @@ h3 { margin: 20px 0 6px; }
 .go a:first-child { background: #ffd166; }
 .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
+.words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
@@ -50,14 +51,14 @@ h3 { margin: 20px 0 6px; }
 <h1>Vowels ㅑ ㅕ ㅛ ㅠ <small>Korean words with pictures and sound</small></h1>
 <p>8 Korean words from Level 1. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-pyvo">Play games with these words</a><a href="../?set=set-pyvo&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><img src="../pictures/0fca222888ca4818693d8f1364aa9708.jpg" alt="야구" width="130" height="130" loading="lazy"><b lang="ko">야구</b><button data-clip="../audio/b3f261c9e2172e2cb60c3e18a946dec8.m4a" aria-label="Play 야구">🔊 Play</button></li>
-<li><img src="../pictures/67d05a5cda6f82d7cca14be554ad5b22.jpg" alt="야옹" width="130" height="130" loading="lazy"><b lang="ko">야옹</b><button data-clip="../audio/f2424965fddbeac4e327d9f7cb3cf8d3.m4a" aria-label="Play 야옹">🔊 Play</button></li>
-<li><img src="../pictures/4153bb0b7ac6b9d2a62056efe49c6e21.jpg" alt="여우" width="130" height="130" loading="lazy"><b lang="ko">여우</b><button data-clip="../audio/7215204aa69981de6cbe58065310c38e.m4a" aria-label="Play 여우">🔊 Play</button></li>
-<li><img src="../pictures/d9430b8b4a7a97a612e841871c3cf1ab.jpg" alt="여자" width="130" height="130" loading="lazy"><b lang="ko">여자</b><button data-clip="../audio/9913b0a1e2c33da9c672951213b7b8a2.m4a" aria-label="Play 여자">🔊 Play</button></li>
-<li><img src="../pictures/a7ef0544e619ecc8daf7737f3fa5a2da.jpg" alt="요요" width="130" height="130" loading="lazy"><b lang="ko">요요</b><button data-clip="../audio/7da6dd25ae252b6006cd2b04ce0368fe.m4a" aria-label="Play 요요">🔊 Play</button></li>
-<li><img src="../pictures/e58193855bd00bb5a1d021ba8fee2dd5.jpg" alt="요리" width="130" height="130" loading="lazy"><b lang="ko">요리</b><button data-clip="../audio/48444ae58e17f3260dd1ac883dc5ae19.m4a" aria-label="Play 요리">🔊 Play</button></li>
-<li><img src="../pictures/4376454091eff0956a25b12bc30d7313.jpg" alt="유리" width="130" height="130" loading="lazy"><b lang="ko">유리</b><button data-clip="../audio/29cb657ad4db97e839ff68eb14411ebb.m4a" aria-label="Play 유리">🔊 Play</button></li>
-<li><img src="../pictures/52e9be63d958312e5e008657c304badf.jpg" alt="우유" width="130" height="130" loading="lazy"><b lang="ko">우유</b><button data-clip="../audio/ac6c63ff0809226ef6e7ec7e72c51d73.m4a" aria-label="Play 우유">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/0fca222888ca4818693d8f1364aa9708.avif"><img src="../pictures/0fca222888ca4818693d8f1364aa9708.jpg" alt="야구" width="130" height="130" loading="lazy"></picture><b lang="ko">야구</b><button data-clip="../audio/b3f261c9e2172e2cb60c3e18a946dec8.m4a" aria-label="Play 야구">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/67d05a5cda6f82d7cca14be554ad5b22.avif"><img src="../pictures/67d05a5cda6f82d7cca14be554ad5b22.jpg" alt="야옹" width="130" height="130" loading="lazy"></picture><b lang="ko">야옹</b><button data-clip="../audio/f2424965fddbeac4e327d9f7cb3cf8d3.m4a" aria-label="Play 야옹">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/4153bb0b7ac6b9d2a62056efe49c6e21.avif"><img src="../pictures/4153bb0b7ac6b9d2a62056efe49c6e21.jpg" alt="여우" width="130" height="130" loading="lazy"></picture><b lang="ko">여우</b><button data-clip="../audio/7215204aa69981de6cbe58065310c38e.m4a" aria-label="Play 여우">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/d9430b8b4a7a97a612e841871c3cf1ab.avif"><img src="../pictures/d9430b8b4a7a97a612e841871c3cf1ab.jpg" alt="여자" width="130" height="130" loading="lazy"></picture><b lang="ko">여자</b><button data-clip="../audio/9913b0a1e2c33da9c672951213b7b8a2.m4a" aria-label="Play 여자">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/a7ef0544e619ecc8daf7737f3fa5a2da.avif"><img src="../pictures/a7ef0544e619ecc8daf7737f3fa5a2da.jpg" alt="요요" width="130" height="130" loading="lazy"></picture><b lang="ko">요요</b><button data-clip="../audio/7da6dd25ae252b6006cd2b04ce0368fe.m4a" aria-label="Play 요요">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/e58193855bd00bb5a1d021ba8fee2dd5.avif"><img src="../pictures/e58193855bd00bb5a1d021ba8fee2dd5.jpg" alt="요리" width="130" height="130" loading="lazy"></picture><b lang="ko">요리</b><button data-clip="../audio/48444ae58e17f3260dd1ac883dc5ae19.m4a" aria-label="Play 요리">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/4376454091eff0956a25b12bc30d7313.avif"><img src="../pictures/4376454091eff0956a25b12bc30d7313.jpg" alt="유리" width="130" height="130" loading="lazy"></picture><b lang="ko">유리</b><button data-clip="../audio/29cb657ad4db97e839ff68eb14411ebb.m4a" aria-label="Play 유리">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/52e9be63d958312e5e008657c304badf.avif"><img src="../pictures/52e9be63d958312e5e008657c304badf.jpg" alt="우유" width="130" height="130" loading="lazy"></picture><b lang="ko">우유</b><button data-clip="../audio/ac6c63ff0809226ef6e7ec7e72c51d73.m4a" aria-label="Play 우유">🔊 Play</button></li></ul>
 <h2>Sorted</h2>
 <h3>Words with ㅑ</h3><p lang="ko">야구, 야옹</p>
 <h3>Words with ㅕ</h3><p lang="ko">여우, 여자</p>

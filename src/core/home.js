@@ -30,14 +30,18 @@ function home() {
     ),
   );
   scrollTo(0, 0);
-  loadEarly([friendPicture(), ...sets.map(s => coverOf(s).img)]); // so the next page's pictures are ready
+  loadEarly([friendPicture()]);
   if (!pickedStyle()) loadStyles();
 }
 function levelTile(level, i) {
   const n = setsAt(level).length,
     tile = el(
       "button",
-      { disabled: !n, onclick: () => (pickedStyle() ? setList(level) : stylePage(level)) },
+      {
+        disabled: !n,
+        onpointerenter: () => loadCovers(level), // a moment before the tap
+        onclick: () => (pickedStyle() ? setList(level) : stylePage(level)),
+      },
       el("b", {}, levelName(level)),
       el("small", {}, n ? `${n} word set${n === 1 ? "" : "s"}` : "Coming soon"),
     );
@@ -46,6 +50,7 @@ function levelTile(level, i) {
 }
 function stylePage(level) {
   if (visit({ level, styles: true })) return;
+  loadCovers(level);
   app.replaceChildren(
     el("nav", { class: "top-bar" }, el("div", {}, backButton("All levels", home))),
     el(
@@ -97,6 +102,7 @@ function setList(level, last) {
 }
 // The small copy of a set's first picture, if build.py made one.
 const coverOf = s => (s.cover ? { img: s.cover } : s.pairs[0]);
+const loadCovers = level => loadEarly(setsAt(level).map(s => coverOf(s).img));
 function card(s) {
   return el(
     "section",

@@ -31,6 +31,7 @@ h3 { margin: 20px 0 6px; }
 .go a:first-child { background: #ffd166; }
 .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
+.words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
@@ -50,14 +51,14 @@ h3 { margin: 20px 0 6px; }
 <h1>Words that sound alike <small>Korean words with pictures and sound</small></h1>
 <p>8 Korean words from Level 6. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-y5-csim">Play games with these words</a><a href="../?set=set-y5-csim&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><img src="../pictures/1e105664c4046971fe7963a3d2df99a5.jpg" alt="달" width="130" height="130" loading="lazy"><b lang="ko">달</b><button data-clip="../audio/6832313f42bf84a35be10c12a52322ea.m4a" aria-label="Play 달">🔊 Play</button></li>
-<li><img src="../pictures/8d07afdff8eba90a1cc34ed91be56928.jpg" alt="탈" width="130" height="130" loading="lazy"><b lang="ko">탈</b><button data-clip="../audio/7296f7efb7624ac642f8a881e35fafbf.m4a" aria-label="Play 탈">🔊 Play</button></li>
-<li><img src="../pictures/431cfe6d64c56ae0ae3d8c3e585c6b24.jpg" alt="발" width="130" height="130" loading="lazy"><b lang="ko">발</b><button data-clip="../audio/e4d64e53372375ca7d905a88b374ec54.m4a" aria-label="Play 발">🔊 Play</button></li>
-<li><img src="../pictures/1de940b17ceea49fa6308b34ad18b75f.jpg" alt="팔" width="130" height="130" loading="lazy"><b lang="ko">팔</b><button data-clip="../audio/ee3436e2ebcf7d6bee956eae1de407dd.m4a" aria-label="Play 팔">🔊 Play</button></li>
-<li><img src="../pictures/9f2d4d98c027c8f6d11c5826b8e78ca4.jpg" alt="방" width="130" height="130" loading="lazy"><b lang="ko">방</b><button data-clip="../audio/2e26dcf011539473eb8a2fce2d3335da.m4a" aria-label="Play 방">🔊 Play</button></li>
-<li><img src="../pictures/6bed20e7670b9eaa500ee3026e304bd5.jpg" alt="빵" width="130" height="130" loading="lazy"><b lang="ko">빵</b><button data-clip="../audio/167f69b846b045401dfc76121676a92e.m4a" aria-label="Play 빵">🔊 Play</button></li>
-<li><img src="../pictures/2758ed3e7a30e08d576a7f259ff32625.jpg" alt="고리" width="130" height="130" loading="lazy"><b lang="ko">고리</b><button data-clip="../audio/03dd0eb30562df4ea9a9df547dfae667.m4a" aria-label="Play 고리">🔊 Play</button></li>
-<li><img src="../pictures/d48116a4542e18cc2558d8c8f57d971f.jpg" alt="꼬리" width="130" height="130" loading="lazy"><b lang="ko">꼬리</b><button data-clip="../audio/25b205810624d1198a2ff75f6011ab45.m4a" aria-label="Play 꼬리">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/1e105664c4046971fe7963a3d2df99a5.avif"><img src="../pictures/1e105664c4046971fe7963a3d2df99a5.jpg" alt="달" width="130" height="130" loading="lazy"></picture><b lang="ko">달</b><button data-clip="../audio/6832313f42bf84a35be10c12a52322ea.m4a" aria-label="Play 달">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/8d07afdff8eba90a1cc34ed91be56928.avif"><img src="../pictures/8d07afdff8eba90a1cc34ed91be56928.jpg" alt="탈" width="130" height="130" loading="lazy"></picture><b lang="ko">탈</b><button data-clip="../audio/7296f7efb7624ac642f8a881e35fafbf.m4a" aria-label="Play 탈">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/431cfe6d64c56ae0ae3d8c3e585c6b24.avif"><img src="../pictures/431cfe6d64c56ae0ae3d8c3e585c6b24.jpg" alt="발" width="130" height="130" loading="lazy"></picture><b lang="ko">발</b><button data-clip="../audio/e4d64e53372375ca7d905a88b374ec54.m4a" aria-label="Play 발">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/1de940b17ceea49fa6308b34ad18b75f.avif"><img src="../pictures/1de940b17ceea49fa6308b34ad18b75f.jpg" alt="팔" width="130" height="130" loading="lazy"></picture><b lang="ko">팔</b><button data-clip="../audio/ee3436e2ebcf7d6bee956eae1de407dd.m4a" aria-label="Play 팔">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/9f2d4d98c027c8f6d11c5826b8e78ca4.avif"><img src="../pictures/9f2d4d98c027c8f6d11c5826b8e78ca4.jpg" alt="방" width="130" height="130" loading="lazy"></picture><b lang="ko">방</b><button data-clip="../audio/2e26dcf011539473eb8a2fce2d3335da.m4a" aria-label="Play 방">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/6bed20e7670b9eaa500ee3026e304bd5.avif"><img src="../pictures/6bed20e7670b9eaa500ee3026e304bd5.jpg" alt="빵" width="130" height="130" loading="lazy"></picture><b lang="ko">빵</b><button data-clip="../audio/167f69b846b045401dfc76121676a92e.m4a" aria-label="Play 빵">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/2758ed3e7a30e08d576a7f259ff32625.avif"><img src="../pictures/2758ed3e7a30e08d576a7f259ff32625.jpg" alt="고리" width="130" height="130" loading="lazy"></picture><b lang="ko">고리</b><button data-clip="../audio/03dd0eb30562df4ea9a9df547dfae667.m4a" aria-label="Play 고리">🔊 Play</button></li>
+<li><picture><source type="image/avif" srcset="../pictures/d48116a4542e18cc2558d8c8f57d971f.avif"><img src="../pictures/d48116a4542e18cc2558d8c8f57d971f.jpg" alt="꼬리" width="130" height="130" loading="lazy"></picture><b lang="ko">꼬리</b><button data-clip="../audio/25b205810624d1198a2ff75f6011ab45.m4a" aria-label="Play 꼬리">🔊 Play</button></li></ul>
 <h2>More Korean words from Level 6</h2><ul class="lists"><li><a href="school-subjects.html">School subjects</a></li>
 <li><a href="korean-food.html">Korean food</a></li>
 <li><a href="opposites.html">Opposites</a></li>

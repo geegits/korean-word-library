@@ -100,22 +100,27 @@ function play(set, mode, only) {
   game.hidden = false;
   // Jobs run on game time, so pausing or leaving stops them too.
   g.after = (ms, fn) => g.jobs.push({ t: ms / 1000, fn });
-  let last = performance.now();
+  let last, shown;
   const loop = now => {
-    if (G !== g) return;
+    if (G !== g || g.paused) return;
     const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
     last = now;
-    if (!g.paused) {
-      if (g.clock) g.time += dt;
-      g.timeEl.textContent = fmt(g.time);
-      const due = [];
-      g.jobs = g.jobs.filter(j => (j.t -= dt) > 0 || (due.push(j), false));
-      due.forEach(j => j.fn());
-      g.step?.(dt);
-    }
+    if (g.clock) g.time += dt;
+    const time = fmt(g.time);
+    if (time !== shown) g.timeEl.textContent = shown = time;
+    const due = [];
+    g.jobs = g.jobs.filter(j => (j.t -= dt) > 0 || (due.push(j), false));
+    due.forEach(j => j.fn());
+    g.step?.(dt);
     g.raf = requestAnimationFrame(loop);
   };
-  g.raf = requestAnimationFrame(loop);
+  // The loop stops while the game is paused, and this starts it again.
+  g.run = () => {
+    g.paused = false;
+    last = performance.now();
+    cancelAnimationFrame(g.raf);
+    g.raf = requestAnimationFrame(loop);
+  };
   addEventListener("resize", g.resize);
   // When an iPad is turned, "resize" can come before the new size is known. This comes once the stage really has it.
   g.watcher = new ResizeObserver(g.resize);
@@ -125,7 +130,7 @@ function play(set, mode, only) {
     onclick: () => {
       v.remove();
       unlockSpeech(set);
-      g.paused = false;
+      g.run();
       set.last = mode; // the map shows it, until the page is closed
       GAMES[mode].start(g);
     },
@@ -190,7 +195,7 @@ function pause() {
           class: "btn main",
           onclick: () => {
             v.remove();
-            g.paused = false;
+            g.run();
           },
         },
         "Keep playing",
