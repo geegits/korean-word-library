@@ -266,6 +266,33 @@ dialog {
   max-height: calc(100% - 24px);
   overflow: auto;
 }
+/* The home screen app's opening picture. It lines up with the bottom of the screen, as the page starts below the clock. */
+#opening {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  background: #dcdcff;
+  transition: opacity 0.4s ease-out;
+  animation: opening-over 0.4s 4s forwards; /* goes by itself if something is wrong with the page */
+}
+#opening img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  max-width: none;
+  transform: translateX(-50%);
+}
+#opening.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes opening-over {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
 .page {
   max-width: 920px;
   margin: 0 auto;
@@ -3326,6 +3353,51 @@ dialog.guide {
 </style>
 </head>
 <body>
+<script>
+"use strict";
+/* ---------- opening the home screen app ---------- */
+// iPhones and iPads show a picture from docs/opening/ while the app opens. The page starts with the same picture in the same place, then
+// fades it away once the first page is ready. This runs before the rest of the page, so the picture is kept on the device to be ready at once.
+const closeOpening = (() => {
+  const KEY = "kwl-opening",
+    link = navigator.standalone && [...document.querySelectorAll("link[rel=apple-touch-startup-image]")].find(l => matchMedia(l.media).matches);
+  if (!link) return () => {};
+  let kept, cover;
+  try {
+    kept = JSON.parse(localStorage.getItem(KEY));
+    // Only when the app opens, not when it updates itself or comes back from a word list.
+    if (kept?.href === link.href && !sessionStorage.getItem(KEY)) {
+      const [, width, height] = link.href.match(/(\d+)x(\d+)-\d\.png/);
+      cover = document.createElement("div");
+      cover.id = "opening";
+      cover.innerHTML = `<img alt="" decoding="sync" width="${width}" height="${height}" src="${kept.data}">`;
+      document.body.prepend(cover);
+    }
+    sessionStorage.setItem(KEY, 1);
+  } catch {}
+  async function keep() {
+    try {
+      const picture = await (await fetch(link.href)).blob(),
+        reader = new FileReader();
+      reader.onload = () => {
+        try {
+          localStorage.setItem(KEY, JSON.stringify({ href: link.href, data: reader.result }));
+        } catch {} // the device may be full
+      };
+      if (picture.type === "image/png") reader.readAsDataURL(picture);
+    } catch {}
+  }
+  if (kept?.href !== link.href) addEventListener("load", () => setTimeout(keep, 3000));
+  return async () => {
+    if (!cover) return;
+    // Waits for the pictures on screen, but never for long.
+    const showing = [...document.querySelectorAll("#app img")].filter(im => im.getBoundingClientRect().top < innerHeight);
+    await Promise.race([Promise.all(showing.map(im => im.decode().catch(() => {}))), new Promise(r => setTimeout(r, 500))]);
+    cover.classList.add("gone");
+    setTimeout(() => cover.remove(), 500);
+  };
+})();
+</script>
 <main id="app">
 <h1>Fun Word Games</h1>
 <p>Miss Lee's Games: free Korean word games and printable worksheets for primary school children.</p>
@@ -4542,7 +4614,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "8d28e6a71cab",
+const VERSION = "9879c9414c1c",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -8187,7 +8259,7 @@ function chooseSheet(set) {
   d.showModal();
 }
 dress();
-choosePictures().then(openFirst);
+choosePictures().then(openFirst).finally(closeOpening);
 /* ---------- counting visits ---------- */
 // Cloudflare Web Analytics counts visits without cookies. The token isn't secret. Previews and copies aren't counted.
 // spa: false keeps it to one count each time the website is opened, not one for every page of it.

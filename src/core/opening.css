@@ -1,0 +1,27 @@
+/* The home screen app's opening picture. It lines up with the bottom of the screen, as the page starts below the clock. */
+#opening {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  background: #dcdcff;
+  transition: opacity 0.4s ease-out;
+  animation: opening-over 0.4s 4s forwards; /* goes by itself if something is wrong with the page */
+}
+#opening img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  max-width: none;
+  transform: translateX(-50%);
+}
+#opening.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes opening-over {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
