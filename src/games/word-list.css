@@ -2,6 +2,7 @@
   display: grid;
   gap: 12px;
   align-content: safe center;
+  grid-auto-rows: max-content; /* or the button is squashed when the list scrolls, and its text sits low */
   justify-items: center;
   padding: 8px 14px;
   overflow-y: auto;

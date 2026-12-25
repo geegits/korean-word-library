@@ -1575,6 +1575,7 @@ dialog.guide {
   display: grid;
   gap: 12px;
   align-content: safe center;
+  grid-auto-rows: max-content; /* or the button is squashed when the list scrolls, and its text sits low */
   justify-items: center;
   padding: 8px 14px;
   overflow-y: auto;
@@ -4645,7 +4646,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "ab992c6f5b95",
+const VERSION = "04dec88ee25c",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
