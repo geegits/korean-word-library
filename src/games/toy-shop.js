@@ -1,16 +1,18 @@
-/* ---------- Snack stall ---------- */
-// The other styles' characters queue up, and each asks for a picture. The student serves the plate with its word.
+/* ---------- Toy shop ---------- */
+// The other styles' characters queue up, and each asks for a word. The student chooses the toy box with its picture.
 const PATIENCE = 15, // seconds the first customer waits
-  HURRY = 0.95; // each one after that waits a little less
-function stallGame(g) {
+  HURRY = 0.95, // each one after that waits a little less
+  ROOF = ["#ff5a6e", "#ffd23f", "#4fb3ff", "#6bcb62"];
+function toyShopGame(g) {
   g.lives = 3;
   const roof = el("div", { class: "roof" }),
+    board = el("div", { class: "shop-sign", lang: "ko" }, "장난감 가게"), // "toy shop"
     line = el("div", { class: "queue" }),
     keeper = artwork(friendPicture(), "customer keeper"),
     bar = el("i"),
     wait = el("div", { class: "patience" }, bar),
     order = el("div", { class: "order-bubble" }),
-    plates = el("div", { class: "plates" }),
+    toys = el("div", { class: "toys" }),
     names = shuffle(Object.keys(THEMES).filter(id => id !== theme));
   let W,
     H,
@@ -18,7 +20,7 @@ function stallGame(g) {
     tall,
     queue = [], // whoever is at the counter, then those behind
     came = 0, // how many have joined the queue
-    served = 0,
+    served = 0, // or left without being served
     left = 1; // how much of the customer's patience is left
   const join = () => {
     const c = artwork(friendPicture(names[came++ % names.length]), "customer");
@@ -28,11 +30,11 @@ function stallGame(g) {
   };
   const stand = () => {
     const wide = W > H,
-      places = wide ? [0.5, 0.74, 0.9] : [0.53, 0.84, 1.2],
+      places = wide ? [0.6, 0.81, 0.94] : [0.53, 0.84, 1.2],
       put = (c, x, h) =>
         Object.assign(c.style, { left: x * W - h * 0.45 + "px", top: counter - h * 0.9 + "px", width: h * 0.9 + "px", height: h + "px" });
     queue.forEach((c, i) => put(c, places[i], tall * [1, wide ? 0.8 : 0.66, 0.72][i]));
-    put(keeper, wide ? 0.15 : 0.19, tall * (wide ? 0.92 : 0.74));
+    put(keeper, wide ? 0.11 : 0.19, tall * (wide ? 0.92 : 0.74));
   };
   g.layout = () => {
     const arena = roof.parentNode;
@@ -44,25 +46,30 @@ function stallGame(g) {
       n = wide ? 12 : 7,
       each = W / n,
       post = wide ? 24 : 16;
-    counter = H * (wide ? 0.64 : 0.56);
-    tall = H * (wide ? 0.46 : 0.28);
+    counter = H * (wide ? 0.6 : 0.54);
+    tall = H * (wide ? 0.43 : H < 500 ? 0.19 : 0.25);
     const poles = [6, W - post - 6].map(x => `<rect x="${x}" y="${eaves / 2}" width="${post}" height="${counter}" fill="#c98a4f"/>`),
       stripes = Array.from(
         { length: n },
         (_, i) =>
-          `<path d="M${i * each} 3h${each}V${eaves}a${each / 2} ${each * 0.36} 0 0 1 ${-each} 0z" fill="${i % 2 ? "#fff" : "#ff5a6e"}"/>`,
+          `<path d="M${i * each} 3h${each}V${eaves}a${each / 2} ${each * 0.36} 0 0 1 ${-each} 0z" fill="${ROOF[i % 4]}"/>`,
       );
     roof.innerHTML = `<svg width="${W}" height="${H}">${poles.join("")}${stripes.join("")}</svg>`;
-    const s = wide ? H * 0.24 : Math.min(H * 0.17, 120),
-      x = wide ? W * 0.5 - tall * 0.36 - s : W * 0.53 - s / 2,
-      y = wide ? counter - tall * 0.95 : counter - tall * 0.94 - s - 16;
+    Object.assign(board.style, { height: eaves * 0.8 + "px", top: eaves * 0.12 + "px", fontSize: eaves * 0.42 + "px" });
+    // Upright, the word fills the space between the roof and the customer, with the bar on top. Sideways, it's between the
+    // shopkeeper and the customer, with the bar underneath.
+    const under = eaves + each * 0.36 + 10,
+      h = wide ? H * 0.24 : Math.min(counter - tall * 0.94 - 18 - under - 30, W * 0.3),
+      w = wide ? W * 0.49 - tall * 0.8 : Math.min(W * 0.8, 560),
+      x = wide ? W * 0.6 - tall * 0.38 - w : W * 0.53 - w / 2,
+      y = wide ? counter - tall * 0.92 : counter - tall * 0.94 - h - 18;
     order.classList.toggle("above", !wide);
-    Object.assign(order.style, { left: x + "px", top: y + "px", width: s + "px", height: s + "px" });
-    const long = wide ? Math.min(150, tall * 0.7) : 96;
-    Object.assign(wait.style, { width: long + "px", left: (wide ? W * 0.5 - long / 2 : x + s + 12) + "px", top: (wide ? counter - tall * 0.9 - 28 : y + s * 0.36) + "px" });
-    plates.style.top = counter + "px";
+    Object.assign(order.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+    fitWord($("b", order), order.word, w * 0.84, h * 0.76, 90);
+    Object.assign(wait.style, { width: w + "px", left: x + "px", top: (wide ? y + h + 7 : y - 28) + "px" });
+    toys.classList.toggle("low", H < 300);
+    toys.style.top = counter + "px";
     stand();
-    for (const b of plates.children) fitWord($("b", b), b.word, b.clientWidth * 0.6, b.clientHeight * 0.5, 60);
   };
   const patient = part => {
     left = part;
@@ -73,18 +80,19 @@ function stallGame(g) {
     let open = false; // whether the customer is waiting for an answer
     if (!roof.parentNode) {
       const arena = arcade(g, p, el("div", { hidden: true }));
-      arena.classList.add("open", "stall");
-      arena.append(line, keeper, roof, order, wait, plates);
+      arena.classList.add("open");
+      arena.append(line, keeper, roof, board, order, wait, toys);
       W = arena.clientWidth;
       join();
       join();
     }
     join();
-    order.replaceChildren(pic(p));
-    plates.replaceChildren(
-      ...pickWords(g, p, 4).map(w => {
-        const b = el("button", { class: "plate", onclick: () => serve(b, w) }, gamePicture("plate"), el("b", { lang: "ko" }));
-        return Object.assign(b, { word: w });
+    order.word = p.word;
+    order.replaceChildren(el("div", { class: "says", lang: "ko" }, el("b")));
+    toys.replaceChildren(
+      ...pickPairs(g, p, 4).map(q => {
+        const b = el("button", { class: "toy", onclick: () => serve(b, q.word) }, el("div", { class: "toy-box" }, pic(q)));
+        return Object.assign(b, { word: q.word });
       }),
     );
     patient(1);
@@ -100,9 +108,32 @@ function stallGame(g) {
       if (!open) return;
       patient(left - (dt / seconds) * pace(g));
       if (left > 0) return;
-      shake(queue[0]);
-      if (!miss(g, p)) patient(1);
+      giveUp();
     };
+    // Nobody served this customer in time. The right box is shown, and the next customer asks for the next word.
+    function giveUp() {
+      open = false;
+      const [sad] = queue,
+        face = el("div", { class: "sad-face" }, "😢");
+      Object.assign(face.style, { left: sad.offsetLeft + sad.offsetWidth * 0.74 + "px", top: sad.offsetTop - tall * 0.04 + "px", fontSize: tall * 0.26 + "px" });
+      line.append(face);
+      sad.classList.add("sad");
+      [...toys.children].find(b => b.word === p.word).append(mark(true));
+      sayAfter(g, p.word, false);
+      if (miss(g, p)) return;
+      g.after(1300, () => {
+        face.remove();
+        sad.classList.add("leaving");
+        sad.style.left = -tall * 1.2 + "px"; // walks away slowly
+      });
+      g.after(2700, () => next(sad));
+    }
+    function next(gone) {
+      gone.remove();
+      queue.shift();
+      served++;
+      g.nextWord();
+    }
     function serve(b, word) {
       if (g.paused || !open || !g.step || b.disabled) return;
       if (word !== p.word) {
@@ -123,18 +154,13 @@ function stallGame(g) {
       order.append(mark(true));
       hit(g, p);
       sayAfter(g, p.word, true);
-      served++;
       const [fed] = queue;
       replay(fed, "cheer");
       g.after(1250, () => {
         fed.style.top = counter + tall * 0.3 + "px"; // hops down behind the counter
         b.style.visibility = "hidden";
       });
-      g.after(1650, () => {
-        fed.remove();
-        queue.shift();
-        g.nextWord();
-      });
+      g.after(1650, () => next(fed));
     }
   });
 }

@@ -2954,9 +2954,22 @@ dialog.guide {
   stroke-dasharray: 1 11;
   stroke-linecap: round;
 }
-.arena:has(.water) {
+/* Between the pause and sound buttons. */
+.arena .lower {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + (var(--tools) - var(--edge) - var(--icon)) / 2);
+  z-index: 3;
+  translate: -50%;
+  width: min(300px, 100% - 2 * (var(--icon) + var(--edge)) - 20px);
+  height: var(--icon);
+  padding: 0 8px;
+  font-size: 20px;
+  white-space: nowrap;
   touch-action: none;
-  cursor: pointer;
+}
+.arena .lower.busy {
+  opacity: 0.55;
 }
 .fish {
   left: 0;
@@ -3086,6 +3099,15 @@ dialog.guide {
 .cake.gap {
   margin-left: calc(var(--cake) * 0.4);
 }
+.cake.new {
+  animation: hang-up 0.35s ease-out;
+}
+@keyframes hang-up {
+  from {
+    transform: translateY(-40%) scale(0.3);
+    opacity: 0;
+  }
+}
 .cake.off {
   animation: tumble 0.7s 0.25s ease-in forwards;
 }
@@ -3143,6 +3165,7 @@ dialog.guide {
 }
 @media (prefers-reduced-motion: reduce) {
   .hang,
+  .cake.new,
   .cake-row.made,
   .stack-friend.cheer {
     animation: none;
@@ -3165,6 +3188,23 @@ dialog.guide {
   stroke-width: 5;
   stroke-linejoin: round;
 }
+.shop-sign {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  display: grid;
+  place-items: center;
+  padding: 0 1em;
+  background: #fff6cf;
+  color: #1d1b1a;
+  border: 4px solid #111;
+  border-radius: 14px;
+  font-family: var(--kr);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .customer {
   position: absolute;
   max-width: none;
@@ -3182,6 +3222,24 @@ dialog.guide {
 }
 .customer.cheer {
   animation: cheer 0.45s ease-out 2;
+}
+/* Leans forward with its head down. */
+.customer.sad {
+  transform: translateY(4%) rotate(-9deg);
+  transform-origin: 50% 100%;
+  filter: saturate(0.55) brightness(0.93);
+  transition:
+    transform 0.5s ease-out,
+    filter 0.5s;
+}
+.customer.leaving {
+  z-index: 1;
+  transition: left 1.5s ease-in;
+}
+.sad-face {
+  position: absolute;
+  z-index: 2;
+  line-height: 1;
 }
 .order-bubble {
   position: absolute;
@@ -3202,11 +3260,21 @@ dialog.guide {
   left: calc(50% - 12px);
   top: calc(100% - 16px);
 }
-.order-bubble .pic {
+.order-bubble .says {
   position: absolute;
   inset: 0;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #1d1b1a;
   border: 5px solid #111;
   border-radius: 24px;
+}
+.arena .order-bubble b {
+  font-family: var(--kr);
+  line-height: 1.15;
+  text-align: center;
+  white-space: pre;
 }
 /* Covers the inside half of the bubble's point. */
 .order-bubble::after {
@@ -3238,7 +3306,7 @@ dialog.guide {
 .coming .patience {
   opacity: 0;
 }
-.plates {
+.toys {
   position: absolute;
   left: -5px;
   right: -5px;
@@ -3254,43 +3322,82 @@ dialog.guide {
     linear-gradient(#d99a5b 0 22px, #111 22px 27px, #0000 27px),
     repeating-linear-gradient(90deg, #a9643a 0 120px, #8a4f2b 120px 124px);
 }
-.plate {
+/* On a phone held sideways, the boxes go between the pause and sound buttons. */
+.toys.low {
+  padding: 32px calc(var(--icon) + var(--edge) + 14px) 6px;
+}
+.toy {
   position: relative;
-  display: grid;
-  place-items: center;
   width: 100%;
   height: 100%;
-  max-height: 150px;
+  max-height: 200px;
   min-height: 0;
   padding: 0;
   border: 0;
   background: none;
-  color: #1d1b1a;
 }
-.plate img {
+/* A box with stars along the top, and a window with the picture in it. */
+.toy-box {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  left: 50%;
   height: 100%;
+  aspect-ratio: 0.9;
+  translate: -50%;
+  container-type: size;
+  background: var(--box);
+  border: 4px solid #111;
+  border-radius: 16px;
 }
-.arena .plate b {
-  position: relative;
-  white-space: pre;
+.toy-box::before {
+  content: "★ ★ ★";
+  position: absolute;
+  inset: 0 0 auto;
+  color: #fff;
+  font-size: 11cqh;
+  line-height: 14cqh;
+  text-align: center;
 }
-.plate:disabled b,
-.plate:disabled img {
+.toy:nth-child(1) {
+  --box: #e8486a;
+}
+.toy:nth-child(2) {
+  --box: #2f86dd;
+}
+.toy:nth-child(3) {
+  --box: #2f9d5b;
+}
+.toy:nth-child(4) {
+  --box: #8a55d6;
+}
+[data-theme] #stage .toy .pic {
+  position: absolute;
+  left: 50%;
+  bottom: 4cqh;
+  height: 82cqh;
+  aspect-ratio: 1;
+  translate: -50%;
+  border: 3px solid #111;
+  border-radius: 10px;
+}
+.toy:disabled .toy-box {
   opacity: 0.5;
 }
-.plate.served {
+.toy.served {
   z-index: 3;
 }
 @media (orientation: portrait) {
-  .plates {
+  .toys {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .toy {
+    max-height: 270px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .customer {
+  .customer,
+  .customer.sad,
+  .customer.leaving {
     transition: none;
   }
   .customer.cheer {
@@ -3364,8 +3471,11 @@ dialog.guide {
   border-radius: 24px;
   box-shadow: inset 0 0 0 7px #ff5a4f;
 }
-.arena .aim b {
-  white-space: pre;
+[data-theme] #stage .aim .pic {
+  position: absolute;
+  inset: 8px;
+  border: 0;
+  border-radius: 12px;
 }
 .aim.scored {
   background: #d9f7e4;
@@ -5361,7 +5471,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "54cb35034df0",
+const VERSION = "e3ca84c2eaaf",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -5594,7 +5704,7 @@ const GAMES = {
     group: "Action games",
     icon: "🎣",
     name: "Fishing pond",
-    how: "Listen to the word. When the fish with the right picture swims under the hook, tap to drop it. Turn your sound on!",
+    how: "Listen to the word. When the fish with the right picture swims under the hook, press the button to drop it. Turn your sound on!",
     keys: "You can also press the space bar.",
     start: g => fishingGame(g),
   },
@@ -5607,18 +5717,19 @@ const GAMES = {
     min: 4,
     start: g => stackerGame(g),
   },
+  // Its id is still "stall", from when it was a snack stall, so that links and best scores work.
   stall: {
     group: "Action games",
-    icon: "🍜",
-    name: "Snack stall",
-    how: "Look at what the customer wants, then tap the plate with the right word. Be quick, before they get tired of waiting!",
-    start: g => stallGame(g),
+    icon: "🧸",
+    name: "Toy shop",
+    how: "Read what the customer wants, then tap the toy box with the right picture. Be quick, before they get sad and leave!",
+    start: g => toyShopGame(g),
   },
   shootout: {
     group: "Action games",
     icon: "🥅",
     name: "Penalty shootout",
-    how: "Kick the ball at the word for the picture. The goalkeeper will save the wrong ones!",
+    how: "Read the word, then kick the ball at the matching picture. The goalkeeper will save the wrong ones!",
     start: g => shootoutGame(g),
   },
   anagram: {
@@ -8377,8 +8488,10 @@ function alienGame(g) {
 // The student hears a word, and drops the hook when the fish with its picture swims underneath. The word isn't shown until
 // the fish is caught. The hook takes the first fish it touches, and a drop that touches none costs nothing.
 const FISH_TIME = 9, // seconds a fish takes to swim across
-  HOOK_SPEED = { down: 2.2, up: 2 }, // in arena heights a second
-  TOUCH = 0.3, // how near the middle of a fish the hook must be, as a part of its size
+  HOOK_SPEED = { down: 1.4, up: 1.6 }, // in arena heights a second
+  // How near the middle of a fish the hook must be, as a part of its size. Nearly the whole fish counts from side to side,
+  // because the fish near the bottom swim on while the hook drops.
+  TOUCH = { x: 0.42, y: 0.3 },
   DART = 7; // how much faster it leaves after a wrong answer
 function fishingGame(g) {
   g.lives = 3;
@@ -8390,7 +8503,10 @@ function fishingGame(g) {
     bucket = el("div", { class: "bucket-of-fish" }, gamePicture("bucket"), count),
     line = svgEl("", "fishing-line"),
     float = gamePicture("float", "float"),
-    school = el("div", { class: "school" });
+    school = el("div", { class: "school" }),
+    lower = el("button", { class: "btn main lower", onclick: e => e.detail || drop() }, "🪝 Drop the hook");
+  // As soon as it's pressed, not when the finger lifts, because the fish keep moving.
+  lower.onpointerdown = e => e.button || drop();
   let W, H, top, size, loop, tip, rod;
   let word = "",
     fish = [],
@@ -8412,8 +8528,7 @@ function fishingGame(g) {
   const build = () => {
     const arena = arcade(g, null, clue);
     arena.classList.add("open");
-    arena.onpointerdown = e => e.button || drop();
-    arena.append(water, dock, bucket, hero, school, line, float);
+    arena.append(water, dock, bucket, hero, school, line, float, lower);
   };
   const waves = () => {
     const under = 120, // it carries on behind the buttons
@@ -8487,6 +8602,7 @@ function fishingGame(g) {
       "</svg>";
     float.style.transform = `translate(${tip.x - 13}px,${top - 24 + bob}px)`;
     float.hidden = !!hook;
+    lower.classList.toggle("busy", done || state !== "rest");
     for (const f of fish) if (f !== caught) place(f, middle(f), f.y + Math.sin(f.x / 45) * size * 0.03);
   };
   const drop = () => {
@@ -8504,9 +8620,9 @@ function fishingGame(g) {
       const from = waiting() + deep;
       deep += dt * H * HOOK_SPEED.down;
       const to = waiting() + deep,
-        near = size * TOUCH,
+        near = size * TOUCH.y,
         [touched] = fish
-          .filter(f => !f.away && Math.abs(middle(f) - tip.x) < near && to >= f.y - near && from <= f.y + near)
+          .filter(f => !f.away && Math.abs(middle(f) - tip.x) < size * TOUCH.x && to >= f.y - near && from <= f.y + near)
           .sort((a, b) => a.y - b.y);
       if (touched) {
         deep = touched.y - near - waiting();
@@ -8539,11 +8655,11 @@ function fishingGame(g) {
       between = (a, b, k) => a + (b - a) * k,
       { offsetLeft, offsetTop, offsetWidth } = bucket,
       home = { x: offsetLeft + offsetWidth / 2, y: offsetTop + offsetWidth * 0.3 },
-      grip = size * TOUCH; // from the hook to the middle of the fish
+      grip = size * TOUCH.y; // from the hook to the middle of the fish
     f.t += dt;
     const up = part(0.05, 0.6),
       over = part(0.6, 1.05);
-    let x = between(f.from.x, tip.x, up),
+    let x = between(f.from.x, tip.x, part(0, 0.2)),
       y = between(f.from.y, tip.y + size * 0.5, up),
       scale = 1 - up * 0.25;
     if (over) {
@@ -8551,7 +8667,7 @@ function fishingGame(g) {
       y = between(y, home.y, over) - Math.sin(over * Math.PI) * 30;
       scale = between(scale, 0.15, over);
     }
-    hook = over ? { x: tip.x, y: waiting() } : { x, y: y - grip * scale };
+    hook = over ? { x: tip.x, y: waiting() } : { x: tip.x, y: y - grip * scale };
     place(f, x, y, scale);
     if (over < 1) return;
     f.e.remove();
@@ -8608,6 +8724,7 @@ function fishingGame(g) {
 /* ---------- Tteok stacker ---------- */
 // Each word is a row of rice cakes, one for each syllable. Finished rows make a tower, which sinks as it grows.
 const CAKES = 5, // how many colours there are
+  NEW = 350, // for this many milliseconds, a new rice cake ignores taps
   ROPES = 4, // how many rice cakes hang at once
   RIGHT = 2; // the most of them that this word still needs. The rest are wrong.
 // How many of their three parts, such as ㅅ, ㅜ and ㅇ, two syllables share.
@@ -8687,8 +8804,7 @@ function stackerGame(g) {
     const cells = cellsOf(p.word),
       slots = cells.map(c => el("div", { class: "cake empty" + (c.gap ? " gap" : "") })),
       row = el("div", { class: "cake-row" }, ...slots);
-    let at = 0,
-      busy = false;
+    let at = 0;
     rows.push(row);
     tower.prepend(row);
     g.layout();
@@ -8698,19 +8814,22 @@ function stackerGame(g) {
       Object.assign(h, { s, c, b });
       h.e.replaceChildren(b);
     };
+    // This happens straight away, so the next one can be tapped while the last is still falling.
     // Only the rope that was used gets a new rice cake. The others stay where they are, so children can plan ahead.
     const offer = used => {
-      busy = false;
       slots[at].classList.add("now");
       for (const h of hangs) {
-        if (h === used)
+        if (h === used) {
           hang(h, syllableFor(cells, at, hangs.filter(x => x !== h).map(x => x.s)));
+          h.b.classList.add("new");
+          h.from = performance.now() + NEW; // so that tapping twice by accident doesn't choose the new one
+        }
         else if (h.b.disabled) hang(h, h.s, h.c);
       }
     };
     const tap = h => {
       const { b, s, c } = h;
-      if (g.paused || busy || !g.lives || b.disabled) return;
+      if (g.paused || at === cells.length || !g.lives || b.disabled || performance.now() < h.from) return;
       if (s !== cells[at].s) {
         b.disabled = true;
         b.append(mark(false));
@@ -8718,13 +8837,11 @@ function stackerGame(g) {
         miss(g, p);
         return;
       }
-      busy = true;
       const slot = slots[at],
         from = b.getBoundingClientRect(),
         to = slot.getBoundingClientRect();
       slot.className = slot.className.replace("empty", "").replace("now", "");
       slot.replaceChildren(...cakeOf(s, c));
-      b.style.visibility = "hidden";
       slot.animate(
         [
           { transform: `translate(${from.left - to.left}px,${from.top - to.top}px)`, easing: "cubic-bezier(0.5,0,0.9,0.6)" },
@@ -8735,7 +8852,7 @@ function stackerGame(g) {
         { duration: 460 },
       );
       g.after(340, () => snd.drop());
-      if (++at < cells.length) return g.after(470, () => offer(h));
+      if (++at < cells.length) return offer(h);
       rail.replaceChildren();
       g.after(460, () => {
         hit(g, p);
@@ -8756,19 +8873,21 @@ function stackerGame(g) {
     slots[0].classList.add("now");
   });
 }
-/* ---------- Snack stall ---------- */
-// The other styles' characters queue up, and each asks for a picture. The student serves the plate with its word.
+/* ---------- Toy shop ---------- */
+// The other styles' characters queue up, and each asks for a word. The student chooses the toy box with its picture.
 const PATIENCE = 15, // seconds the first customer waits
-  HURRY = 0.95; // each one after that waits a little less
-function stallGame(g) {
+  HURRY = 0.95, // each one after that waits a little less
+  ROOF = ["#ff5a6e", "#ffd23f", "#4fb3ff", "#6bcb62"];
+function toyShopGame(g) {
   g.lives = 3;
   const roof = el("div", { class: "roof" }),
+    board = el("div", { class: "shop-sign", lang: "ko" }, "장난감 가게"), // "toy shop"
     line = el("div", { class: "queue" }),
     keeper = artwork(friendPicture(), "customer keeper"),
     bar = el("i"),
     wait = el("div", { class: "patience" }, bar),
     order = el("div", { class: "order-bubble" }),
-    plates = el("div", { class: "plates" }),
+    toys = el("div", { class: "toys" }),
     names = shuffle(Object.keys(THEMES).filter(id => id !== theme));
   let W,
     H,
@@ -8776,7 +8895,7 @@ function stallGame(g) {
     tall,
     queue = [], // whoever is at the counter, then those behind
     came = 0, // how many have joined the queue
-    served = 0,
+    served = 0, // or left without being served
     left = 1; // how much of the customer's patience is left
   const join = () => {
     const c = artwork(friendPicture(names[came++ % names.length]), "customer");
@@ -8786,11 +8905,11 @@ function stallGame(g) {
   };
   const stand = () => {
     const wide = W > H,
-      places = wide ? [0.5, 0.74, 0.9] : [0.53, 0.84, 1.2],
+      places = wide ? [0.6, 0.81, 0.94] : [0.53, 0.84, 1.2],
       put = (c, x, h) =>
         Object.assign(c.style, { left: x * W - h * 0.45 + "px", top: counter - h * 0.9 + "px", width: h * 0.9 + "px", height: h + "px" });
     queue.forEach((c, i) => put(c, places[i], tall * [1, wide ? 0.8 : 0.66, 0.72][i]));
-    put(keeper, wide ? 0.15 : 0.19, tall * (wide ? 0.92 : 0.74));
+    put(keeper, wide ? 0.11 : 0.19, tall * (wide ? 0.92 : 0.74));
   };
   g.layout = () => {
     const arena = roof.parentNode;
@@ -8802,25 +8921,30 @@ function stallGame(g) {
       n = wide ? 12 : 7,
       each = W / n,
       post = wide ? 24 : 16;
-    counter = H * (wide ? 0.64 : 0.56);
-    tall = H * (wide ? 0.46 : 0.28);
+    counter = H * (wide ? 0.6 : 0.54);
+    tall = H * (wide ? 0.43 : H < 500 ? 0.19 : 0.25);
     const poles = [6, W - post - 6].map(x => `<rect x="${x}" y="${eaves / 2}" width="${post}" height="${counter}" fill="#c98a4f"/>`),
       stripes = Array.from(
         { length: n },
         (_, i) =>
-          `<path d="M${i * each} 3h${each}V${eaves}a${each / 2} ${each * 0.36} 0 0 1 ${-each} 0z" fill="${i % 2 ? "#fff" : "#ff5a6e"}"/>`,
+          `<path d="M${i * each} 3h${each}V${eaves}a${each / 2} ${each * 0.36} 0 0 1 ${-each} 0z" fill="${ROOF[i % 4]}"/>`,
       );
     roof.innerHTML = `<svg width="${W}" height="${H}">${poles.join("")}${stripes.join("")}</svg>`;
-    const s = wide ? H * 0.24 : Math.min(H * 0.17, 120),
-      x = wide ? W * 0.5 - tall * 0.36 - s : W * 0.53 - s / 2,
-      y = wide ? counter - tall * 0.95 : counter - tall * 0.94 - s - 16;
+    Object.assign(board.style, { height: eaves * 0.8 + "px", top: eaves * 0.12 + "px", fontSize: eaves * 0.42 + "px" });
+    // Upright, the word fills the space between the roof and the customer, with the bar on top. Sideways, it's between the
+    // shopkeeper and the customer, with the bar underneath.
+    const under = eaves + each * 0.36 + 10,
+      h = wide ? H * 0.24 : Math.min(counter - tall * 0.94 - 18 - under - 30, W * 0.3),
+      w = wide ? W * 0.49 - tall * 0.8 : Math.min(W * 0.8, 560),
+      x = wide ? W * 0.6 - tall * 0.38 - w : W * 0.53 - w / 2,
+      y = wide ? counter - tall * 0.92 : counter - tall * 0.94 - h - 18;
     order.classList.toggle("above", !wide);
-    Object.assign(order.style, { left: x + "px", top: y + "px", width: s + "px", height: s + "px" });
-    const long = wide ? Math.min(150, tall * 0.7) : 96;
-    Object.assign(wait.style, { width: long + "px", left: (wide ? W * 0.5 - long / 2 : x + s + 12) + "px", top: (wide ? counter - tall * 0.9 - 28 : y + s * 0.36) + "px" });
-    plates.style.top = counter + "px";
+    Object.assign(order.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+    fitWord($("b", order), order.word, w * 0.84, h * 0.76, 90);
+    Object.assign(wait.style, { width: w + "px", left: x + "px", top: (wide ? y + h + 7 : y - 28) + "px" });
+    toys.classList.toggle("low", H < 300);
+    toys.style.top = counter + "px";
     stand();
-    for (const b of plates.children) fitWord($("b", b), b.word, b.clientWidth * 0.6, b.clientHeight * 0.5, 60);
   };
   const patient = part => {
     left = part;
@@ -8831,18 +8955,19 @@ function stallGame(g) {
     let open = false; // whether the customer is waiting for an answer
     if (!roof.parentNode) {
       const arena = arcade(g, p, el("div", { hidden: true }));
-      arena.classList.add("open", "stall");
-      arena.append(line, keeper, roof, order, wait, plates);
+      arena.classList.add("open");
+      arena.append(line, keeper, roof, board, order, wait, toys);
       W = arena.clientWidth;
       join();
       join();
     }
     join();
-    order.replaceChildren(pic(p));
-    plates.replaceChildren(
-      ...pickWords(g, p, 4).map(w => {
-        const b = el("button", { class: "plate", onclick: () => serve(b, w) }, gamePicture("plate"), el("b", { lang: "ko" }));
-        return Object.assign(b, { word: w });
+    order.word = p.word;
+    order.replaceChildren(el("div", { class: "says", lang: "ko" }, el("b")));
+    toys.replaceChildren(
+      ...pickPairs(g, p, 4).map(q => {
+        const b = el("button", { class: "toy", onclick: () => serve(b, q.word) }, el("div", { class: "toy-box" }, pic(q)));
+        return Object.assign(b, { word: q.word });
       }),
     );
     patient(1);
@@ -8858,9 +8983,32 @@ function stallGame(g) {
       if (!open) return;
       patient(left - (dt / seconds) * pace(g));
       if (left > 0) return;
-      shake(queue[0]);
-      if (!miss(g, p)) patient(1);
+      giveUp();
     };
+    // Nobody served this customer in time. The right box is shown, and the next customer asks for the next word.
+    function giveUp() {
+      open = false;
+      const [sad] = queue,
+        face = el("div", { class: "sad-face" }, "😢");
+      Object.assign(face.style, { left: sad.offsetLeft + sad.offsetWidth * 0.74 + "px", top: sad.offsetTop - tall * 0.04 + "px", fontSize: tall * 0.26 + "px" });
+      line.append(face);
+      sad.classList.add("sad");
+      [...toys.children].find(b => b.word === p.word).append(mark(true));
+      sayAfter(g, p.word, false);
+      if (miss(g, p)) return;
+      g.after(1300, () => {
+        face.remove();
+        sad.classList.add("leaving");
+        sad.style.left = -tall * 1.2 + "px"; // walks away slowly
+      });
+      g.after(2700, () => next(sad));
+    }
+    function next(gone) {
+      gone.remove();
+      queue.shift();
+      served++;
+      g.nextWord();
+    }
     function serve(b, word) {
       if (g.paused || !open || !g.step || b.disabled) return;
       if (word !== p.word) {
@@ -8881,23 +9029,18 @@ function stallGame(g) {
       order.append(mark(true));
       hit(g, p);
       sayAfter(g, p.word, true);
-      served++;
       const [fed] = queue;
       replay(fed, "cheer");
       g.after(1250, () => {
         fed.style.top = counter + tall * 0.3 + "px"; // hops down behind the counter
         b.style.visibility = "hidden";
       });
-      g.after(1650, () => {
-        fed.remove();
-        queue.shift();
-        g.nextWord();
-      });
+      g.after(1650, () => next(fed));
     }
   });
 }
 /* ---------- Penalty shootout ---------- */
-// The words are in the corners of the goal. The goalkeeper only saves a ball kicked at a wrong one.
+// The student reads a word, and kicks at its picture in the goal. The goalkeeper only saves a ball kicked at a wrong one.
 const KICK = 0.45; // seconds the ball is in the air
 function shootoutGame(g) {
   g.lives = 3;
@@ -8910,7 +9053,8 @@ function shootoutGame(g) {
       "saver",
     ),
     ball = gamePicture("football", "football");
-  let W,
+  let clue,
+    W,
     H,
     spot, // where the ball is kicked from
     size,
@@ -8928,7 +9072,7 @@ function shootoutGame(g) {
     const wide = W > H,
       low = H < 300,
       gw = Math.min(W * (wide ? 0.76 : 0.95), 940),
-      gh = H * (low ? 0.74 : wide ? 0.58 : 0.47),
+      gh = H * (low ? 0.74 : wide ? 0.58 : H < 480 ? 0.56 : 0.47),
       x0 = (W - gw) / 2,
       y0 = low ? 10 : wide ? 16 : H * 0.05,
       floor = y0 + gh,
@@ -8945,22 +9089,23 @@ function shootoutGame(g) {
       `<path d="${frame}" class="posts"/><path d="${frame}" class="posts in"/></svg>`;
     const tall = gh * (wide ? 0.66 : 0.52),
       gap = low ? 6 : 12,
-      aw = gw * (wide ? 0.28 : 0.34),
-      ah = Math.min((gh - 16 - gap * 3) / 2, aw * 0.72, 130);
+      // One in each corner, or all in a row with space for the goalkeeper in the middle if the goal is short.
+      s = low ? Math.min(gh - 28, (gw - 28 - tall * 0.9 - gap * 5) / 4) : Math.min((gh - 16 - gap * 3) / 2, gw * (wide ? 0.34 : 0.27), wide ? 200 : 165);
     size = Math.min(wide ? 92 : 80, H * 0.2);
     spot = { x: W / 2, y: low ? H - size * 0.35 : H * 0.88 - size * 0.1 };
-    reach = gw * 0.07;
+    reach = gw * (wide && !low ? 0.07 : 0.04);
     stand = { x: W / 2, y: floor + 4, tall };
     [...aims.children].forEach((b, i) => {
-      const right = i % 2;
-      b.at = { x: right ? x0 + gw - 14 - gap - aw / 2 : x0 + 14 + gap + aw / 2, y: i > 1 ? floor - gap - ah / 2 : y0 + 12 + gap + ah / 2 };
-      Object.assign(b.style, { left: b.at.x - aw / 2 + "px", top: b.at.y - ah / 2 + "px", width: aw + "px", height: ah + "px" });
-      fitWord($("b", b), b.word, aw * 0.78, ah * 0.62, Math.min(56, ah * 0.5));
+      const right = i % 2,
+        edge = 14 + gap + s / 2 + (low && i > 1 ? s + gap : 0);
+      b.at = { x: right ? x0 + gw - edge : x0 + edge, y: low ? (y0 + 12 + floor) / 2 : i > 1 ? floor - gap - s / 2 : y0 + 12 + gap + s / 2 };
+      Object.assign(b.style, { left: b.at.x - s / 2 + "px", top: b.at.y - s / 2 + "px", width: s + "px", height: s + "px" });
     });
     Object.assign(saver.style, { width: tall * 0.9 + "px", height: tall + "px" });
     const h = H * (wide ? 0.38 : 0.26);
     Object.assign(hero.style, { width: h * 0.9 + "px", height: h + "px", left: Math.max(4, W / 2 - size * 0.7 - h * 0.92) + "px", top: spot.y + size / 2 - h + "px" });
     hero.hidden = low;
+    fitClue(clue);
     ball.style.width = size + "px";
     draw();
   };
@@ -8986,17 +9131,18 @@ function shootoutGame(g) {
     put(ball, b.x - size / 2, b.y - size / 2, `scale(${scale}) rotate(${t * 540 * (kick && kick.to.x < spot.x ? -1 : 1)}deg)`);
   };
   run(g, p => {
-    if (goal.parentNode) g.stage.firstChild.replaceWith(pic(p));
+    clue = clueWord(p);
+    if (goal.parentNode) g.stage.firstChild.replaceWith(clue);
     else {
-      const arena = arcade(g, p);
+      const arena = arcade(g, p, clue);
       arena.classList.add("open");
       arena.append(goal, saver, aims, hero, ball);
     }
     kick = dive = null;
     aims.replaceChildren(
-      ...pickWords(g, p, 4).map(w => {
-        const b = el("button", { class: "aim", onclick: () => shoot(b, w) }, el("b", { lang: "ko" }));
-        return Object.assign(b, { word: w });
+      ...pickPairs(g, p, 4).map(q => {
+        const b = el("button", { class: "aim", onclick: () => shoot(b, q.word) }, pic(q));
+        return Object.assign(b, { word: q.word });
       }),
     );
     g.layout();
@@ -9025,6 +9171,7 @@ function shootoutGame(g) {
       if (right) {
         b.classList.add("scored");
         hit(g, p);
+        showClue(clue, p);
         sayAfter(g, word, true);
         replay(goal, "ripple");
         g.after(500, () => replay(hero, "cheer"));

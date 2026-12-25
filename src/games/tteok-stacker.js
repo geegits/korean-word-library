@@ -1,6 +1,7 @@
 /* ---------- Tteok stacker ---------- */
 // Each word is a row of rice cakes, one for each syllable. Finished rows make a tower, which sinks as it grows.
 const CAKES = 5, // how many colours there are
+  NEW = 350, // for this many milliseconds, a new rice cake ignores taps
   ROPES = 4, // how many rice cakes hang at once
   RIGHT = 2; // the most of them that this word still needs. The rest are wrong.
 // How many of their three parts, such as ㅅ, ㅜ and ㅇ, two syllables share.
@@ -80,8 +81,7 @@ function stackerGame(g) {
     const cells = cellsOf(p.word),
       slots = cells.map(c => el("div", { class: "cake empty" + (c.gap ? " gap" : "") })),
       row = el("div", { class: "cake-row" }, ...slots);
-    let at = 0,
-      busy = false;
+    let at = 0;
     rows.push(row);
     tower.prepend(row);
     g.layout();
@@ -91,19 +91,22 @@ function stackerGame(g) {
       Object.assign(h, { s, c, b });
       h.e.replaceChildren(b);
     };
+    // This happens straight away, so the next one can be tapped while the last is still falling.
     // Only the rope that was used gets a new rice cake. The others stay where they are, so children can plan ahead.
     const offer = used => {
-      busy = false;
       slots[at].classList.add("now");
       for (const h of hangs) {
-        if (h === used)
+        if (h === used) {
           hang(h, syllableFor(cells, at, hangs.filter(x => x !== h).map(x => x.s)));
+          h.b.classList.add("new");
+          h.from = performance.now() + NEW; // so that tapping twice by accident doesn't choose the new one
+        }
         else if (h.b.disabled) hang(h, h.s, h.c);
       }
     };
     const tap = h => {
       const { b, s, c } = h;
-      if (g.paused || busy || !g.lives || b.disabled) return;
+      if (g.paused || at === cells.length || !g.lives || b.disabled || performance.now() < h.from) return;
       if (s !== cells[at].s) {
         b.disabled = true;
         b.append(mark(false));
@@ -111,13 +114,11 @@ function stackerGame(g) {
         miss(g, p);
         return;
       }
-      busy = true;
       const slot = slots[at],
         from = b.getBoundingClientRect(),
         to = slot.getBoundingClientRect();
       slot.className = slot.className.replace("empty", "").replace("now", "");
       slot.replaceChildren(...cakeOf(s, c));
-      b.style.visibility = "hidden";
       slot.animate(
         [
           { transform: `translate(${from.left - to.left}px,${from.top - to.top}px)`, easing: "cubic-bezier(0.5,0,0.9,0.6)" },
@@ -128,7 +129,7 @@ function stackerGame(g) {
         { duration: 460 },
       );
       g.after(340, () => snd.drop());
-      if (++at < cells.length) return g.after(470, () => offer(h));
+      if (++at < cells.length) return offer(h);
       rail.replaceChildren();
       g.after(460, () => {
         hit(g, p);

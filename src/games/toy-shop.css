@@ -12,6 +12,23 @@
   stroke-width: 5;
   stroke-linejoin: round;
 }
+.shop-sign {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  display: grid;
+  place-items: center;
+  padding: 0 1em;
+  background: #fff6cf;
+  color: #1d1b1a;
+  border: 4px solid #111;
+  border-radius: 14px;
+  font-family: var(--kr);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .customer {
   position: absolute;
   max-width: none;
@@ -29,6 +46,24 @@
 }
 .customer.cheer {
   animation: cheer 0.45s ease-out 2;
+}
+/* Leans forward with its head down. */
+.customer.sad {
+  transform: translateY(4%) rotate(-9deg);
+  transform-origin: 50% 100%;
+  filter: saturate(0.55) brightness(0.93);
+  transition:
+    transform 0.5s ease-out,
+    filter 0.5s;
+}
+.customer.leaving {
+  z-index: 1;
+  transition: left 1.5s ease-in;
+}
+.sad-face {
+  position: absolute;
+  z-index: 2;
+  line-height: 1;
 }
 .order-bubble {
   position: absolute;
@@ -49,11 +84,21 @@
   left: calc(50% - 12px);
   top: calc(100% - 16px);
 }
-.order-bubble .pic {
+.order-bubble .says {
   position: absolute;
   inset: 0;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #1d1b1a;
   border: 5px solid #111;
   border-radius: 24px;
+}
+.arena .order-bubble b {
+  font-family: var(--kr);
+  line-height: 1.15;
+  text-align: center;
+  white-space: pre;
 }
 /* Covers the inside half of the bubble's point. */
 .order-bubble::after {
@@ -85,7 +130,7 @@
 .coming .patience {
   opacity: 0;
 }
-.plates {
+.toys {
   position: absolute;
   left: -5px;
   right: -5px;
@@ -101,43 +146,82 @@
     linear-gradient(#d99a5b 0 22px, #111 22px 27px, #0000 27px),
     repeating-linear-gradient(90deg, #a9643a 0 120px, #8a4f2b 120px 124px);
 }
-.plate {
+/* On a phone held sideways, the boxes go between the pause and sound buttons. */
+.toys.low {
+  padding: 32px calc(var(--icon) + var(--edge) + 14px) 6px;
+}
+.toy {
   position: relative;
-  display: grid;
-  place-items: center;
   width: 100%;
   height: 100%;
-  max-height: 150px;
+  max-height: 200px;
   min-height: 0;
   padding: 0;
   border: 0;
   background: none;
-  color: #1d1b1a;
 }
-.plate img {
+/* A box with stars along the top, and a window with the picture in it. */
+.toy-box {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  left: 50%;
   height: 100%;
+  aspect-ratio: 0.9;
+  translate: -50%;
+  container-type: size;
+  background: var(--box);
+  border: 4px solid #111;
+  border-radius: 16px;
 }
-.arena .plate b {
-  position: relative;
-  white-space: pre;
+.toy-box::before {
+  content: "★ ★ ★";
+  position: absolute;
+  inset: 0 0 auto;
+  color: #fff;
+  font-size: 11cqh;
+  line-height: 14cqh;
+  text-align: center;
 }
-.plate:disabled b,
-.plate:disabled img {
+.toy:nth-child(1) {
+  --box: #e8486a;
+}
+.toy:nth-child(2) {
+  --box: #2f86dd;
+}
+.toy:nth-child(3) {
+  --box: #2f9d5b;
+}
+.toy:nth-child(4) {
+  --box: #8a55d6;
+}
+[data-theme] #stage .toy .pic {
+  position: absolute;
+  left: 50%;
+  bottom: 4cqh;
+  height: 82cqh;
+  aspect-ratio: 1;
+  translate: -50%;
+  border: 3px solid #111;
+  border-radius: 10px;
+}
+.toy:disabled .toy-box {
   opacity: 0.5;
 }
-.plate.served {
+.toy.served {
   z-index: 3;
 }
 @media (orientation: portrait) {
-  .plates {
+  .toys {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .toy {
+    max-height: 270px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .customer {
+  .customer,
+  .customer.sad,
+  .customer.leaving {
     transition: none;
   }
   .customer.cheer {

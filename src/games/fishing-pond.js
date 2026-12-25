@@ -2,8 +2,10 @@
 // The student hears a word, and drops the hook when the fish with its picture swims underneath. The word isn't shown until
 // the fish is caught. The hook takes the first fish it touches, and a drop that touches none costs nothing.
 const FISH_TIME = 9, // seconds a fish takes to swim across
-  HOOK_SPEED = { down: 2.2, up: 2 }, // in arena heights a second
-  TOUCH = 0.3, // how near the middle of a fish the hook must be, as a part of its size
+  HOOK_SPEED = { down: 1.4, up: 1.6 }, // in arena heights a second
+  // How near the middle of a fish the hook must be, as a part of its size. Nearly the whole fish counts from side to side,
+  // because the fish near the bottom swim on while the hook drops.
+  TOUCH = { x: 0.42, y: 0.3 },
   DART = 7; // how much faster it leaves after a wrong answer
 function fishingGame(g) {
   g.lives = 3;
@@ -15,7 +17,10 @@ function fishingGame(g) {
     bucket = el("div", { class: "bucket-of-fish" }, gamePicture("bucket"), count),
     line = svgEl("", "fishing-line"),
     float = gamePicture("float", "float"),
-    school = el("div", { class: "school" });
+    school = el("div", { class: "school" }),
+    lower = el("button", { class: "btn main lower", onclick: e => e.detail || drop() }, "🪝 Drop the hook");
+  // As soon as it's pressed, not when the finger lifts, because the fish keep moving.
+  lower.onpointerdown = e => e.button || drop();
   let W, H, top, size, loop, tip, rod;
   let word = "",
     fish = [],
@@ -37,8 +42,7 @@ function fishingGame(g) {
   const build = () => {
     const arena = arcade(g, null, clue);
     arena.classList.add("open");
-    arena.onpointerdown = e => e.button || drop();
-    arena.append(water, dock, bucket, hero, school, line, float);
+    arena.append(water, dock, bucket, hero, school, line, float, lower);
   };
   const waves = () => {
     const under = 120, // it carries on behind the buttons
@@ -112,6 +116,7 @@ function fishingGame(g) {
       "</svg>";
     float.style.transform = `translate(${tip.x - 13}px,${top - 24 + bob}px)`;
     float.hidden = !!hook;
+    lower.classList.toggle("busy", done || state !== "rest");
     for (const f of fish) if (f !== caught) place(f, middle(f), f.y + Math.sin(f.x / 45) * size * 0.03);
   };
   const drop = () => {
@@ -129,9 +134,9 @@ function fishingGame(g) {
       const from = waiting() + deep;
       deep += dt * H * HOOK_SPEED.down;
       const to = waiting() + deep,
-        near = size * TOUCH,
+        near = size * TOUCH.y,
         [touched] = fish
-          .filter(f => !f.away && Math.abs(middle(f) - tip.x) < near && to >= f.y - near && from <= f.y + near)
+          .filter(f => !f.away && Math.abs(middle(f) - tip.x) < size * TOUCH.x && to >= f.y - near && from <= f.y + near)
           .sort((a, b) => a.y - b.y);
       if (touched) {
         deep = touched.y - near - waiting();
@@ -164,11 +169,11 @@ function fishingGame(g) {
       between = (a, b, k) => a + (b - a) * k,
       { offsetLeft, offsetTop, offsetWidth } = bucket,
       home = { x: offsetLeft + offsetWidth / 2, y: offsetTop + offsetWidth * 0.3 },
-      grip = size * TOUCH; // from the hook to the middle of the fish
+      grip = size * TOUCH.y; // from the hook to the middle of the fish
     f.t += dt;
     const up = part(0.05, 0.6),
       over = part(0.6, 1.05);
-    let x = between(f.from.x, tip.x, up),
+    let x = between(f.from.x, tip.x, part(0, 0.2)),
       y = between(f.from.y, tip.y + size * 0.5, up),
       scale = 1 - up * 0.25;
     if (over) {
@@ -176,7 +181,7 @@ function fishingGame(g) {
       y = between(y, home.y, over) - Math.sin(over * Math.PI) * 30;
       scale = between(scale, 0.15, over);
     }
-    hook = over ? { x: tip.x, y: waiting() } : { x, y: y - grip * scale };
+    hook = over ? { x: tip.x, y: waiting() } : { x: tip.x, y: y - grip * scale };
     place(f, x, y, scale);
     if (over < 1) return;
     f.e.remove();

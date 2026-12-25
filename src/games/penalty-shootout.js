@@ -1,5 +1,5 @@
 /* ---------- Penalty shootout ---------- */
-// The words are in the corners of the goal. The goalkeeper only saves a ball kicked at a wrong one.
+// The student reads a word, and kicks at its picture in the goal. The goalkeeper only saves a ball kicked at a wrong one.
 const KICK = 0.45; // seconds the ball is in the air
 function shootoutGame(g) {
   g.lives = 3;
@@ -12,7 +12,8 @@ function shootoutGame(g) {
       "saver",
     ),
     ball = gamePicture("football", "football");
-  let W,
+  let clue,
+    W,
     H,
     spot, // where the ball is kicked from
     size,
@@ -30,7 +31,7 @@ function shootoutGame(g) {
     const wide = W > H,
       low = H < 300,
       gw = Math.min(W * (wide ? 0.76 : 0.95), 940),
-      gh = H * (low ? 0.74 : wide ? 0.58 : 0.47),
+      gh = H * (low ? 0.74 : wide ? 0.58 : H < 480 ? 0.56 : 0.47),
       x0 = (W - gw) / 2,
       y0 = low ? 10 : wide ? 16 : H * 0.05,
       floor = y0 + gh,
@@ -47,22 +48,23 @@ function shootoutGame(g) {
       `<path d="${frame}" class="posts"/><path d="${frame}" class="posts in"/></svg>`;
     const tall = gh * (wide ? 0.66 : 0.52),
       gap = low ? 6 : 12,
-      aw = gw * (wide ? 0.28 : 0.34),
-      ah = Math.min((gh - 16 - gap * 3) / 2, aw * 0.72, 130);
+      // One in each corner, or all in a row with space for the goalkeeper in the middle if the goal is short.
+      s = low ? Math.min(gh - 28, (gw - 28 - tall * 0.9 - gap * 5) / 4) : Math.min((gh - 16 - gap * 3) / 2, gw * (wide ? 0.34 : 0.27), wide ? 200 : 165);
     size = Math.min(wide ? 92 : 80, H * 0.2);
     spot = { x: W / 2, y: low ? H - size * 0.35 : H * 0.88 - size * 0.1 };
-    reach = gw * 0.07;
+    reach = gw * (wide && !low ? 0.07 : 0.04);
     stand = { x: W / 2, y: floor + 4, tall };
     [...aims.children].forEach((b, i) => {
-      const right = i % 2;
-      b.at = { x: right ? x0 + gw - 14 - gap - aw / 2 : x0 + 14 + gap + aw / 2, y: i > 1 ? floor - gap - ah / 2 : y0 + 12 + gap + ah / 2 };
-      Object.assign(b.style, { left: b.at.x - aw / 2 + "px", top: b.at.y - ah / 2 + "px", width: aw + "px", height: ah + "px" });
-      fitWord($("b", b), b.word, aw * 0.78, ah * 0.62, Math.min(56, ah * 0.5));
+      const right = i % 2,
+        edge = 14 + gap + s / 2 + (low && i > 1 ? s + gap : 0);
+      b.at = { x: right ? x0 + gw - edge : x0 + edge, y: low ? (y0 + 12 + floor) / 2 : i > 1 ? floor - gap - s / 2 : y0 + 12 + gap + s / 2 };
+      Object.assign(b.style, { left: b.at.x - s / 2 + "px", top: b.at.y - s / 2 + "px", width: s + "px", height: s + "px" });
     });
     Object.assign(saver.style, { width: tall * 0.9 + "px", height: tall + "px" });
     const h = H * (wide ? 0.38 : 0.26);
     Object.assign(hero.style, { width: h * 0.9 + "px", height: h + "px", left: Math.max(4, W / 2 - size * 0.7 - h * 0.92) + "px", top: spot.y + size / 2 - h + "px" });
     hero.hidden = low;
+    fitClue(clue);
     ball.style.width = size + "px";
     draw();
   };
@@ -88,17 +90,18 @@ function shootoutGame(g) {
     put(ball, b.x - size / 2, b.y - size / 2, `scale(${scale}) rotate(${t * 540 * (kick && kick.to.x < spot.x ? -1 : 1)}deg)`);
   };
   run(g, p => {
-    if (goal.parentNode) g.stage.firstChild.replaceWith(pic(p));
+    clue = clueWord(p);
+    if (goal.parentNode) g.stage.firstChild.replaceWith(clue);
     else {
-      const arena = arcade(g, p);
+      const arena = arcade(g, p, clue);
       arena.classList.add("open");
       arena.append(goal, saver, aims, hero, ball);
     }
     kick = dive = null;
     aims.replaceChildren(
-      ...pickWords(g, p, 4).map(w => {
-        const b = el("button", { class: "aim", onclick: () => shoot(b, w) }, el("b", { lang: "ko" }));
-        return Object.assign(b, { word: w });
+      ...pickPairs(g, p, 4).map(q => {
+        const b = el("button", { class: "aim", onclick: () => shoot(b, q.word) }, pic(q));
+        return Object.assign(b, { word: q.word });
       }),
     );
     g.layout();
@@ -127,6 +130,7 @@ function shootoutGame(g) {
       if (right) {
         b.classList.add("scored");
         hit(g, p);
+        showClue(clue, p);
         sayAfter(g, word, true);
         replay(goal, "ripple");
         g.after(500, () => replay(hero, "cheer"));

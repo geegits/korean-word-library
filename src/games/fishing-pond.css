@@ -114,9 +114,22 @@
   stroke-dasharray: 1 11;
   stroke-linecap: round;
 }
-.arena:has(.water) {
+/* Between the pause and sound buttons. */
+.arena .lower {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + (var(--tools) - var(--edge) - var(--icon)) / 2);
+  z-index: 3;
+  translate: -50%;
+  width: min(300px, 100% - 2 * (var(--icon) + var(--edge)) - 20px);
+  height: var(--icon);
+  padding: 0 8px;
+  font-size: 20px;
+  white-space: nowrap;
   touch-action: none;
-  cursor: pointer;
+}
+.arena .lower.busy {
+  opacity: 0.55;
 }
 .fish {
   left: 0;

@@ -391,7 +391,7 @@ function distractions(s) {
     el(
       "p",
       { class: "hint" },
-      "Extra words that appear only as wrong answers. They aren't on flash cards or worksheets. Pictures are optional, but Picture ninja, Word miner and Fishing pond can only use the ones that have a picture.",
+      "Extra words that appear only as wrong answers. They aren't on flash cards or worksheets. Pictures are optional, but Picture ninja, Word miner, Fishing pond, Toy shop and Penalty shootout can only use the ones that have a picture.",
     ),
     el(
       "div",

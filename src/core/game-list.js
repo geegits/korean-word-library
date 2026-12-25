@@ -163,7 +163,7 @@ const GAMES = {
     group: "Action games",
     icon: "🎣",
     name: "Fishing pond",
-    how: "Listen to the word. When the fish with the right picture swims under the hook, tap to drop it. Turn your sound on!",
+    how: "Listen to the word. When the fish with the right picture swims under the hook, press the button to drop it. Turn your sound on!",
     keys: "You can also press the space bar.",
     start: g => fishingGame(g),
   },
@@ -176,18 +176,19 @@ const GAMES = {
     min: 4,
     start: g => stackerGame(g),
   },
+  // Its id is still "stall", from when it was a snack stall, so that links and best scores work.
   stall: {
     group: "Action games",
-    icon: "🍜",
-    name: "Snack stall",
-    how: "Look at what the customer wants, then tap the plate with the right word. Be quick, before they get tired of waiting!",
-    start: g => stallGame(g),
+    icon: "🧸",
+    name: "Toy shop",
+    how: "Read what the customer wants, then tap the toy box with the right picture. Be quick, before they get sad and leave!",
+    start: g => toyShopGame(g),
   },
   shootout: {
     group: "Action games",
     icon: "🥅",
     name: "Penalty shootout",
-    how: "Kick the ball at the word for the picture. The goalkeeper will save the wrong ones!",
+    how: "Read the word, then kick the ball at the matching picture. The goalkeeper will save the wrong ones!",
     start: g => shootoutGame(g),
   },
   anagram: {
