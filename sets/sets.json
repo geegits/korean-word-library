@@ -410,7 +410,7 @@
       {"id": "pbot4", "word": "빵", "asset": "6bed20e7670b9eaa500ee3026e304bd5"},
       {"id": "pbot5", "word": "김", "asset": "b8e572f4f52bb07ee53ea10d8530dbe6"},
       {"id": "pbot6", "word": "곰", "asset": "2d5bb2348b0e82d740d7dc5316dae527"},
-      {"id": "pbot7", "word": "밤", "asset": "769da0813c35d2dc2e7c833ecc8ce6fd"},
+      {"id": "pbot7", "word": "밤", "asset": "f21bf838ed4ae4ad17ec601a822d3512"},
       {"id": "pbot8", "word": "밥", "asset": "eed0317023da879615f7cac40418c1f0"},
       {"id": "pbot9", "word": "집", "asset": "2cee3176048782d833695766cc1ef0fd"},
       {"id": "pbot10", "word": "입", "asset": "367e8a991938c4e674070e936da6866f"}
@@ -1002,7 +1002,7 @@
       {"id": "q3", "clue": "Words that end with the ㅇ sound", "auto": false, "words": ["sfn27", "sfn28", "sfn29"]}
     ],
     "pairs": [
-      {"id": "sfn21", "word": "밤", "asset": "769da0813c35d2dc2e7c833ecc8ce6fd"},
+      {"id": "sfn21", "word": "밤", "asset": "f21bf838ed4ae4ad17ec601a822d3512"},
       {"id": "sfn22", "word": "감", "asset": "6f33721d33bbdcfd4e17ac4aaa0685fc"},
       {"id": "sfn23", "word": "봄", "asset": "4930add31f816aedf601bb7fc0004239"},
       {"id": "sfn24", "word": "밥", "asset": "eed0317023da879615f7cac40418c1f0"},
