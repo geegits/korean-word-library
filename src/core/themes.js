@@ -242,16 +242,14 @@ function readyArt(src, cls) {
   if (cls) readied[src].className = cls;
   return readied[src];
 }
-// A small copy of each style's picture, for choosing between them.
-const smallScene = id => readyArt(drawing(`themes/${id}-small`));
-// And of its character.
+// A small copy of each style's character, for choosing between them and for the button.
 const smallFriend = id => readyArt(drawing(`themes/${id}-friend-small`));
 // The map's drawings depend only on the style, so they can be ready long before a set is chosen.
 function loadMap() {
   if (!navigator.connection?.saveData) mapPictures().forEach(src => readyArt(src));
 }
 function loadStyles() {
-  if (!navigator.connection?.saveData) Object.keys(THEMES).forEach(smallScene);
+  if (!navigator.connection?.saveData) Object.keys(THEMES).forEach(id => smallFriend(id));
 }
 // The style picked on this device, if there is one. chosen is for browsers that don't let the site save it.
 let chosen = "";
@@ -322,27 +320,28 @@ const styleTile = (id, done, ...inside) =>
     },
     ...inside,
   );
-// A picture for each style.
-const styleTiles = done =>
+// Every character, each in its style's colour. picked marks the one in use.
+const friendTiles = (done, picked) =>
   el(
     "div",
-    { class: "styles" },
+    { class: "friends" },
     ...Object.entries(THEMES).map(([id, t]) => {
-      const im = smallScene(id);
-      const tile = styleTile(id, done, holdPlace(el("i", {}, im), im), el("span", {}, t.name));
-      tile.setAttribute("aria-pressed", String(id === theme));
+      const im = artwork(drawing(`themes/${id}-friend-small`)), // its own copy, as the style button has one too
+        tile = styleTile(id, done, holdPlace(el("i", {}, im), im), el("span", {}, t.name));
+      tile.style.setProperty("--tile", t.page);
+      if (picked) tile.setAttribute("aria-pressed", String(id === picked));
       return tile;
     }),
   );
 function chooseStyle(then) {
   const d = el(
     "dialog",
-    { class: "light wide" },
-    el("h2", {}, "Choose your style"),
-    styleTiles(() => {
+    { class: "light pick" },
+    el("h2", {}, "Who do you want to play with?"),
+    friendTiles(() => {
       d.close();
       then?.();
-    }),
+    }, theme),
     el("div", { class: "row" }, el("button", { class: "btn", onclick: () => d.close() }, "Close")),
   );
   d.addEventListener("close", () => d.remove());
@@ -352,7 +351,7 @@ function chooseStyle(then) {
 // then: what to do once a style is picked, for pages that need drawing again.
 function styleButton(then) {
   loadStyles();
-  return el("button", { class: "btn style-button", onclick: () => chooseStyle(then) }, smallFriend(theme), "Change style");
+  return el("button", { class: "btn style-button", onclick: () => chooseStyle(then) }, smallFriend(theme), "Change character");
 }
 const bookBg = c =>
   `url("${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 100"><rect x="4" y="10" width="242" height="87" rx="18" fill="#111"/><rect x="4" y="3" width="242" height="86" rx="18" fill="${c}" stroke="#111" stroke-width="6"/></svg>`)}")`;

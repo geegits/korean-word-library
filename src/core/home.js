@@ -41,19 +41,13 @@ function home() {
   loadMap();
 }
 function pickFriend() {
-  const tiles = Object.entries(THEMES).map(([id, t]) => {
-    const im = smallFriend(id),
-      tile = styleTile(id, home, holdPlace(el("i", {}, im), im), el("span", {}, t.name));
-    tile.style.setProperty("--tile", t.page);
-    return tile;
-  });
   app.replaceChildren(
     el(
       "div",
       { class: "page pick-friend" },
       el("p", { class: "brand" }, "Miss Lee's Games"),
       el("h1", {}, "Who do you want to play with?"),
-      el("div", { class: "friends" }, ...tiles),
+      friendTiles(home),
       el("p", {}, "You can change this at any time. ", wordLists()),
     ),
   );

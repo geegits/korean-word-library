@@ -177,7 +177,7 @@ class BuildTest(ProjectCopy):
         [styles] = re.findall(r"^const THEMES = \{\n(.+?)^\};", code, re.S | re.M)
         names = re.findall(r"^  (\w+): \{", styles, re.M)
         for name in names:
-            for copy in ("", "-friend", "-friend-small", "-small"):
+            for copy in ("", "-friend", "-friend-small"):
                 self.assertTrue((PROJECT / "art" / "themes" / f"{name}{copy}.webp").exists(), name + copy)
             for place in range(1, 5):
                 self.assertTrue((PROJECT / "art" / "maps" / f"{name}-{place}.webp").exists(), f"{name} {place}")
