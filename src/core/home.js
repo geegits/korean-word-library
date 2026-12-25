@@ -9,7 +9,8 @@ function inGroups(list) {
   const names = [...new Set(list.map(s => s.group || ""))].sort((a, b) => !a - !b);
   return names.map(name => ({ name, sets: list.filter(s => (s.group || "") === name) }));
 }
-const wordLists = () => el("a", { href: "words/" }, "See all the word lists");
+// For parents, teachers and search engines, so it's left out of the home screen app.
+const wordLists = () => (isApp() ? null : el("a", { href: "words/" }, "See all the word lists"));
 // Students pick a level, then a word set. The first time on a device, they pick a character before that, which sets the style.
 function home() {
   if (visit({})) return;
@@ -28,12 +29,14 @@ function home() {
       holdPlace(el("div", { class: "head" }, el("h1", {}, TITLE)), scenePicture(theme)),
       el("h2", { class: "step-title" }, "Choose your level"),
       el("div", { class: "levels" }, ...LEVELS.map((v, i) => levelTile(v.id, i))),
-      el(
-        "p",
-        { class: "site" },
-        "Miss Lee's Games: free Korean word games and printable worksheets for primary school children. ",
-        wordLists(),
-      ),
+      isApp()
+        ? null
+        : el(
+            "p",
+            { class: "site" },
+            "Miss Lee's Games: free Korean word games and printable worksheets for primary school children. ",
+            wordLists(),
+          ),
     ),
   );
   scrollTo(0, 0);

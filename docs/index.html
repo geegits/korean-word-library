@@ -3823,7 +3823,8 @@ function inGroups(list) {
   const names = [...new Set(list.map(s => s.group || ""))].sort((a, b) => !a - !b);
   return names.map(name => ({ name, sets: list.filter(s => (s.group || "") === name) }));
 }
-const wordLists = () => el("a", { href: "words/" }, "See all the word lists");
+// For parents, teachers and search engines, so it's left out of the home screen app.
+const wordLists = () => (isApp() ? null : el("a", { href: "words/" }, "See all the word lists"));
 // Students pick a level, then a word set. The first time on a device, they pick a character before that, which sets the style.
 function home() {
   if (visit({})) return;
@@ -3842,12 +3843,14 @@ function home() {
       holdPlace(el("div", { class: "head" }, el("h1", {}, TITLE)), scenePicture(theme)),
       el("h2", { class: "step-title" }, "Choose your level"),
       el("div", { class: "levels" }, ...LEVELS.map((v, i) => levelTile(v.id, i))),
-      el(
-        "p",
-        { class: "site" },
-        "Miss Lee's Games: free Korean word games and printable worksheets for primary school children. ",
-        wordLists(),
-      ),
+      isApp()
+        ? null
+        : el(
+            "p",
+            { class: "site" },
+            "Miss Lee's Games: free Korean word games and printable worksheets for primary school children. ",
+            wordLists(),
+          ),
     ),
   );
   scrollTo(0, 0);
@@ -4189,7 +4192,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "9b3a818a34a0",
+const VERSION = "4f4830c1accd",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
