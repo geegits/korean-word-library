@@ -237,6 +237,11 @@ dialog .list small {
   flex-wrap: wrap;
   gap: 8px;
 }
+/* The list of games at a place on the map. */
+dialog.wide {
+  width: min(760px, 94vw);
+  max-width: none;
+}
 /* Changing character, with the same tiles. */
 dialog.pick {
   width: min(900px, 95vw);

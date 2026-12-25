@@ -473,6 +473,11 @@ dialog .list small {
   flex-wrap: wrap;
   gap: 8px;
 }
+/* The list of games at a place on the map. */
+dialog.wide {
+  width: min(760px, 94vw);
+  max-width: none;
+}
 /* Changing character, with the same tiles. */
 dialog.pick {
   width: min(900px, 95vw);
@@ -4192,7 +4197,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "4f4830c1accd",
+const VERSION = "0fab9756e9fb",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
