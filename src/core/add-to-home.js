@@ -22,7 +22,7 @@ function addToHome() {
   return el(
     "section",
     { class: "add-home light" },
-    el("img", { src: "icon.png", alt: "" }),
+    el("img", { src: "icon.png?v=2", alt: "" }),
     el("div", {}, el("b", {}, `Put the games on your ${device}`), el("small", {}, "Opens full screen, like an app.")),
     el("button", { class: "btn main", onclick: install }, "Add to Home Screen"),
   );

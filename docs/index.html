@@ -20,8 +20,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Miss Lee's Games">
 <meta name="theme-color" content="#dcdcff">
-<link rel="icon" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png?v=2">
+<link rel="apple-touch-icon" href="icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <style id="css">
 :root {
@@ -4331,7 +4331,7 @@ function addToHome() {
   return el(
     "section",
     { class: "add-home light" },
-    el("img", { src: "icon.png", alt: "" }),
+    el("img", { src: "icon.png?v=2", alt: "" }),
     el("div", {}, el("b", {}, `Put the games on your ${device}`), el("small", {}, "Opens full screen, like an app.")),
     el("button", { class: "btn main", onclick: install }, "Add to Home Screen"),
   );
@@ -4464,7 +4464,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "ab2cb38f2c39",
+const VERSION = "971319ba8982",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
