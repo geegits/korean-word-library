@@ -52,7 +52,7 @@ function guideSteps() {
   if (!isApple())
     return {
       steps: [
-        ["Tap the three dots, at the top right.", bar("upDots")],
+        ["Tap the three dots, next to the web address.", bar("upDots")],
         ["Tap Add to Home screen or Install app.", item("plus", "Add to Home screen")],
         ["Follow the steps. The games are now on your Home screen."],
       ],
@@ -68,7 +68,10 @@ function guideSteps() {
       steps: [["Tap the three dots, at the bottom right.", bar("dots")], ["Tap Share.", item("share", "Share")], add, last],
       note: "No three dots? Tap the Share button instead.",
     };
-  const where = /iPhone|iPod/.test(ua) && version ? "bottom of the screen" : "top right";
+  // Other browsers can have the address at the top or the bottom, with the button on either side of it.
+  if (!version)
+    return { steps: [["Tap the Share button, next to the web address.", item("share", "Share")], add, last], note };
+  const where = /iPhone|iPod/.test(ua) ? "bottom of the screen" : "top right";
   return { steps: [[`Tap the Share button, at the ${where}.`, bar("share")], add, last], note };
 }
 function showGuide() {
