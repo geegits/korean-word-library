@@ -1,5 +1,6 @@
 /* ---------- the list of games ---------- */
 const withSentence = set => set.pairs.filter(p => ready(p) && clean(p.sentence));
+// how: how to play, shown before the game starts. keys: how to play with a keyboard, which is left out on phones and tablets.
 // howAll: for games that can also ask for every word that belongs to a clue, in sets with questions. words: they show words, so pictures aren't needed.
 // pairs: the words a game can use, when it can't use them all. min: how many it needs. size: words per round, when the set doesn't decide.
 const GAMES = {
@@ -97,7 +98,8 @@ const GAMES = {
     group: "Action games",
     icon: "🏎️",
     name: "Word race",
-    how: "Use the left and right arrow keys, or tap a lane, to drive through the word for the picture. Right words give you a speed boost. Wrong words slow you down!",
+    how: "Tap a lane to drive through the word for the picture. Right words give you a speed boost. Wrong words slow you down!",
+    keys: "You can also use the left and right arrow keys.",
     start: g => raceGame(g),
   },
   balloon: {
@@ -128,28 +130,32 @@ const GAMES = {
     group: "Action games",
     icon: "⛏️",
     name: "Word miner",
-    how: "Read the word. When the swinging claw points at the matching picture, tap to drop it. You can also press the space bar.",
+    how: "Read the word. When the swinging claw points at the matching picture, tap to drop it.",
+    keys: "You can also press the space bar.",
     start: g => minerGame(g),
   },
   maze: {
     group: "Action games",
     icon: "👻",
     name: "Maze chase",
-    how: "Swipe or use the arrow keys to take the {hero} to the right word. Keep away from the ghosts!",
+    how: "Swipe to take the {hero} to the right word. Keep away from the ghosts!",
+    keys: "You can also use the arrow keys.",
     start: g => mazeGame(g),
   },
   alien: {
     group: "Action games",
     icon: "👽",
     name: "Alien escape",
-    how: "An alien is chasing the {hero}! Look at the clue on the screen, then tap the door with the right word. You can also use the arrow keys: up and down to pick a door, right to go through it.",
+    how: "An alien is chasing the {hero}! Look at the clue on the screen, then tap the door with the right word.",
+    keys: "You can also use the arrow keys: up and down to pick a door, right to go through it.",
     start: g => alienGame(g),
   },
   plane: {
     group: "Action games",
     icon: "✈️",
     name: "Airplane",
-    how: "Slide your finger up and down, or use the arrow keys, to fly into the right word.",
+    how: "Slide your finger up and down to fly into the right word.",
+    keys: "You can also use the arrow keys.",
     start: g => planeGame(g),
   },
   anagram: {

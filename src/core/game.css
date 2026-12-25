@@ -526,3 +526,7 @@
 .answers .miss {
   box-shadow: 0 0 0 4px var(--bad);
 }
+/* The words can fill a phone, so what's behind them there is hidden until they close. */
+#game:has(.answers) :is(.bar, .tools) {
+  visibility: hidden;
+}

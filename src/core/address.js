@@ -19,6 +19,12 @@ function placeAt(address) {
     : { level: q.get("level") };
 }
 const depth = ({ level, set, game }) => (set ? (game ? 3 : 2) : level ? 1 : 0);
+// The browser tab says which set is open, then which game. The other pages keep the title in page.html.
+const TAB_TITLE = document.title;
+function nameTab({ set, game }) {
+  const s = sets.find(s => s.id === set);
+  document.title = s ? [s.title, GAMES[game]?.name, "Miss Lee's Games"].filter(Boolean).join(" | ") : TAB_TITLE;
+}
 // Each page calls this first, saying what it shows. True means the new version is loading instead.
 function visit(place) {
   setAddress(place, newer);
@@ -36,7 +42,7 @@ function setAddress(place, reloading) {
     // apps need it for the device's own back button.
     add = opened && !(isApp() && isApple()) && depth(place) > depth(placeAt(from));
   opened = true;
-  if (to === from) return;
+  if (to === from) return nameTab(place);
   try {
     if (at >= 0 && !reloading) history.go(at - trail.length);
     else if (add) history.pushState({ trail: [...trail, from] }, "", location.pathname + to);
@@ -44,6 +50,7 @@ function setAddress(place, reloading) {
   } catch {
     // Safari allows only so many changes in a short time. The page still opens, with the address as it was.
   }
+  nameTab(place); // after the address, or the page before would get this name in the browser's history
 }
 // Opens a page from its description, or the nearest one there is, as a set may have been deleted.
 function show(place) {

@@ -1,4 +1,5 @@
 """Makes a page for each word set in docs/words/, a list of them all, and the sitemap, so that search engines can find each set.
+Also makes the page shown for a mistyped address.
 
 build.py calls this. A set keeps its page's address, saved in sets/pages.json, even when its title changes.
 """
@@ -218,6 +219,35 @@ def list_page(sets, names, levels, shared):
             body.append(links([s for s in here if s.get("group", "") == group], names))
     description = f"{len(sets)} free Korean word lists for primary school children, with pictures and sound, plus games and printable worksheets."
     return page("words/", "Korean word lists for kids", description, "\n".join(body), shared, [(SITE, ""), ("Korean word lists", "words/")])
+
+
+def missing_page(picture):
+    """docs/404.html, which GitHub Pages shows for any address that doesn't exist. Its links start with a slash, as it can be shown in any folder."""
+    e = html.escape
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found | {e(SITE)}</title>
+<link rel="icon" href="/icon.png?v=2">
+<style>{STYLE}
+main {{ text-align: center; }}
+main img {{ height: min(40vh, 300px); margin-top: 20px; }}
+.go {{ justify-content: center; }}
+</style>
+</head>
+<body>
+<main>
+<img src="/{e(picture)}" alt="">
+<h1>Oops! We can't find that page</h1>
+<p>There may be a mistake in the link. You can still get to everything from here.</p>
+<div class="go"><a href="/">Play the games</a><a href="/words/">See all the word lists</a></div>
+</main>
+</body>
+</html>
+"""
 
 
 def make_pages(root, sets, levels, clips):

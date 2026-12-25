@@ -31,7 +31,7 @@ function questionGroups(questions, only) {
   const q = questions.find(q => q.id === only) || shuffle(questions)[0];
   return sortInto([
     { title: q.clue, words: q.right },
-    { title: q.clue.length > SHORT ? "Other words" : "Not " + q.clue, words: q.wrong },
+    { title: "Other words", words: q.wrong },
   ]);
 }
 // Marks each word with its group, or returns none if there's nothing to choose between.
@@ -44,20 +44,31 @@ function sortInto(groups) {
   return lists.filter(l => l.length).length > 1 ? lists.flat() : [];
 }
 const SHORT = 12; // letters in a title that can be shown large
+// A title, with any Korean letters in <b> so that they show much larger, such as the ㄱ in "Words that end with ㄱ".
+const groupTitle = title =>
+  el("span", {}, ...title.split(/([ㄱ-ㅣ]+)/).map((part, i) => (i % 2 ? el("b", { lang: "ko" }, part) : part)));
 function sortGame(g) {
   const titles = [];
   for (const p of g.all) titles[p.group] = p.title;
-  const large = g.set.questions && titles.every(t => t.length <= SHORT);
+  const large = g.set.questions && titles.every(t => t.length <= SHORT && !/[ㄱ-ㅣ]/.test(t));
   const buckets = titles
     .map((title, group) => {
-      const b = el("button", { class: "bucket", onclick: () => put(b) }, title, el("small"));
+      const b = el("button", { class: "bucket", onclick: () => put(b) }, groupTitle(title), el("small"));
       b.group = group;
       b.n = 0;
       b.style.setProperty("--c", COLORS[[3, 1, 6][group]]);
-      if (large) b.style.fontSize = "clamp(24px, 5vw, 56px)";
       return b;
     })
     .filter(Boolean);
+  const groups = el("div", { class: large ? "buckets large" : "buckets" }, ...buckets);
+  // Makes the titles smaller, all by the same amount, until every one fits its group without splitting a word.
+  const tooBig = ({ firstChild: title, lastChild: ticks, clientHeight }) =>
+    title.scrollWidth > title.clientWidth || title.offsetHeight + ticks.offsetHeight > clientHeight - 8; // its padding
+  function fitTitles() {
+    groups.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(groups).fontSize);
+    while (size > 10 && buckets.some(tooBig)) groups.style.fontSize = --size + "px";
+  }
   let cur, card, locked;
   const at = (x, y) =>
     document
@@ -84,8 +95,11 @@ function sortGame(g) {
     card = el("button", { class: "gcard" }, hasPic(p) ? pic(p) : null, el("span", {}, p.word));
     draggable(card, { free: () => !locked && !g.paused, target: at, drop: put, tap: () => speak(p.word) });
     g.stage.className = "sort";
-    g.stage.replaceChildren(card, el("div", { class: "buckets" }, ...buckets));
-    g.layout = () => (card.lastChild.style.fontSize = textSize(p.word, card.clientWidth * 0.84, 34) + "px");
+    g.stage.replaceChildren(card, groups);
+    g.layout = () => {
+      card.lastChild.style.fontSize = textSize(p.word, card.clientWidth * 0.84, 34) + "px";
+      fitTitles();
+    };
     g.layout();
   });
 }

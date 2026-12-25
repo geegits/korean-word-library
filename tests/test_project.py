@@ -141,6 +141,15 @@ class BuildTest(ProjectCopy):
         self.assertIn('href="vowels-a-o.html"', (folder / "index.html").read_text(encoding="utf-8"))
         self.assertIn("/words/vowels-a-o.html</loc>", (self.root / "docs" / "sitemap.xml").read_text(encoding="utf-8"))
 
+    def test_a_mistyped_address_leads_back_to_the_games(self):
+        builder.build(self.root)
+        docs = self.root / "docs"
+        places = re.findall(r'(?:href|src)="([^"?]+)', (docs / "404.html").read_text(encoding="utf-8"))
+        self.assertIn("/", places)
+        for place in places:
+            self.assertTrue(place.startswith("/"), f"{place}: the page can be shown in any folder")
+            self.assertTrue((docs / place[1:] / "index.html" if place.endswith("/") else docs / place[1:]).exists(), place)
+
     def test_a_page_keeps_its_address(self):
         def names():
             builder.build(self.root)

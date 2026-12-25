@@ -139,6 +139,7 @@ function play(set, mode, only) {
   });
   go.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>START';
   const best = bestText(g),
+    { how, keys, howAll } = GAMES[mode],
     clue = (only ? asked : questions.length === 1 ? questions : [])[0]?.clue;
   const choice =
     questions.length > 1
@@ -163,7 +164,8 @@ function play(set, mode, only) {
       el(
         "p",
         {},
-        questions.length ? GAMES[mode].howAll.text : GAMES[mode].how.replace("{hero}", THEMES[theme].heroName),
+        questions.length ? howAll.text : how.replace("{hero}", THEMES[theme].heroName),
+        keys && !isPhoneOrTablet() ? " " + keys : null,
       ),
     ),
   );
