@@ -52,7 +52,7 @@ async function setPicture(p, file) {
   const asset = await upload(file);
   if (!asset) return;
   remember();
-  Object.assign(p, { asset, emoji: "" });
+  p.asset = asset;
   draw();
   touch();
 }
@@ -89,7 +89,7 @@ async function addPictures(files) {
       continue;
     }
     if (p) {
-      Object.assign(p, { asset, emoji: "" });
+      p.asset = asset;
       matched++;
     } else {
       p = { id: uid(), word, asset };

@@ -4,17 +4,20 @@ const voice = new Audio();
 let playing = null; // the Play button whose sound is on
 function showPlaying(button) {
   if (playing) playing.textContent = "Play";
+  playing?.classList.remove("on");
   playing = button;
   if (playing) playing.textContent = "Playing…";
+  playing?.classList.add("on");
 }
 for (const event of ["ended", "pause", "error"])
   voice.addEventListener(event, () => (voice.paused || voice.ended) && showPlaying(null));
+const playButton = text => el("button", { class: "play", title: "Play", onclick: e => speak(text(), e.currentTarget) }, "Play");
 // Play, and the way to other recordings. Each of texts gives a word or sentence when pressed, and Play says the first.
 const soundButtons = (...texts) =>
   el(
     "div",
     { class: "sound", role: "group", "aria-label": "Recording" },
-    el("button", { class: "play", onclick: e => speak(texts[0](), e.currentTarget) }, "Play"),
+    playButton(texts[0]),
     el(
       "button",
       {

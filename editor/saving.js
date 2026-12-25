@@ -43,7 +43,7 @@ function ticked(pairs, q) {
 const tidy = p => ({
   id: p.id,
   word: clean(p.word),
-  ...(p.asset ? { asset: p.asset } : { emoji: clean(p.emoji) }),
+  ...(p.asset ? { asset: p.asset } : {}),
 });
 const asSaved = ({ questions, pairs, distractors, diagram, ...s }) => ({
   ...s,

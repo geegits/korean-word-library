@@ -1,7 +1,7 @@
 /* ---------- the set being edited ---------- */
 function addRow(key) {
   remember();
-  const p = { id: uid(), word: "", emoji: "" };
+  const p = { id: uid(), word: "" };
   (set()[key] ||= []).push(p);
   draw();
   $(`[data-id="${p.id}"] .word`).focus();
@@ -19,14 +19,14 @@ function addList(text, key) {
   remember();
   s[key] = (s[key] || []).filter(started);
   for (const l of lines) {
-    const m = l.match(EMOJI_END),
-      word = clean(m ? l.slice(0, m.index) : l);
-    if (word && known.has(word)) {
+    const word = clean(l.replace(EMOJI_END, ""));
+    if (!word) continue;
+    if (known.has(word)) {
       skipped++;
       continue;
     }
     known.add(word);
-    s[key].push({ id: uid(), word, emoji: m ? m[1] : IDEAS.get(word) || "" });
+    s[key].push({ id: uid(), word });
   }
   draw();
   touch();
@@ -66,7 +66,7 @@ function draw() {
         ...options.map(([v, t]) => el("option", { value: String(v), selected: s[key] == v }, t)),
       ),
     );
-  const list = listBox("pairs", "Add words", "사과, 바나나 🍌, 딸기");
+  const list = listBox("pairs", "Add words", "사과, 바나나, 딸기");
   // Sets move among the others in their level and group.
   const i = sets.indexOf(s),
     peers = sets.filter(q => together(q, s)),
@@ -124,7 +124,7 @@ function draw() {
     el(
       "p",
       { class: "hint" },
-      "Type or paste several words at once, separated by commas or new lines. Common words get an emoji automatically. Drop pictures anywhere here: a file named 사과.jpg goes to the word 사과, or adds it if it isn't here yet.",
+      "Type or paste several words at once, separated by commas or new lines. Drop pictures anywhere here: a file named 사과.jpg goes to the word 사과, or adds it if it isn't here yet.",
     ),
     el("ul", { class: "rows" }, ...s.pairs.map(p => row(p))),
     el(
@@ -207,6 +207,43 @@ function listBox(key, label, placeholder) {
   });
   return box;
 }
+// A ⋯ button, and the list it opens. items() gives each line's text and what it does.
+function menu(label, items) {
+  const list = el("div", { class: "menu", popover: "auto" }),
+    button = el("button", { class: "more", "aria-label": label, title: "More" }, "⋯"),
+    away = () => list.hidePopover();
+  button.popoverTargetElement = list;
+  list.addEventListener("beforetoggle", e => {
+    if (e.newState !== "open") return removeEventListener("scroll", away);
+    list.replaceChildren(
+      ...items().map(([text, act]) =>
+        el(
+          "button",
+          {
+            onclick: () => {
+              away();
+              act();
+            },
+          },
+          text,
+        ),
+      ),
+    );
+    addEventListener("scroll", away, { once: true });
+  });
+  // Under the button, or above it at the bottom of the window.
+  list.addEventListener("toggle", e => {
+    if (e.newState !== "open") return;
+    const b = button.getBoundingClientRect(),
+      below = b.bottom + 4,
+      h = list.offsetHeight;
+    list.style.left = Math.max(8, b.right - list.offsetWidth) + "px";
+    list.style.top = (below + h > innerHeight ? b.top - h - 4 : below) + "px";
+    list.firstChild.focus();
+  });
+  return [button, list];
+}
+// One word: its picture, the word, its English, a sentence, its sound and a menu. What needs saying about it goes underneath.
 // key: the list this word is in, "pairs" or "distractors".
 function row(p, key = "pairs") {
   const s = set(),
@@ -219,20 +256,6 @@ function row(p, key = "pairs") {
       title: "Choose, drag or paste a picture",
       onclick: () => pick(false, ([f]) => setPicture(p, f)),
     });
-  const emoji = el("input", {
-    class: "emoji",
-    value: p.emoji || "",
-    "aria-label": "Emoji",
-    placeholder: "Emoji",
-    autocomplete: "off",
-    oninput: e => {
-      remember("e" + p.id);
-      p.emoji = e.target.value;
-      if (clean(p.emoji)) p.asset = "";
-      show();
-      touch();
-    },
-  });
   const word = el("input", {
     class: "word",
     value: p.word || "",
@@ -288,15 +311,11 @@ function row(p, key = "pairs") {
   });
   function show() {
     const w = clean(p.word),
-      t = clean(p.sentence),
-      idea = !hasPic(p) && IDEAS.get(w);
+      t = clean(p.sentence);
     tile.replaceChildren(
-      p.asset
-        ? el("img", { src: "/pictures/" + p.asset, alt: "" })
-        : clean(p.emoji)
-          ? el("b", {}, clean(p.emoji))
-          : "Add picture",
+      p.asset ? el("img", { src: "/pictures/" + p.asset, alt: "" }) : "Add picture",
     );
+    sentence.title = t; // a long one doesn't all fit
     li.classList.toggle("todo", distracts ? hasPic(p) && !w : started(p) && !ready(p));
     if (distracts) {
       note.textContent =
@@ -307,62 +326,41 @@ function row(p, key = "pairs") {
             : "";
       return;
     }
-    note.replaceChildren(
-      ...(w && !hasPic(p)
-        ? idea
-          ? [
-              "Needs a picture.",
-              el(
-                "button",
-                {
-                  onclick: () => {
-                    remember();
-                    p.emoji = emoji.value = idea;
-                    show();
-                    touch();
-                  },
-                },
-                "Use " + idea,
-              ),
-            ]
-          : ["Needs a picture or an emoji."]
+    note.textContent =
+      w && !hasPic(p)
+        ? "Needs a picture."
         : !w && hasPic(p)
-          ? ["Needs a word."]
+          ? "Needs a word."
           : w && t && !t.includes(w)
-            ? [`To use this in Complete the sentence, include “${w}” exactly as written.`]
-            : []),
-    );
+            ? `To use this in Complete the sentence, include “${w}” exactly as written.`
+            : "";
   }
+  const sound = () => p.word,
+    remove = () => {
+      remember();
+      s[key] = s[key].filter(q => q !== p);
+      draw();
+      touch();
+      toast(`Removed ${clean(p.word) || "the word"}.`, "Undo", undo);
+    },
+    removePicture = () => {
+      remember();
+      delete p.asset;
+      draw();
+      touch();
+      toast("Removed the picture.", "Undo", undo);
+    };
   li.append(
-    el("div", { class: "side" }, el("span", { class: "state" }), tile),
+    tile,
     word,
-    emoji,
     ...(distracts ? [] : [english, sentence]),
-    el(
-      "div",
-      { class: "actions" },
-      soundButtons(
-        () => p.word,
-        () => (distracts ? "" : p.sentence),
-      ),
-      el(
-        "button",
-        {
-          class: "quiet",
-          "aria-label": "Remove " + (p.word || "word"),
-          title: "Remove",
-          onclick: () => {
-            remember();
-            s[key] = s[key].filter(q => q !== p);
-            draw();
-            touch();
-            toast(`Removed ${clean(p.word) || "the word"}.`, "Undo", undo);
-          },
-        },
-        "✕",
-      ),
-    ),
-    note,
+    playButton(sound),
+    ...menu("More for " + (clean(p.word) || "this word"), () => [
+      ["Try new takes", () => chooseTake(p.word, distracts ? "" : p.sentence)],
+      ...(p.asset ? [["Remove picture", removePicture]] : []),
+      ["Remove word", remove],
+    ]),
+    el("div", { class: "about-word" }, el("span", { class: "state" }), note),
   );
   show();
   return li;
@@ -380,7 +378,7 @@ function moveToWords(s) {
 }
 function distractions(s) {
   const words = extras(s),
-    list = listBox("distractors", "Add distraction words", "나비, 버스 🚌, 토끼");
+    list = listBox("distractors", "Add distraction words", "나비, 버스, 토끼");
   return el(
     "details",
     {

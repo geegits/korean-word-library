@@ -48,7 +48,7 @@ Each set has a **question type**. "Match words and pictures" is the usual one. "
 
 The box under each word is for its **English** meaning, saved as `english`. Word list, Flash cards, Open the box and Random wheel show it when their English switch is on. It's off to start with. A word without one just shows its Korean, and a set with none has no switch. Nothing else on the website shows them.
 
-If a word sounds odd, press **Try new takes** beside it. The editor makes four new recordings to choose from, and your choice is kept until the voice or speed changes.
+If a word sounds odd, press **⋯** beside it, then **Try new takes**. The editor makes four new recordings to choose from, and your choice is kept until the voice or speed changes.
 
 To do this without the editor, change `sets/sets.json`, run `python3 speech.py` and `python3 build.py`, then commit and push.
 

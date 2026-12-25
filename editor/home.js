@@ -212,9 +212,7 @@ function setCard(s, key, find) {
       { class: "thumb", "aria-hidden": "true" },
       p?.asset
         ? el("img", { src: "/pictures/" + p.asset, alt: "", loading: "lazy", draggable: false })
-        : p
-          ? clean(p.emoji)
-          : null,
+        : null,
     ),
     el(
       "span",

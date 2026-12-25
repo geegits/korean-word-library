@@ -14,7 +14,7 @@ function wordChanges(now, was, known) {
     text = clean(p.word);
   return [
     text !== clean(q.word) ? `was ${clean(q.word) || "blank"}` : "",
-    (p.asset || clean(p.emoji)) !== (q.asset || clean(q.emoji)) ? "picture" : "",
+    (p.asset || "") !== (q.asset || "") ? "picture" : "",
     clean(p.english) !== clean(q.english) ? "English" : "",
     clean(p.sentence) !== clean(q.sentence) ? "sentence" : "",
     [text, clean(p.sentence)].some(t => newSounds.has(t) && known.has(t)) ? "recording" : "",
@@ -131,8 +131,11 @@ function showChanges() {
   for (const li of document.querySelectorAll(".rows > li")) {
     const w = words?.get(li.dataset.id),
       spot = $(".state", li);
-    spot.replaceChildren(...(w ? [pill(w.state)] : []));
-    spot.title = w?.what.length ? "Changed: " + w.what.join(", ") : "";
+    // Most words are published, so only the others say so.
+    spot.replaceChildren(
+      ...(w && w.state !== "published" ? [pill(w.state)] : []),
+      w?.state === "edited" ? "Changed: " + w.what.join(", ") : "",
+    );
   }
   const b = $("#changes"),
     n = changes.count;
