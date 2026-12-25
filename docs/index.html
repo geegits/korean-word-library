@@ -4192,7 +4192,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "5c1b0ef4b83f",
+const VERSION = "96431c42ddec",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -5536,7 +5536,9 @@ function listenGame(g) {
 /* ---------- Anagram and Unjumble ---------- */
 function orderGame(g, split, say) {
   run(g, p => {
-    const parts = split(p),
+    // A full stop would give away the last word, so it's left off until the answer is right.
+    const whole = split(p),
+      parts = whole.map((t, i) => (i === whole.length - 1 && whole.length > 1 ? t.replace(/[.!?]+$/, "") : t)),
       answer = parts.join(" ");
     let mixed,
       tries = 0,
@@ -5566,6 +5568,7 @@ function orderGame(g, split, say) {
       locked = true;
       if (got.map(x => x.textContent).join(" ") === answer) {
         slots.classList.add("good");
+        got.at(-1).textContent = whole.at(-1);
         hit(g, p);
         speak(say(p));
         g.after(split === syllableParts ? 1500 : 3000, g.nextWord);

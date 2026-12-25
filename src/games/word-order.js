@@ -1,7 +1,9 @@
 /* ---------- Anagram and Unjumble ---------- */
 function orderGame(g, split, say) {
   run(g, p => {
-    const parts = split(p),
+    // A full stop would give away the last word, so it's left off until the answer is right.
+    const whole = split(p),
+      parts = whole.map((t, i) => (i === whole.length - 1 && whole.length > 1 ? t.replace(/[.!?]+$/, "") : t)),
       answer = parts.join(" ");
     let mixed,
       tries = 0,
@@ -31,6 +33,7 @@ function orderGame(g, split, say) {
       locked = true;
       if (got.map(x => x.textContent).join(" ") === answer) {
         slots.classList.add("good");
+        got.at(-1).textContent = whole.at(-1);
         hit(g, p);
         speak(say(p));
         g.after(split === syllableParts ? 1500 : 3000, g.nextWord);
