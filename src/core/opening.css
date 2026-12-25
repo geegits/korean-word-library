@@ -5,7 +5,7 @@
   z-index: 1000;
   overflow: hidden;
   background: #dcdcff;
-  transition: opacity 0.4s ease-out;
+  transition: opacity 0.9s ease-in-out;
   animation: opening-over 0.4s 4s forwards; /* goes by itself if something is wrong with the page */
 }
 #opening img {

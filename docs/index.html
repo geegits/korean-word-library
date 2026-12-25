@@ -273,7 +273,7 @@ dialog {
   z-index: 1000;
   overflow: hidden;
   background: #dcdcff;
-  transition: opacity 0.4s ease-out;
+  transition: opacity 0.9s ease-in-out;
   animation: opening-over 0.4s 4s forwards; /* goes by itself if something is wrong with the page */
 }
 #opening img {
@@ -3393,8 +3393,10 @@ const closeOpening = (() => {
     // Waits for the pictures on screen, but never for long.
     const showing = [...document.querySelectorAll("#app img")].filter(im => im.getBoundingClientRect().top < innerHeight);
     await Promise.race([Promise.all(showing.map(im => im.decode().catch(() => {}))), new Promise(r => setTimeout(r, 500))]);
-    cover.classList.add("gone");
-    setTimeout(() => cover.remove(), 500);
+    // A short pause, as the device is still busy starting up and would skip the start of the fade.
+    await new Promise(r => setTimeout(r, 250));
+    cover.addEventListener("transitionend", () => cover.remove()); // a set time could cut the fade short
+    cover.classList.add("gone"); // taps go through to the page from here
   };
 })();
 </script>
@@ -4614,7 +4616,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "9879c9414c1c",
+const VERSION = "8d54a09b46d8",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";

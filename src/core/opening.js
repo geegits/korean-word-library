@@ -36,7 +36,9 @@ const closeOpening = (() => {
     // Waits for the pictures on screen, but never for long.
     const showing = [...document.querySelectorAll("#app img")].filter(im => im.getBoundingClientRect().top < innerHeight);
     await Promise.race([Promise.all(showing.map(im => im.decode().catch(() => {}))), new Promise(r => setTimeout(r, 500))]);
-    cover.classList.add("gone");
-    setTimeout(() => cover.remove(), 500);
+    // A short pause, as the device is still busy starting up and would skip the start of the fade.
+    await new Promise(r => setTimeout(r, 250));
+    cover.addEventListener("transitionend", () => cover.remove()); // a set time could cut the fade short
+    cover.classList.add("gone"); // taps go through to the page from here
   };
 })();
