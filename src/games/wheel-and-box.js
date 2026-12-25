@@ -11,6 +11,7 @@ function reveal(g, p, wordFirst, next) {
     if (g.paused) return;
     turnCard(card, hint);
     speak(p.word);
+    r.classList.add("checked"); // shows Next
   };
   const r = el(
     "div",

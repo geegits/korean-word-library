@@ -2209,6 +2209,14 @@ dialog.guide {
   margin: 0;
   font-size: 18px;
 }
+/* Next appears once the card has been tapped. Its space is kept, so that the card stays the same size. */
+.reveal:not(.checked) .btn {
+  visibility: hidden;
+}
+/* Spin is hidden while a card is open, or it would show through where Next goes. */
+.wheel:has(.reveal) > .btn {
+  visibility: hidden;
+}
 .arena:has(.blade) {
   touch-action: none;
   cursor: crosshair;
@@ -4801,7 +4809,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "eb24350efc1c",
+const VERSION = "7925dbc7e00b",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -6464,6 +6472,7 @@ function reveal(g, p, wordFirst, next) {
     if (g.paused) return;
     turnCard(card, hint);
     speak(p.word);
+    r.classList.add("checked"); // shows Next
   };
   const r = el(
     "div",

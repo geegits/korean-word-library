@@ -95,3 +95,11 @@
   margin: 0;
   font-size: 18px;
 }
+/* Next appears once the card has been tapped. Its space is kept, so that the card stays the same size. */
+.reveal:not(.checked) .btn {
+  visibility: hidden;
+}
+/* Spin is hidden while a card is open, or it would show through where Next goes. */
+.wheel:has(.reveal) > .btn {
+  visibility: hidden;
+}
