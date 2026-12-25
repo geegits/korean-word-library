@@ -87,8 +87,10 @@ function play(set, mode, only) {
         (g.sound = iconBtn(muted ? "off" : "on", "Sound on or off", b => {
           muted = !muted;
           prefs.set("muted", muted ? 1 : 0);
-          if (muted) hush();
-          else unlockSpeech(set);
+          if (muted) {
+            hush();
+            quiet?.pause();
+          } else unlockSpeech(set);
           b.innerHTML = I[muted ? "off" : "on"];
         })),
         document.fullscreenEnabled || document.webkitFullscreenEnabled

@@ -3818,12 +3818,38 @@ const saveBest = () => prefs.set("best", JSON.stringify(Object.fromEntries(sets.
 let muted = prefs.get("muted") === "1",
   ac;
 function startAudio() {
-  // On an iPad, tones are muted in silent mode but clips aren't, and changing from one to the other can swallow the first sound.
-  // This makes everything count as playback, like a clip, from the start.
-  if (navigator.audioSession) navigator.audioSession.type = "playback";
+  if (document.hidden && onApple()) throw new Error("in the background");
+  if (onApple()) keepAwake(); // first, so that silent mode doesn't mute what follows
   ac ||= new (window.AudioContext || window.webkitAudioContext)();
-  ac.resume();
+  ac.resume().catch(() => {});
 }
+/* iPhones and iPads have two traps:
+   - Their media player appears, even on the lock screen and after the sound ends, for any <audio> clip of about a second or more, and for
+     every sound if navigator.audioSession.type is "playback". So there, words are played the way tones are, and the type isn't set.
+   - Silent mode mutes tones, but not while a clip plays. So half a second of silence, too short for the media player, plays over and over. */
+const onApple = () => isApple() && isPhoneOrTablet();
+let quiet;
+function keepAwake() {
+  if (muted) return;
+  if (!quiet) {
+    quiet = new Audio(SILENCE);
+    quiet.loop = true;
+  }
+  if (quiet.paused) quiet.play().catch(() => {});
+}
+// After a while in the background, tones can stay silent there. So they're shut down on the way out and started afresh on the way back.
+document.addEventListener("visibilitychange", () => {
+  if (!onApple()) return;
+  if (document.hidden) {
+    if (!ac) return;
+    hush();
+    quiet?.pause();
+    ac.close().catch(() => {});
+    ac = null;
+  } else if (quiet && !muted) startAudio();
+});
+// Starting afresh may have to wait for a tap.
+document.addEventListener("click", () => ac && ac.state !== "running" && !muted && onApple() && startAudio(), true);
 // Plays frequency f after t seconds, for d seconds, sliding to another frequency if one is given.
 function tone(f, t = 0, d = 0.14, type = "sine", v = 0.14, to = f) {
   if (muted) return;
@@ -3910,7 +3936,8 @@ const snd = {
 const CLIPS = JSON.parse($("#clips").textContent);
 const voice = new Audio();
 const loaded = {};
-let saying = 0;
+let saying = 0,
+  word; // the one playing, on an iPhone or iPad
 // Everything a set can say.
 const textsIn = set =>
   [...set.pairs, ...(set.distractors || []), ...(set.diagram?.points || [])]
@@ -3930,32 +3957,37 @@ function loadClips(set) {
 function hush() {
   saying++;
   voice.pause();
+  word?.stop();
+  word = null;
   if (window.speechSynthesis?.speaking || window.speechSynthesis?.pending) speechSynthesis.cancel();
 }
-// iPhones and iPads show their media player, even on the lock screen, for as long as a player holds a clip.
-// So it's emptied after each clip, and everything stops while the page is hidden. The same player is kept, as it's been unlocked.
-function emptyPlayer() {
-  if (!voice.hasAttribute("src")) return;
-  voice.removeAttribute("src");
-  voice.load();
-}
-voice.addEventListener("ended", () => voice.ended && emptyPlayer()); // not if another clip has just been put in
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
-    hush();
-    emptyPlayer();
-    ac?.suspend().catch(() => {});
-  } else if (!muted) ac?.resume().catch(() => {});
-});
 function speak(text) {
-  if (muted) return;
+  if (muted || (document.hidden && onApple())) return;
   text = clean(text);
   hush();
   if (!CLIPS[text]) return deviceSpeak(text);
-  const mine = saying;
-  voice.src = loaded[text] || CLIPS[text];
-  // If something else was said in the meantime, a clip that didn't play no longer matters.
-  voice.play().catch(() => mine === saying && deviceSpeak(text));
+  const mine = saying,
+    // If something else was said in the meantime, a clip that didn't play no longer matters.
+    clip = () => {
+      if (mine !== saying) return;
+      voice.src = loaded[text] || CLIPS[text];
+      voice.play().catch(() => mine === saying && deviceSpeak(text));
+    };
+  if (onApple()) sayWord(loaded[text] || CLIPS[text], mine).catch(clip);
+  else clip();
+}
+// Plays a clip the way tones are played. It fails if that isn't working, and then the clip is played the usual way.
+async function sayWord(url, mine) {
+  startAudio();
+  const now = ac,
+    sound = await now.decodeAudioData(await (await fetch(url)).arrayBuffer());
+  if (now.state !== "running") await Promise.race([now.resume(), new Promise(r => setTimeout(r, 400))]);
+  if (mine !== saying) return;
+  if (now.state !== "running") throw new Error("sound is " + now.state);
+  word = now.createBufferSource();
+  word.buffer = sound;
+  word.connect(now.destination);
+  word.start();
 }
 function deviceSpeak(text) {
   if (!window.speechSynthesis) return;
@@ -3970,7 +4002,7 @@ function deviceSpeak(text) {
 window.speechSynthesis?.getVoices();
 // iPads only allow sound that starts during a tap, until the same player has been used in one. So on Start, play a moment of silence.
 const SILENCE = (() => {
-  const n = 800,
+  const n = 4000, // half a second
     d = new DataView(new ArrayBuffer(44 + n)),
     text = (at, s) => [...s].forEach((c, i) => d.setUint8(at + i, c.charCodeAt(0)));
   text(0, "RIFF");
@@ -4479,7 +4511,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "74f7199e6eb9",
+const VERSION = "7e1c7f2a140d",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -4844,8 +4876,10 @@ function play(set, mode, only) {
         (g.sound = iconBtn(muted ? "off" : "on", "Sound on or off", b => {
           muted = !muted;
           prefs.set("muted", muted ? 1 : 0);
-          if (muted) hush();
-          else unlockSpeech(set);
+          if (muted) {
+            hush();
+            quiet?.pause();
+          } else unlockSpeech(set);
           b.innerHTML = I[muted ? "off" : "on"];
         })),
         document.fullscreenEnabled || document.webkitFullscreenEnabled
