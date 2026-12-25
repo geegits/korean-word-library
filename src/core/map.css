@@ -4,10 +4,11 @@
 .top-bar + .page.wide {
   padding-bottom: 16px;
 }
-/* Fills the rest of the screen. data-shape is set by drawMap(). */
+/* Fills the rest of the screen. svh, not dvh, as that changes while Safari's address bar slides in, so the map would resize.
+   data-shape is set by drawMap(). */
 .map {
   position: relative;
-  height: max(230px, 100dvh - var(--top) - var(--above, 157px));
+  height: max(230px, 100svh - var(--top) - var(--above, 157px));
   display: grid;
   grid-template: 1fr 1fr / 1fr 1fr;
   border: 4px solid #111;
