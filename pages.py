@@ -127,7 +127,7 @@ def page(address, title, description, body, shared, trail):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(description)}">
 <meta property="og:url" content="{HOME}{address}">
-<meta property="og:image" content="{HOME}share.jpg">
+<meta property="og:image" content="{HOME}share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{script_json({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": crumbs})}</script>
 <link rel="icon" href="../icon.png">

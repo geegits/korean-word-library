@@ -257,10 +257,10 @@ function pickedStyle() {
   const saved = chosen || prefs.get("theme") || "";
   return Object.hasOwn(THEMES, saved) ? saved : "";
 }
-// Uses the picked style, or Puppy picnic.
+// Uses the picked style, or Chuseok moon, which matches the icon.
 function dress() {
   const root = document.documentElement;
-  theme = pickedStyle() || "puppy";
+  theme = pickedStyle() || "moon";
   const t = THEMES[theme];
   COLORS.splice(0, 8, ...t.colors);
   if (root.dataset.theme !== theme) {

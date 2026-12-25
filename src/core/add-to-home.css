@@ -1,0 +1,127 @@
+.add-home {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 22px;
+  padding: 12px 16px;
+  border: 4px solid #111;
+  border-radius: 20px;
+  background: #fffdf7;
+  color: var(--ink);
+}
+.add-home img {
+  width: 56px;
+  height: 56px;
+  border-radius: 13px;
+}
+.add-home div {
+  flex: 1 1 200px;
+}
+.add-home b {
+  display: block;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.add-home small {
+  font-size: 14px;
+}
+.add-home .btn {
+  flex: 0 1 auto;
+}
+dialog.guide {
+  width: min(420px, 94vw);
+  max-width: none;
+  padding: 16px;
+}
+.guide h2 {
+  margin: 0 0 12px;
+  font-size: 24px;
+  text-align: center;
+}
+.guide ol {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.guide li {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 6px 10px;
+  align-items: center;
+  counter-increment: step;
+}
+.guide li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+.guide li p {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.25;
+}
+/* Drawings of the browser's own buttons, with the one to tap circled. */
+.guide li div {
+  grid-column: 2;
+  font-size: 15px;
+}
+.guide i {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+.guide svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.guide .tap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 4px solid #e0322d;
+  border-radius: 12px;
+  background: #fff;
+}
+.guide .tap-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #e6e6ec;
+}
+.tap-bar span:first-child {
+  flex: 1;
+  padding: 7px;
+  border-radius: 99px;
+  background: #fff;
+  text-align: center;
+}
+.tap-bar .tap {
+  padding: 5px;
+  border-radius: 50%;
+}
+.guide .note {
+  margin: 12px 0;
+  font-size: 14px;
+  text-align: center;
+}
+.guide .row {
+  justify-content: center;
+  margin-top: 12px;
+}

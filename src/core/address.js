@@ -32,8 +32,9 @@ function setAddress(place, reloading) {
     to = addressOf(place),
     trail = history.state?.trail || [],
     at = trail.lastIndexOf(to),
-    // Not when it's an app on an iPad's home screen, where a swipe from the edge would then leave the game.
-    add = opened && !isApp() && depth(place) > depth(placeAt(from));
+    // Not when it's an app on an iPad's home screen, where a swipe from the edge would then leave the game. Android's
+    // apps need it for the device's own back button.
+    add = opened && !(isApp() && isApple()) && depth(place) > depth(placeAt(from));
   opened = true;
   if (to === from) return;
   try {

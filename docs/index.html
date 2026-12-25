@@ -11,17 +11,18 @@
 <meta property="og:title" content="Free Korean Games for Kids | Miss Lee's Games">
 <meta property="og:description" content="Free Korean word games for primary school children. Learn Korean vocabulary with pictures, sound, spelling games and printable worksheets. No sign-up needed.">
 <meta property="og:url" content="https://www.missleesgames.com/">
-<meta property="og:image" content="https://www.missleesgames.com/share.jpg">
+<meta property="og:image" content="https://www.missleesgames.com/share.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Miss Lee's Games", "alternateName": ["Korean Word Library", "missleesgames.com"], "url": "https://www.missleesgames.com/", "description": "Free Korean word games for primary school children. Learn Korean vocabulary with pictures, sound, spelling games and printable worksheets. No sign-up needed.", "inLanguage": ["en", "ko"]}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Korean Words">
-<meta name="theme-color" content="#cdeeff">
+<meta name="apple-mobile-web-app-title" content="Miss Lee's Games">
+<meta name="theme-color" content="#dcdcff">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style id="css">
 :root {
   --plum: #1d0d1c;
@@ -510,6 +511,133 @@ dialog.pick {
     height: clamp(114px, 17vh, 128px);
     font-size: 12px;
   }
+}
+.add-home {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 22px;
+  padding: 12px 16px;
+  border: 4px solid #111;
+  border-radius: 20px;
+  background: #fffdf7;
+  color: var(--ink);
+}
+.add-home img {
+  width: 56px;
+  height: 56px;
+  border-radius: 13px;
+}
+.add-home div {
+  flex: 1 1 200px;
+}
+.add-home b {
+  display: block;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.add-home small {
+  font-size: 14px;
+}
+.add-home .btn {
+  flex: 0 1 auto;
+}
+dialog.guide {
+  width: min(420px, 94vw);
+  max-width: none;
+  padding: 16px;
+}
+.guide h2 {
+  margin: 0 0 12px;
+  font-size: 24px;
+  text-align: center;
+}
+.guide ol {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.guide li {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 6px 10px;
+  align-items: center;
+  counter-increment: step;
+}
+.guide li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+.guide li p {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.25;
+}
+/* Drawings of the browser's own buttons, with the one to tap circled. */
+.guide li div {
+  grid-column: 2;
+  font-size: 15px;
+}
+.guide i {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+.guide svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.guide .tap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 4px solid #e0322d;
+  border-radius: 12px;
+  background: #fff;
+}
+.guide .tap-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #e6e6ec;
+}
+.tap-bar span:first-child {
+  flex: 1;
+  padding: 7px;
+  border-radius: 99px;
+  background: #fff;
+  text-align: center;
+}
+.tap-bar .tap {
+  padding: 5px;
+  border-radius: 50%;
+}
+.guide .note {
+  margin: 12px 0;
+  font-size: 14px;
+  text-align: center;
+}
+.guide .row {
+  justify-content: center;
+  margin-top: 12px;
 }
 .page.wide {
   max-width: none;
@@ -3545,10 +3673,10 @@ function pickedStyle() {
   const saved = chosen || prefs.get("theme") || "";
   return Object.hasOwn(THEMES, saved) ? saved : "";
 }
-// Uses the picked style, or Puppy picnic.
+// Uses the picked style, or Chuseok moon, which matches the icon.
 function dress() {
   const root = document.documentElement;
-  theme = pickedStyle() || "puppy";
+  theme = pickedStyle() || "moon";
   const t = THEMES[theme];
   COLORS.splice(0, 8, ...t.colors);
   if (root.dataset.theme !== theme) {
@@ -3889,6 +4017,7 @@ function home() {
       holdPlace(el("div", { class: "head" }, el("h1", {}, TITLE)), scenePicture(theme)),
       el("h2", { class: "step-title" }, "Choose your level"),
       el("div", { class: "levels" }, ...LEVELS.map((v, i) => levelTile(v.id, i))),
+      addToHome(),
       isApp()
         ? null
         : el(
@@ -4165,6 +4294,10 @@ function openPlace(s, group, place) {
 /* ---------- links in the home-screen app ---------- */
 // Opened from an iPad's home screen, or installed on another device. Newer versions may only answer the second question.
 const isApp = () => !!navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+// An iPad says it's a Mac, but no Mac has a touch screen.
+const isApple = () => /iPhone|iPod|iPad|Macintosh/.test(navigator.userAgent);
+const isPhoneOrTablet = () =>
+  /iPhone|iPod|iPad|Android/.test(navigator.userAgent) || (isApple() && navigator.maxTouchPoints > 1);
 // An app keeps no history, or a swipe from the side of the screen would leave a game for a page visited before.
 // So a link there takes the place of the page it's on. The word lists in words/ use this file too.
 document.addEventListener("click", e => {
@@ -4173,6 +4306,94 @@ document.addEventListener("click", e => {
   e.preventDefault();
   location.replace(link.href);
 });
+/* ---------- adding the games to a home screen ---------- */
+// Android's browsers can offer to install the games, and say so with this event. Apple's can't, so they get a guide instead.
+let installOffer = null;
+if (isPhoneOrTablet()) {
+  addEventListener("beforeinstallprompt", e => {
+    e.preventDefault(); // so it's shown by the button, not by itself
+    installOffer = e;
+  });
+  addEventListener("appinstalled", () => $(".add-home")?.remove());
+}
+const GUIDE_ICONS = {
+  dots: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>',
+  upDots:
+    '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg>',
+  share: '<svg viewBox="0 0 24 24"><path d="M12 15V3M8 6.5L12 3l4 3.5M8 10H5.5v11h13V10H16"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+};
+// The box under the levels, on phones and tablets that aren't using the app already.
+function addToHome() {
+  if (isApp() || !isPhoneOrTablet()) return null;
+  const device = /iPhone|iPod/.test(navigator.userAgent) ? "iPhone" : isApple() ? "iPad" : "device";
+  return el(
+    "section",
+    { class: "add-home light" },
+    el("img", { src: "icon.png", alt: "" }),
+    el("div", {}, el("b", {}, `Put the games on your ${device}`), el("small", {}, "Opens full screen, like an app.")),
+    el("button", { class: "btn main", onclick: install }, "Add to Home Screen"),
+  );
+}
+async function install() {
+  const offer = installOffer;
+  if (!offer) return showGuide();
+  installOffer = null; // each offer can be used only once
+  try {
+    await offer.prompt();
+  } catch {
+    showGuide();
+  }
+}
+// The steps depend on the device and its browser. Each has words, and a drawing of what to tap.
+function guideSteps() {
+  const ua = navigator.userAgent,
+    icon = name => {
+      const i = el("i");
+      i.innerHTML = GUIDE_ICONS[name];
+      return i;
+    },
+    bar = name => el("div", { class: "tap-bar" }, el("span", {}, "missleesgames.com"), el("span", { class: "tap" }, icon(name))),
+    item = (name, text) => el("div", { class: "tap" }, icon(name), text),
+    add = ["Scroll down and tap Add to Home Screen.", item("plus", "Add to Home Screen")],
+    last = ["Tap Add. The games are now on your Home Screen."];
+  if (!isApple())
+    return {
+      steps: [
+        ["Tap the three dots, at the top right.", bar("upDots")],
+        ["Tap Add to Home screen or Install app.", item("plus", "Add to Home screen")],
+        ["Follow the steps. The games are now on your Home screen."],
+      ],
+      note: "No three dots? Look for your browser's menu.",
+    };
+  // Browsers inside other apps can't add anything to the Home Screen.
+  if (!/Safari\//.test(ua))
+    return { steps: [["Open missleesgames.com in Safari."], ["Tap Add to Home Screen again there."]], note: "" };
+  const version = +(/Version\/(\d+)/.exec(ua)?.[1] || 0), // only Safari has one
+    note = "Can't see Add to Home Screen? Tap View More.";
+  if (/iPhone|iPod/.test(ua) && version >= 26)
+    return {
+      steps: [["Tap the three dots, at the bottom right.", bar("dots")], ["Tap Share.", item("share", "Share")], add, last],
+      note: "No three dots? Tap the Share button instead.",
+    };
+  const where = /iPhone|iPod/.test(ua) && version ? "bottom of the screen" : "top right";
+  return { steps: [[`Tap the Share button, at the ${where}.`, bar("share")], add, last], note };
+}
+function showGuide() {
+  const { steps, note } = guideSteps(),
+    d = el(
+      "dialog",
+      { class: "light guide" },
+      el("h2", {}, "Add to Home Screen"),
+      el("ol", {}, ...steps.map(([text, drawing]) => el("li", {}, el("p", {}, text), drawing))),
+      note ? el("p", { class: "note" }, note) : null,
+      el("div", { class: "row" }, el("button", { class: "btn main", onclick: () => d.close() }, "OK")),
+    );
+  d.addEventListener("click", e => e.target === d && d.close());
+  d.addEventListener("close", () => d.remove());
+  document.body.append(d);
+  d.showModal();
+}
 /* ---------- addresses ---------- */
 // Each page has its own address, so the browser's back button works, refreshing stays put and any page can be shared:
 // ?level=1, ?set=<id> and ?set=<id>&game=quiz, with &question=<id> for one question of a set.
@@ -4207,8 +4428,9 @@ function setAddress(place, reloading) {
     to = addressOf(place),
     trail = history.state?.trail || [],
     at = trail.lastIndexOf(to),
-    // Not when it's an app on an iPad's home screen, where a swipe from the edge would then leave the game.
-    add = opened && !isApp() && depth(place) > depth(placeAt(from));
+    // Not when it's an app on an iPad's home screen, where a swipe from the edge would then leave the game. Android's
+    // apps need it for the device's own back button.
+    add = opened && !(isApp() && isApple()) && depth(place) > depth(placeAt(from));
   opened = true;
   if (to === from) return;
   try {
@@ -4238,7 +4460,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "ae9c614d7b16",
+const VERSION = "848f2f4081dc",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";

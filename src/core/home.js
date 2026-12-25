@@ -29,6 +29,7 @@ function home() {
       holdPlace(el("div", { class: "head" }, el("h1", {}, TITLE)), scenePicture(theme)),
       el("h2", { class: "step-title" }, "Choose your level"),
       el("div", { class: "levels" }, ...LEVELS.map((v, i) => levelTile(v.id, i))),
+      addToHome(),
       isApp()
         ? null
         : el(
