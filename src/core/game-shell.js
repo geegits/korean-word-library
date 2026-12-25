@@ -84,6 +84,7 @@ function play(set, mode, only) {
       el(
         "div",
         { class: "row" },
+        GAMES[mode].cards && pairs.some(p => clean(p.english)) ? englishSwitch(g) : null,
         (g.sound = iconBtn(muted ? "off" : "on", "Sound on or off", b => {
           muted = !muted;
           prefs.set("muted", muted ? 1 : 0);

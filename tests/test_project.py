@@ -220,6 +220,13 @@ class BuildTest(ProjectCopy):
         sets = [word_set(word(1, "사과", emoji='"\\<'), sentence="x"), word_set(id="empty")]
         self.assertEqual(json.loads(builder.format_sets(sets)), sets)
 
+    def test_english_meanings_reach_the_page(self):
+        sets = [word_set(word(1, "팔", emoji="💪", english="arm"), word(2, "포도"))]
+        self.write_sets(sets)
+        self.assertEqual(json.loads((self.root / "sets" / "sets.json").read_text(encoding="utf-8")), sets)
+        builder.build(self.root)
+        self.assertIn('"english":"arm"', self.page())
+
     def test_words_cannot_break_out_of_the_page(self):
         self.write_sets([word_set(word(1, "</script><b>"), word(2, "포도"))])
         builder.build(self.root)

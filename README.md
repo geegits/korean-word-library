@@ -6,14 +6,14 @@ Picture and word games that help primary school children learn Korean. Works on 
 
 The first time on a device, students pick a character to play with, which sets the visual style. They can change it later with **Change character**. Then they choose a level and a word set. A link to a level or a set skips the character page.
 
-There are 25 games, including a word list, flash cards, matching pairs, quizzes, a listening game, a car race, an alien chase, balloon pop, picture slicing, a gold mine, a maze and spelling, and sixteen visual styles to choose from. Each set also has up to six printable worksheets: tracing, match up, word search, crossword, flash cards and bingo. Words are read aloud from saved audio clips, so they sound the same on every device. There are no accounts: style choices and best results stay on the device. Visits to the real website are counted, without cookies, by Cloudflare Web Analytics (`src/core/visits.js`).
+There are 25 games, including a word list, flash cards, matching pairs, quizzes, a listening game, a car race, an alien chase, balloon pop, picture slicing, a gold mine, a maze and spelling, and sixteen visual styles to choose from. Each set also has up to six printable worksheets: tracing, match up, word search, crossword, flash cards and bingo. Words are read aloud from saved audio clips, so they sound the same on every device. The four games for learning words have an **English** switch, which shows what each word means. There are no accounts: style choices, the English switch and best results stay on the device. Visits to the real website are counted, without cookies, by Cloudflare Web Analytics (`src/core/visits.js`).
 
 ## Files
 
 - `src/`: the code. `page.html` lists every file and the order they're joined in.
   - `games/`: the games, each with its own styling beside it in a `.css` file. Close relatives share a file, such as Anagram and Unjumble in `word-order.js`.
   - `worksheets/`: the printable worksheets.
-  - `core/`: everything shared. `game-list.js` lists every game, `game-shell.js` runs them, `address.js` gives each page its own address, and `game-tools.js` has parts that several games use. The styling is split into `base.css` (buttons and text), `home.css` (the pages before a game), `map.css` (the map of games), `game.css` (shared by games), `small-screens.css` and `themes.css`.
+  - `core/`: everything shared. `game-list.js` lists every game, `game-shell.js` runs them, `address.js` gives each page its own address, and `game-tools.js` has parts that several games use. The styling is split into `base.css` (buttons and text), `home.css` (the pages before a game), `map.css` (the map of games), `game.css` (shared by games), `english.css` (the English meanings, with `english.js`), `small-screens.css` and `themes.css`.
 - `editor/`: the word editor, which runs only on your own computer. `editor/app/` makes it into a Mac app, `Miss Lee's Word Studio.app`, which isn't kept in Git.
 - `sets/sets.json`: the word sets, with any uploaded pictures in `sets/pictures/` and audio clips in `sets/audio/`. The editor saves here.
 - `sets/levels.json`: the levels, in the order students see them.
@@ -45,6 +45,8 @@ To change the order, drag a set on the editor's first page or in its side list, 
 A set can also have **distraction words**, saved as `distractors` in `sets.json`. Games offer them as wrong answers but never ask for them, which suits sets like "words that start with ㄱ". Their pictures are optional.
 
 Each set has a **question type**. "Match words and pictures" is the usual one. "Find all that belong" lets you write several questions about one list of words, saved as `questions`. Each has a clue, such as "ㄱ" or "Animals", and the words that belong to it. Every other word in the set is a wrong answer. A clue about a first letter ticks its words by itself. Picture ninja, Whack-a-mole and Balloon pop play each question as a round, or just one, and Group sort uses them as its groups. In other sets, `apart` in `sets/sets.json` lists the ids of sets that Group sort never puts with this one, because a word could belong in both. The other games work as usual.
+
+The box under each word is for its **English** meaning, saved as `english`. Word list, Flash cards, Open the box and Random wheel show it when their English switch is on. It's off to start with. A word without one just shows its Korean, and a set with none has no switch. Nothing else on the website shows them.
 
 If a word sounds odd, press **Try new takes** beside it. The editor makes four new recordings to choose from, and your choice is kept until the voice or speed changes.
 

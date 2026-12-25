@@ -49,8 +49,12 @@ const asSaved = ({ questions, pairs, distractors, diagram, ...s }) => ({
   ...s,
   title: clean(s.title) || "Untitled set",
   pairs: pairs
-    .filter(p => started(p) || clean(p.sentence))
-    .map(p => ({ ...tidy(p), ...(clean(p.sentence) ? { sentence: clean(p.sentence) } : {}) })),
+    .filter(p => started(p) || clean(p.english) || clean(p.sentence))
+    .map(p => ({
+      ...tidy(p),
+      ...(clean(p.english) ? { english: clean(p.english) } : {}),
+      ...(clean(p.sentence) ? { sentence: clean(p.sentence) } : {}),
+    })),
   ...(questions?.some(q => clean(q.clue) || q.words.length)
     ? {
         questions: questions.map(q => ({

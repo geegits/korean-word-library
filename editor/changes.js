@@ -15,6 +15,7 @@ function wordChanges(now, was, known) {
   return [
     text !== clean(q.word) ? `was ${clean(q.word) || "blank"}` : "",
     (p.asset || clean(p.emoji)) !== (q.asset || clean(q.emoji)) ? "picture" : "",
+    clean(p.english) !== clean(q.english) ? "English" : "",
     clean(p.sentence) !== clean(q.sentence) ? "sentence" : "",
     [text, clean(p.sentence)].some(t => newSounds.has(t) && known.has(t)) ? "recording" : "",
     now.distracts !== was.distracts ? (now.distracts ? "now a distraction word" : "now one of the set's words") : "",

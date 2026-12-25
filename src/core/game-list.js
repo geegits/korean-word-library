@@ -2,6 +2,7 @@
 const withSentence = set => set.pairs.filter(p => ready(p) && clean(p.sentence));
 // how: how to play, shown before the game starts. keys: how to play with a keyboard, which is left out on phones and tablets.
 // howAll: for games that can also ask for every word that belongs to a clue, in sets with questions. words: they show words, so pictures aren't needed.
+// cards: for learning the words, so there's no score, and the English can be shown.
 // pairs: the words a game can use, when it can't use them all. min: how many it needs. size: words per round, when the set doesn't decide.
 const GAMES = {
   list: {

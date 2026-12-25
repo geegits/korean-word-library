@@ -2,12 +2,14 @@
 function reveal(g, p, wordFirst, next) {
   const word = el("b", {}, p.word),
     a = el("div", {}, wordFirst ? word : pic(p)),
-    b = el("div", {}, wordFirst ? pic(p) : word),
-    card = flipCard(a, b);
-  card.setAttribute("aria-label", "Tap to check");
+    b = el("div", { class: wordFirst ? "both" : "" }, wordFirst ? pic(p) : word, meaning(p)),
+    card = flipCard(a, b),
+    hint = "Tap to check",
+    behind = g.layout; // for the boxes
+  card.setAttribute("aria-label", hint);
   card.onclick = () => {
     if (g.paused) return;
-    card.classList.toggle("up");
+    turnCard(card, hint);
     speak(p.word);
   };
   const r = el(
@@ -28,6 +30,7 @@ function reveal(g, p, wordFirst, next) {
         onclick: () => {
           if (g.paused) return;
           r.remove();
+          g.layout = behind;
           next();
         },
       },
@@ -35,7 +38,11 @@ function reveal(g, p, wordFirst, next) {
     ),
   );
   g.stage.append(r);
-  word.style.fontSize = textSize(p.word, card.clientWidth * 0.8, card.clientHeight * 0.4) + "px";
+  g.layout = () => {
+    behind?.();
+    fitCard(g, card, word);
+  };
+  g.layout();
 }
 function boxGame(g) {
   let left = g.rounds[g.round].length;

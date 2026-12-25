@@ -8,7 +8,7 @@ Korean word games for primary school children: https://www.missleesgames.com/. T
 - Commit or push only when the owner asks. Anything that reaches `main` goes live within a minute or two.
 - The owner also edits `sets/sets.json` in the word editor on their Mac. Fetch the latest first, read the file again just before changing it, and change only what was asked for.
 - Don't edit `docs/` by hand. `python3 build.py` makes it.
-- Already decided: no English meanings beside words, and `Classroom instructions` stays in General.
+- Already decided: `Classroom instructions` stays in General.
 
 ## 1. Choose the words
 
@@ -26,6 +26,14 @@ The sources are the NSW syllabus (NESA, *Modern Languages K–6, Language-specif
 
 **Sentences.** Give topic words a short sentence at the level's difficulty, such as `기차`: `지수는 기차로 가요.` It must contain the word exactly as written for "Complete the sentence", and have at least two parts with a space between them for "Unjumble". Leave sentences out of phrases, numbers and most letters-and-sounds sets.
 
+**English.** Give every word its meaning. Only the games for learning words show it, under the word, when **English** is switched on.
+
+- Match the picture and the set: 팔 is "arm" in "My body" and "eight" in "Numbers 일 to 십".
+- Keep it short, in Australian English a child would know (mum, soccer, maths). One long meaning makes every meaning in the set smaller.
+- Use small letters, except for names and for whole phrases, such as "I don't know".
+- Verbs ending in 요 have no "to" (먹어요 is "eat"), and those ending in 다 do (읽다 is "to read").
+- Add a note in brackets when a meaning isn't clear by itself, or two would be the same: "Goodbye (to someone leaving)", "gimbap (seaweed rice roll)".
+
 **Questions.** Letters-and-sounds sets usually use "Find all that belong", with 2 to 4 questions such as "Words with ㅏ" and at least 2 words for each. The other questions' words are the wrong answers. Add `distractors` only when there aren't enough of those, as in "Final sound ㄷ", which has one question.
 
 ## 2. Add the set to `sets/sets.json`
@@ -39,7 +47,7 @@ The sources are the NSW syllabus (NESA, *Modern Languages K–6, Language-specif
   "perRound": 8,
   "speed": "slow",
   "pairs": [
-    {"id": "example1", "word": "기차", "asset": "<picture id>", "sentence": "지수는 기차로 가요."}
+    {"id": "example1", "word": "기차", "asset": "<picture id>", "english": "train", "sentence": "지수는 기차로 가요."}
   ]
 }
 ```
@@ -117,4 +125,4 @@ To make one again, delete its clip (`speech.clip_name(text)` gives the name) and
 
 1. Run `python3 build.py`, then `python3 -m unittest discover tests`.
 2. Run every game with `tests/games.js`, as explained in `README.md`.
-3. Tell the owner, in a table, the sets and words, which words you added yourself, and what they should listen to. Then ask before committing and pushing.
+3. Tell the owner, in a table, the sets, the words and their English, which words you added yourself, and what they should listen to. Then ask before committing and pushing.

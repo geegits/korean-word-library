@@ -234,3 +234,10 @@ function flipCard(front, back) {
   back.classList.add("face", "b");
   return c;
 }
+// Turns a card over or back, and returns true if its back shows now. A screen reader says the hint, or what's on the back.
+function turnCard(card, hint) {
+  const up = card.classList.toggle("up");
+  if (up) card.removeAttribute("aria-label");
+  else card.setAttribute("aria-label", hint);
+  return up;
+}

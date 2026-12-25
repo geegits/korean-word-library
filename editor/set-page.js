@@ -254,6 +254,23 @@ function row(p, key = "pairs") {
       next ? $(".word", next).focus() : addRow(key);
     },
   });
+  const english = el("input", {
+    class: "english",
+    value: p.english || "",
+    lang: "en",
+    "aria-label": "English (optional)",
+    title: "Shows under the word in the learning games, when English is switched on",
+    placeholder: "English (optional)",
+    autocomplete: "off",
+    oninput: e => {
+      remember("n" + p.id);
+      p.english = e.target.value;
+      touch();
+    },
+    onkeydown: e => {
+      if (e.key === "Enter" && !e.isComposing) $(".english", li.nextElementSibling || li).focus();
+    },
+  });
   const sentence = el("input", {
     class: "sentence",
     value: p.sentence || "",
@@ -317,11 +334,10 @@ function row(p, key = "pairs") {
     );
   }
   li.append(
-    tile,
+    el("div", { class: "side" }, el("span", { class: "state" }), tile),
     word,
     emoji,
-    distracts ? el("span") : sentence,
-    el("span", { class: "state" }),
+    ...(distracts ? [] : [english, sentence]),
     el(
       "div",
       { class: "actions" },

@@ -4,11 +4,27 @@
   align-content: safe center;
   grid-auto-rows: max-content; /* or the button is squashed when the list scrolls, and its text sits low */
   justify-items: center;
-  padding: 8px 14px;
   overflow-y: auto;
 }
+/* It fills the screen, so that the cards scroll under the buttons instead of being cut off above them. */
 #stage.word-list {
+  --below: calc(var(--tools) + 8px);
+  inset: 0;
+  padding: calc(52px + var(--top)) 14px 0;
+  scroll-padding: calc(12px + var(--top)) 0 var(--below);
   touch-action: pan-y;
+}
+.word-list > .btn {
+  margin-bottom: var(--below);
+}
+/* The label has the top row to itself, so it fits on one line on narrow phones. */
+.word-list .bar > :nth-child(2) {
+  grid-column: 2;
+  white-space: nowrap;
+}
+.word-list.scrolls ~ .tools :is(.icon, .switch),
+.word-list .more button {
+  box-shadow: 0 4px 14px #0006;
 }
 .word-list .cards {
   display: grid;
@@ -35,22 +51,28 @@
   line-height: 1.35;
   white-space: nowrap;
 }
+.word-list .english {
+  margin: -4px -4px 0; /* closer to its word, and a little wider */
+}
 .word-list .cards .heard {
   box-shadow: 0 0 0 5px var(--gold);
 }
 .word-list .more {
   position: sticky;
-  bottom: 8px;
+  bottom: var(--tools);
   z-index: 2;
   height: 0;
   margin-top: -12px; /* takes up no space */
+}
+.word-list.in-line .more {
+  bottom: var(--edge);
 }
 .word-list .more button {
   display: flex;
   align-items: center;
   gap: 6px;
+  height: var(--icon);
   transform: translateY(-100%);
-  box-shadow: 0 4px 14px #0006;
 }
 .word-list .more button[hidden] {
   display: none;

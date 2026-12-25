@@ -25,7 +25,7 @@
   object-fit: contain;
 }
 /* The number goes on the front of the box, below the bow. */
-.boxes span {
+.boxes > button span {
   position: absolute;
   inset: 40% 0 8%;
   color: #1d1b1a;

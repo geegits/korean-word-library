@@ -18,20 +18,18 @@ function flashStart(g) {
   const show = () => {
     const p = g.all[i],
       word = el("b", {}, p.word),
-      up = () => card.classList.contains("up");
+      hint = "Picture card. Tap to see the word";
     swiped = false;
-    card = flipCard(el("div", {}, pic(p)), el("div", {}, word));
-    card.setAttribute("aria-label", "Picture card. Tap to see the word");
+    card = flipCard(el("div", {}, pic(p)), el("div", {}, word, meaning(p)));
+    card.setAttribute("aria-label", hint);
     card.onclick = () => {
       if (g.paused || swiped) return (swiped = false);
-      card.classList.toggle("up");
-      if (up()) {
+      if (turnCard(card, hint)) {
         speak(p.word);
         heard.add(i);
         next.disabled = false;
         g.msg.textContent = place();
       } else snd.drop();
-      card.setAttribute("aria-label", up() ? p.word : "Picture card. Tap to see the word");
     };
     // Swiping left or right also changes card.
     card.onpointerdown = e => {
@@ -52,7 +50,7 @@ function flashStart(g) {
     g.msg.textContent = place();
     prev.disabled = !i;
     next.disabled = !heard.has(i);
-    g.layout = () => (word.style.fontSize = textSize(p.word, card.clientWidth * 0.8, card.clientHeight * 0.4) + "px");
+    g.layout = () => fitCard(g, card, word);
     g.layout();
   };
   const go = step => {

@@ -20,7 +20,7 @@ import speech
 
 ROOT = pathlib.Path(__file__).resolve().parent
 PICTURE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif"}
-# "pairs" are the words students learn. "distractors" are optional extra words, only ever offered as wrong answers.
+# "pairs" are the words students learn, each with its "english" meaning if it has one. "distractors" are optional extra words, only ever offered as wrong answers.
 # "questions" each have a clue, such as "Words that start with ㄱ", and the ids of the pairs that belong to it.
 LISTS = ("questions", "pairs", "distractors")
 # Students pick a level first. They are kept in sets/levels.json, in the order students see them. A set without one is general.

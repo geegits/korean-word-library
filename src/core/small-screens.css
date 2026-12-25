@@ -16,7 +16,8 @@
   .hammer {
     display: none;
   }
-  .flip i {
+  .flip i,
+  .switch i::before {
     transition: none;
   }
 }
@@ -117,6 +118,10 @@
     padding-top: 6px;
     padding-bottom: 6px;
   }
+  /* so the picture is still a good size with its English */
+  .reveal .face.both:has(.english:not([hidden])) {
+    padding: 8px;
+  }
   .order {
     grid-template-columns: 30% minmax(0, 1fr);
     grid-template-rows: repeat(3, auto);
@@ -176,6 +181,14 @@
   }
   #game .start .go svg {
     width: 40px;
+  }
+}
+/* narrow phones with a full-screen button as well */
+@media (max-width: 380px) {
+  .switch:nth-last-child(3) {
+    gap: 6px;
+    padding: 0 6px 0 11px;
+    font-size: 15px;
   }
 }
 /* the smallest phones, which have square corners */
