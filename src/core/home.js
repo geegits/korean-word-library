@@ -31,7 +31,8 @@ function home() {
   );
   scrollTo(0, 0);
   loadEarly([friendPicture()]);
-  if (!pickedStyle()) loadStyles();
+  if (pickedStyle()) loadMap();
+  else loadStyles();
 }
 function levelTile(level, i) {
   const n = setsAt(level).length,
@@ -98,7 +99,7 @@ function setList(level, last) {
   const button = last && $(`[data-set="${last.id}"]`);
   button?.closest(".set").scrollIntoView({ block: "center" });
   button?.focus({ preventScroll: true });
-  loadEarly(mapPictures()); // so the map is ready when a set is chosen
+  loadMap(); // so it's ready when a set is chosen
 }
 // The small copy of a set's first picture, if build.py made one.
 const coverOf = s => (s.cover ? { img: s.cover } : s.pairs[0]);

@@ -31,10 +31,6 @@
 .under > img {
   inset: auto;
   object-fit: contain;
-  transition: opacity 0.25s;
-}
-.under > .loading {
-  opacity: 0;
 }
 .under path {
   fill: none;

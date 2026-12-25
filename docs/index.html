@@ -455,10 +455,6 @@ dialog.wide {
 .under > img {
   inset: auto;
   object-fit: contain;
-  transition: opacity 0.25s;
-}
-.under > .loading {
-  opacity: 0;
 }
 .under path {
   fill: none;
@@ -3375,20 +3371,26 @@ const artwork = (src, cls = "") => el("img", { class: cls, src, alt: "", draggab
 const gamePicture = (name, cls) => artwork(drawing(`games/${name}`), cls);
 const placePicture = i => drawing(`maps/${theme}-${i + 1}`);
 const sceneryPicture = name => drawing(`scenery/${name}`);
-const mapPictures = () => [0, 1, 2, 3].map(placePicture).concat(THEMES[theme].scenery.map(sceneryPicture));
+const mapPictures = () => [...[0, 1, 2, 3].map(placePicture), ...THEMES[theme].scenery.map(sceneryPicture), friendPicture()];
 const scene = id => `url("${drawing(`themes/${id}`)}")`;
 // For holdPlace(), as a background can't say when it has loaded.
 const scenePicture = id => artwork(drawing(`themes/${id}`));
-// A small copy of each style's picture, for choosing between them. They are fetched before they're needed, and the same ones are
-// shown every time, so that they appear at once.
-const smallScenes = {};
-function smallScene(id) {
-  if (!smallScenes[id]) {
-    const im = (smallScenes[id] = artwork(drawing(`themes/${id}-small`)));
+// Drawings that are fetched before they're needed. The same ones are shown every time, so that they appear at once.
+const readied = {};
+function readyArt(src, cls = "") {
+  if (!readied[src]) {
+    const im = (readied[src] = artwork(src));
     im.decoding = "sync"; // shows with the rest of the page, instead of a moment later
-    im.onerror = () => delete smallScenes[id]; // so it's tried again next time
+    im.onerror = () => delete readied[src]; // so it's tried again next time
   }
-  return smallScenes[id];
+  readied[src].className = cls;
+  return readied[src];
+}
+// A small copy of each style's picture, for choosing between them.
+const smallScene = id => readyArt(drawing(`themes/${id}-small`));
+// The map's drawings depend only on the style, so they can be ready long before a set is chosen.
+function loadMap() {
+  if (!navigator.connection?.saveData) mapPictures().forEach(src => readyArt(src));
 }
 function loadStyles() {
   if (!navigator.connection?.saveData) Object.keys(THEMES).forEach(smallScene);
@@ -3716,7 +3718,8 @@ function home() {
   );
   scrollTo(0, 0);
   loadEarly([friendPicture()]);
-  if (!pickedStyle()) loadStyles();
+  if (pickedStyle()) loadMap();
+  else loadStyles();
 }
 function levelTile(level, i) {
   const n = setsAt(level).length,
@@ -3783,7 +3786,7 @@ function setList(level, last) {
   const button = last && $(`[data-set="${last.id}"]`);
   button?.closest(".set").scrollIntoView({ block: "center" });
   button?.focus({ preventScroll: true });
-  loadEarly(mapPictures()); // so the map is ready when a set is chosen
+  loadMap(); // so it's ready when a set is chosen
 }
 // The small copy of a set's first picture, if build.py made one.
 const coverOf = s => (s.cover ? { img: s.cover } : s.pairs[0]);
@@ -3830,9 +3833,9 @@ function menu(s, open) {
     return el(
       "button",
       { class: i === played ? "place played" : "place", onclick: () => openPlace(s, group, place) },
-      artwork(placePicture(i), "building"),
+      readyArt(placePicture(i), "building"),
       // The style's character waits where the student last played.
-      i === played ? artwork(friendPicture(), "here") : null,
+      i === played ? readyArt(friendPicture(), "here") : null,
       el(
         "span",
         {},
@@ -3866,15 +3869,17 @@ function menu(s, open) {
 // Then it draws the path between them, and puts scenery in the gaps.
 function drawMap(map, places) {
   const { ground, path, scenery } = THEMES[theme],
-    buildings = [...map.querySelectorAll(".building")],
+    drawings = [...map.querySelectorAll("img"), ...scenery.map(name => readyArt(sceneryPicture(name)))],
     under = el("div", { class: "under" });
   map.prepend(under);
   map.style.setProperty("--ground", ground);
   map.style.setProperty("--path", path);
+  let drawn;
   const draw = () => {
     const w = map.clientWidth,
       h = map.clientHeight;
-    if (!w || !h || map.classList.contains("loading")) return;
+    if (!w || !h || map.classList.contains("loading") || drawn === `${w} ${h}`) return;
+    drawn = `${w} ${h}`;
     map.dataset.shape = w / h < 0.72 ? "tall" : w / h > 2.2 ? "wide" : "square";
     // Where each drawing really is, as it can be narrower than its image, and its label.
     const spots = places.map(p => {
@@ -3914,15 +3919,17 @@ function drawMap(map, places) {
       if (!taken.every(apart)) continue;
       if (steps.some(q => Math.hypot(q.x - x - s / 2, q.y - y - s / 2) < s / 2 + 3 * unit)) continue;
       const im = artwork(sceneryPicture(scenery[n++ % scenery.length]));
+      im.decoding = "sync";
       im.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px`;
-      under.append(holdPlace(im, im));
+      under.append(im);
       taken.push({ x: x - s * 0.4, y: y - s * 0.4, w: s * 1.8, h: s * 1.8 });
     }
   };
-  // The path goes between the pictures, so everything waits for all four, then appears together.
-  if (buildings.some(im => !im.complete)) map.classList.add("loading", "fades");
   new ResizeObserver(draw).observe(map);
-  Promise.allSettled(buildings.map(im => im.decode())).then(() => {
+  if (drawings.every(im => im.complete)) return draw();
+  // The path and scenery go between the buildings, so everything waits for all the drawings, then appears together.
+  map.classList.add("loading", "fades");
+  Promise.allSettled(drawings.map(im => im.decode())).then(() => {
     map.classList.remove("loading");
     draw();
   });
@@ -4052,7 +4059,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "a40e81ac5b21",
+const VERSION = "dd92f06ff855",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";

@@ -19,9 +19,9 @@ function menu(s, open) {
     return el(
       "button",
       { class: i === played ? "place played" : "place", onclick: () => openPlace(s, group, place) },
-      artwork(placePicture(i), "building"),
+      readyArt(placePicture(i), "building"),
       // The style's character waits where the student last played.
-      i === played ? artwork(friendPicture(), "here") : null,
+      i === played ? readyArt(friendPicture(), "here") : null,
       el(
         "span",
         {},
@@ -55,15 +55,17 @@ function menu(s, open) {
 // Then it draws the path between them, and puts scenery in the gaps.
 function drawMap(map, places) {
   const { ground, path, scenery } = THEMES[theme],
-    buildings = [...map.querySelectorAll(".building")],
+    drawings = [...map.querySelectorAll("img"), ...scenery.map(name => readyArt(sceneryPicture(name)))],
     under = el("div", { class: "under" });
   map.prepend(under);
   map.style.setProperty("--ground", ground);
   map.style.setProperty("--path", path);
+  let drawn;
   const draw = () => {
     const w = map.clientWidth,
       h = map.clientHeight;
-    if (!w || !h || map.classList.contains("loading")) return;
+    if (!w || !h || map.classList.contains("loading") || drawn === `${w} ${h}`) return;
+    drawn = `${w} ${h}`;
     map.dataset.shape = w / h < 0.72 ? "tall" : w / h > 2.2 ? "wide" : "square";
     // Where each drawing really is, as it can be narrower than its image, and its label.
     const spots = places.map(p => {
@@ -103,15 +105,17 @@ function drawMap(map, places) {
       if (!taken.every(apart)) continue;
       if (steps.some(q => Math.hypot(q.x - x - s / 2, q.y - y - s / 2) < s / 2 + 3 * unit)) continue;
       const im = artwork(sceneryPicture(scenery[n++ % scenery.length]));
+      im.decoding = "sync";
       im.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px`;
-      under.append(holdPlace(im, im));
+      under.append(im);
       taken.push({ x: x - s * 0.4, y: y - s * 0.4, w: s * 1.8, h: s * 1.8 });
     }
   };
-  // The path goes between the pictures, so everything waits for all four, then appears together.
-  if (buildings.some(im => !im.complete)) map.classList.add("loading", "fades");
   new ResizeObserver(draw).observe(map);
-  Promise.allSettled(buildings.map(im => im.decode())).then(() => {
+  if (drawings.every(im => im.complete)) return draw();
+  // The path and scenery go between the buildings, so everything waits for all the drawings, then appears together.
+  map.classList.add("loading", "fades");
+  Promise.allSettled(drawings.map(im => im.decode())).then(() => {
     map.classList.remove("loading");
     draw();
   });

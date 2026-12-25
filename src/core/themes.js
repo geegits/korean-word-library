@@ -223,20 +223,26 @@ const artwork = (src, cls = "") => el("img", { class: cls, src, alt: "", draggab
 const gamePicture = (name, cls) => artwork(drawing(`games/${name}`), cls);
 const placePicture = i => drawing(`maps/${theme}-${i + 1}`);
 const sceneryPicture = name => drawing(`scenery/${name}`);
-const mapPictures = () => [0, 1, 2, 3].map(placePicture).concat(THEMES[theme].scenery.map(sceneryPicture));
+const mapPictures = () => [...[0, 1, 2, 3].map(placePicture), ...THEMES[theme].scenery.map(sceneryPicture), friendPicture()];
 const scene = id => `url("${drawing(`themes/${id}`)}")`;
 // For holdPlace(), as a background can't say when it has loaded.
 const scenePicture = id => artwork(drawing(`themes/${id}`));
-// A small copy of each style's picture, for choosing between them. They are fetched before they're needed, and the same ones are
-// shown every time, so that they appear at once.
-const smallScenes = {};
-function smallScene(id) {
-  if (!smallScenes[id]) {
-    const im = (smallScenes[id] = artwork(drawing(`themes/${id}-small`)));
+// Drawings that are fetched before they're needed. The same ones are shown every time, so that they appear at once.
+const readied = {};
+function readyArt(src, cls = "") {
+  if (!readied[src]) {
+    const im = (readied[src] = artwork(src));
     im.decoding = "sync"; // shows with the rest of the page, instead of a moment later
-    im.onerror = () => delete smallScenes[id]; // so it's tried again next time
+    im.onerror = () => delete readied[src]; // so it's tried again next time
   }
-  return smallScenes[id];
+  readied[src].className = cls;
+  return readied[src];
+}
+// A small copy of each style's picture, for choosing between them.
+const smallScene = id => readyArt(drawing(`themes/${id}-small`));
+// The map's drawings depend only on the style, so they can be ready long before a set is chosen.
+function loadMap() {
+  if (!navigator.connection?.saveData) mapPictures().forEach(src => readyArt(src));
 }
 function loadStyles() {
   if (!navigator.connection?.saveData) Object.keys(THEMES).forEach(smallScene);
