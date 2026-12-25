@@ -28,6 +28,20 @@ body {
   color: var(--ink);
   background: #dcdcff; /* until the style is known: the same as the opening screen */
 }
+/* On a touch screen, holding a finger down doesn't highlight text or offer to save a picture. Text can still be copied with a mouse. */
+@media (pointer: coarse) {
+  body,
+  dialog,
+  img {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
 button,
 input,
 select {

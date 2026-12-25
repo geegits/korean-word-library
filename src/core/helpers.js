@@ -83,3 +83,5 @@ function pic(pair) {
 }
 const hasPic = p => !!(p.img || clean(p.emoji));
 const ready = p => clean(p.word) && hasPic(p);
+// Android's menu for saving a picture, when it's held. base.css stops the one on iPhones and iPads.
+document.addEventListener("contextmenu", e => e.pointerType === "touch" && e.preventDefault());

@@ -90,6 +90,20 @@ body {
   color: var(--ink);
   background: #dcdcff; /* until the style is known: the same as the opening screen */
 }
+/* On a touch screen, holding a finger down doesn't highlight text or offer to save a picture. Text can still be copied with a mouse. */
+@media (pointer: coarse) {
+  body,
+  dialog,
+  img {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
 button,
 input,
 select {
@@ -3503,6 +3517,8 @@ function pic(pair) {
 }
 const hasPic = p => !!(p.img || clean(p.emoji));
 const ready = p => clean(p.word) && hasPic(p);
+// Android's menu for saving a picture, when it's held. base.css stops the one on iPhones and iPads.
+document.addEventListener("contextmenu", e => e.pointerType === "touch" && e.preventDefault());
 /* ---------- taking words and sentences apart ---------- */
 // Spaces and marks like "?" aren't part of the spelling.
 const joined = w => w.replace(/[\s\p{P}]/gu, "");
@@ -4621,7 +4637,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "67613b28e588",
+const VERSION = "354a092f92d1",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
