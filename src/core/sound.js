@@ -116,6 +116,21 @@ function hush() {
   voice.pause();
   if (window.speechSynthesis?.speaking || window.speechSynthesis?.pending) speechSynthesis.cancel();
 }
+// iPhones and iPads show their media player, even on the lock screen, for as long as a player holds a clip.
+// So it's emptied after each clip, and everything stops while the page is hidden. The same player is kept, as it's been unlocked.
+function emptyPlayer() {
+  if (!voice.hasAttribute("src")) return;
+  voice.removeAttribute("src");
+  voice.load();
+}
+voice.addEventListener("ended", () => voice.ended && emptyPlayer()); // not if another clip has just been put in
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    hush();
+    emptyPlayer();
+    ac?.suspend().catch(() => {});
+  } else if (!muted) ac?.resume().catch(() => {});
+});
 function speak(text) {
   if (muted) return;
   text = clean(text);

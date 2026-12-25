@@ -3932,6 +3932,21 @@ function hush() {
   voice.pause();
   if (window.speechSynthesis?.speaking || window.speechSynthesis?.pending) speechSynthesis.cancel();
 }
+// iPhones and iPads show their media player, even on the lock screen, for as long as a player holds a clip.
+// So it's emptied after each clip, and everything stops while the page is hidden. The same player is kept, as it's been unlocked.
+function emptyPlayer() {
+  if (!voice.hasAttribute("src")) return;
+  voice.removeAttribute("src");
+  voice.load();
+}
+voice.addEventListener("ended", () => voice.ended && emptyPlayer()); // not if another clip has just been put in
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    hush();
+    emptyPlayer();
+    ac?.suspend().catch(() => {});
+  } else if (!muted) ac?.resume().catch(() => {});
+});
 function speak(text) {
   if (muted) return;
   text = clean(text);
@@ -4464,7 +4479,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "971319ba8982",
+const VERSION = "74f7199e6eb9",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";

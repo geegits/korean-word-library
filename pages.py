@@ -59,6 +59,14 @@ document.addEventListener("click", e => {
   voice.src = button.dataset.clip;
   voice.play().catch(() => {});
 });
+// An empty player doesn't stay on an iPhone's lock screen.
+const emptyPlayer = () => {
+  if (!voice.hasAttribute("src")) return;
+  voice.removeAttribute("src");
+  voice.load();
+};
+voice.addEventListener("ended", () => voice.ended && emptyPlayer());
+document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
 if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
