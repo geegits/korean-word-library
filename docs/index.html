@@ -6017,7 +6017,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "8464893bcb04",
+const VERSION = "27e2138b23de",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -7054,8 +7054,8 @@ function soundsFor(p) {
 }
 /* ---------- Help with the words ---------- */
 // In the games for learning words, a menu shows how each word is said, in English letters under each syllable, and what it means,
-// in small letters under that. Both are off each time the website opens, then stay as they were left until it's closed.
-let showEnglish = false,
+// in small letters under that. Each time the website opens, the meanings are on and the sounds are off. They then stay as they were left until it's closed.
+let showEnglish = true,
   showSounds = false;
 const soundsOf = p =>
   soundsFor(p)

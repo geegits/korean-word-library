@@ -23,7 +23,7 @@ The sources are the NSW syllabus (NESA, *Modern Languages K–6, Language-specif
 
 **Sentences.** Give topic words a short sentence at the level's difficulty, such as `기차`: `지수는 기차로 가요.` It must contain the word exactly as written for "Complete the sentence", and have at least two parts with a space between them for "Unjumble". Leave sentences out of phrases, numbers and most letters-and-sounds sets.
 
-**English.** Give every word its meaning. Only the games for learning words show it, under the word, when **English** is turned on in the Help menu.
+**English.** Give every word its meaning. Only the games for learning words show it, under the word, unless **English** is turned off in the Help menu.
 
 - Match the picture and the set: 팔 is "arm" in "My body" and "eight" in "Numbers 일 to 십".
 - Keep it short, in Australian English a child would know (mum, soccer, maths). One long meaning makes every meaning in the set smaller.

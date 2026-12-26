@@ -108,11 +108,11 @@ for (const mode of Object.keys(GAMES)) {
 play(sets[0], "list");
 document.querySelector(".intro .go").click();
 document.querySelector(".help > .btn").click();
-if (document.querySelector('.menu .switch[aria-checked="true"]')) problems.push("Help has something on to start with");
+if ([...document.querySelectorAll('.menu .switch[aria-checked="true"]')].map(b => b.ariaLabel).join() !== "English") problems.push("Help doesn't start with only English on");
 const saved = JSON.stringify(localStorage);
 for (const b of document.querySelectorAll('.menu .switch[aria-checked="false"]')) b.click();
 if (!document.querySelector(".sounds") || document.querySelector(".english")?.hidden) problems.push("Help doesn't turn everything on");
-// Each time the app opens, they're off again.
+// Each time the app opens, it starts with only English on again.
 if (JSON.stringify(localStorage) !== saved) problems.push("What's turned on in Help is kept for next time");
 document.querySelector(".help .away").click();
 if (shown(document.querySelector(".menu"))) problems.push("A tap beside the Help menu doesn't close it");

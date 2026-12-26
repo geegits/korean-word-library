@@ -1,7 +1,7 @@
 /* ---------- Help with the words ---------- */
 // In the games for learning words, a menu shows how each word is said, in English letters under each syllable, and what it means,
-// in small letters under that. Both are off each time the website opens, then stay as they were left until it's closed.
-let showEnglish = false,
+// in small letters under that. Each time the website opens, the meanings are on and the sounds are off. They then stay as they were left until it's closed.
+let showEnglish = true,
   showSounds = false;
 const soundsOf = p =>
   soundsFor(p)

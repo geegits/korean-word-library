@@ -286,7 +286,7 @@ function row(p, key = "pairs") {
     value: p.english || "",
     lang: "en",
     "aria-label": "English (optional)",
-    title: "Shows under the word in the learning games, when English is turned on in their Help menu",
+    title: "Shows under the word in the learning games, unless English is turned off in their Help menu",
     placeholder: "English (optional)",
     autocomplete: "off",
     oninput: e => {
