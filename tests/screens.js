@@ -4,7 +4,8 @@ const SPACE = 8; // between a box and the curve of the screen's corner
 const GAP = 24; // the most empty space above the first thing on a page
 const problems = [];
 let pages = 0;
-const wait = ms => new Promise(done => setTimeout(done, ms));
+const setTimer = setTimeout;
+const wait = ms => new Promise(done => setTimer(done, ms));
 const round = n => Math.round(n * 10) / 10;
 
 const shown = e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getClientRects().length > 0;
@@ -58,8 +59,10 @@ function checkCorners(page, things) {
 const boxes = where =>
   [...where.querySelectorAll("*")].filter(e => !e.closest("svg, .map *") && e.offsetWidth < document.documentElement.clientWidth && isBox(e));
 const words = where => [...where.querySelectorAll("h1, h2, p, button")];
-async function checkPage(name) {
-  await wait(250);
+async function checkPage(name, ms = 250) {
+  await wait(ms);
+  // Anything still shaking or popping is caught in its last position.
+  for (const a of document.getAnimations()) if (a.effect.getComputedTiming().endTime !== Infinity) a.finish();
   scrollTo(0, 0);
   checkTop(name, [...boxes(app), ...words(app)]);
   scrollTo(0, 1e6);
@@ -84,19 +87,24 @@ await wait(100);
 if (DEVICE.width > 1000 && document.documentElement.scrollHeight > innerHeight) problems.push("The levels don't fit on the screen");
 
 // Every lesson from start to finish, with nothing to scroll and every button in place.
+// They run at five times the speed, without the movement, so that they don't take minutes.
+const media = matchMedia;
+window.setTimeout = (does, ms) => setTimer(does, ms / 5);
+window.matchMedia = q => (q.includes("reduced-motion") ? { matches: true } : media(q));
 learnPage();
 await checkPage("Learn");
 for (const [id, lesson] of Object.entries(LESSONS)) {
   const { name } = lesson;
   for (const word of wordsOf(lesson)) {
-    if (!lessonWord(word).img) problems.push(`${name}: ${word} has no picture`);
+    const isSound = lesson.hear.letters?.some(([, sound]) => sound === word) || lesson.watch.build === word || (lesson.watch.build && lesson.ask.some(q => q.word === word));
+    if (!isSound && !lessonWord(word).img) problems.push(`${name}: ${word} has no picture`);
     if (!CLIPS[word]) problems.push(`${name}: ${word} has no recording`);
   }
-  for (const { word, wrong } of lesson.ask) if (wrong.includes(pronounce(word))) problems.push(`${name}: a wrong answer for ${word} is right`);
+  for (const { word, wrong } of lesson.ask) if (wrong.includes(lesson.watch.build ? word : pronounce(word))) problems.push(`${name}: a wrong answer for ${word} is right`);
   document.querySelector(`.lesson-card[aria-label^="${name}"]`).click();
   const next = () => app.querySelector(".lesson-foot .main"),
     checkLesson = async what => {
-      await checkPage(`${name}, ${what}`);
+      await checkPage(`${name}, ${what}`, 30);
       if (document.documentElement.scrollHeight > innerHeight) problems.push(`${name}, ${what}: taller than the screen by ${document.documentElement.scrollHeight - innerHeight}`);
     };
   await checkLesson("hear it");
@@ -108,8 +116,13 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
     next().click();
     await checkLesson("when it happens");
   }
+  if (lesson.rule) {
+    next().click();
+    await checkLesson("the rule");
+  }
   next().click();
-  await wait(2300);
+  for (let i = 0; i < 50 && !app.querySelector(".sat"); i++) await wait(100);
+  await wait(100);
   if (!app.querySelector(".sat")) problems.push(`${name}: the letter doesn't hop by itself`);
   await checkLesson("watch it");
   if (lesson.sort) {
@@ -118,16 +131,22 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
     for (const yes of [false, true])
       for (const [i, w] of lesson.sort.words.entries())
         if (!!w.yes === yes) {
+          const { at = 0 } = w,
+            differs = [at, at + 1].some(i => [...pronounce(w.word)][i] !== [...w.word][i]);
+          if (!lesson.when && lesson.changes === "vowel" && differs !== yes) problems.push(`${name}: ${w.word} is on the wrong side`);
           if (!next().disabled) problems.push(`${name}: the sorting can be skipped`);
           const lit = () => cards[i].querySelectorAll(".drawn").length;
           if (lit()) problems.push(`${name}: ${w.word} gives away the answer`);
           cards[i].click();
-          if ((lit() === 2) !== yes) problems.push(`${name}: ${w.word} lights up ${lit()} letters`);
+          if (lit() > 0 !== yes && !lesson.when) problems.push(`${name}: ${w.word} lights up ${lit()} letters`);
+          if (lesson.when && (lit() === 2) !== yes) problems.push(`${name}: ${w.word} lights up ${lit()} letters`);
           await checkLesson(`sorting ${w.word}`);
         }
     if (next().disabled) problems.push(`${name}: the sorting can't be finished`);
   }
-  for (const { word, hop, at } of lesson.try.words) {
+  for (const q of lesson.try.words) {
+    const { word, hop, at } = q,
+      way = q.missing ? "build" : q.changes || lesson.changes || "hop";
     next().click();
     if (!next().disabled) problems.push(`${name}: ${word} can be skipped`);
     const middle = e => (({ left, top, width, height }) => ({ clientX: left + width / 2, clientY: top + height / 2 }))(e.getBoundingClientRect()),
@@ -138,11 +157,35 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
         touch("pointerup", to);
       },
       target = app.querySelector(".empty-seat, .changing");
+    if (way === "build") {
+      const open = () => [...app.querySelectorAll(".place:not(.filled)")],
+        tiles = () => [...app.querySelectorAll(".choice:not(:disabled)")];
+      for (const p of open()) if (p.offsetWidth < 30 || p.offsetHeight < 26) problems.push(`${name}: a place in ${word} is too small to hit`);
+      await checkLesson(`${word} to do`);
+      drag(tiles()[0], { clientX: 5, clientY: 5 });
+      // Every letter in every place, wrong ones first.
+      for (const p of open().sort((a, b) => !!a.letter - !!b.letter)) {
+        for (const b of tiles().filter(b => b.textContent !== p.letter)) drag(b, middle(p));
+        if (!next().disabled || p.classList.contains("filled")) problems.push(`${name}: ${word} accepts the wrong letter`);
+        if (!p.letter) continue;
+        const b = tiles().find(b => b.textContent === p.letter);
+        if (!b) problems.push(`${name}: ${word} has no ${p.letter} left to use`);
+        else drag(b, middle(p));
+      }
+      await wait(450);
+      if (next().disabled || !app.querySelector(".built")) problems.push(`${name}: ${word} can't be built`);
+      const built = [...app.querySelectorAll(".sound-box > b")].map(b => b.textContent).join("");
+      if (built !== word) problems.push(`${name}: ${word} becomes ${built}`);
+      await checkLesson(word);
+      continue;
+    }
     for (const letter of app.querySelectorAll(".hopper")) {
       const part = letter.getBoundingClientRect().height / letter.parentElement.offsetHeight;
-      if (part < 0.08 || part > 0.42) problems.push(`${name}: a letter in ${word} isn't picked out properly`);
+      if (part < 0.08 || part > (way === "vowel" || (way === "join" && letters([...word][at + 1])[0] === "ㅇ") ? 0.7 : 0.42)) problems.push(`${name}: a letter in ${word} isn't picked out properly`);
     }
-    const right = lesson.changes ? letters([...pronounce(word)][lesson.changes === "last" ? at : at + 1])[lesson.changes === "last" ? 2 : 0] : null,
+    // Which syllable changes, and which of its letters
+    const [box, part] = { next: [at + 1, 0], join: [at + 1, 0], last: [at, 2], self: [at, 2], vowel: [at, 1] }[way] || [],
+      right = part === undefined ? null : letters([...pronounce(word)][box])[part],
       tiles = [...app.querySelectorAll(".carry")],
       tile = right ? tiles.find(b => b.textContent === right) : tiles[0];
     if (!tile) {
@@ -150,6 +193,18 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
       break;
     }
     await checkLesson(`${word} to do`);
+    if (way === "silent") {
+      const { clientX, clientY } = middle(tile);
+      drag(tile, { clientX: clientX - 6, clientY: clientY - 12 });
+      if (!next().disabled) problems.push(`${name}: ㅎ in ${word} goes without leaving its box`);
+      drag(tile, { clientX: 20, clientY: 90 });
+      for (let i = 0; i < 40 && next().disabled; i++) await wait(100);
+      if (next().disabled) problems.push(`${name}: ㅎ in ${word} can't be sent away`);
+      const now = [...app.querySelectorAll(".sound-box > b")].map(b => b.textContent).join("");
+      if (now.slice(at, at + 2) !== pronounce(word).slice(at, at + 2)) problems.push(`${name}: ${word} becomes ${now}`);
+      await checkLesson(word);
+      continue;
+    }
     drag(tile, { clientX: 5, clientY: 5 });
     for (const other of tiles) if (other !== tile) drag(other, middle(target));
     if (!next().disabled) problems.push(`${name}: ${word} accepts the wrong place or letter`);
@@ -157,14 +212,14 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
     if (next().disabled) problems.push(`${name}: ${word} can't be dragged`);
     const now = [...app.querySelectorAll(".sound-box > b")].map(b => b.textContent),
       expected = [...word];
-    for (const i of lesson.changes ? [lesson.changes === "last" ? at : at + 1] : [hop, hop + 1]) expected[i] = [...pronounce(word)][i];
+    for (const i of way === "hop" ? [hop, hop + 1] : way === "join" ? [at, at + 1] : [box]) expected[i] = [...pronounce(word)][i];
     if (now.join("") !== expected.join("")) problems.push(`${name}: ${word} becomes ${now.join("")}`);
     await checkLesson(word);
   }
   for (const { word } of lesson.ask) {
     next().click();
-    const choices = [...app.querySelectorAll(".ways-said .btn")];
-    choices.find(b => b.textContent === `[${pronounce(word)}]`).click();
+    const choices = [...app.querySelectorAll(".ways-said .btn, .heard .choice")];
+    choices.find(b => b.textContent === (lesson.watch.build ? word : `[${pronounce(word)}]`)).click();
     if (next().disabled) problems.push(`${name}: the right answer for ${word} isn't accepted`);
     await checkLesson(word);
   }
@@ -174,6 +229,8 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
   next().click();
   if (!app.querySelector(".lesson-card")) problems.push(`${name}: Finish doesn't go back to Learn`);
 }
+window.setTimeout = setTimer;
+window.matchMedia = media;
 menu(sets[0]);
 await wait(300);
 await checkPage("The map");

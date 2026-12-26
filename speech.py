@@ -175,6 +175,6 @@ if __name__ == "__main__":
     project = pathlib.Path(__file__).resolve().parent
     try:
         saved = json.loads((project / "sets" / "sets.json").read_text(encoding="utf-8"))
-        print("made", make_clips(project, spoken(build.finished(saved))), "clips")
+        print("made", make_clips(project, spoken([*build.finished(saved), build.read_lessons(project)])), "clips")
     except SpeechError as e:
         raise SystemExit(str(e))

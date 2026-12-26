@@ -521,6 +521,10 @@
   color: #111;
   font: 700 clamp(28px, 8.8vw, 46px) / 1.2 var(--kr);
 }
+.sort-words .long {
+  font-size: clamp(20px, 5.6vw, 34px);
+  white-space: nowrap;
+}
 .sort-words .pic {
   border-radius: 12px;
   width: clamp(56px, min(11vh, 16vw), 104px);
@@ -661,8 +665,236 @@
 .lesson-end img {
   height: clamp(170px, 34vh, 340px);
 }
+/* Letters to tap, each with a hint of its sound. */
+.hear-letters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(8px, 1.6vw, 16px);
+  width: min(100%, 560px);
+}
+.hear-letters button {
+  display: grid;
+  align-content: center;
+  width: calc(50% - 8px);
+  padding: clamp(4px, 1vh, 12px) 4px;
+  border: var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: #111;
+  font-size: 17px;
+}
+.hear-letters.many button {
+  width: calc(33.3% - 11px);
+}
+.hear-letters b {
+  font: 800 clamp(38px, 7.4vh, 68px) / 1.15 var(--kr);
+}
+.hear-letters span {
+  line-height: 1.15;
+}
+.hear-letters u {
+  font-weight: 800;
+  text-underline-offset: 3px;
+}
+/* A rule as sums. */
+.rule-card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 26px;
+  max-width: 100%;
+  padding: clamp(10px, 2vh, 20px) clamp(12px, 3vw, 28px);
+  border: 3px dashed #111;
+  border-radius: 20px;
+  background: #fff8d8;
+  color: #111;
+}
+.rule-sums {
+  display: grid;
+  gap: clamp(4px, 1.2vh, 12px) 26px;
+}
+.rule-sums.many {
+  grid-template-columns: auto auto;
+}
+.rule-sum {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  white-space: nowrap;
+  font: 800 clamp(25px, min(7vw, 5vh), 42px) / 1.2 var(--kr);
+}
+.rule-sum i {
+  font-size: 0.7em;
+  font-style: normal;
+}
+.rule-sum .to {
+  color: #e01880;
+}
+.rule-sum .in-words {
+  font-size: 0.8em;
+}
+.rule-card.small {
+  gap: 2px 18px;
+  padding: 5px 14px;
+  border-radius: 16px;
+}
+.small .rule-sums {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 18px;
+}
+.small .rule-sum {
+  gap: 5px;
+  font-size: clamp(18px, 2.8vh, 24px);
+}
+.small .rule-sums.many {
+  gap: 0 12px;
+}
+.small .many .rule-sum {
+  gap: 3px;
+  font-size: clamp(16px, 2.5vh, 24px);
+}
+/* With the rule in sight, everything else gives it some room. */
+.lesson-screen:has(.rule-card.small, .rule-line) {
+  gap: clamp(5px, 1.3vh, 18px);
+}
+.lesson-screen:has(.rule-card.small, .rule-line) > .pic,
+.lesson-screen:has(.rule-card.small) .build-help .pic {
+  width: min(150px, 13vh);
+}
+.lesson-screen:has(.rule-line):has(.sound-boxes) > .pic {
+  width: min(150px, 10vh);
+}
+.lesson-screen:has(.rule-line):has(.sound-boxes) > .pic ~ .sound-boxes {
+  --s: min(150px, 14vh, (min(100vw, 760px) - 32px - (var(--n) - 1) * 10px) / var(--n));
+}
+.hear-letters ~ .lesson-friend img {
+  height: clamp(74px, 15vh, 200px);
+}
+.lesson-screen:has(.rule-card.small, .rule-line) .sound-boxes {
+  --s: min(150px, 17vh, (min(100vw, 760px) - 32px - (var(--n) - 1) * 10px) / var(--n));
+}
+/* A syllable in separate pieces: consonants are blue, vowels are pink and bottom letters are yellow. */
+.block {
+  gap: 4px;
+  padding: 5px;
+  grid-template: 1fr / 1fr;
+}
+.block.has-beside {
+  grid-template: "first beside" 1fr / 1fr 1fr;
+}
+.block.has-beneath {
+  grid-template: "first" 1fr "beneath" 1fr / 1fr;
+}
+.block.has-beside.has-beneath {
+  grid-template: "first beside" 1.2fr "beneath beside" 1fr / 1.2fr 1fr;
+}
+.block.has-last.has-beside {
+  grid-template: "first beside" 1.3fr "last last" 1fr / 1fr 1fr;
+}
+.block.has-last.has-beneath {
+  grid-template: "first" 1fr "beneath" 0.8fr "last" 1fr / 1fr;
+}
+.place {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 3px dashed #777;
+  border-radius: 10px;
+  font: 800 calc(var(--s) * 0.32) / 1 var(--kr);
+}
+.has-last .place {
+  font-size: calc(var(--s) * 0.25);
+}
+.place.first {
+  grid-area: first;
+}
+.place.beside {
+  grid-area: beside;
+}
+.place.beneath {
+  grid-area: beneath;
+}
+.place.last {
+  grid-area: last;
+}
+.place.over {
+  background: #ffe04a;
+}
+.place.filled {
+  border: 0;
+}
+.place.filled.first,
+.choice.first {
+  background: #a9dcff;
+}
+.place.filled:is(.beside, .beneath),
+.choice.vowel {
+  background: #ffc0de;
+}
+.place.filled.last,
+.choice.last {
+  background: #ffe36b;
+}
+.choice:is(.first, .vowel, .last),
+.heard .choice {
+  color: #111;
+}
+.place.land {
+  animation: seat-pop 0.35s;
+}
+.sat .built,
+.sat .emptied,
+.heard .right {
+  background: #c9f2ab;
+}
+.build-help {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.build-help .pic {
+  width: min(120px, 14vh);
+  aspect-ratio: 1;
+  border: var(--line);
+  border-radius: 18px;
+}
+.listen-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  font-size: clamp(17px, 2.5vw, 20px);
+  white-space: nowrap;
+}
+.listen-button svg {
+  width: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lesson-screen > img {
+  height: clamp(110px, 24vh, 240px);
+}
+.heard .choice {
+  width: clamp(88px, 25vw, 130px);
+  height: clamp(88px, 25vw, 130px);
+  font-size: clamp(48px, 14vw, 76px);
+}
+[data-theme] .heard .right:disabled,
+[data-theme] .heard .right {
+  opacity: 1;
+}
 @media (prefers-reduced-motion: reduce) {
   .sound-box.land,
+  .place.land,
   .hear-words .bounce,
   .carry:not(.lifted) canvas {
     animation: none;

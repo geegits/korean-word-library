@@ -105,6 +105,17 @@ class BuildTest(ProjectCopy):
         self.assertIn('"img":"pictures/bus.jpg"', self.page())
         self.assertNotIn("distractors", builder.finished([word_set(word(1, "사과"), word(2, "포도"), distractors=[word(3, "")])])[0])
 
+    def test_lessons_can_have_words_and_sounds_of_their_own(self):
+        (self.root / "sets" / "pictures" / "sunrise.jpg").write_bytes(JPEG)
+        (self.root / "sets" / "lessons.json").write_text(json.dumps({"words": [{"word": "해돋이", "asset": "sunrise"}], "sounds": "가 나"}), encoding="utf-8")
+        audio = self.root / "sets" / "audio"
+        audio.mkdir()
+        for text in ("해돋이", "가"):
+            (audio / speech.clip_name(text)).write_bytes(text.encode())
+        self.assertEqual(builder.build(self.root), 1, "they aren't a set")
+        self.assertIn('[{"word":"해돋이","img":"pictures/sunrise.jpg"}]', self.page())
+        self.assertRegex(self.page(), r'\{"해돋이":"audio/\w+\.m4a","가":"audio/\w+\.m4a"\}')
+
     def test_questions_need_a_clue_and_right_and_wrong_words(self):
         pairs = (word(1, "곰"), word(2, "나비"), word(3, "감자", emoji=""))
 
@@ -568,6 +579,19 @@ class EditorTest(PublishedCopy):
         self.assertIn("key", state["audioProblem"], "without audio, the words are still published")
         sent = self.git("show", "--name-only", "--format=", "main", cwd=self.remote).split()
         self.assertEqual(sorted(sent), ["docs/index.html", f"docs/pictures/{asset}.jpg", "docs/version.txt", "docs/words/test.html", "sets/pages.json", f"sets/pictures/{asset}.jpg", "sets/sets.json"])
+
+    def test_publishing_keeps_what_only_the_lessons_use(self):
+        kept = self.root / "sets" / "pictures" / "sunrise.jpg"
+        kept.write_bytes(JPEG)
+        (self.root / "sets" / "lessons.json").write_text(json.dumps({"words": [{"word": "해돋이", "asset": "sunrise"}], "sounds": "가"}), encoding="utf-8")
+        audio = self.root / "sets" / "audio"
+        audio.mkdir(exist_ok=True)
+        for text in ("사과", "포도", "해돋이", "가", "낡은"):
+            (audio / speech.clip_name(text)).write_bytes(b"sound")
+        self.save([word_set(word(1, "사과"), word(2, "포도"))])
+        self.assertEqual(self.call("/api/publish", b"")[0], 200)
+        self.assertTrue(kept.exists())
+        self.assertEqual({f.name for f in audio.iterdir()}, {speech.clip_name(t) for t in ("사과", "포도", "해돋이", "가")})
 
     def test_unfinished_code_is_not_published(self):
         with (self.root / "src" / "core" / "base.css").open("a") as code:

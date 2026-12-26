@@ -1,0 +1,26 @@
+{
+  "words": [
+    {"word": "난로", "asset": "239a7c95dfe9717f455b30fe1ba75d4d"},
+    {"word": "물놀이", "asset": "45d058aa6d2da445272daec272d50c46"},
+    {"word": "달나라", "asset": "a13f6a92b54eb51ae20977696ad2e096"},
+    {"word": "한라산", "asset": "46582e31e245d9a9289ab6cb2d96b6af"},
+    {"word": "음료수", "asset": "0608d94c23b799ded2962b65cd617bf6"},
+    {"word": "정류장", "asset": "475ac28a0ac8ee28b01dd51bbae4e26c"},
+    {"word": "대통령", "asset": "660d906cb4dd47d7df3ad9ee05b55a74"},
+    {"word": "종로", "asset": "a0cb0394886ce35efc967a240c3b3974"},
+    {"word": "해돋이", "asset": "0f22b8b8fb2a49ba540d27e54a2cb845"},
+    {"word": "같이", "asset": "b7afda303fdd9eb0d6e9154ae6908046"},
+    {"word": "붙이다", "asset": "a8c1c628703d1cd0baabcb178cd58f09"},
+    {"word": "미닫이", "asset": "52f998f33251fbc13d103e06a6c9039d"},
+    {"word": "희망", "asset": "fac9fb5be56d0edbebc09f334af566b3"},
+    {"word": "좋아요", "asset": "afcbb7e96f2a90b3d2aca7414d18f170"},
+    {"word": "많아요", "asset": "a40e17c9eefbf4251192b2f8257af4e5"},
+    {"word": "싫어요", "asset": "d2f0e722c4faa6ac89d2f04980110efe"},
+    {"word": "쌓아요", "asset": "0d892a28a85869135c0384a66ec2f7ec"},
+    {"word": "입학", "asset": "9b7d89677ac4d3be7a0842f9988346f5"},
+    {"word": "넓고", "asset": "b5083f6e01554fd3bec991a950a6d002"},
+    {"word": "앉자", "asset": "8a0b43c7d55a46a059948581cc01c519"},
+    {"word": "흰색", "asset": "715438cbd48468eed03858c89df1761a"}
+  ],
+  "sounds": "가 거 까 카 나 노 다 따 타 라 마 무 바 빠 파 사 싸 아 어 오 우 으 이 야 여 요 유 애 에 얘 예 와 워 위 의 외 왜 웨 자 짜 차 하 간 갈 감 강 공 달"
+}

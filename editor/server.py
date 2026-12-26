@@ -98,7 +98,7 @@ def saved_sets():
 
 def new_audio():
     """Whether students would hear anything new. Clips for words that aren't in a finished set don't count."""
-    said = {speech.clip_name(t) for t in speech.spoken(builder.finished(saved_sets()))}
+    said = {speech.clip_name(t) for t in speech.spoken([*builder.finished(saved_sets()), builder.read_lessons(ROOT)])}
     return any(pathlib.Path(line[3:]).name in said for line in git("status", "--porcelain", "-uall", "--", "sets/audio").splitlines())
 
 
@@ -197,7 +197,7 @@ def picture(data):
 def make_audio():
     """Makes the audio for new words. If it can't, students hear the device's voice, so it returns why instead of stopping."""
     try:
-        speech.make_clips(ROOT, speech.spoken(builder.finished(saved_sets())))
+        speech.make_clips(ROOT, speech.spoken([*builder.finished(saved_sets()), builder.read_lessons(ROOT)]))
         return ""
     except speech.SpeechError as e:
         return str(e)
@@ -271,11 +271,11 @@ def publish_sets():
     stage = "build"
     builder.keep_addresses(ROOT)
     build()
-    used = STORE.read_text(encoding="utf-8")
+    used, lessons = STORE.read_text(encoding="utf-8"), builder.read_lessons(ROOT)
     for f in PICTURES.glob("*.*"):  # pictures no word uses any more
-        if f.suffix in builder.PICTURE_TYPES and f.stem not in used:
+        if f.suffix in builder.PICTURE_TYPES and f.stem not in used and f.stem not in [p.get("asset") for p in lessons["pairs"]]:
             f.unlink()
-    said = {speech.clip_name(t) for t in speech.spoken(json.loads(used))}
+    said = {speech.clip_name(t) for t in speech.spoken([*json.loads(used), lessons])}
     for f in (ROOT / "sets" / "audio").glob("*.*"):  # and audio for words that have changed
         if f.name not in said:
             f.unlink()

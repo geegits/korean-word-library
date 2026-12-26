@@ -41,7 +41,7 @@ function learnPage() {
   startScroll();
 }
 function lessonCard(id) {
-  const { name, letter, colour, watch } = LESSONS[id],
+  const { name, letter, colour, watch, about } = LESSONS[id],
     stars = starsFor(id),
     tile = letterTile(letter);
   tile.style.setProperty("--c", colour);
@@ -53,22 +53,27 @@ function lessonCard(id) {
       "span",
       {},
       el("b", {}, name),
-      el("small", { lang: "ko" }, `${watch.word} → [${pronounce(watch.word)}]`),
+      el("small", { lang: "ko" }, about || `${watch.word} → [${pronounce(watch.word)}]`),
     ),
     starRow(stars),
   );
 }
 
-// A word from the sets, with its picture. If it's ever deleted from them, the lesson still works without one.
-const lessonWord = word => sets.flatMap(s => s.pairs).find(p => clean(p.word) === word && hasPic(p)) || { word };
+// A word from the sets, or one that only the lessons use, with its picture. Sounds such as 가 have none. If a word is ever deleted
+// from the sets, the lesson still works without its picture.
+const LESSON_WORDS = JSON.parse($("#lesson-words").textContent);
+const lessonWord = word =>
+  [...sets.flatMap(s => s.pairs), ...LESSON_WORDS].find(p => clean(p.word) === word && hasPic(p)) || { word };
 const lessonPicture = word => {
   const p = lessonWord(word);
   return hasPic(p) ? pic(p) : null;
 };
 const wordsOf = ({ hear, watch, sort, try: tries, ask }) => [
-  ...hear.words,
-  ...[watch, ...(sort?.words || []), ...tries.words, ...ask].map(q => q.word),
+  ...(hear.words || hear.letters.map(([, sound]) => sound)),
+  ...[watch, ...(sort?.words || []), ...tries.words, ...ask].map(q => q.word || q.build),
 ];
+// Which kind of screen a rule needs. A word can have its own way of changing.
+const waysOf = (lesson, q) => (q.build || q.missing ? "build" : q.changes || lesson.changes || "hop");
 function openLesson(id) {
   if (visit({ learn: id })) return;
   stopGame();
@@ -80,14 +85,15 @@ function openLesson(id) {
       { part: 0, make: hearScreen, of: lesson.hear },
       ...(lesson.partners ? [{ part: 1, make: partnerScreen, of: lesson.partners }] : []),
       ...(lesson.when ? [{ part: 1, make: whenScreen, of: lesson.when }] : []),
-      { part: 1, make: watchScreen, of: lesson.watch },
+      ...(lesson.rule ? [{ part: 1, make: ruleScreen, of: lesson.rule }] : []),
+      { part: 1, make: lesson.watch.build ? watchBuild : watchScreen, of: lesson.watch },
       ...(lesson.sort ? [{ part: 2, make: sortScreen, of: lesson.sort }] : []),
       ...lesson.try.words.map(w => ({
         part: 2,
-        make: lesson.changes ? chooseScreen : tryScreen,
+        make: { build: buildScreen, hop: tryScreen, silent: silentScreen }[waysOf(lesson, w)] || chooseScreen,
         of: { ...lesson.try, ...w },
       })),
-      ...lesson.ask.map(q => ({ part: 3, make: askScreen, of: q })),
+      ...lesson.ask.map(q => ({ part: 3, make: lesson.watch.build ? listenScreen : askScreen, of: q })),
     ],
     first = {}; // for each question, whether the first answer was right
   let at = 0;
@@ -142,7 +148,28 @@ const lessonTitle = (title, text) =>
   [el("h1", {}, title), text ? el("p", { class: "lesson-text" }, text) : null].filter(Boolean);
 
 /* 1. Hear it: words to tap. */
-function hearScreen(box, { text, words, ask }, { lesson }) {
+function hearScreen(box, { text, words, letters, ask }, { lesson }) {
+  const friend =
+    ask && el("div", { class: "lesson-friend" }, readyArt(friendPicture(), "beside"), el("p", { class: "bubble" }, ask));
+  if (letters)
+    return box.append(
+      ...lessonTitle(lesson.name, text),
+      el(
+        "div",
+        { class: "hear-letters" + (letters.length > 4 ? " many" : "") },
+        ...letters.map(([letter, sound, hint]) => {
+          const b = el(
+            "button",
+            { onclick: () => (speak(sound), replay(b, "bounce")) },
+            el("b", { lang: "ko" }, letter),
+            el("span", {}, ...hint.split("*").map((s, i) => (i % 2 ? el("u", {}, s) : s))),
+          );
+          return b;
+        }),
+      ),
+      el("p", { class: "lesson-text lesson-ask" }, "Tap each one to hear it."),
+      ...[friend].filter(Boolean),
+    );
   box.append(
     ...lessonTitle(lesson.name, text),
     el(
@@ -156,18 +183,20 @@ function hearScreen(box, { text, words, ask }, { lesson }) {
       }),
     ),
     el("p", { class: "lesson-text lesson-ask" }, "Tap each word to hear it."),
-    el("div", { class: "lesson-friend" }, readyArt(friendPicture(), "beside"), el("p", { class: "bubble" }, ask)),
+    friend,
   );
 }
 
 /* 2 and 3. A word in syllables, whose letter can hop to the empty seat after it. */
-// Draws a syllable with its first or last letter in a colour, just where it's written. Separate strokes are told apart by the
+// Draws a syllable with one part in a colour: its last letter (true), its first (false), only the ㅎ of ㄶ or ㅀ ("h"), or the whole
+// syllable ("all"). With a letter, just where it's written. Separate strokes are told apart by the
 // space between them. If the letter touches the rest, as in 국 or 구, it's cut off where a thin stroke meets a wide one.
 // Gives the coloured letter and the rest, and where the letter is in the box: left, top, width and height, from 0 to 1.
 const PINK_INK = [224, 24, 128],
   BLUE_INK = [23, 87, 184];
 const BOX = 450; // sharp enough for the biggest box on any screen
-function inColour(syllable, isLast, rgb = PINK_INK) {
+function inColour(syllable, which, rgb = PINK_INK) {
+  const isLast = which === true || which === "h";
   const paper = () => {
       const c = el("canvas", { width: BOX, height: BOX });
       return [c, c.getContext("2d", { willReadFrequently: true })];
@@ -223,7 +252,16 @@ function inColour(syllable, isLast, rgb = PINK_INK) {
       return cut;
     };
   let chosen;
-  if (isLast) {
+  if (which === "all") chosen = () => true;
+  else if (PAIRS[bottom]) {
+    // Two letters side by side. ㅎ is on the right.
+    const under = parts.filter(q => q.top > BOX * 0.42),
+      middle = (Math.min(...under.map(q => q.left)) + Math.max(...under.map(q => q.right))) / 2,
+      ids = under.filter(q => which !== "h" || (q.left + q.right) / 2 > middle).map(q => q.id);
+    if (isLast) chosen = i => ids.includes(part[i]);
+  }
+  if (chosen) {
+  } else if (isLast) {
     const p = parts.reduce((a, b) => (b.bottom > a.bottom ? b : a)),
       // ㅊ, ㅍ and ㅎ are often in pieces, one above the other.
       more = { ㅊ: 1, ㅍ: 1, ㅎ: 2 }[bottom] || 0,
@@ -242,6 +280,12 @@ function inColour(syllable, isLast, rgb = PINK_INK) {
     const side = below ? "top" : "left",
       top = parts.filter(p => p.top < BOX * 0.45).sort((a, b) => a[side] - b[side]),
       ids = top.slice(0, 1).map(p => p.id);
+    if ("ㅎㅊ".includes(letterOne) && !below) {
+      // These are in pieces, all to the left of the vowel.
+      const beside = parts.reduce((a, b) => (b.right > a.right && b.top < BOX * 0.45 ? b : a));
+      for (const p of parts)
+        if ((p.left + p.right) / 2 < beside.left && p.top < BOX * (bottom ? 0.45 : 0.7) && !ids.includes(p.id)) ids.push(p.id);
+    }
     if ("ㄲㄸㅃㅆㅉ".includes(letterOne) && top[1] && top[1].right - top[1].left < BOX * 0.3) ids.push(top[1].id);
     const cut = below && top[0].right - top[0].left > BOX * 0.46 && widens(0.28, 0.55) * BOX;
     chosen = cut ? i => i < cut : i => ids.includes(part[i]);
@@ -323,19 +367,23 @@ function seatRow(word, hop) {
   return { row, tile, seat, sit, jump };
 }
 // Two letters that meet: the blue one makes the pink one change. The pink one is the first of the next syllable, or the last of
-// the one before.
+// the one before. If they join, the blue one goes. Some change by themselves, with no blue one.
 function changeRow(word, at, changes) {
   const parts = [...word],
-    isLast = changes === "last",
-    to = isLast ? at : at + 1,
-    by = isLast ? at + 1 : at,
-    after = [...pronounce(word)][to],
-    start = inColour(parts[to], isLast),
-    end = inColour(after, isLast),
-    push = inColour(parts[by], !isLast, BLUE_INK),
-    pusher = movable(push),
+    isLast = changes === "last" || changes === "self",
+    joins = changes === "join",
+    to = changes === "next" || joins ? at + 1 : at,
+    by = { next: at, join: at, last: at + 1 }[changes] ?? -1,
+    said = [...pronounce(word)],
+    after = said[to],
+    [first, vowel, last] = letters(after),
+    // 이 changes ㅌ as a whole, and a vowel is hard to pick out.
+    start = inColour(parts[to], changes === "vowel" || (joins && letters(parts[to])[0] === "ㅇ") ? "all" : isLast),
+    end = inColour(after, changes === "vowel" ? "all" : isLast),
+    push = by < 0 ? null : inColour(parts[by], isLast ? false : joins && "ㄶㅀ".includes(letters(parts[by])[2]) ? "h" : true, BLUE_INK),
+    pusher = push && movable(push),
     // A last letter such as ㅍ is said as ㅂ, before anything else happens to it.
-    plain = isLast ? pronounce(parts[to]) : parts[to];
+    plain = changes === "last" ? pronounce(parts[to]) : parts[to];
   let changer = movable(start);
   const box = (s, i) => {
       const b = el("div", { class: "sound-box" }, el("b", {}, s));
@@ -349,12 +397,14 @@ function changeRow(word, at, changes) {
       return b;
     },
     row = el("div", { class: "sound-boxes", lang: "ko" }, ...parts.map(box)),
-    target = $(".changing", row);
+    target = $(".changing", row),
+    joined = $(".pushing", row);
   row.style.setProperty("--n", parts.length);
   const change = () => {
     row.classList.add("sat");
     target.replaceChildren(el("b", {}, after), end.rest, end.letter);
     replay(target, "land");
+    if (joins) joined.replaceChildren(el("b", {}, said[by]));
   };
   // Shows the last letter as it's said by itself, as when 앞 becomes 압.
   const simplify = () => {
@@ -366,6 +416,18 @@ function changeRow(word, at, changes) {
   };
   // The blue letter runs into the pink one, which shakes and swells, then changes.
   const jump = async () => {
+    const swell = [
+      { transform: "none", offset: 0 },
+      { transform: "none", offset: 0.58 },
+      { transform: "scale(1.35) rotate(10deg)", offset: 0.72 },
+      { transform: "scale(1.25) rotate(-10deg)", offset: 0.86 },
+      { transform: "scale(1.4)", offset: 1 },
+    ];
+    if (!pusher) {
+      snd.swoosh();
+      await changer.animate(swell, { duration: calm() ? 1 : 1000 }).finished.catch(() => {});
+      return change();
+    }
     const a = pusher.getBoundingClientRect(),
       b = changer.getBoundingClientRect(),
       x = (b.left + b.width / 2 - a.left - a.width / 2) * 0.55,
@@ -381,20 +443,53 @@ function changeRow(word, at, changes) {
       ],
       { duration: time },
     ).finished;
-    changer.animate(
-      [
-        { transform: "none", offset: 0 },
-        { transform: "none", offset: 0.58 },
-        { transform: "scale(1.35) rotate(10deg)", offset: 0.72 },
-        { transform: "scale(1.25) rotate(-10deg)", offset: 0.86 },
-        { transform: "scale(1.4)", offset: 1 },
-      ],
-      { duration: time },
-    );
+    changer.animate(swell, { duration: time });
     await bump.catch(() => {});
     change();
   };
-  return { row, target, change, simplify, jump, letter: letters(after)[isLast ? 2 : 0] };
+  return { row, target, change, simplify, jump, letter: changes === "vowel" ? vowel : isLast ? last : first };
+}
+// ㅎ floats away. If it had another letter with it, that one hops to the empty seat.
+function silentRow(word, at) {
+  const parts = [...word],
+    [first, vowel, last] = letters(parts[at]),
+    [stay] = PAIRS[last] || [""],
+    without = compose([first, vowel, stay].filter(Boolean)),
+    drawn = inColour(parts[at], stay ? "h" : true),
+    tile = movable(drawn),
+    from = el("div", { class: "sound-box leaving" }, el("b", {}, parts[at]), drawn.rest, tile),
+    row = el(
+      "div",
+      { class: "sound-boxes", lang: "ko" },
+      ...parts.map((s, i) => (i === at ? from : el("div", { class: "sound-box" }, el("b", {}, s)))),
+    ),
+    holder = el("div", {}, row);
+  row.style.setProperty("--n", parts.length);
+  // drifts: whether it's still in the box, and has to float out
+  const jump = async (drifts = true) => {
+    snd.puff();
+    if (drifts)
+      await tile
+        .animate(
+          [
+            { transform: "none", opacity: 1 },
+            { transform: "translate(24px, -90px) rotate(24deg) scale(1.3)", opacity: 0 },
+          ],
+          { duration: calm() ? 1 : 900, easing: "ease-in" },
+        )
+        .finished.catch(() => {});
+    if (!stay) {
+      from.replaceChildren(el("b", {}, without));
+      from.classList.add("emptied");
+      row.classList.add("sat");
+      return replay(from, "land");
+    }
+    const seats = seatRow([...word].map((s, i) => (i === at ? without : s)).join(""), at);
+    holder.replaceChildren(seats.row);
+    await new Promise(r => setTimeout(r, calm() ? 1 : 700));
+    if (holder.isConnected) await seats.jump();
+  };
+  return { row: holder, tile, from, jump };
 }
 // The word, and how it's said. Hidden until the letter has moved, but its space is kept so that nothing shifts.
 function saidLine(word) {
@@ -463,8 +558,54 @@ const ruleLine = lesson => {
     el("p", {}, el("i", {}, "="), el("strong", {}, result)),
   );
 };
-// Lights up the letters that fit the rule, where a word's first two syllables meet. One that doesn't fit stays black.
-function lightUp(b, word, lesson) {
+// Each row of a rule as a little sum, with its answer in pink.
+const ruleSums = rows =>
+  el(
+    "div",
+    { class: "rule-sums" + (rows.length > 4 ? " many" : ""), lang: "ko" },
+    ...rows.map(([one, other, result]) =>
+      el(
+        "span",
+        { class: "rule-sum" },
+        el("b", {}, one),
+        ...(result ? [el("i", {}, "+"), el("b", {}, other)] : []),
+        el("i", {}, "→"),
+        el("b", { class: "to" + (/[a-z]/.test(result || other) ? " in-words" : "") }, result || other),
+      ),
+    ),
+  );
+function ruleScreen(box, { title, text, note, rows }) {
+  box.append(
+    ...lessonTitle(title, text),
+    el("div", { class: "rule-card" }, ruleSums(rows)),
+    ...[note && el("p", { class: "lesson-text lesson-ask" }, note)].filter(Boolean),
+  );
+}
+// The rule again, small, to look back at.
+const ruleReminder = lesson =>
+  lesson.rule
+    ? el("div", { class: "rule-card small" }, ruleSums(lesson.rule.rows))
+    : lesson.try.formula
+      ? ruleLine(lesson)
+      : null;
+// Lights up the letters that fit the rule, where two of a word's syllables meet. One that doesn't fit stays black.
+function lightUp(b, { word, yes, at = 0 }, lesson) {
+  if (!lesson.when) {
+    if (!yes) return;
+    const { changes } = lesson,
+      drawn = [...word].map(s => el("span", {}, s)),
+      light = (i, ...how) => {
+        const { rest, letter } = inColour([...word][i], ...how);
+        drawn[i].classList.add("drawn");
+        drawn[i].append(rest, letter);
+      };
+    if (changes === "vowel") light(at, "all");
+    else {
+      light(at, true, BLUE_INK);
+      light(at + 1, letters([...word][at + 1])[0] === "ㅇ" ? "all" : false);
+    }
+    return b.replaceChildren(...drawn);
+  }
   const { first, next } = lesson.when,
     [ends, starts] = meetingColours(lesson).map(c => ({ pink: PINK_INK, blue: BLUE_INK })[c]);
   const [one, two] = [...word],
@@ -487,18 +628,19 @@ function sortScreen(box, { text, words }, { lesson, wait, done }) {
   wait();
   box.append(
     ...lessonTitle("Does it change?", text),
-    ruleLine(lesson),
+    lesson.when ? ruleLine(lesson) : ruleReminder(lesson),
     el(
       "div",
       { class: "sort-words" },
-      ...words.map(({ word, yes, why }) => {
-        const written = el("b", { lang: "ko", class: "meeting" }, word),
+      ...words.map(q => {
+        const { word, yes, why } = q;
+        const written = el("b", { lang: "ko", class: "meeting" + (word.length > 2 ? " long" : "") }, word),
           b = el("button", {}, written),
           picture = lessonPicture(word);
         if (picture) b.prepend(picture);
         b.onclick = () => {
           b.disabled = true;
-          lightUp(written, word, lesson);
+          lightUp(written, q, lesson);
           reason.textContent = why;
           if (!yes) {
             shake(b);
@@ -515,13 +657,15 @@ function sortScreen(box, { text, words }, { lesson, wait, done }) {
     reason,
   );
 }
-function watchScreen(box, { text, word, hop, at }, { lesson }) {
+function watchScreen(box, { text, ...q }, { lesson }) {
   const place = el("div", { class: "watch-word" }),
     again = el("button", { class: "btn", onclick: () => start(150) }, "Watch again");
+  const { word, hop, at } = q,
+    way = waysOf(lesson, q);
   let turn = 0;
   async function start(after) {
     const mine = ++turn,
-      seats = lesson.changes ? changeRow(word, at, lesson.changes) : seatRow(word, hop),
+      seats = way === "hop" ? seatRow(word, hop) : way === "silent" ? silentRow(word, at) : changeRow(word, at, way),
       line = saidLine(word),
       stopped = () => mine !== turn || !box.isConnected;
     hush();
@@ -582,9 +726,39 @@ function tryScreen(box, { text, word, hop }, { wait, done }) {
   box.append(...lessonTitle("Your turn!", text), ...[picture, row, line].filter(Boolean));
 }
 
+// Sending ㅎ away.
+function silentScreen(box, { text, word, at }, { lesson, wait, done }) {
+  const { row, tile, from, jump } = silentRow(word, at),
+    line = saidLine(word),
+    picture = lessonPicture(word);
+  let free = true;
+  wait();
+  tile.classList.add("carry");
+  tile.tabIndex = 0;
+  tile.setAttribute("role", "button");
+  tile.ariaLabel = "ㅎ";
+  const send = async drifts => {
+    if (!free) return;
+    free = false;
+    if (!drifts) tile.style.visibility = "hidden";
+    await jump(drifts);
+    worked(box, line, word, done);
+  };
+  draggable(tile, {
+    free: () => free,
+    target: (x, y) => {
+      const r = from.getBoundingClientRect();
+      return x < r.left || x > r.right || y < r.top || y > r.bottom ? row : null;
+    },
+    drop: () => send(false),
+    tap: () => send(true),
+  });
+  tile.addEventListener("keydown", e => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), send(true)));
+  box.append(...lessonTitle("Your turn!", text), ...[picture, ruleReminder(lesson), row, line].filter(Boolean));
+}
 // Choosing the letter that the pink one turns into.
-function chooseScreen(box, { text, word, at, choices }, { lesson, wait, done }) {
-  const { row, target, change, simplify, letter } = changeRow(word, at, lesson.changes),
+function chooseScreen(box, { text, word, at, choices, changes }, { lesson, wait, done }) {
+  const { row, target, change, simplify, letter } = changeRow(word, at, changes || lesson.changes),
     line = saidLine(word),
     picture = lessonPicture(word);
   let free = true;
@@ -625,11 +799,193 @@ function chooseScreen(box, { text, word, at, choices }, { lesson, wait, done }) 
   line.style.display = "none";
   box.append(
     ...lessonTitle("Your turn!", text),
-    ...[picture, row, el("div", { class: "lesson-tray" }, tray, line)].filter(Boolean),
+    ...[picture, ruleReminder(lesson), row, el("div", { class: "lesson-tray" }, tray, line)].filter(Boolean),
   );
 }
 
-/* 4. How is it said? */
+/* The basics: putting a syllable together. */
+// The two vowels in one like ㅘ, which goes both under and beside the first letter.
+const MIXED = { ㅘ: "ㅗㅏ", ㅙ: "ㅗㅐ", ㅚ: "ㅗㅣ", ㅝ: "ㅜㅓ", ㅞ: "ㅜㅔ", ㅟ: "ㅜㅣ", ㅢ: "ㅡㅣ" };
+const isFlat = vowel => "ㅗㅛㅜㅠㅡ".includes(vowel);
+// A word in boxes, with one of its syllables as separate places for its letters. shown: which parts are there already.
+function buildRow(word, at, missing, guess) {
+  const parts = [...word],
+    [first, vowel, last] = letters(parts[at]),
+    places = [
+      ["first", first],
+      ...[...(MIXED[vowel] || vowel)].map(v => [isFlat(v) ? "beneath" : "beside", v]),
+      ...(last ? [["last", last]] : []),
+    ],
+    isMissing = where => missing === "all" || missing === (where === "first" || where === "last" ? where : "vowel");
+  // The place where the vowel would go if it were the other kind.
+  if (guess) places.push([isFlat(vowel) ? "beside" : "beneath", ""]);
+  const slots = places.map(([where, letter]) => {
+      const s = el("span", { class: `place ${where}` });
+      s.letter = letter;
+      s.where = where;
+      if (!isMissing(where)) {
+        s.textContent = letter;
+        s.classList.add("filled");
+      }
+      return s;
+    }),
+    block = el("div", { class: "sound-box block " + [...new Set(places.map(([where]) => "has-" + where))].join(" ") }, ...slots),
+    row = el(
+      "div",
+      { class: "sound-boxes", lang: "ko" },
+      ...parts.map((s, i) => (i === at ? block : el("div", { class: "sound-box" }, el("b", {}, s)))),
+    );
+  row.style.setProperty("--n", parts.length);
+  return {
+    row,
+    slots,
+    fill: s => {
+      s.textContent = s.letter;
+      s.classList.add("filled");
+      replay(s, "land");
+    },
+    isFull: () => slots.every(s => !s.letter || s.classList.contains("filled")),
+    finish: () => {
+      row.classList.add("sat");
+      block.className = "sound-box built";
+      block.replaceChildren(el("b", {}, parts[at]));
+      replay(block, "land");
+    },
+  };
+}
+// A button that says a word, and turns the sound on first if it's off.
+function listenButton(word) {
+  const b = el("button", { class: "btn listen-button" }),
+    label = el("span"),
+    name = () => (label.textContent = muted ? "Turn on the sound" : "Listen");
+  b.innerHTML = I.on;
+  b.append(label);
+  b.onclick = () => {
+    if (muted) $(".lesson-sound").click();
+    name();
+    speak(word);
+  };
+  name();
+  setTimeout(() => b.isConnected && speak(word), 500);
+  return b;
+}
+function watchBuild(box, { text, build }, { lesson }) {
+  const place = el("div", { class: "watch-word" }),
+    again = el("button", { class: "btn", onclick: () => start(150) }, "Watch again");
+  let turn = 0;
+  async function start(after) {
+    const mine = ++turn,
+      { row, slots, fill, finish } = buildRow(build, 0, "all"),
+      pause = ms => new Promise(r => setTimeout(r, calm() ? 1 : ms)),
+      stopped = () => mine !== turn || !box.isConnected;
+    hush();
+    again.style.visibility = "hidden";
+    place.replaceChildren(row);
+    await pause(after);
+    for (const s of slots) {
+      if (stopped()) return;
+      snd.drop();
+      fill(s);
+      await pause(550);
+    }
+    if (stopped()) return;
+    finish();
+    again.style.visibility = "";
+    speak(build);
+  }
+  box.append(...lessonTitle(lesson.name, text), place, again);
+  start(1200); // time to read the sentence first
+}
+function buildScreen(box, { text, word, at, missing, choices = [], guess }, { lesson, wait, done }) {
+  const { row, slots, fill, isFull, finish } = buildRow(word, at, missing, guess),
+    picture = lessonPicture(word),
+    line = saidLine(word),
+    needed = slots.filter(s => s.letter && !s.classList.contains("filled")),
+    kindOf = where => (where === "beneath" || where === "beside" ? "vowel" : where);
+  $("span", line).remove(); // these words are said the way they're spelt
+  let free = true;
+  wait();
+  const tiles = shuffle([
+    ...needed.map(s => [s.letter, kindOf(s.where)]),
+    ...choices.map(letter => [letter, kindOf(needed[0].where)]),
+  ]).map(([letter, kind]) => {
+    const b = el("button", { class: `choice carry ${kind}`, lang: "ko" }, letter),
+      open = s => !s.classList.contains("filled"),
+      put = slot => {
+        if (!free || b.disabled) return;
+        if (!slot || slot.letter !== letter) {
+          shake(b);
+          // A letter that belongs somewhere else can be tried again.
+          if (!needed.some(s => open(s) && s.letter === letter)) b.disabled = true;
+          return snd.no();
+        }
+        fill(slot);
+        b.style.visibility = "hidden";
+        b.disabled = true;
+        if (!isFull()) return snd.drop();
+        free = false;
+        setTimeout(() => {
+          if (!box.isConnected) return;
+          finish();
+          tray.style.display = "none"; // the word takes its place
+          line.style.display = "";
+          worked(box, line, word, done);
+        }, 350);
+      };
+    draggable(b, {
+      free: () => free && !b.disabled,
+      target: (x, y) => {
+        const inside = slots.find(s => {
+          const r = s.getBoundingClientRect();
+          return open(s) && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+        });
+        return inside || (needed.filter(open).length === 1 && !guess && isOver(row.children[at], x, y) ? needed.find(open) : null);
+      },
+      drop: put,
+      // A tap can't say which place, so it finds its own.
+      tap: () => put(needed.find(s => open(s) && s.letter === letter)),
+    });
+    return b;
+  });
+  const tray = el("div", { class: "choices" }, ...tiles);
+  line.style.display = "none";
+  box.append(
+    ...lessonTitle(missing === "all" ? `Build ${word}!` : "Your turn!", text),
+    el("div", { class: "build-help" }, ...[picture, listenButton(word)].filter(Boolean)),
+    ...[ruleReminder(lesson), row, el("div", { class: "lesson-tray" }, tray, line)].filter(Boolean),
+  );
+}
+
+/* 4. Which one is it, or how is it said? */
+function listenScreen(box, { word, wrong }, { first, wait, done }) {
+  let open = true;
+  wait();
+  const tiles = shuffle([word, ...wrong]).map(text => {
+    const b = el("button", { class: "choice", lang: "ko" }, text);
+    b.onclick = () => {
+      if (!open) return speak(word);
+      first[word] ??= text === word;
+      if (text !== word) {
+        b.disabled = true;
+        shake(b);
+        return snd.no();
+      }
+      open = false;
+      b.classList.add("right");
+      for (const other of tiles) if (other !== b) other.disabled = true;
+      snd.ok();
+      setTimeout(() => box.isConnected && speak(word), EFFECT * 1000);
+      done();
+    };
+    return b;
+  });
+  box.append(
+    ...lessonTitle("Which one do you hear?"),
+    readyArt(friendPicture(), "beside"),
+    listenButton(word),
+    el("div", { class: "choices heard" }, ...tiles),
+  );
+}
 function askScreen(box, { word, wrong }, { first, wait, done }) {
   const right = pronounce(word),
     picture = lessonPicture(word);

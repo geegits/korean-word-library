@@ -12,6 +12,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 
 PROJECT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT))
@@ -56,11 +57,19 @@ class ScreenTest(unittest.TestCase):
     def test_nothing_is_too_close_to_the_edges(self):
         opener = self.root / "screens"
         subprocess.run(["swiftc", "-swift-version", "5", PROJECT / "tests" / "screens.swift", "-o", opener], check=True)
-        result = subprocess.run(
-            [opener, self.address, PROJECT / "tests" / "screens.js", json.dumps(DEVICES)], capture_output=True, encoding="utf-8", timeout=90
-        )
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        found = json.loads(result.stdout)
+
+        def look(device):
+            return subprocess.run(
+                [opener, self.address, PROJECT / "tests" / "screens.js", json.dumps([device])], capture_output=True, encoding="utf-8", timeout=90
+            )
+
+        # All at the same time, as each takes a while.
+        with ThreadPoolExecutor(len(DEVICES)) as pool:
+            results = list(pool.map(look, DEVICES))
+        found = {}
+        for result in results:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            found.update(json.loads(result.stdout))
         problems = []
         for device in DEVICES:
             report = found[device["name"]]

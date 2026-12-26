@@ -95,7 +95,7 @@ Look at every picture at a small size before using it. Redraw any that are uncle
 
 ## 4. Recordings
 
-`python3 speech.py` makes every missing recording of words, sentences, distraction words and diagram labels. It needs a Mac with the Google key in its Keychain. On a new one, ask the owner to save it in Terminal with the command at the top of `speech.py`; never ask for the key in the chat. It uses Google Cloud Text-to-Speech, with the voice `ko-KR-Chirp3-HD-Achernar` at 0.85 speed, then trims the silence, evens out the volume and saves small `.m4a` files in `sets/audio/`.
+`python3 speech.py` makes every missing recording of words, sentences, distraction words, diagram labels and `sets/lessons.json`. It needs a Mac with the Google key in its Keychain. On a new one, ask the owner to save it in Terminal with the command at the top of `speech.py`; never ask for the key in the chat. It uses Google Cloud Text-to-Speech, with the voice `ko-KR-Chirp3-HD-Achernar` at 0.85 speed, then trims the silence, evens out the volume and saves small `.m4a` files in `sets/audio/`.
 
 - Don't change `VOICE` or `RATE`: that would lose every recording the owner has chosen by hand.
 - It stops at 100,000 characters a month, well inside Google's free allowance. Don't raise that.

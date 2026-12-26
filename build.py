@@ -72,6 +72,13 @@ def format_title(title):
     return json.dumps({"title": title}, ensure_ascii=False) + "\n"
 
 
+def read_lessons(root):
+    """What only the lessons in Learn use, like a set: words that aren't in any set, and sounds such as 가, which have no picture. It's kept in sets/lessons.json."""
+    file = root / "sets" / "lessons.json"
+    kept = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {"words": [], "sounds": ""}
+    return {"pairs": kept["words"] + [{"word": sound} for sound in kept["sounds"].split()]}
+
+
 def finished(sets, levels=LEVELS):
     """Only what students can use: words with a picture, and sets with at least two of them."""
     result = []
@@ -140,9 +147,9 @@ def converted(picture, made, *options):
     return data if len(data) < picture.stat().st_size else None
 
 
-def assemble(root, sets, clips, levels, title, art):
-    """Fills in src/page.html: {{file}} becomes that file, {{sets}} the word sets, {{levels}} their levels, {{title}} the title, {{clips}} the audio for each text, and {{art}} the ending of each drawing's name."""
-    src, used, data = root / "src", set(), {"sets": sets, "clips": clips, "levels": levels, "art": art}
+def assemble(root, sets, lessons, clips, levels, title, art):
+    """Fills in src/page.html: {{file}} becomes that file, {{sets}} the word sets, {{lessons}} the words only the lessons use, {{levels}} their levels, {{title}} the title, {{clips}} the audio for each text, and {{art}} the ending of each drawing's name."""
+    src, used, data = root / "src", set(), {"sets": sets, "lessons": lessons, "clips": clips, "levels": levels, "art": art}
 
     def fill(match):
         name = match.group(1)
@@ -185,8 +192,9 @@ def build(root=ROOT):
     """Builds the website and returns how many sets students will see."""
     levels = read_levels(root)
     sets = finished(json.loads((root / "sets" / "sets.json").read_text(encoding="utf-8")), levels)
+    lessons = read_lessons(root)
     pictures = {}
-    for word_set in sets:
+    for word_set in [*sets, lessons]:
         for item in word_set["pairs"] + word_set.get("distractors", []) + ([word_set["diagram"]] if "diagram" in word_set else []):
             asset = item.pop("asset", None)
             if not asset:
@@ -201,7 +209,7 @@ def build(root=ROOT):
     with ThreadPoolExecutor(8) as pool:
         found = list(pool.map(lambda name: light_copy(root / "sets" / "pictures" / name, root / "docs" / "pictures"), pictures))
     light = {name: data for name, data in zip(pictures, found) if data}
-    for word_set in sets:
+    for word_set in [*sets, lessons]:
         for item in word_set["pairs"] + word_set.get("distractors", []) + ([word_set["diagram"]] if "diagram" in word_set else []):
             if item.get("img", "").removeprefix("pictures/") in light:
                 item["light"] = 1
@@ -221,7 +229,7 @@ def build(root=ROOT):
                 word_set["lightCover"] = 1
 
     # A clip is published under a name made from its sound, so that devices fetch it again when another take is chosen.
-    files = {text: root / "sets" / "audio" / speech.clip_name(text) for text in speech.spoken(sets)}
+    files = {text: root / "sets" / "audio" / speech.clip_name(text) for text in speech.spoken([*sets, lessons])}
     sounds = {text: file.read_bytes() for text, file in files.items() if file.exists()}
     names = {text: hashlib.sha256(data).hexdigest()[:32] + ".m4a" for text, data in sounds.items()}
     clips, docs = {text: f"audio/{name}" for text, name in names.items()}, root / "docs"
@@ -234,7 +242,7 @@ def build(root=ROOT):
             data = file.read_bytes()
             art[f"{kind}/{file.stem}"] = mark = hashlib.sha256(data).hexdigest()[:8]
             drawings[kind][f"{file.stem}-{mark}.webp"] = data
-    page = assemble(root, sets, clips, levels, read_title(root), art)
+    page = assemble(root, sets, [p for p in lessons["pairs"] if "img" in p], clips, levels, read_title(root), art)
     sync_folder(docs / "words", word_pages)
     (docs / "sitemap.xml").write_text(sitemap, encoding="utf-8")
     app_links = (root / "src" / "core" / "app-links.js").read_text(encoding="utf-8")
