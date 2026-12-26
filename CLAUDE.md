@@ -1,6 +1,6 @@
 # Notes for Claude
 
-Korean word games for primary school children: https://www.missleesgames.com/. The owner is a K–6 teacher, not a programmer, so explain things in plain words. `README.md` describes the files, the games and how publishing works. This file is about making word sets, and drawing the website's other artwork (section 7).
+Korean word games for primary school children: https://www.missleesgames.com/. The owner is a K–6 teacher, not a programmer, so explain things in plain words. `README.md` describes the files, the games and how publishing works. This file is about making word sets, drawing the website's other artwork (section 7), and the space around the edges of the screen (section 8).
 
 ## Rules
 
@@ -9,6 +9,7 @@ Korean word games for primary school children: https://www.missleesgames.com/. T
 - The owner also edits `sets/sets.json` in the word editor on their Mac. Fetch the latest first, read the file again just before changing it, and change only what was asked for.
 - Don't edit `docs/` by hand. `python3 build.py` makes it.
 - When the site is opened as a home screen app, no page may let anyone highlight text, or show the menu for saving a picture. `src/core/app-links.js` does this, so every page must include it, and new styles or code must not undo it. A test checks every page in `docs/`, including new ones.
+- Keep things clear of the edges of the screen, as in section 8. A test measures this at iPhone and iPad sizes.
 - Already decided: `Classroom instructions` stays in General.
 
 ## 1. Choose the words
@@ -176,3 +177,14 @@ Everything except the background is transparent around the outside.
 - Run `python3 build.py` and the tests.
 
 The home screen icon, `docs/share.jpg` and `docs/opening/` all show the Chuseok moon rabbit. If that rabbit changes, so must they.
+
+## 8. Space around the edges of the screen
+
+This matters most when the site is opened as a home screen app, where it fills the whole screen. `tests/test_screens.py` opens the real pages in Safari's engine at the sizes in its `DEVICES`, and measures the levels, sets, map, and every game with its start page. The rules are in `tests/screens.js`:
+
+- **Top, iPad:** the system blurs a strip that fades out 28 pixels below the clock, so nothing starts higher than that. `--top` in `src/core/base.css` is this space. An iPhone has no blur, so there it's 0.
+- **Top, everywhere:** no more than 24 pixels of empty space above the first thing on a page. Don't add `--top` to an iPhone, or add much more to it on an iPad.
+- **Bottom and sides:** every box and button stays at least 8 pixels from the edge, and from the curve of an iPhone's round corners. A box at the bottom of the screen uses `--foot` for the space under it, not a number.
+- **Nothing is wider than the screen.**
+
+A new game or level is checked by itself. Add any other new kind of page to `screens.js`, and a device with a different shape to `DEVICES`. If the check fails, fix the page: change a rule only if the owner agrees. It can't imitate the blur or the corners themselves, so ask the owner to look at a real iPad and iPhone after a change near the edges. If they send a screenshot, measure it.

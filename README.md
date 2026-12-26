@@ -24,7 +24,7 @@ There are 29 games, including a word list, flash cards, matching pairs, quizzes,
 - `pages.py`: used by `build.py` to make a page for each word set in `docs/words/`, a list of them all, and `docs/sitemap.xml`, so that search engines can find each set. It also makes `docs/404.html`, which GitHub Pages shows for a mistyped address.
 - `speech.py`: makes the audio clips with Google Cloud Text-to-Speech. The voice and speed are set at the top.
 - `art/`: the drawings. `themes/` has the picture for each visual style, its character on its own (`<name>-friend.webp`), and a small copy of the character for choosing between them (`<name>-friend-small.webp`). `maps/` has each style's four places on the map of games, numbered in the order of `GROUPS` in `src/core/map.js`, and `scenery/` has what goes between them. `games/` has the pictures used by single games, such as the alien, listed under `GAME_PICTURES` in `src/core/themes.js`. `icons/` has each game's icon for the menu, 192 by 192 on a transparent background, named after the game's id in `src/core/game-list.js`.
-- `tests/`: automatic checks for the build, the word editor, the worksheets and the games. The rules that every worksheet keeps are in `worksheets.js`.
+- `tests/`: automatic checks for the build, the word editor, the worksheets, the games and the space around the edges of the screen. The rules that every worksheet keeps are in `worksheets.js`, and those for the edges are in `screens.js`.
 
 ## Changing the words
 
@@ -70,7 +70,7 @@ Edit the files in `src/`, then run `python3 build.py`. All the files are joined 
 
 Before pushing, check your changes:
 
-1. Run `python3 -m unittest discover tests`. It tests the build and the word editor on a temporary copy, without contacting Google. It also makes every worksheet for every set, and for about 200 made-up ones, and names any that break a rule.
+1. Run `python3 -m unittest discover tests`. It tests the build and the word editor on a temporary copy, without contacting Google. It also makes every worksheet for every set, and for about 200 made-up ones, and names any that break a rule. On a Mac with Apple's command line tools, it opens the website at iPhone and iPad sizes too, and checks that nothing is too close to the edges of the screen.
 2. Open **Preview games** in the word editor and paste `tests/games.js` into its console (in the app, right-click the page and choose **Inspect Element**). It starts every game, makes every worksheet and lists any errors. Keep the page in view, as browsers slow down hidden ones.
 
 The JavaScript and CSS are laid out with [Prettier](https://prettier.io), using the settings in `.prettierrc.json`.

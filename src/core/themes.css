@@ -398,7 +398,7 @@
     justify-content: center;
     align-items: stretch;
     gap: 14px;
-    padding: calc(72px + var(--top)) 12px 12px; /* below the back button */
+    padding: calc(72px + var(--top)) 12px var(--foot); /* below the back button */
   }
   .intro .scene {
     position: relative;

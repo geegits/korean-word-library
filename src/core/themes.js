@@ -197,6 +197,11 @@ const THEMES = {
 };
 // Opened from an iPad's Home Screen. Only iPads and iPhones have navigator.standalone, and no iPhone's screen is this wide.
 document.documentElement.classList.toggle("ipad-app", !!navigator.standalone && Math.min(screen.width, screen.height) >= 700);
+// Opened from the Home Screen of an iPhone with round corners. Those screens are more than twice as long as they're wide.
+document.documentElement.classList.toggle(
+  "round-app",
+  !!navigator.standalone && Math.max(screen.width, screen.height) > 2 * Math.min(screen.width, screen.height),
+);
 let theme = "";
 // The style's character, for games where it talks to the student or is the one to steer.
 const friendPicture = (id = theme) => drawing(`themes/${id}-friend`);

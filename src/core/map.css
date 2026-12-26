@@ -13,7 +13,7 @@
   max-width: none;
 }
 .top-bar + .page.wide {
-  padding-bottom: 16px;
+  padding-bottom: max(16px, var(--foot));
 }
 /* drawMap() sets data-shape, little, and --part: a hundredth of the shorter side. Container queries would do, but Chrome
    sometimes takes the height as 0 here, which made the labels tiny on tablets. */

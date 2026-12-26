@@ -137,6 +137,13 @@ h2 {
 .ipad-app {
   --top: 28px;
 }
+/* The least space under a box at the bottom of the screen, which is bigger where the screen has round corners. */
+:root {
+  --foot: 12px;
+}
+.round-app {
+  --foot: 34px;
+}
 .back {
   display: flex;
   align-items: center;
@@ -757,7 +764,7 @@ dialog.guide {
   max-width: none;
 }
 .top-bar + .page.wide {
-  padding-bottom: 16px;
+  padding-bottom: max(16px, var(--foot));
 }
 /* drawMap() sets data-shape, little, and --part: a hundredth of the shorter side. Container queries would do, but Chrome
    sometimes takes the height as 0 here, which made the labels tiny on tablets. */
@@ -4276,7 +4283,7 @@ dialog.guide {
     justify-content: center;
     align-items: stretch;
     gap: 14px;
-    padding: calc(72px + var(--top)) 12px 12px; /* below the back button */
+    padding: calc(72px + var(--top)) 12px var(--foot); /* below the back button */
   }
   .intro .scene {
     position: relative;
@@ -4668,6 +4675,11 @@ const THEMES = {
 };
 // Opened from an iPad's Home Screen. Only iPads and iPhones have navigator.standalone, and no iPhone's screen is this wide.
 document.documentElement.classList.toggle("ipad-app", !!navigator.standalone && Math.min(screen.width, screen.height) >= 700);
+// Opened from the Home Screen of an iPhone with round corners. Those screens are more than twice as long as they're wide.
+document.documentElement.classList.toggle(
+  "round-app",
+  !!navigator.standalone && Math.max(screen.width, screen.height) > 2 * Math.min(screen.width, screen.height),
+);
 let theme = "";
 // The style's character, for games where it talks to the student or is the one to steer.
 const friendPicture = (id = theme) => drawing(`themes/${id}-friend`);
@@ -5597,7 +5609,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "622ca2b7b3ba",
+const VERSION = "05ecd1f829b1",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";

@@ -75,6 +75,13 @@ h2 {
 .ipad-app {
   --top: 28px;
 }
+/* The least space under a box at the bottom of the screen, which is bigger where the screen has round corners. */
+:root {
+  --foot: 12px;
+}
+.round-app {
+  --foot: 34px;
+}
 .back {
   display: flex;
   align-items: center;
