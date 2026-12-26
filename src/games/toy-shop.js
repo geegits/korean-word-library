@@ -31,7 +31,9 @@ function toyShopGame(g) {
     served = 0, // or left without being served
     left = 1; // how much of the customer's patience is left
   const join = () => {
-    const c = artwork(friendPicture(names[came++ % names.length]), "customer");
+    const id = names[came++ % names.length],
+      c = artwork(friendPicture(id), "customer");
+    c.sad = artwork(sadPicture(id)); // loaded now, so that it's ready if nobody serves them in time
     queue.push(c);
     line.append(c);
     c.style.left = W * 1.15 + "px"; // walks in from the right
@@ -141,6 +143,7 @@ function toyShopGame(g) {
       open = false;
       const [sad] = queue;
       sad.classList.add("still");
+      sad.src = sad.sad.src;
       [...toys.children].find(b => b.word === p.word).append(mark(true));
       sayAfter(g, p.word, false);
       if (miss(g, p)) return;

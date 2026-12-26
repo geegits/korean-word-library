@@ -71,8 +71,11 @@
     shake 0.4s,
     var(--fidget);
 }
+/* Nobody served it in time. It stands up again, in full colour, so that its sad face is easy to see. */
 .customer.still[data-mood] {
   animation: none;
+  transform: none;
+  filter: none;
 }
 @keyframes sway {
   25% {

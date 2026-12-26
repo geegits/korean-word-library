@@ -3450,8 +3450,11 @@ dialog.guide {
     shake 0.4s,
     var(--fidget);
 }
+/* Nobody served it in time. It stands up again, in full colour, so that its sad face is easy to see. */
 .customer.still[data-mood] {
   animation: none;
+  transform: none;
+  filter: none;
 }
 @keyframes sway {
   25% {
@@ -5866,7 +5869,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "385a20a71879",
+const VERSION = "dc5e08adcdbb",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -9508,7 +9511,9 @@ function toyShopGame(g) {
     served = 0, // or left without being served
     left = 1; // how much of the customer's patience is left
   const join = () => {
-    const c = artwork(friendPicture(names[came++ % names.length]), "customer");
+    const id = names[came++ % names.length],
+      c = artwork(friendPicture(id), "customer");
+    c.sad = artwork(sadPicture(id)); // loaded now, so that it's ready if nobody serves them in time
     queue.push(c);
     line.append(c);
     c.style.left = W * 1.15 + "px"; // walks in from the right
@@ -9618,6 +9623,7 @@ function toyShopGame(g) {
       open = false;
       const [sad] = queue;
       sad.classList.add("still");
+      sad.src = sad.sad.src;
       [...toys.children].find(b => b.word === p.word).append(mark(true));
       sayAfter(g, p.word, false);
       if (miss(g, p)) return;
