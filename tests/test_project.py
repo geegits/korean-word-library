@@ -233,6 +233,18 @@ class BuildTest(ProjectCopy):
         self.write_sets([word_set(word(1, "사과"), word(2, "딸기"))])
         self.assertNotEqual(version(), first)
 
+    def test_two_pages_do_not_style_the_same_name(self):
+        # All the styling is joined together, so a name used by both a lesson and the map changes both.
+        owner, clashes = {}, []
+        for file in sorted((PROJECT / "src").rglob("*.css")):
+            if file.name in ("small-screens.css", "themes.css"):  # these are meant to change the others
+                continue
+            for selectors in re.findall(r"([^{};]+)\{", re.sub(r"/\*.*?\*/", "", file.read_text(encoding="utf-8"), flags=re.S)):
+                for name in re.findall(r"(?:^|,)\s*(\.[\w-]+)\s*(?=,|$)", selectors):
+                    if owner.setdefault(name, file.name) != file.name:
+                        clashes.append(f"{name} is in both {owner[name]} and {file.name}")
+        self.assertEqual(clashes, [])
+
     def test_every_style_has_its_pictures(self):
         code = (PROJECT / "src" / "core" / "themes.js").read_text(encoding="utf-8")
         [styles] = re.findall(r"^const THEMES = \{\n(.+?)^\};", code, re.S | re.M)

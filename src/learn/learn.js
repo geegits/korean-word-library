@@ -820,7 +820,7 @@ function buildRow(word, at, missing, guess) {
   // The place where the vowel would go if it were the other kind.
   if (guess) places.push([isFlat(vowel) ? "beside" : "beneath", ""]);
   const slots = places.map(([where, letter]) => {
-      const s = el("span", { class: `place ${where}` });
+      const s = el("span", { class: `letter-place ${where}` });
       s.letter = letter;
       s.where = where;
       if (!isMissing(where)) {
@@ -983,7 +983,7 @@ function listenScreen(box, { word, wrong }, { first, wait, done }) {
     ...lessonTitle("Which one do you hear?"),
     readyArt(friendPicture(), "beside"),
     listenButton(word),
-    el("div", { class: "choices heard" }, ...tiles),
+    el("div", { class: "choices lesson-heard" }, ...tiles),
   );
 }
 function askScreen(box, { word, wrong }, { first, wait, done }) {

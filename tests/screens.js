@@ -158,7 +158,7 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
       },
       target = app.querySelector(".empty-seat, .changing");
     if (way === "build") {
-      const open = () => [...app.querySelectorAll(".place:not(.filled)")],
+      const open = () => [...app.querySelectorAll(".letter-place:not(.filled)")],
         tiles = () => [...app.querySelectorAll(".choice:not(:disabled)")];
       for (const p of open()) if (p.offsetWidth < 30 || p.offsetHeight < 26) problems.push(`${name}: a place in ${word} is too small to hit`);
       await checkLesson(`${word} to do`);
@@ -218,7 +218,7 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
   }
   for (const { word } of lesson.ask) {
     next().click();
-    const choices = [...app.querySelectorAll(".ways-said .btn, .heard .choice")];
+    const choices = [...app.querySelectorAll(".ways-said .btn, .lesson-heard .choice")];
     choices.find(b => b.textContent === (lesson.watch.build ? word : `[${pronounce(word)}]`)).click();
     if (next().disabled) problems.push(`${name}: the right answer for ${word} isn't accepted`);
     await checkLesson(word);

@@ -798,7 +798,7 @@
 .block.has-last.has-beneath {
   grid-template: "first" 1fr "beneath" 0.8fr "last" 1fr / 1fr;
 }
-.place {
+.letter-place {
   display: grid;
   place-items: center;
   width: 100%;
@@ -808,49 +808,49 @@
   border-radius: 10px;
   font: 800 calc(var(--s) * 0.32) / 1 var(--kr);
 }
-.has-last .place {
+.has-last .letter-place {
   font-size: calc(var(--s) * 0.25);
 }
-.place.first {
+.letter-place.first {
   grid-area: first;
 }
-.place.beside {
+.letter-place.beside {
   grid-area: beside;
 }
-.place.beneath {
+.letter-place.beneath {
   grid-area: beneath;
 }
-.place.last {
+.letter-place.last {
   grid-area: last;
 }
-.place.over {
+.letter-place.over {
   background: #ffe04a;
 }
-.place.filled {
+.letter-place.filled {
   border: 0;
 }
-.place.filled.first,
+.letter-place.filled.first,
 .choice.first {
   background: #a9dcff;
 }
-.place.filled:is(.beside, .beneath),
+.letter-place.filled:is(.beside, .beneath),
 .choice.vowel {
   background: #ffc0de;
 }
-.place.filled.last,
+.letter-place.filled.last,
 .choice.last {
   background: #ffe36b;
 }
 .choice:is(.first, .vowel, .last),
-.heard .choice {
+.lesson-heard .choice {
   color: #111;
 }
-.place.land {
+.letter-place.land {
   animation: seat-pop 0.35s;
 }
 .sat .built,
 .sat .emptied,
-.heard .right {
+.lesson-heard .right {
   background: #c9f2ab;
 }
 .build-help {
@@ -883,18 +883,18 @@
 .lesson-screen > img {
   height: clamp(110px, 24vh, 240px);
 }
-.heard .choice {
+.lesson-heard .choice {
   width: clamp(88px, 25vw, 130px);
   height: clamp(88px, 25vw, 130px);
   font-size: clamp(48px, 14vw, 76px);
 }
-[data-theme] .heard .right:disabled,
-[data-theme] .heard .right {
+[data-theme] .lesson-heard .right:disabled,
+[data-theme] .lesson-heard .right {
   opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
   .sound-box.land,
-  .place.land,
+  .letter-place.land,
   .hear-words .bounce,
   .carry:not(.lifted) canvas {
     animation: none;
