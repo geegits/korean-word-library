@@ -150,7 +150,7 @@ class BuildTest(ProjectCopy):
             self.assertTrue(place.startswith("/"), f"{place}: the page can be shown in any folder")
             self.assertTrue((docs / place[1:] / "index.html" if place.endswith("/") else docs / place[1:]).exists(), place)
 
-    def test_nothing_can_be_highlighted_or_saved_in_the_app(self):
+    def test_nothing_can_be_highlighted_saved_or_zoomed_in_the_app(self):
         self.write_sets([word_set(word(1, "사과"), word(2, "포도"))])
         builder.build(self.root)
         docs = self.root / "docs"
@@ -159,8 +159,8 @@ class BuildTest(ProjectCopy):
         # Every page there is, so that a new kind of page is checked too, even one put straight into the published folder.
         found |= {f"docs/{page.relative_to(PROJECT / 'docs').as_posix()}": page.read_text(encoding="utf-8") for page in (PROJECT / "docs").rglob("*.html")}
         for name, text in found.items():
-            for rule in ("-webkit-touch-callout: none", "-webkit-user-select: none", '"contextmenu", "selectstart", "dragstart"'):
-                self.assertIn(rule, text, f"{name} needs src/core/app-links.js, so that nothing can be highlighted or saved in the home screen app")
+            for rule in ("-webkit-touch-callout: none", "-webkit-user-select: none", '"contextmenu", "selectstart", "dragstart"', "touch-action: pan-x pan-y", "user-scalable=no", '"gesturestart"'):
+                self.assertIn(rule, text, f"{name} needs src/core/app-links.js, so that nothing can be highlighted, saved or zoomed in the home screen app")
 
     def test_a_page_keeps_its_address(self):
         def names():

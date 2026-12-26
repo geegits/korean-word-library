@@ -107,14 +107,19 @@ addEventListener("load", () => {
 const isApp = () => !!navigator.standalone || matchMedia("(display-mode: standalone)").matches;
 // In the app, nothing can be highlighted, dragged out or saved from a menu, whether it's held with a finger or a pencil, or right-clicked.
 // iPhones and iPads need the styles, and other devices the events. In a browser, base.css has gentler rules for the games.
+// Nor can the page be zoomed, by quick taps or two fingers. Scrolling still works, and so do the games' own stricter rules
+// for touch-action. In a browser it can, for anyone who needs the words bigger.
 if (isApp()) {
   const rules =
     "-webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent;";
   const style = document.createElement("style");
-  style.textContent = `*, ::before, ::after { ${rules.replaceAll(";", " !important;")} }`;
+  style.textContent = `*, ::before, ::after { ${rules.replaceAll(";", " !important;")} } * { touch-action: pan-x pan-y; }`;
   document.head.append(style);
   for (const type of ["contextmenu", "selectstart", "dragstart"])
     document.addEventListener(type, e => e.preventDefault(), true);
+  for (const type of ["gesturestart", "gesturechange"])
+    document.addEventListener(type, e => e.preventDefault(), { capture: true, passive: false });
+  document.querySelector("meta[name=viewport]").content += ", maximum-scale=1, user-scalable=no";
 }
 // An iPad says it's a Mac, but no Mac has a touch screen.
 const isApple = () => /iPhone|iPod|iPad|Macintosh/.test(navigator.userAgent);
