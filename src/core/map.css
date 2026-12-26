@@ -15,7 +15,8 @@
 .top-bar + .page.wide {
   padding-bottom: 16px;
 }
-/* data-shape is set by drawMap(). */
+/* drawMap() sets data-shape, little, and --part: a hundredth of the shorter side. Container queries would do, but Chrome
+   sometimes takes the height as 0 here, which made the labels tiny on tablets. */
 .map {
   position: relative;
   flex: 1;
@@ -26,7 +27,7 @@
   border-radius: 22px;
   overflow: hidden;
   background: var(--ground);
-  container-type: size;
+  contain: size;
 }
 .map[data-shape="tall"] {
   grid-template: repeat(4, 1fr) / 1fr;
@@ -59,7 +60,7 @@
   position: relative;
   min-width: 0;
   min-height: 0;
-  padding: 1.4cqmin;
+  padding: calc(1.4 * var(--part));
   border: 0;
   background: none;
   color: var(--ink);
@@ -118,7 +119,7 @@
   margin-top: 2px;
   font-style: normal;
   font-weight: 600;
-  font-size: clamp(12px, 2.3cqmin, 18px);
+  font-size: clamp(12px, calc(2.3 * var(--part)), 18px);
 }
 .place:hover > span {
   background: #fff6cf;
@@ -128,10 +129,10 @@
 }
 .place b {
   display: block;
-  font-size: clamp(14px, 3cqmin, 24px);
+  font-size: clamp(14px, calc(3 * var(--part)), 24px);
 }
 .place small {
-  font-size: clamp(11px, 2.1cqmin, 16px);
+  font-size: clamp(11px, calc(2.1 * var(--part)), 16px);
   color: var(--muted);
 }
 .place:focus-visible {
@@ -152,19 +153,17 @@
   pointer-events: none;
 }
 /* On phones there is only room for the kind of game, so the picture shows. */
-@container (max-width: 500px) or (max-height: 400px) {
-  .place > span {
-    border-width: 2px;
-    border-radius: 9px;
-    padding: 1px 9px 2px;
-    margin-top: -8px;
-  }
-  .place small {
-    display: none;
-  }
-  .here {
-    bottom: 40%; /* above the label, which is nearly as wide as the place */
-  }
+.map.little .place > span {
+  border-width: 2px;
+  border-radius: 9px;
+  padding: 1px 9px 2px;
+  margin-top: -8px;
+}
+.map.little .place small {
+  display: none;
+}
+.map.little .here {
+  bottom: 40%; /* above the label, which is nearly as wide as the place */
 }
 @media (max-height: 500px) {
   .top-bar + .page.wide {

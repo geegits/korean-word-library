@@ -171,7 +171,21 @@
   overflow: auto;
 }
 [data-theme] .intro .start h2 {
-  font-size: clamp(24px, 4vw, 42px);
+  font-size: clamp(30px, 4vw, 42px);
+}
+.intro .start .game-icon {
+  margin-bottom: -8px;
+}
+.intro .set-name {
+  margin-top: -8px;
+  font-size: 20px;
+  font-weight: 600;
+}
+/* Short screens need the room for how to play. */
+@media (max-height: 660px) {
+  .intro .start .game-icon {
+    display: none;
+  }
 }
 [data-theme] .go {
   background: var(--accent);

@@ -64,7 +64,10 @@ function drawMap(map, places) {
   const draw = () => {
     const w = map.clientWidth,
       h = map.clientHeight;
-    if (!w || !h || map.classList.contains("loading") || drawn === `${w} ${h}`) return;
+    if (!w || !h) return;
+    map.style.setProperty("--part", Math.min(w, h) / 100 + "px"); // for the size of the labels
+    map.classList.toggle("little", w <= 500 || h <= 400);
+    if (map.classList.contains("loading") || drawn === `${w} ${h}`) return;
     drawn = `${w} ${h}`;
     map.dataset.shape = w / h < 0.72 ? "tall" : w / h > 2.2 ? "wide" : "square";
     // Where each drawing really is, as it can be narrower than its image, and its label.

@@ -114,17 +114,16 @@ function setList(level, last) {
 const coverOf = s => (s.cover ? { img: s.cover } : s.pairs[0]);
 const loadCovers = level => loadEarly(setsAt(level).map(s => coverOf(s).img));
 function card(s) {
+  const print = el("button", { class: "btn print", "aria-label": "Print worksheets", onclick: () => chooseSheet(s) });
+  print.innerHTML = PRINTER;
+  print.append("Print");
   return el(
     "section",
     { class: "set light" },
     pic(coverOf(s)),
     el("div", {}, el("h3", {}, s.title), el("p", {}, `${s.pairs.length} words`)),
-    el(
-      "div",
-      { class: "choices" },
-      el("button", { class: "btn main", "data-set": s.id, onclick: () => menu(s) }, "Play"),
-      el("button", { class: "btn", onclick: () => chooseSheet(s) }, "Worksheets"),
-    ),
+    el("button", { class: "btn main", "data-set": s.id, onclick: () => menu(s) }, "Play"),
+    print,
   );
 }
 // An arrow back to the page before, always at the top left.

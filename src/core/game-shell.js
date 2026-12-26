@@ -157,8 +157,9 @@ function play(set, mode, only) {
     el(
       "div",
       { class: "start" },
-      el("div", {}, GAMES[mode].name),
-      el("h2", {}, set.title),
+      gameIcon(mode),
+      el("h2", {}, GAMES[mode].name),
+      el("div", { class: "set-name" }, set.title),
       go,
       best ? el("div", { class: "best" }, "⭐ " + best) : null,
       choice,

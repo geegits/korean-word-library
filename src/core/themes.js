@@ -372,4 +372,6 @@ const I = {
   star: '<svg viewBox="0 0 42 42"><path d="M21 4l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/></svg>',
   cross: '<svg viewBox="0 0 30 30"><path d="M7 7l16 16M23 7L7 23"/></svg>',
 };
+const PRINTER =
+  '<svg viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg>';
 const mark = ok => svgEl(ok ? I.tick : I.cross, "mark " + (ok ? "ok" : "no"));

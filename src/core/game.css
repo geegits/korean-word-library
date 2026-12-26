@@ -110,8 +110,22 @@
 .mark.ok {
   color: var(--good);
 }
+/* A red cross in a white circle, so it shows on every colour. */
 .mark.no {
-  color: var(--bad);
+  color: #d3222a;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.mark.no svg,
+.tile .mark.no svg {
+  width: 100cqmin;
+  height: 100cqmin;
+  padding: 12cqmin;
+  background: #fff;
+  border: 3px solid #111;
+  border-radius: 50%;
+  filter: none;
 }
 @keyframes draw {
   from {
@@ -154,6 +168,18 @@
   bottom: 8%;
   width: 26%;
   height: 50%;
+}
+/* On the corner, so it doesn't cover the word. */
+.tile .mark.no {
+  top: -12px;
+  right: -10px;
+  bottom: auto;
+  width: 46px;
+  height: 46px;
+  z-index: 1;
+}
+.tile:has(> .mark.no) {
+  z-index: 1;
 }
 .shake {
   animation: shake 0.4s;
