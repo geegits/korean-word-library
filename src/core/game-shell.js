@@ -166,7 +166,7 @@ function play(set, mode, only) {
       el(
         "p",
         {},
-        questions.length ? howAll.text : how.replace("{hero}", THEMES[theme].heroName),
+        questions.length ? howAll.text : how,
         keys && !isPhoneOrTablet() ? " " + keys : null,
       ),
     ),
