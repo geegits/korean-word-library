@@ -42,18 +42,19 @@ def word_set(*pairs, **more):
 # Every Mac has this, for running JavaScript without a browser.
 JSC = pathlib.Path("/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc")
 
-# Words whose sounds change, by the rules of Revised Romanisation. The first three lines are the official examples, from
-# https://www.korean.go.kr/front_eng/roman/roman_01.do.
-ROMANISED = dict(
+# How words are said, by the standard pronunciation rules. Most are the official examples, from
+# https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002.
+SAID = dict(
     pair.split("=")
     for pair in """
-    백마=baeng-ma 종로=jong-no 왕십리=wang-sim-ni 별내=byeol-lae 신라=sil-la 해돋이=hae-do-ji 같이=ga-chi 굳히다=gu-chi-da
-    좋고=jo-ko 놓다=no-ta 잡혀=ja-pyeo 낳지=na-chi 압구정=ap-gu-jeong 낙동강=nak-dong-gang 울산=ul-san 대관령=dae-gwal-lyeong
-    백암=bae-gam 옥천=ok-cheon 합덕=hap-deok 월곶=wol-got 벚꽃=beot-kkot 한밭=han-bat 설악=seo-rak 울릉=ul-leung 샛별=saet-byeol 팔당=pal-dang
-    한국어=han-gu-geo 음악=eu-mak 국물=gung-mul 설날=seol-lal 앞문=am-mun 꽃나무=kkon-na-mu 윷놀이=yun-no-ri 떡볶이=tteok-bo-kki
-    괜찮아요=gwaen-cha-na-yo 많다=man-ta 끓다=kkeul-ta 앉아요=an-ja-yo 읽어요=il-geo-yo 읽다=ik-da 없다=eop-da 닭=dak 흙=heuk
-    있어요=i-sseo-yo 재미있는=jae-mi-in-neun 못해요=mo-tae-yo 의사=ui-sa 강아지=gang-a-ji
-    열아홉=yeo-ra-hop 넓다=neol-da 입학해요=i-pa-kae-yo
+    키읔=키윽 있다=읻따 넓다=널따 핥다=할따 값=갑 없다=업따 닭=닥 맑다=막따 늙지=늑찌 젊다=점따 읊다=읍따 맑게=말께 묽고=물꼬
+    놓고=노코 좋던=조턴 많고=만코 닳지=달치 맏형=마텽 좁히다=조피다 꽂히다=꼬치다 넓히다=널피다 앉히다=안치다 닿소=다쏘 많소=만쏘 싫소=실쏘
+    놓는=논는 않네=안네 뚫네=뚤레 낳은=나은 많아=마나 싫어도=시러도 깎아=까까 있어=이써 덮이다=더피다 넋이=넉씨 닭을=달글 핥아=할타 값을=갑쓸 없어=업써
+    굳이=구지 미닫이=미다지 밭이=바치 벼훑이=벼훌치 굳히다=구치다 닫히다=다치다 묻히다=무치다
+    먹는=멍는 국물=궁물 깎는=깡는 키읔만=키응만 긁는=긍는 흙만=흥만 닫는=단는 짓는=진는 있는=인는 쫓는=쫀는 붙는=분는 앞마당=암마당 없는=엄는
+    담력=담녁 침략=침냑 강릉=강능 대통령=대통녕 막론=망논 백리=뱅니 협력=혐녁 난로=날로 신라=실라 칼날=칼랄 물난리=물랄리
+    국밥=국빱 깎다=깍따 넋받이=넉빠지 삯돈=삭똔 닭장=닥짱 칡범=칙뻠 뻗대다=뻗때다 옷고름=옫꼬름 꽃다발=꼳따발 낯설다=낟썰다 밭갈이=받까리 덮개=덥깨 값지다=갑찌다
+    앉고=안꼬 닮고=담꼬 떫지=떨찌 희망=히망 띄어쓰기=띠어쓰기 다쳐=다처 가져=가저 떡볶이=떡뽀끼 축하=추카 괜찮아요=괜차나요 의사=의사 불고기=불고기 강아지=강아지
     """.split()
 )
 
@@ -276,21 +277,28 @@ class BuildTest(ProjectCopy):
         self.assertIn('"english":"arm"', self.page())
 
     @unittest.skipUnless(JSC.exists(), "needs a Mac")
-    def test_words_are_romanised_as_they_are_said(self):
-        code = "".join((PROJECT / "src" / "core" / name).read_text(encoding="utf-8") for name in ("hangul.js", "romanise.js"))
-        words = json.dumps(list(ROMANISED), ensure_ascii=False)
-        # The second has a sound missing, as if its word had changed, so it isn't used.
-        own = json.dumps([{"word": "안녕히 가세요?", "romanisation": f"an nyeong hi {end}"} for end in ("ka se yo", "ka se")], ensure_ascii=False)
-        file = self.root / "romanise.js"
-        file.write_text(
-            f'{code}\nprint(JSON.stringify({words}.map(w => romanise(w).map(([, sound]) => sound).join("-"))));'
-            f'\nprint(JSON.stringify({own}.map(p => soundsFor(p).map(part => part.map(([, sound]) => sound).join("-")).join(" "))));', encoding="utf-8"
-        )
+    def test_words_are_written_as_they_are_said(self):
+        code = "const clean = s => String(s || '').trim();\n"
+        code += "".join((PROJECT / "src" / "core" / name).read_text(encoding="utf-8") for name in ("hangul.js", "pronounce.js"))
+        phrases = {
+            "잘 먹겠습니다": "잘 먹껟씀니다",
+            "다섯 시": "다섣 씨",
+            "여섯 마리": "여선 마리",
+            "먹을 거예요": "머글 꺼예요",
+            "한국 음식": "",  # said separately, so it's the same as its spelling
+            "얼마예요?": "",
+        }
+        pairs = [{"word": w} for w in [*SAID, *phrases]]
+        pairs += [{"word": "물고기", "pronunciation": "물꼬기"}, {"word": "앞문", "pronunciation": "앞문"}]
+        pairs += [{"word": "앞문", "pronunciation": "암문이"}]  # from before its word changed, so it isn't used
+        file = self.root / "pronounce.js"
+        file.write_text(f"{code}\nprint(JSON.stringify({json.dumps(pairs, ensure_ascii=False)}.map(saidAs)));", encoding="utf-8")
         result = subprocess.run([JSC, file], capture_output=True, encoding="utf-8", timeout=30)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        worked_out, own = map(json.loads, result.stdout.splitlines())
-        self.assertEqual(dict(zip(ROMANISED, worked_out)), ROMANISED)
-        self.assertEqual(own, ["an-nyeong-hi ka-se-yo-", "an-nyeong-hi ga-se-yo-"])
+        said = json.loads(result.stdout)
+        self.assertEqual(said[-3:], ["물꼬기", "", "암문"])
+        expected = {**{w: "" if s == w else s for w, s in SAID.items()}, **phrases}
+        self.assertEqual(dict(zip([*SAID, *phrases], said)), expected)
 
     def test_words_cannot_break_out_of_the_page(self):
         self.write_sets([word_set(word(1, "</script><b>"), word(2, "포도"))])
@@ -696,7 +704,7 @@ class EditorTest(PublishedCopy):
     def test_only_its_own_files_are_served(self):
         self.assertEqual(self.call("/")[0], 200)
         self.assertEqual(self.call("/editor.js")[0], 200)
-        self.assertEqual(self.call("/romanise.js")[0], 200)
+        self.assertEqual(self.call("/pronounce.js")[0], 200)
         self.assertEqual(self.call("/preview/")[0], 200)
         [drawing] = (self.root / "docs" / "art" / "themes").glob("puppy-????????.webp")
         self.assertEqual(self.call(f"/preview/art/themes/{drawing.name}")[0], 200)

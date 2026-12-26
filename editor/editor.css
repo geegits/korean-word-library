@@ -265,7 +265,7 @@ main.drop {
   width: 260px;
 }
 #site-title,
-#own-sounds {
+#own-pronunciations {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -275,12 +275,12 @@ main.drop {
   background: #f6f4ef;
   border-radius: 12px;
 }
-#own-sounds {
+#own-pronunciations {
   min-height: 57px;
   margin-top: 8px;
 }
 #site-title span,
-#own-sounds span {
+#own-pronunciations span {
   color: var(--soft);
 }
 #site-title b {
@@ -858,35 +858,6 @@ dialog.text {
 .text form > div {
   margin-top: 18px;
 }
-dialog.sounds {
-  width: auto;
-  min-width: min(400px, 92vw);
-  max-width: min(620px, 92vw);
-}
-.sounds h2 {
-  margin-bottom: 6px;
-}
-.sounds .syllables {
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px 26px;
-}
-.sounds .syllables > div {
-  gap: 8px;
-}
-.sounds .syllables label {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  width: 88px;
-}
-.sounds .syllables span {
-  font: 600 34px/1.2 var(--kr);
-}
-.sounds .syllables input {
-  padding: 8px 4px;
-  text-align: center;
-}
 .review .own-list ul {
   display: block;
   margin: 0;
@@ -906,7 +877,8 @@ dialog.sounds {
 }
 .review .own-list b span {
   margin-left: 8px;
-  font: 600 17px -apple-system, sans-serif;
+  color: var(--blue);
+  font-size: 19px;
 }
 .review .own-list .btn {
   grid-area: 1 / 2 / span 2;

@@ -8,7 +8,7 @@
     "pairs": [
       {"id": "m1", "word": "앞에", "asset": "c1de711603ad2f13ec262ec8773e9896", "english": "in front", "sentence": "쥐가 상자 앞에 있어요."},
       {"id": "m2", "word": "아래로", "asset": "b983eaa4e89aa83fbeae76a2a85e8779", "english": "down", "sentence": "아래로 내려가요."},
-      {"id": "m3", "word": "약해요", "asset": "9d3130cf242fdb9e3403eecba6e92a07", "english": "weak", "romanisation": "yak hae yo", "sentence": "저는 약해요."},
+      {"id": "m3", "word": "약해요", "asset": "9d3130cf242fdb9e3403eecba6e92a07", "english": "weak", "sentence": "저는 약해요."},
       {"id": "m4", "word": "강해요", "asset": "e29f6b6c4a639251355291fcfe403b28", "english": "strong", "sentence": "저는 강해요."},
       {"id": "m5", "word": "당겨요", "asset": "56d50514c1cf40a38fd3f734cffa4634", "english": "pull", "sentence": "상자를 당겨요."},
       {"id": "m6", "word": "위로", "asset": "dc5a39d7f437a0b136da9f0a88466fcc", "english": "up", "sentence": "위로 올라가요."},
@@ -31,7 +31,7 @@
       {"id": "a5", "word": "돼지", "asset": "960563f5b88d2c1689986692c151b335", "english": "pig", "sentence": "돼지가 밥을 먹어요."},
       {"id": "a6", "word": "호랑이", "asset": "197938dac7ff4e4de73ae34d83cafd80", "english": "tiger", "sentence": "호랑이가 무서워요."},
       {"id": "a7", "word": "원숭이", "asset": "b8df8df15780b2c456abad0c20f42065", "english": "monkey", "sentence": "원숭이가 바나나를 먹어요."},
-      {"id": "a8", "word": "물고기", "asset": "77ec82e576e39b46972484f697d79e63", "english": "fish", "sentence": "물고기가 헤엄쳐요."}
+      {"id": "a8", "word": "물고기", "asset": "77ec82e576e39b46972484f697d79e63", "english": "fish", "pronunciation": "물꼬기", "sentence": "물고기가 헤엄쳐요."}
     ]
   },
   {
@@ -548,7 +548,7 @@
       {"id": "bdbl6", "word": "땅콩", "asset": "0b79a1d3734acb029f9f0792665b961c", "english": "peanuts"},
       {"id": "bdbl7", "word": "뿌리", "asset": "6c6a083039e19600fe9a9ed1219ba7ba", "english": "roots"},
       {"id": "bdbl8", "word": "빵", "asset": "6bed20e7670b9eaa500ee3026e304bd5", "english": "bread"},
-      {"id": "bdbl9", "word": "빨대", "asset": "4665a95ed9cb7679b00174764d384b4e", "english": "straw"}
+      {"id": "bdbl9", "word": "빨대", "asset": "4665a95ed9cb7679b00174764d384b4e", "english": "straw", "pronunciation": "빨때"}
     ]
   },
   {
@@ -622,7 +622,7 @@
       {"id": "qvow1", "word": "과자", "asset": "43d00f0c0fc3224406e23f7a488c6bfa", "english": "biscuits"},
       {"id": "qvow2", "word": "사과", "asset": "f0dc9343c51565962238adaf5e5bf3b5", "english": "apple"},
       {"id": "qvow3", "word": "외투", "asset": "9cd0c7112a043bc19cd9e31abeab0a2d", "english": "coat"},
-      {"id": "qvow4", "word": "열쇠", "asset": "04a159e217d44641cbe8ebf73dc6bf57", "english": "key"},
+      {"id": "qvow4", "word": "열쇠", "asset": "04a159e217d44641cbe8ebf73dc6bf57", "english": "key", "pronunciation": "열쐬"},
       {"id": "qvow5", "word": "귀", "asset": "4841abbd0f90fbbbfda785029dfd5425", "english": "ear"},
       {"id": "qvow6", "word": "가위", "asset": "9b09c13c9ddef480a2e5c33fed0a312e", "english": "scissors"},
       {"id": "qvow7", "word": "쥐", "asset": "2ae4ff6fd7b74ee5cc91ff2fd0078513", "english": "mouse"},
@@ -714,13 +714,13 @@
     "speed": "slow",
     "pairs": [
       {"id": "znum1", "word": "열하나", "asset": "44016ed95380cfcdd856912f267c59fd", "english": "eleven"},
-      {"id": "znum2", "word": "열둘", "asset": "70233c52ac7424c922e3d403b23aa412", "english": "twelve"},
-      {"id": "znum3", "word": "열셋", "asset": "b0069364a02d316ec02a1a5a16278e8e", "english": "thirteen"},
+      {"id": "znum2", "word": "열둘", "asset": "70233c52ac7424c922e3d403b23aa412", "english": "twelve", "pronunciation": "열뚤"},
+      {"id": "znum3", "word": "열셋", "asset": "b0069364a02d316ec02a1a5a16278e8e", "english": "thirteen", "pronunciation": "열쎋"},
       {"id": "znum4", "word": "열넷", "asset": "8409200c0b6bee3b8e9a54ca032dba35", "english": "fourteen"},
-      {"id": "znum5", "word": "열다섯", "asset": "43ea44828e86616b42563a81c53ed0c3", "english": "fifteen"},
-      {"id": "znum6", "word": "열여섯", "asset": "4758fb3f7c2152e7bf6c6304fc799292", "english": "sixteen", "romanisation": "yeol lyeo seot"},
-      {"id": "znum7", "word": "열일곱", "asset": "2cfbcf3505e9383f61878b08e1f473dc", "english": "seventeen", "romanisation": "yeol lil gop"},
-      {"id": "znum8", "word": "열여덟", "asset": "b6f93c859cae3b1d3b01496d3b1ded7b", "english": "eighteen", "romanisation": "yeol lyeo deol"},
+      {"id": "znum5", "word": "열다섯", "asset": "43ea44828e86616b42563a81c53ed0c3", "english": "fifteen", "pronunciation": "열따섣"},
+      {"id": "znum6", "word": "열여섯", "asset": "4758fb3f7c2152e7bf6c6304fc799292", "english": "sixteen", "pronunciation": "열려섣"},
+      {"id": "znum7", "word": "열일곱", "asset": "2cfbcf3505e9383f61878b08e1f473dc", "english": "seventeen", "pronunciation": "열릴곱"},
+      {"id": "znum8", "word": "열여덟", "asset": "b6f93c859cae3b1d3b01496d3b1ded7b", "english": "eighteen", "pronunciation": "열려덜"},
       {"id": "znum9", "word": "열아홉", "asset": "8ca5f2916d2ee25646f7832f3084a266", "english": "nineteen"},
       {"id": "znum10", "word": "스물", "asset": "afbb00f56b77b92ebfa39eaa62d99f54", "english": "twenty"}
     ]
@@ -778,7 +778,7 @@
     "pairs": [
       {"id": "roev1", "word": "외투", "asset": "9cd0c7112a043bc19cd9e31abeab0a2d", "english": "coat"},
       {"id": "roev2", "word": "회사", "asset": "f74487cddcd9d82472e98b43523c73a4", "english": "office"},
-      {"id": "roev3", "word": "열쇠", "asset": "04a159e217d44641cbe8ebf73dc6bf57", "english": "key"},
+      {"id": "roev3", "word": "열쇠", "asset": "04a159e217d44641cbe8ebf73dc6bf57", "english": "key", "pronunciation": "열쐬"},
       {"id": "roev4", "word": "괴물", "asset": "49a0d56d3df5ca22db7da31b45b2f5a9", "english": "monster"},
       {"id": "roev5", "word": "귀", "asset": "4841abbd0f90fbbbfda785029dfd5425", "english": "ear"},
       {"id": "roev6", "word": "바퀴", "asset": "456be86fa23dc1ff084104e313c612f8", "english": "wheel"},
@@ -806,7 +806,7 @@
       {"id": "rwav5", "word": "원", "asset": "b1e60dd54122020290ab57cf759a5c5b", "english": "circle"},
       {"id": "rwav6", "word": "병원", "asset": "1de5225d858cd3a0742d114f998175c4", "english": "hospital"},
       {"id": "rwav7", "word": "공원", "asset": "e521da21122f8ef7ae4d8d8b3f5e84b0", "english": "park"},
-      {"id": "rwav8", "word": "태권도", "asset": "ac2d628f9ac2f4556ac6aa7adbcba2b4", "english": "taekwondo"}
+      {"id": "rwav8", "word": "태권도", "asset": "ac2d628f9ac2f4556ac6aa7adbcba2b4", "english": "taekwondo", "pronunciation": "태꿘도"}
     ]
   },
   {
@@ -955,9 +955,9 @@
       {"id": "stim11", "word": "일곱 시", "asset": "8415765882f9059e26d27ea4e2fdfb75", "english": "seven o'clock", "sentence": "일곱 시에 일어나요."},
       {"id": "stim5", "word": "여덟 시", "asset": "1050d28133c19e022eb5fcab96771680", "english": "eight o'clock", "sentence": "여덟 시에 밥을 먹어요."},
       {"id": "stim6", "word": "아홉 시", "asset": "2dc2161d714fbfc34f3b398770034313", "english": "nine o'clock", "sentence": "아홉 시에 학교에 가요."},
-      {"id": "stim7", "word": "열 시", "asset": "55cc7b99ff9f64f4acdc9612267aec86", "english": "ten o'clock", "sentence": "열 시에 과자를 먹어요."},
+      {"id": "stim7", "word": "열 시", "asset": "55cc7b99ff9f64f4acdc9612267aec86", "english": "ten o'clock", "pronunciation": "열 씨", "sentence": "열 시에 과자를 먹어요."},
       {"id": "stim12", "word": "열한 시", "asset": "03e4e01e785ca465c60732ad98b352fb", "english": "eleven o'clock", "sentence": "열한 시에 그림을 그려요."},
-      {"id": "stim8", "word": "열두 시", "asset": "e85058cd2aed60f301a596a8aff7c8c5", "english": "twelve o'clock", "sentence": "열두 시에 점심을 먹어요."}
+      {"id": "stim8", "word": "열두 시", "asset": "e85058cd2aed60f301a596a8aff7c8c5", "english": "twelve o'clock", "pronunciation": "열뚜 시", "sentence": "열두 시에 점심을 먹어요."}
     ]
   },
   {
@@ -1043,7 +1043,7 @@
       {"id": "bspo1", "word": "축구", "asset": "cbf3af1e60280a65ebe6948424454c24", "english": "soccer", "sentence": "저는 축구를 해요."},
       {"id": "bspo2", "word": "수영", "asset": "4a6b6d0976daac13a7ea47f6b57bcadc", "english": "swimming", "sentence": "저는 수영을 해요."},
       {"id": "bspo3", "word": "달리기", "asset": "fa22b4d6390f10f8f0e1958acda82c6a", "english": "running", "sentence": "저는 달리기를 해요."},
-      {"id": "bspo4", "word": "태권도", "asset": "ac2d628f9ac2f4556ac6aa7adbcba2b4", "english": "taekwondo", "sentence": "저는 태권도를 해요."},
+      {"id": "bspo4", "word": "태권도", "asset": "ac2d628f9ac2f4556ac6aa7adbcba2b4", "english": "taekwondo", "pronunciation": "태꿘도", "sentence": "저는 태권도를 해요."},
       {"id": "bspo5", "word": "농구", "asset": "881f0a39b4b0530a70a7c283d5ae8b1a", "english": "basketball", "sentence": "저는 농구를 해요."},
       {"id": "bspo6", "word": "탁구", "asset": "9d28a026ad9c7ef93a3902fcb04ed0f3", "english": "table tennis", "sentence": "저는 탁구를 쳐요."},
       {"id": "bspo7", "word": "테니스", "asset": "4f3af6529b56f30c4ee240f5a72400ce", "english": "tennis", "sentence": "저는 테니스를 쳐요."},
@@ -1065,7 +1065,7 @@
       {"id": "bday4", "word": "학교에 가요", "asset": "7e116827c6688b7a6c71d6ff2f14a8c9", "english": "go to school", "sentence": "저는 아홉 시에 학교에 가요."},
       {"id": "bday5", "word": "공부해요", "asset": "116e6c808d2eb27e13c5ddaa7860a60f", "english": "study", "sentence": "저는 학교에서 공부해요."},
       {"id": "bday6", "word": "놀아요", "asset": "b1485d7c413bf8b3a02c513ddac966d7", "english": "play", "sentence": "저는 친구하고 놀아요."},
-      {"id": "bday7", "word": "목욕해요", "asset": "bc5d121fb99e233e9eea2ef59cf430d7", "english": "have a bath", "romanisation": "mo gyok hae yo", "sentence": "저는 저녁에 목욕해요."},
+      {"id": "bday7", "word": "목욕해요", "asset": "bc5d121fb99e233e9eea2ef59cf430d7", "english": "have a bath", "sentence": "저는 저녁에 목욕해요."},
       {"id": "bday8", "word": "잠을 자요", "asset": "a31f060de4bd9981b170b6e8bc76a8b3", "english": "go to sleep", "sentence": "저는 아홉 시에 잠을 자요."}
     ]
   },
@@ -1153,7 +1153,7 @@
       {"id": "tfn25", "word": "끓다", "asset": "f6c3ccece0485a6f547b7d7c560a67bf", "english": "to boil"},
       {"id": "tfn26", "word": "값", "asset": "d040bb446351397dd0d4400b3bf06434", "english": "price"},
       {"id": "tfn27", "word": "없다", "asset": "9e76a2febfea2a6535551ae0b0da0f53", "english": "there isn't any"},
-      {"id": "tfn28", "word": "밟다", "asset": "cbfce529218410bc98d7f677cdf2ca84", "english": "to step on", "romanisation": "bap da"},
+      {"id": "tfn28", "word": "밟다", "asset": "cbfce529218410bc98d7f677cdf2ca84", "english": "to step on", "pronunciation": "밥따"},
       {"id": "tfn29", "word": "읊다", "asset": "f7cedc3778b954e34f9d5e06af5967ee", "english": "to recite (a poem)"}
     ]
   },
@@ -1232,7 +1232,7 @@
       {"id": "cfoo1", "word": "김밥", "asset": "a1e14597ce3a6ab7f25b826d3753794b", "english": "gimbap (seaweed rice roll)", "sentence": "저는 맛있는 김밥을 먹어요."},
       {"id": "cfoo2", "word": "불고기", "asset": "04f0a990464c22c1bee00b63b06028df", "english": "bulgogi (marinated beef)", "sentence": "저는 맛있는 불고기를 먹어요."},
       {"id": "cfoo3", "word": "떡볶이", "asset": "941b2eed01bdce28a54e83ddb1e1ef0a", "english": "tteokbokki (spicy rice cakes)", "sentence": "저는 맛있는 떡볶이를 먹어요."},
-      {"id": "cfoo4", "word": "비빔밥", "asset": "f0cd55fd94c8a4fc7144377f7ee935d6", "english": "bibimbap (rice with toppings)", "sentence": "저는 맛있는 비빔밥을 먹어요."},
+      {"id": "cfoo4", "word": "비빔밥", "asset": "f0cd55fd94c8a4fc7144377f7ee935d6", "english": "bibimbap (rice with toppings)", "pronunciation": "비빔빱", "sentence": "저는 맛있는 비빔밥을 먹어요."},
       {"id": "cfoo5", "word": "냉면", "asset": "6410dbc80920c7fe0bb8af66886ce7ac", "english": "cold noodles", "sentence": "저는 맛있는 냉면을 먹어요."},
       {"id": "cfoo6", "word": "만두", "asset": "8649370c890ce9aa3e52d0bbbbd81f45", "english": "dumplings", "sentence": "저는 맛있는 만두를 먹어요."},
       {"id": "cfoo7", "word": "찌개", "asset": "5aec53c03f83e49eb12ba2b0fe33d0d5", "english": "stew", "sentence": "저는 맛있는 찌개를 먹어요."},
@@ -1384,7 +1384,7 @@
       {"id": "dphr5", "word": "모르겠어요", "asset": "7b0ebac473646fc9475c8e4822407d38", "english": "I don't know"},
       {"id": "dphr6", "word": "다시 말해 주세요", "asset": "7972fc18d82543cbe9d9b02c9eefb164", "english": "Please say that again"},
       {"id": "dphr7", "word": "안녕히 주무세요", "asset": "af89e220aeb9367b489d6ee59dd1a184", "english": "Good night (to an older person)"},
-      {"id": "dphr8", "word": "생신 축하드려요", "asset": "ff68122e699d4827728971d3758c47da", "english": "Happy birthday (to an older person)", "romanisation": "saeng sin chuk ha deu ryeo yo"}
+      {"id": "dphr8", "word": "생신 축하드려요", "asset": "ff68122e699d4827728971d3758c47da", "english": "Happy birthday (to an older person)"}
     ]
   },
   {

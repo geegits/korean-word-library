@@ -111,7 +111,7 @@ document.querySelector(".help > .btn").click();
 if ([...document.querySelectorAll('.menu .switch[aria-checked="true"]')].map(b => b.ariaLabel).join() !== "English") problems.push("Help doesn't start with only English on");
 const saved = JSON.stringify(localStorage);
 for (const b of document.querySelectorAll('.menu .switch[aria-checked="false"]')) b.click();
-if (!document.querySelector(".sounds") || document.querySelector(".english")?.hidden) problems.push("Help doesn't turn everything on");
+if (document.querySelector(".said")?.hidden !== false || document.querySelector(".english")?.hidden) problems.push("Help doesn't turn everything on");
 // Each time the app opens, it starts with only English on again.
 if (JSON.stringify(localStorage) !== saved) problems.push("What's turned on in Help is kept for next time");
 document.querySelector(".help .away").click();
@@ -121,12 +121,17 @@ for (const set of sets) {
   document.querySelector(".intro .go").click();
   await wait(10);
   for (const card of document.querySelectorAll(".cards button")) {
-    const c = card.getBoundingClientRect(),
-      pieces = [...card.querySelectorAll(".sounds *")].map(e => e.getBoundingClientRect());
-    if (pieces.some(p => p.left < c.left + 3 || p.right > c.right - 3) || card.scrollHeight > card.clientHeight + 1)
-      problems.push(`${set.title}: ${card.querySelector("b").word} doesn't fit on its card with its sounds`);
-    if (parseFloat(getComputedStyle(card.querySelector("small")).fontSize) < 11)
-      problems.push(`${set.title}: the sounds of ${card.querySelector("b").word} are too small`);
+    const word = card.querySelector("b").textContent,
+      c = card.getBoundingClientRect(),
+      writing = [...card.querySelectorAll("b, .said, .english")].map(e => {
+        const range = document.createRange();
+        range.selectNodeContents(e);
+        return range.getBoundingClientRect();
+      });
+    if (writing.some(r => r.left < c.left + 3 || r.right > c.right - 3) || card.scrollHeight > card.clientHeight + 1)
+      problems.push(`${set.title}: ${word} doesn't fit on its card with everything in Help on`);
+    if (card.querySelector(".pic").offsetHeight < card.offsetHeight * 0.25) problems.push(`${set.title}: the picture of ${word} is too small`);
+    if (card.querySelector(".said")?.offsetHeight > 40) problems.push(`${set.title}: how ${word} is said goes onto two lines`);
   }
 }
 home();

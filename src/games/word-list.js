@@ -16,7 +16,8 @@ function wordList(g) {
         },
       },
       pic(p),
-      korean(p),
+      el("b", {}, p.word),
+      pronunciation(p),
       meaning(p),
     );
     return card;
@@ -51,21 +52,12 @@ function wordList(g) {
       W = g.stage.clientWidth - 28,
       seen = g.stage.clientHeight - parseFloat(getComputedStyle(g.stage).paddingTop),
       H = seen - below() - done.offsetHeight - 28; // the gaps around More words, and the button's shadow
-    // With their sounds, the words need more space. A phrase goes on more lines, up to three, if it would be too small on fewer.
-    // These are all in proportion to the width of a card.
-    const spelt = showSounds ? cards.map(c => ({ b: $("b", c), ways: soundLines($("b", c).parts) })) : [],
-      fits = way => Math.min(0.24, 0.88 / way.w),
-      most = Math.min(...spelt.map(({ ways }) => fits(ways.find(way => fits(way) >= 0.17) || ways.reduce((a, b) => (fits(b) > fits(a) ? b : a))))),
-      // Slightly smaller writing is better than another line.
-      font = Math.min(most, ...spelt.map(({ ways }) => fits(ways.find(way => fits(way) >= most * 0.92)))),
-      lines = Math.max(0, ...spelt.map(s => (s.way = s.ways.find(way => fits(way) >= font)).lines.length)),
-      shape = showSounds ? Math.max(1.3, 0.6 + lines * font * SOUND_LINE + (showEnglish ? 0.15 : 0)) : 1.3;
     let size = 0,
       columns = 1,
       height = 0;
     for (let c = 1; c <= n; c++) {
       const rows = Math.ceil(n / c),
-        s = Math.min((W + gap) / c - gap, ((H + gap) / rows - gap) / shape, 260);
+        s = Math.min((W + gap) / c - gap, ((H + gap) / rows - gap) / 1.3, 260);
       if (s > size) [size, columns] = [s, c];
     }
     const scrolls = size < 140;
@@ -80,20 +72,19 @@ function wordList(g) {
       // The screen ends part of the way down a row, above its words, so it's plain that there's more. The whole rows end above
       // More words.
       const part = inLine ? 0.5 : 0.7,
-        whole = Math.max(1, Math.round(seen / (size * shape + gap) - part)),
+        whole = Math.max(1, Math.round(seen / (size * 1.3 + gap) - part)),
         clear = seen - more.offsetHeight - parseFloat(getComputedStyle(more.parentElement).bottom);
-      height = Math.min(size * (shape + 0.2), (seen - whole * gap) / (whole + part), (clear + gap) / whole - gap);
+      height = Math.min(size * 1.5, (seen - whole * gap) / (whole + part), (clear + gap) / whole - gap);
       // On a phone held sideways, that takes slightly smaller cards.
-      if (height < size * (showSounds ? shape - 0.1 : 1.1)) {
-        size = height / (showSounds ? shape - 0.1 : 1.1);
+      if (height < size * 1.1) {
+        size = height / 1.1;
         columns = Math.floor((W + gap) / (size + gap));
       }
     }
     grid.style.gridTemplateColumns = `repeat(${columns}, ${size}px)`;
-    grid.style.gridAutoRows = (height || size * shape) + "px";
-    grid.style.fontSize = (showSounds ? size * font : Math.min(...words.map(p => textSize(p.word, size * 0.84, size * 0.24)))) + "px";
-    for (const c of cards) writeKorean($("b", c), spelt.find(s => s.b.parentElement === c)?.way);
-    fitEnglish(g, size - 14, size * 0.114);
+    grid.style.gridAutoRows = (height || size * 1.3) + "px";
+    grid.style.fontSize = Math.min(...words.map(p => textSize(p.word, size * 0.84, size * 0.24))) + "px";
+    fitHelp(g, size - 14, size * 0.114);
     hint();
   };
   g.layout();

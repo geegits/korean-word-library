@@ -21,8 +21,8 @@ Korean word games for primary school children: https://www.missleesgames.com/. T
 **Already decided by the owner.** Don't undo these unless asked:
 
 - `Classroom instructions` stays in General.
-- English meanings and romanisation show only in the four games for learning words. Each has a switch in the **Help** menu. Each time the app opens, English is on and romanisation is off, so don't save them. The word pages in `docs/words/`, made by `pages.py`, have neither.
-- Romanisation follows Revised Romanisation, with each sound under its own syllable. `src/core/romanise.js` works it out from rules alone. A word that breaks them has its own `romanisation` in `sets/sets.json`, which the owner can change in the word editor. Don't put exceptions in the code. `ROMANISATION.md` has the rules in plain words, so keep it up to date.
+- English meanings and pronunciations show only in the four games for learning words. Each has a switch in the **Help** menu. Each time the app opens, English is on and pronunciation is off, so don't save them. The word pages in `docs/words/`, made by `pages.py`, have neither.
+- Pronunciation is written in Hangul, in brackets, and only for words that aren't said the way they're spelt. It replaced romanisation, which the owner decided doesn't help enough. `src/core/pronounce.js` works it out from rules alone. A word that breaks them has its own `pronunciation` in `sets/sets.json`, which the owner can change in the word editor. Don't put exceptions in the code. `PRONUNCIATION.md` has the rules in plain words, so keep it up to date.
 - In Word list, the cards scroll to the edges of the screen, never cut off beside the buttons, and the buttons float over them. The label at the top scrolls away with the cards.
 - Write the word replaced the crossword worksheet, as many sets' words never crossed. Word search is hidden where it doesn't suit.
 

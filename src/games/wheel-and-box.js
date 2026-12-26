@@ -1,8 +1,9 @@
 /* ---------- Random wheel and Open the box ---------- */
 function reveal(g, p, wordFirst, next) {
-  const word = korean(p),
-    a = el("div", {}, wordFirst ? word : pic(p)),
-    b = el("div", { class: wordFirst ? "both" : "" }, wordFirst ? pic(p) : word, meaning(p)),
+  const word = el("b", {}, p.word),
+    said = pronunciation(p),
+    a = el("div", {}, ...(wordFirst ? [word, said] : [pic(p)])),
+    b = el("div", { class: wordFirst ? "both" : "" }, ...(wordFirst ? [pic(p)] : [word, said]), meaning(p)),
     card = flipCard(a, b),
     hint = "Tap to check",
     behind = g.layout; // for the boxes

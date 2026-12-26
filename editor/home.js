@@ -122,10 +122,10 @@ function drawHome() {
     `${sets.length === 1 ? "1 set" : sets.length + " sets"}, ${words === 1 ? "1 word" : words + " words"}. Drag a set to move it.`;
   $("#site-title").hidden = !siteTitle || !!find;
   $("#site-title b").textContent = siteTitle;
-  const own = ownSounds().length;
-  $("#own-sounds").hidden = !!find;
-  $("#own-sounds b").textContent = own === 1 ? "1 word" : own ? own + " words" : "None";
-  $("#list-sounds").hidden = !own;
+  const own = ownPronunciations().length;
+  $("#own-pronunciations").hidden = !!find;
+  $("#own-pronunciations b").textContent = own === 1 ? "1 word" : own ? own + " words" : "None";
+  $("#list-pronunciations").hidden = !own;
   $("#home-sets").replaceChildren(
     ...(recent.length
       ? [el("section", {}, el("h3", {}, "Carry on editing"), cards(recent.map(s => setCard(s, "recent-", find))))]

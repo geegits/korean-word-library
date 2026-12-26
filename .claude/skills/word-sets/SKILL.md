@@ -31,7 +31,7 @@ The sources are the NSW syllabus (NESA, *Modern Languages K–6, Language-specif
 - Verbs ending in 요 have no "to" (먹어요 is "eat"), and those ending in 다 do (읽다 is "to read").
 - Add a note in brackets when a meaning isn't clear by itself, or two would be the same: "Goodbye (to someone leaving)", "gimbap (seaweed rice roll)".
 
-**Romanisation.** The website works it out, so there's nothing to add. Check it for new words, though, as a few aren't said the way they're spelt: mostly compounds that gain an ㄴ or ㄹ sound (열여섯 is said 열려섯), and nouns with ㄱ, ㄷ or ㅂ before ㅎ (축하 keeps its h). Give those a `"romanisation"` of their own, with a space between syllables, such as `"yeol lyeo seot"`. If the word is already in another set, copy it from there. `ROMANISATION.md` has the rules.
+**Pronunciation.** The website works it out, so there's nothing to add for most words. Check it for new ones, though, as some get stronger or gain a sound for no reason that the spelling shows: mostly compounds, such as 물고기 [물꼬기], and words with ㄹ before ㄷ, ㅅ or ㅈ. Look them up, and give those a `"pronunciation"` of their own, such as `"물꼬기"`, with the same syllables and spaces as the word. If the word is already in another set, copy it from there. `PRONUNCIATION.md` has the rules.
 
 **Questions.** Letters-and-sounds sets usually use "Find all that belong", with 2 to 4 questions such as "Words with ㅏ" and at least 2 words for each. The other questions' words are the wrong answers. Add `distractors` only when there aren't enough of those, as in "Final sound ㄷ", which has one question.
 

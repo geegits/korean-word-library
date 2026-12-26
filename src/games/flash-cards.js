@@ -17,10 +17,10 @@ function flashStart(g) {
   const place = () => `${i + 1} of ${n}` + (heard.has(i) ? "" : " · Tap the card");
   const show = () => {
     const p = g.all[i],
-      word = korean(p),
+      word = el("b", {}, p.word),
       hint = "Picture card. Tap to see the word";
     swiped = false;
-    card = flipCard(el("div", {}, pic(p)), el("div", {}, word, meaning(p)));
+    card = flipCard(el("div", {}, pic(p)), el("div", {}, word, pronunciation(p), meaning(p)));
     card.setAttribute("aria-label", hint);
     card.onclick = () => {
       if (g.paused || swiped) return (swiped = false);

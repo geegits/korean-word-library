@@ -250,8 +250,8 @@ function row(p, key = "pairs") {
     distracts = key === "distractors",
     li = el("li", { "data-id": p.id }),
     note = el("div", { class: "note" }),
-    // A romanisation of its own is only for the word it was written for.
-    own = { word: clean(p.word), romanisation: p.romanisation },
+    // A pronunciation of its own is only for the word it was written for.
+    own = { word: clean(p.word), pronunciation: p.pronunciation },
     tile = el("button", {
       class: "pic",
       "aria-label": "Choose a picture",
@@ -269,8 +269,8 @@ function row(p, key = "pairs") {
     oninput: e => {
       remember("w" + p.id);
       p.word = e.target.value;
-      if (own.romanisation && clean(p.word) === own.word) p.romanisation = own.romanisation;
-      else delete p.romanisation;
+      if (own.pronunciation && clean(p.word) === own.word) p.pronunciation = own.pronunciation;
+      else delete p.pronunciation;
       show();
       touch();
     },
@@ -365,7 +365,7 @@ function row(p, key = "pairs") {
     playButton(sound, "Play the word"),
     ...menu("More for " + (clean(p.word) || "this word"), () => [
       ["Try new takes", () => chooseTake(p.word, distracts ? "" : p.sentence)],
-      ...(distracts ? [] : [["Change romanisation", () => chooseSounds(p)]]),
+      ...(distracts ? [] : [["Change pronunciation", () => choosePronunciation(p)]]),
       ...(p.asset ? [["Remove picture", removePicture]] : []),
       ["Remove word", remove],
     ]),

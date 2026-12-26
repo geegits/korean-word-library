@@ -1,22 +1,17 @@
 /* ---------- Help with the words ---------- */
-// In the games for learning words, a menu shows how each word is said, in English letters under each syllable, and what it means,
-// in small letters under that. Each time the website opens, the meanings are on and the sounds are off. They then stay as they were left until it's closed.
+// In the games for learning words, a menu shows how each word is said, in Hangul under it, and what it means, under that. Each time
+// the website opens, the meanings are on and the pronunciation is off. They then stay as they were left until it's closed.
 let showEnglish = true,
-  showSounds = false;
-const soundsOf = p =>
-  soundsFor(p)
-    .flat()
-    .map(([, sound]) => sound)
-    .filter(Boolean)
-    .join(" ");
+  showSaid = false;
 function helpMenu(g) {
   const pairs = wordsIn(g.set, g.mode),
-    meant = pairs.filter(p => clean(p.english)),
-    // The example is one of the set's own words, and a short one, so that it fits.
+    // Each example is one of the set's own words, and a short one, so that it fits.
     long = p => Math.abs(syllables(p.word).length - 2) * 8 + Math.abs(clean(p.english).length - 5),
-    example = [...(meant.length ? meant : pairs)].sort((a, b) => long(a) - long(b))[0],
-    { word, english } = example;
-  const row = (name, example, on, set) => {
+    example = fits => pairs.filter(fits).sort((a, b) => long(a) - long(b))[0],
+    said = example(saidAs),
+    meant = example(p => clean(p.english));
+  if (!said && !meant) return null;
+  const row = (name, { word }, example, on, set) => {
     const b = el(
       "button",
       {
@@ -39,20 +34,22 @@ function helpMenu(g) {
   const menu = el(
       "div",
       { class: "menu", hidden: true },
-      row(
-        "Romanisation",
-        soundsOf(example),
-        () => showSounds,
-        on => (showSounds = on),
-      ),
-      meant.length
-        ? row(
-            "English",
-            clean(english),
-            () => showEnglish,
-            on => (showEnglish = on),
-          )
-        : null,
+      said &&
+        row(
+          "Pronunciation",
+          said,
+          `[${saidAs(said)}]`,
+          () => showSaid,
+          on => (showSaid = on),
+        ),
+      meant &&
+        row(
+          "English",
+          meant,
+          clean(meant.english),
+          () => showEnglish,
+          on => (showEnglish = on),
+        ),
     ),
     // Fills the screen behind the menu, so that a tap anywhere else only closes it.
     away = el("div", { class: "away", hidden: true, onclick: () => open(false) }),
@@ -61,7 +58,7 @@ function helpMenu(g) {
       menu.hidden = away.hidden = !yes;
       button.setAttribute("aria-expanded", yes);
     },
-    light = () => button.classList.toggle("on", showSounds || (showEnglish && meant.length > 0));
+    light = () => button.classList.toggle("on", !!((showSaid && said) || (showEnglish && meant)));
   light();
   return el(
     "div",
@@ -79,57 +76,10 @@ function helpMenu(g) {
   );
 }
 
-// A word that can show its sounds. fitKorean writes it.
-function korean(p) {
-  const b = el("b", { lang: "ko" }, p.word);
-  b.word = p.word;
-  b.parts = soundsFor(p);
-  return b;
-}
-const SOUND = 0.38; // how big the sounds are, beside the Korean. The smallest they get is in word-help.css.
-const SOUND_LINE = 1.35 + SOUND * 1.25; // the height of a line of Korean with its sounds, and the gap before the next
-// The ways to put a phrase on one line or more, each with the width of its longest line. Sizes are for Korean that is 1 high.
-function soundLines(sounds, most = 3) {
-  const font = getComputedStyle(document.body).fontFamily,
-    // The gaps are the ones in word-help.css.
-    wide = part =>
-      part.reduce((sum, [c, sound]) => {
-        cv.font = "600 100px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
-        const letter = cv.measureText(c).width / 100;
-        cv.font = `600 100px ${font}`;
-        return sum + Math.max(letter, (cv.measureText(sound).width / 100) * SOUND * 1.03) + 0.12;
-      }, 0),
-    parts = sounds.map(part => ({ part, w: wide(part) })),
-    ways = [];
-  const split = (from, lines) => {
-    if (from === parts.length) ways.push({ lines, w: Math.max(...lines.map(line => line.reduce((sum, p) => sum + p.w + 0.3, -0.3))) });
-    else if (lines.length < most) for (let to = from + 1; to <= parts.length; to++) split(to, [...lines, parts.slice(from, to)]);
-  };
-  split(0, []);
-  // The best way for each number of lines, the fewest first.
-  return [1, 2, 3].map(n => ways.filter(way => way.lines.length === n).sort((a, b) => a.w - b.w)[0]).filter(Boolean);
-}
-// Writes a word with its sounds, on the lines given, or without them.
-function writeKorean(b, way) {
-  b.classList.toggle("sounds", !!way);
-  if (!way) {
-    b.removeAttribute("role");
-    b.removeAttribute("aria-label");
-    b.textContent = b.word;
-    return;
-  }
-  // A screen reader says the whole word, not each piece.
-  b.setAttribute("role", "img");
-  b.setAttribute("aria-label", b.word);
-  b.replaceChildren(
-    ...way.lines.map(line =>
-      el(
-        "span",
-        {},
-        ...line.map(({ part }) => el("span", {}, ...part.map(([c, sound]) => el("span", {}, c, el("small", { lang: "ko-Latn" }, sound))))),
-      ),
-    ),
-  );
+// In brackets, as dictionaries write it. Words said the way they're spelt don't have one.
+function pronunciation(p) {
+  const said = saidAs(p);
+  return said ? el("span", { class: "said", lang: "ko", hidden: true }, `[${said}]`) : null;
 }
 // A note in brackets, as in "Goodbye (to someone leaving)", stays in one piece, so a long meaning breaks before it.
 function meaning(p) {
@@ -139,7 +89,8 @@ function meaning(p) {
 }
 // Shows or hides the meanings on the screen, all at one size: the biggest, up to most, that fits the longest on one line. If that
 // would be too small, it goes on two, and the others get the same space, so that the cards stay level.
-function fitEnglish(g, width, most) {
+function fitHelp(g, width, most) {
+  for (const s of g.stage.querySelectorAll(".said")) s.hidden = !showSaid;
   const all = [...g.stage.querySelectorAll(".english")];
   for (const m of all) m.hidden = !showEnglish;
   if (!showEnglish || !all.length) return;
@@ -165,14 +116,9 @@ function fitEnglish(g, width, most) {
 function fitCard(g, card, word) {
   const w = card.clientWidth,
     h = card.clientHeight;
-  if (showSounds) {
-    const size = way => Math.min((w * 0.84) / way.w, (h * 0.5) / (way.lines.length * SOUND_LINE), h * 0.3),
-      best = soundLines(word.parts).reduce((a, b) => (size(b) > size(a) ? b : a));
-    writeKorean(word, best);
-    word.style.fontSize = size(best) + "px";
-  } else {
-    writeKorean(word);
-    word.style.fontSize = textSize(word.word, w * 0.8, h * 0.4) + "px";
-  }
-  fitEnglish(g, w - 56, Math.min(w * 0.12, Math.max(12, h * 0.094)));
+  const size = textSize(word.textContent, w * 0.8, h * 0.4),
+    said = word.parentElement.querySelector(".said");
+  word.style.fontSize = size + "px";
+  if (said) said.style.fontSize = Math.max(12, size * 0.5) + "px";
+  fitHelp(g, w - 56, Math.min(w * 0.12, Math.max(12, h * 0.094)));
 }
