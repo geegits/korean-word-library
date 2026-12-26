@@ -220,8 +220,13 @@ const friendPicture = (id = theme) => drawing(`themes/${id}-friend`);
 const GAME_PICTURES = Object.keys(ART)
   .filter(name => name.startsWith("games/"))
   .map(drawing);
+// The icon for each game, on its button in the menu.
+const GAME_ICONS = Object.keys(ART)
+  .filter(name => name.startsWith("icons/"))
+  .map(drawing);
 const artwork = (src, cls = "") => el("img", { class: cls, src, alt: "", draggable: false });
 const gamePicture = (name, cls) => artwork(drawing(`games/${name}`), cls);
+const gameIcon = mode => artwork(drawing(`icons/${mode}`), "game-icon");
 const placePicture = (i, id = theme) => drawing(`maps/${id}-${i + 1}`);
 const sceneryPicture = name => drawing(`scenery/${name}`);
 const mapPictures = (id = theme) => [

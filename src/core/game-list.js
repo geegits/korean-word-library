@@ -1,5 +1,6 @@
 /* ---------- the list of games ---------- */
 const withSentence = set => set.pairs.filter(p => ready(p) && clean(p.sentence));
+// Each game's icon is art/icons/<its id here>.webp.
 // how: how to play, shown before the game starts. keys: how to play with a keyboard, which is left out on phones and tablets.
 // howAll: for games that can also ask for every word that belongs to a clue, in sets with questions. words: they show words, so pictures aren't needed.
 // cards: for learning the words, so there's no score, and the English can be shown.
@@ -7,7 +8,6 @@ const withSentence = set => set.pairs.filter(p => ready(p) && clean(p.sentence))
 const GAMES = {
   list: {
     group: "Learn the words",
-    icon: "📖",
     name: "Word list",
     how: "See every word with its picture. Tap a card to hear it.",
     cards: true,
@@ -16,7 +16,6 @@ const GAMES = {
   },
   flash: {
     group: "Learn the words",
-    icon: "🃏",
     name: "Flash cards",
     how: "Say the word for each picture, then tap the card to hear it. Then you can go to the next card.",
     cards: true,
@@ -25,7 +24,6 @@ const GAMES = {
   },
   box: {
     group: "Learn the words",
-    icon: "🎁",
     name: "Open the box",
     how: "Open a box and say the word for the picture inside.",
     cards: true,
@@ -35,7 +33,6 @@ const GAMES = {
   },
   wheel: {
     group: "Learn the words",
-    icon: "🎡",
     name: "Random wheel",
     how: "Spin the wheel and read the word aloud.",
     cards: true,
@@ -44,7 +41,6 @@ const GAMES = {
   },
   pairs: {
     group: "Match and choose",
-    icon: "🧠",
     name: "Matching pairs",
     timeOnly: true, // every pair is found in the end, so the score is always full
     how: "Turn over two cards at a time. Find each word and its picture.",
@@ -52,35 +48,30 @@ const GAMES = {
   },
   match: {
     group: "Match and choose",
-    icon: "📚",
     name: "Match up",
     how: "Drag each word next to its picture.",
     start: g => matchRound(g),
   },
   find: {
     group: "Match and choose",
-    icon: "🔮",
     name: "Find the match",
     how: "Tap the word that matches the picture. Repeat until there are no more pictures.",
     start: g => findStart(g),
   },
   quiz: {
     group: "Match and choose",
-    icon: "❓",
     name: "Quiz",
     how: "Look at the picture and tap the right word.",
     start: g => quizGame(g),
   },
   listen: {
     group: "Match and choose",
-    icon: "👂",
     name: "Listen and choose",
     how: "Listen to your friend, then tap the word you hear. Turn your sound on!",
     start: g => listenGame(g),
   },
   sort: {
     group: "Match and choose",
-    icon: "🧺",
     name: "Group sort",
     how: "Drag each word into the group it belongs to.",
     howAll: { text: "Drag each word into the group it belongs to.", words: true },
@@ -89,7 +80,6 @@ const GAMES = {
   },
   label: {
     group: "Match and choose",
-    icon: "🏷️",
     name: "Labelled diagram",
     how: "Drag each word to the right place on the picture.",
     pairs: diagramPairs,
@@ -97,7 +87,6 @@ const GAMES = {
   },
   race: {
     group: "Action games",
-    icon: "🏎️",
     name: "Word race",
     how: "Tap a lane to drive through the word for the picture. Right words give you a speed boost. Wrong words slow you down!",
     keys: "You can also use the left and right arrow keys.",
@@ -105,7 +94,6 @@ const GAMES = {
   },
   balloon: {
     group: "Action games",
-    icon: "🎈",
     name: "Balloon pop",
     how: "Pop the balloon with the word for the picture.",
     howAll: { text: "Pop every balloon that belongs. Leave the others alone!", words: true },
@@ -113,7 +101,6 @@ const GAMES = {
   },
   mole: {
     group: "Action games",
-    icon: "🔨",
     name: "Whack-a-mole",
     how: "Tap the mole holding the word for the picture.",
     howAll: { text: "Whack every mole whose word belongs. Leave the others alone!", words: true },
@@ -121,7 +108,6 @@ const GAMES = {
   },
   ninja: {
     group: "Action games",
-    icon: "🥷",
     name: "Picture ninja",
     how: "Read the word, then swipe across the matching picture to slice it. Don't slice the wrong ones!",
     howAll: { text: "Say the word for each picture. Slice every one that belongs, and leave the others alone!" },
@@ -129,7 +115,6 @@ const GAMES = {
   },
   miner: {
     group: "Action games",
-    icon: "⛏️",
     name: "Word miner",
     how: "Read the word. When the swinging claw points at the matching picture, tap to drop it.",
     keys: "You can also press the space bar.",
@@ -137,7 +122,6 @@ const GAMES = {
   },
   maze: {
     group: "Action games",
-    icon: "👻",
     name: "Maze chase",
     how: "Swipe to take the {hero} to the right word. Keep away from the ghosts!",
     keys: "You can also use the arrow keys.",
@@ -145,7 +129,6 @@ const GAMES = {
   },
   alien: {
     group: "Action games",
-    icon: "👽",
     name: "Alien escape",
     how: "An alien is chasing the {hero}! Look at the clue on the screen, then tap the door with the right word.",
     keys: "You can also use the arrow keys: up and down to pick a door, right to go through it.",
@@ -153,7 +136,6 @@ const GAMES = {
   },
   plane: {
     group: "Action games",
-    icon: "✈️",
     name: "Airplane",
     how: "Slide your finger up and down to fly into the right word.",
     keys: "You can also use the arrow keys.",
@@ -161,7 +143,6 @@ const GAMES = {
   },
   fishing: {
     group: "Action games",
-    icon: "🎣",
     name: "Fishing pond",
     how: "Listen to the word. Press anywhere and hold to drop the hook onto the fish with the right picture. Let go to bring it back up. Turn your sound on!",
     keys: "You can also hold the space bar.",
@@ -169,7 +150,6 @@ const GAMES = {
   },
   stacker: {
     group: "Action games",
-    icon: "🍡",
     name: "Tteok stacker",
     how: "Build each word out of rice cakes. Tap the syllable that comes next, and it drops onto the tower.",
     pairs: set => set.pairs.filter(stackable),
@@ -179,21 +159,18 @@ const GAMES = {
   // Its id is still "stall", from when it was a snack stall, so that links and best scores work.
   stall: {
     group: "Action games",
-    icon: "🧸",
     name: "Toy shop",
     how: "Read what the customer wants, then tap the toy box with the right picture. Be quick, before they get sad and leave!",
     start: g => toyShopGame(g),
   },
   shootout: {
     group: "Action games",
-    icon: "🥅",
     name: "Penalty shootout",
     how: "Read the word, then kick the ball at the matching picture. The goalkeeper will save the wrong ones!",
     start: g => shootoutGame(g),
   },
   anagram: {
     group: "Spell and build",
-    icon: "🧩",
     name: "Anagram",
     how: "Tap the syllables in the right order.",
     pairs: set => set.pairs.filter(p => ready(p) && syllables(clean(p.word)).length > 1),
@@ -202,7 +179,6 @@ const GAMES = {
   },
   spell: {
     group: "Spell and build",
-    icon: "✏️",
     name: "Spell the word",
     how: "Tap the letters in order to build each syllable. Use Undo or Reset to fix a mistake.",
     min: 1,
@@ -210,7 +186,6 @@ const GAMES = {
   },
   syllables: {
     group: "Spell and build",
-    icon: "🐣",
     name: "Remember the syllables",
     how: "The secret word shows for 3 seconds, then hides. Remember it, and tap its syllables in order. Watch out for extra ones!",
     min: 1,
@@ -218,7 +193,6 @@ const GAMES = {
   },
   remember: {
     group: "Spell and build",
-    icon: "🙈",
     name: "Remember the spelling",
     how: "The secret word shows for 3 seconds, then hides. Remember it, and tap the letters in order to spell it.",
     min: 1,
@@ -226,7 +200,6 @@ const GAMES = {
   },
   complete: {
     group: "Spell and build",
-    icon: "💬",
     name: "Complete the sentence",
     how: "Tap the word that is missing from the sentence.",
     pairs: set => withSentence(set).filter(p => clean(p.sentence).includes(clean(p.word))),
@@ -235,7 +208,6 @@ const GAMES = {
   },
   unjumble: {
     group: "Spell and build",
-    icon: "🔀",
     name: "Unjumble",
     how: "Tap the words in order to make a sentence.",
     pairs: set => withSentence(set).filter(p => chunksOf(p.sentence).length > 1),

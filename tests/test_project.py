@@ -210,6 +210,12 @@ class BuildTest(ProjectCopy):
         for name in names + [f"fish-{n}" for n in range(1, 7)] + [f"cake-{n}" for n in range(1, 6)]:
             self.assertTrue((PROJECT / "art" / "games" / f"{name}.webp").exists(), name)
 
+    def test_every_game_has_an_icon(self):
+        code = (PROJECT / "src" / "core" / "game-list.js").read_text(encoding="utf-8")
+        games = re.findall(r"^  (\w+): \{$", code, re.M)
+        self.assertGreater(len(games), 20)
+        self.assertEqual(sorted(games), sorted(file.stem for file in (PROJECT / "art" / "icons").glob("*.webp")))
+
     def test_a_diagram_needs_two_named_places(self):
         def points(*words):
             return {"asset": "abc", "points": [{"x": 0, "y": 0, "word": w} for w in words]}

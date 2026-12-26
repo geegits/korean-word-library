@@ -4,7 +4,7 @@ const GROUPS = ["Learn the words", "Match and choose", "Spell and build", "Actio
 // Fetches a set's pictures and audio early, so they are ready when a game starts.
 function preload(s) {
   for (const p of [...s.pairs, ...(s.distractors || []), s.diagram || {}]) if (p.img) new Image().src = p.img;
-  for (const src of [friendPicture(), ...GAME_PICTURES]) new Image().src = src;
+  for (const src of [friendPicture(), ...GAME_ICONS, ...GAME_PICTURES]) new Image().src = src;
   loadClips(s);
 }
 // open: the kind of game whose list to show at once, if any.
@@ -27,7 +27,7 @@ function menu(s, open) {
         {},
         el("b", {}, group),
         el("small", {}, place),
-        i === played ? el("em", {}, `Last played: ${last.icon} ${last.name}`) : null,
+        i === played ? el("em", {}, `Last played: ${last.name}`) : null,
       ),
     );
   });
@@ -153,7 +153,7 @@ function openPlace(s, group, place) {
                 play(s, m);
               },
             },
-            el("span", { "aria-hidden": "true" }, GAMES[m].icon),
+            gameIcon(m),
             GAMES[m].name,
             m === s.last ? el("em", {}, "Last played") : null,
           ),

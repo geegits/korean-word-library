@@ -228,7 +228,7 @@ def build(root=ROOT):
     word_pages, sitemap = pages.make_pages(root, sets, levels, clips)
     # Drawings are published under names that change when they do, so that they can be kept for a long time.
     drawings, art = {}, {}
-    for kind in ("themes", "maps", "scenery", "games"):
+    for kind in ("themes", "maps", "scenery", "games", "icons"):
         drawings[kind] = {}
         for file in sorted((root / "art" / kind).glob("*.webp")):
             data = file.read_bytes()
