@@ -158,3 +158,8 @@
     animation: none;
   }
 }
+/* On the fish, not the empty corner beside it. */
+.fish .mark {
+  top: 2%;
+  right: 8%;
+}

@@ -84,23 +84,31 @@
     opacity: 0;
   }
 }
+/* On the corner, so it doesn't cover the word or picture. */
 .mark {
   position: absolute;
-  right: 12%;
-  bottom: 2%;
-  width: 24%;
-  height: 60%;
+  top: -12px;
+  right: -10px;
+  width: 36px;
+  height: 36px;
+  z-index: 1;
   pointer-events: none;
+  container-type: size;
+  display: grid;
+  place-items: center;
 }
-.mark svg,
-.tile .mark svg {
-  width: 100%;
-  height: 100%;
+/* A tick or a cross in a white circle, so it shows on every colour. */
+.mark svg {
+  width: 100cqmin;
+  height: 100cqmin;
+  padding: 12cqmin;
+  background: #fff;
+  border: 3px solid #111;
+  border-radius: 50%;
   fill: none;
   stroke-width: 5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 4px #000) drop-shadow(0 0 6px currentColor);
 }
 .mark path {
   stroke: currentColor;
@@ -108,24 +116,10 @@
   animation: draw 0.35s ease-out;
 }
 .mark.ok {
-  color: var(--good);
+  color: #1c7a38;
 }
-/* A red cross in a white circle, so it shows on every colour. */
 .mark.no {
   color: #d3222a;
-  container-type: size;
-  display: grid;
-  place-items: center;
-}
-.mark.no svg,
-.tile .mark.no svg {
-  width: 100cqmin;
-  height: 100cqmin;
-  padding: 12cqmin;
-  background: #fff;
-  border: 3px solid #111;
-  border-radius: 50%;
-  filter: none;
 }
 @keyframes draw {
   from {
@@ -164,21 +158,10 @@
   visibility: hidden;
 }
 .tile .mark {
-  right: 8%;
-  bottom: 8%;
-  width: 26%;
-  height: 50%;
-}
-/* On the corner, so it doesn't cover the word. */
-.tile .mark.no {
-  top: -12px;
-  right: -10px;
-  bottom: auto;
   width: 46px;
   height: 46px;
-  z-index: 1;
 }
-.tile:has(> .mark.no) {
+.tile:has(> .mark) {
   z-index: 1;
 }
 .shake {
@@ -429,10 +412,12 @@
 .flier.found {
   z-index: 3;
 }
+/* Inside the card, which cuts off anything past its edge. */
 .flier.found .mark {
-  inset: 15%;
-  width: auto;
-  height: auto;
+  top: 4%;
+  right: 4%;
+  width: 40%;
+  height: 40%;
 }
 .arena > .mark {
   inset: auto;
