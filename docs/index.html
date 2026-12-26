@@ -3981,6 +3981,449 @@ dialog.guide {
     line-height: 1;
   }
 }
+/* The way in, under the picture on the first page. */
+.learn-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0 0 20px;
+  padding: 9px 16px;
+  border: 4px solid #111;
+  border-radius: 20px;
+  background: #ffd21f;
+  color: #1a1a1a;
+  text-align: left;
+}
+.learn-button:hover,
+.lesson-card:hover {
+  filter: brightness(1.04);
+}
+.learn-button > span:last-child {
+  margin-left: 4px;
+  line-height: 1.2;
+}
+.learn-button > span:last-child > b {
+  display: block;
+  font-size: clamp(22px, 3vw, 28px);
+}
+.learn-button small {
+  font-size: 15px;
+  font-weight: 600;
+}
+.learn-button .jamo + .jamo {
+  --c: #8fd0ff;
+}
+.welcome {
+  position: relative;
+}
+.welcome .head {
+  margin-bottom: 14px;
+}
+/* Held sideways, it goes on the picture, under the title, so that all the levels still fit. */
+@media (orientation: landscape) and (min-width: 601px) {
+  .welcome .learn-button {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    width: 47%;
+    margin: 0;
+    justify-content: center;
+  }
+  .welcome .head {
+    margin-bottom: 24px;
+    padding-bottom: 96px;
+  }
+}
+/* A letter as a little character. */
+:root {
+  --face: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 28'%3E%3Cellipse cx='7' cy='9' rx='6' ry='8' fill='%23111'/%3E%3Cellipse cx='57' cy='9' rx='6' ry='8' fill='%23111'/%3E%3Cpath d='M21 11h22a11 13 0 0 1-22 0z' fill='%23d0344f' stroke='%23111' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.jamo {
+  --c: #ff9ecb;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  border: 3px solid #111;
+  border-radius: 0.34em;
+  background: var(--c);
+  color: #111;
+  font: 800 30px/1 var(--kr);
+}
+.jamo.with-face {
+  height: 1.75em;
+  padding-bottom: 0.4em;
+}
+.jamo.with-face::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0.14em;
+  width: 0.64em;
+  height: 0.28em;
+  translate: -50% 0;
+  background: var(--face)
+    center / contain no-repeat;
+}
+.lessons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+  gap: 12px;
+}
+.lesson-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+}
+.lesson-card .jamo {
+  --c: #a6e67a;
+}
+.lesson-card > span:nth-child(2) {
+  flex: 1;
+  line-height: 1.25;
+}
+.lesson-card > span > b {
+  display: block;
+}
+.lesson-card > span:nth-child(2) > b {
+  font-size: 20px;
+}
+.lesson-card small {
+  color: #14558c;
+  font: 600 17px var(--kr);
+}
+.lesson-stars {
+  display: flex;
+  gap: 2px;
+}
+.lesson-stars svg {
+  width: 24px;
+  fill: #dcd8e4;
+  stroke: #8a8596;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.lesson-stars .won {
+  fill: #ffd21f;
+  stroke: #111;
+}
+/* A lesson fills the screen, with its buttons along the bottom. */
+.lesson {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.lesson .top-bar .lesson-sound {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  padding: 6px;
+}
+.lesson .lesson-sound svg,
+.said-line svg {
+  width: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lesson-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 14px 16px calc(var(--foot) + 4px);
+}
+.lesson-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.lesson-dots i {
+  width: 34px;
+  height: 11px;
+  border: 2px solid #111;
+  border-radius: 9px;
+  background: #fff;
+}
+.lesson-dots .on {
+  background: #ffd21f;
+}
+.lesson-stage {
+  flex: 1;
+  display: grid;
+}
+.lesson-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: clamp(8px, 1.8vh, 24px);
+  min-width: 0;
+  padding: 8px 0;
+  text-align: center;
+}
+.lesson-screen h1 {
+  font-size: clamp(28px, 4.6vw, 40px);
+}
+.lesson-text {
+  max-width: 30em;
+  margin: 0;
+  font-size: clamp(19px, 2.7vw, 24px);
+  text-wrap: balance;
+}
+.lesson-ask {
+  font-weight: 700;
+}
+.lesson-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lesson-foot .btn {
+  min-width: 64px;
+  min-height: 56px;
+  border-radius: 18px;
+  font-size: 20px;
+}
+.lesson-foot .main {
+  min-width: 128px;
+}
+.lesson-foot svg {
+  display: block;
+  width: 26px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hear-words {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(8px, 2vw, 18px);
+  width: min(100%, 560px, 62vh);
+}
+.hear-words button {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: #111;
+  font: 700 clamp(26px, min(6vw, 5.4vh), 44px) / 1.3 var(--kr);
+}
+.hear-words .pic {
+  aspect-ratio: 1;
+}
+.lesson-friend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.lesson-friend img {
+  height: clamp(96px, 19vh, 210px);
+}
+.lesson-friend .bubble {
+  margin: 0;
+  padding: 12px 18px;
+  border: var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: #1a1a1a;
+  font-size: clamp(19px, 2.7vw, 24px);
+  font-weight: 700;
+}
+/* How big the syllables are depends on how many there are. */
+.sound-boxes {
+  --s: min(150px, 19vh, (min(100vw, 760px) - 32px - (var(--n) - 1) * 10px) / var(--n));
+  display: flex;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.sound-box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--s);
+  height: var(--s);
+  border: 4px solid #111;
+  border-radius: calc(var(--s) * 0.18);
+  background: #fff;
+  color: #111;
+  font: 700 calc(var(--s) * 0.62) / 1 var(--kr);
+}
+.sound-box.leaving {
+  z-index: 1;
+}
+/* A syllable with one letter in pink is a drawing, over the writing. */
+.sound-box:has(> canvas) > b {
+  color: transparent;
+}
+.sound-box > canvas {
+  position: absolute;
+  inset: -4px;
+  width: var(--s);
+  height: var(--s);
+}
+.sat .leaving > canvas {
+  display: none;
+}
+.sat .leaving > b {
+  color: inherit;
+}
+.empty-seat {
+  border-style: dashed;
+  background: #fff8d8;
+}
+.empty-seat.over {
+  background: #ffe04a;
+}
+.sat .empty-seat {
+  border-style: solid;
+  background: #c9f2ab;
+}
+/* The last letter, just where it's written. Its drawing is as big as the box, so only the letter's part is shown. */
+.hopper {
+  position: absolute;
+  left: calc(var(--s) * var(--x) - 4px);
+  top: calc(var(--s) * var(--y) - 4px);
+  width: calc(var(--s) * var(--w));
+  height: calc(var(--s) * var(--h));
+}
+.hopper canvas {
+  position: absolute;
+  left: calc(var(--s) * var(--x) * -1);
+  top: calc(var(--s) * var(--y) * -1);
+  width: var(--s);
+  height: var(--s);
+  pointer-events: none;
+}
+/* It wriggles now and then, to show that it can be moved. */
+.carry:not(.lifted) canvas {
+  animation: wriggle 2.6s 0.8s infinite;
+  transform-origin: calc(var(--s) * (var(--x) + var(--w) / 2)) calc(var(--s) * (var(--y) + var(--h) / 2));
+}
+.hopping .carry canvas {
+  animation: none;
+}
+@keyframes wriggle {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  6%,
+  18% {
+    transform: rotate(-9deg) scale(1.08);
+  }
+  12% {
+    transform: rotate(9deg) scale(1.08);
+  }
+}
+.carry {
+  cursor: grab;
+  touch-action: none;
+  will-change: transform;
+}
+/* Easier to pick up than it looks. */
+.carry::before {
+  content: "";
+  position: absolute;
+  inset: -14px -20px -22px;
+}
+.sound-box.land {
+  animation: seat-pop 0.35s;
+}
+.hear-words .bounce {
+  animation: seat-pop 0.3s;
+}
+@keyframes seat-pop {
+  50% {
+    transform: scale(1.08);
+  }
+}
+.watch-word {
+  display: grid;
+  justify-items: center;
+  gap: clamp(10px, 2.4vh, 24px);
+  padding-top: clamp(30px, 9vh, 110px); /* room to hop */
+}
+.said-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px;
+  border: var(--line);
+  border-radius: 18px;
+  background: #fff;
+  color: #111;
+  font: 700 clamp(25px, 5vw, 38px) / 1.3 var(--kr);
+}
+.said-line span,
+.ways-said .btn {
+  color: #14558c;
+}
+.lesson-screen > .pic {
+  width: min(170px, 18vh);
+  aspect-ratio: 1;
+  border: var(--line);
+  border-radius: 18px;
+}
+.ask-word {
+  margin: 0;
+  font: 700 clamp(38px, min(9vw, 7vh), 64px) / 1.2 var(--kr);
+}
+.ways-said {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 380px);
+}
+[data-theme] .ways-said .btn {
+  position: relative;
+  min-height: clamp(52px, 8vh, 60px);
+  color: #14558c;
+  font: 700 28px/1.2 var(--kr);
+}
+[data-theme] .ways-said .right {
+  background: #a6e67a;
+}
+.ways-said .mark {
+  position: absolute;
+  inset: auto 12px auto auto;
+  top: 50%;
+  translate: 0 -50%;
+  width: 34px;
+  height: 34px;
+}
+.lesson-end .lesson-stars svg {
+  width: clamp(56px, 12vw, 84px);
+}
+.lesson-end img {
+  height: clamp(170px, 34vh, 340px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sound-box.land,
+  .hear-words .bounce,
+  .carry:not(.lifted) canvas {
+    animation: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .zoom,
   .shake,
@@ -5482,7 +5925,12 @@ function home() {
     el(
       "div",
       { class: "page" },
-      holdPlace(el("div", { class: "head" }, el("h1", {}, TITLE)), scenePicture(theme)),
+      el(
+        "div",
+        { class: "welcome" },
+        holdPlace(el("div", { class: "head" }, el("h1", {}, TITLE)), scenePicture(theme)),
+        learnButton(),
+      ),
       el("h2", { class: "step-title" }, "Choose your level"),
       el("div", { class: "levels" }, ...LEVELS.map((v, i) => levelTile(v.id, i))),
       addToHome(),
@@ -5917,13 +6365,14 @@ function showGuide() {
 }
 /* ---------- addresses ---------- */
 // Each page has its own address, so the browser's back button works, refreshing stays put and any page can be shared:
-// ?level=1, ?set=<id> and ?set=<id>&game=quiz, with &question=<id> for one question of a set.
-// The same pages are described in the code as { level, last }, { set } and { set, game, only }.
+// ?level=1, ?learn=lessons, ?learn=<lesson>, ?set=<id> and ?set=<id>&game=quiz, with &question=<id> for one question of a set.
+// The same pages are described in the code as { level, last }, { learn }, { set } and { set, game, only }.
 let here = {},
   opened = false;
-function addressOf({ level, set, game, only }) {
+function addressOf({ level, learn, set, game, only }) {
   const q = new URLSearchParams();
   if (set) q.set("set", set);
+  else if (learn) q.set("learn", learn);
   else if (level) q.set("level", level);
   if (game) q.set("game", game);
   if (only) q.set("question", only);
@@ -5933,13 +6382,16 @@ function placeAt(address) {
   const q = new URLSearchParams(address);
   return q.get("set")
     ? { set: q.get("set"), game: q.get("game"), only: q.get("question") }
-    : { level: q.get("level") };
+    : q.get("learn")
+      ? { learn: q.get("learn") }
+      : { level: q.get("level") };
 }
-const depth = ({ level, set, game }) => (set ? (game ? 3 : 2) : level ? 1 : 0);
+const depth = ({ level, learn, set, game }) =>
+  set ? (game ? 3 : 2) : learn ? (learn === "lessons" ? 1 : 2) : level ? 1 : 0;
 // The browser tab says which set is open, then which game. The other pages keep the title in page.html.
 const TAB_TITLE = document.title;
-function nameTab({ set, game }) {
-  const s = sets.find(s => s.id === set);
+function nameTab({ learn, set, game }) {
+  const s = learn ? { title: LESSONS[learn]?.name || "Learn" } : sets.find(s => s.id === set);
   document.title = s ? [s.title, GAMES[game]?.name, "Miss Lee's Games"].filter(Boolean).join(" | ") : TAB_TITLE;
 }
 // Each page calls this first, saying what it shows. True means the new version is loading instead.
@@ -5988,6 +6440,8 @@ function show(place) {
     preload(s);
     play(s, place.game, place.only);
   } else if (s) menu(s);
+  else if (LESSONS[place.learn]) openLesson(place.learn);
+  else if (place.learn) learnPage();
   else if (!setsAt(place.level).length) home();
   else setList(place.level, find(place.last));
 }
@@ -5998,8 +6452,8 @@ addEventListener("popstate", () => {
 });
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
-// screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "4121e433f618",
+// screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
+const VERSION = "194fabb89a20",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -6035,7 +6489,7 @@ async function lookForUpdate() {
   } catch {
     return; // offline
   }
-  if (!G && !$("dialog[open]")) update(scrollY);
+  if (!G && !$(".lesson, dialog[open]")) update(scrollY);
 }
 // Opens the page that was showing before an update, or the one in the address. A set's page in words/ can ask for its worksheets.
 function openFirst() {
@@ -10562,6 +11016,449 @@ function findRound(g) {
       } else finish(g);
     });
   }
+}
+/* ---------- what the lessons teach ---------- */
+// Each lesson has four parts: hear it, watch it, try it and answer questions. Its words come from the word sets, so they already
+// have a picture and a recording. How a word is said comes from pronounce.js, so only the wrong answers are written here.
+const LESSONS = {
+  "empty-seat": {
+    name: "The empty seat",
+    letter: "ㅇ",
+    group: "Sound rules",
+    hear: {
+      text: "At the start of a syllable, ㅇ makes no sound. It's an empty seat!",
+      words: ["아기", "오이", "우유"],
+      ask: "Can you hear the ㅇ?",
+    },
+    // hop: the syllable whose last letter moves to the next one, counted from 0
+    watch: { text: "The letter before it hops over and sits down.", word: "한국어", hop: 1 },
+    try: {
+      text: "Drag the letter to the empty seat.",
+      words: [
+        { word: "음악", hop: 0 },
+        { word: "먹어요", hop: 0 },
+        { word: "만들어요", hop: 1 },
+      ],
+    },
+    ask: [
+      { word: "신어요", wrong: ["신너요", "시어요"] },
+      { word: "입어요", wrong: ["이어요", "입버요"] },
+      { word: "읽어요", wrong: ["익어요", "이거요"] },
+    ],
+  },
+};
+/* ---------- learn ---------- */
+// The Learn page lists the lessons in lessons.js. Each is a few short screens, and gives up to three stars.
+const starsFor = id => +prefs.get("learn-" + id) || 0;
+const starRow = n =>
+  svgEl(
+    [0, 1, 2]
+      .map(i => `<svg viewBox="0 0 42 42" class="${i < n ? "won" : ""}"><path d="M21 3l5.5 12 13 1.5-9.7 8.9 2.6 12.9L21 32l-11.4 6.3 2.6-12.9-9.7-8.9 13-1.5z"/></svg>`)
+      .join(""),
+    "lesson-stars",
+  );
+const letterTile = (letter, face) =>
+  el("span", { class: "jamo" + (face ? " with-face" : ""), lang: "ko" }, el("b", {}, letter));
+const learnButton = () =>
+  el(
+    "button",
+    { class: "learn-button", onclick: () => learnPage() },
+    letterTile("ㄱ", true),
+    letterTile("ㅏ", true),
+    el("span", {}, el("b", {}, "Learn"), el("small", {}, "Letters and sound rules")),
+  );
+function learnPage() {
+  if (visit({ learn: "lessons" })) return;
+  stopGame();
+  hush();
+  dress();
+  const friend = readyArt(friendPicture(), "beside"),
+    ids = Object.keys(LESSONS),
+    groups = [...new Set(ids.map(id => LESSONS[id].group))];
+  app.replaceChildren(
+    el("nav", { class: "top-bar" }, el("div", {}, backButton("All levels", home), styleButton(learnPage))),
+    el(
+      "div",
+      { class: "page" },
+      holdPlace(el("div", { class: "head small" }, friend, el("h1", {}, "Learn")), scenePicture(theme), friend),
+      ...groups.flatMap(name => [
+        el("h2", { class: "group-title" }, name),
+        el("div", { class: "lessons" }, ...ids.filter(id => LESSONS[id].group === name).map(lessonCard)),
+      ]),
+    ),
+  );
+  startScroll();
+}
+function lessonCard(id) {
+  const { name, letter, watch } = LESSONS[id],
+    stars = starsFor(id);
+  return el(
+    "button",
+    { class: "lesson-card", "aria-label": `${name}, ${stars} of 3 stars`, onclick: () => openLesson(id) },
+    letterTile(letter),
+    el(
+      "span",
+      {},
+      el("b", {}, name),
+      el("small", { lang: "ko" }, `${watch.word} → [${pronounce(watch.word)}]`),
+    ),
+    starRow(stars),
+  );
+}
+
+// A word from the sets, with its picture. If it's ever deleted from them, the lesson still works without one.
+const lessonWord = word => sets.flatMap(s => s.pairs).find(p => clean(p.word) === word && hasPic(p)) || { word };
+const lessonPicture = word => {
+  const p = lessonWord(word);
+  return hasPic(p) ? pic(p) : null;
+};
+const wordsOf = ({ hear, watch, try: tries, ask }) => [
+  ...hear.words,
+  ...[watch, ...tries.words, ...ask].map(q => q.word),
+];
+function openLesson(id) {
+  if (visit({ learn: id })) return;
+  stopGame();
+  dress();
+  const lesson = LESSONS[id],
+    words = { pairs: wordsOf(lesson).map(lessonWord) },
+    // part: which of the four dots it's under
+    screens = [
+      { part: 0, make: hearScreen, of: lesson.hear },
+      { part: 1, make: watchScreen, of: lesson.watch },
+      ...lesson.try.words.map(w => ({ part: 2, make: tryScreen, of: { ...w, text: lesson.try.text } })),
+      ...lesson.ask.map(q => ({ part: 3, make: askScreen, of: q })),
+    ],
+    first = {}; // for each question, whether the first answer was right
+  let at = 0;
+  const dots = el("div", { class: "lesson-dots", role: "img" }, ...[0, 1, 2, 3].map(() => el("i"))),
+    stage = el("div", { class: "lesson-stage" }),
+    prev = el("button", { class: "btn", "aria-label": "Back", onclick: () => go(at - 1) }),
+    next = el("button", { class: "btn main", onclick: () => go(at + 1) }),
+    sound = el("button", { class: "btn lesson-sound", "aria-label": "Sound on or off" });
+  const drawSound = () => (sound.innerHTML = I[muted ? "off" : "on"]);
+  sound.onclick = () => {
+    muted = !muted;
+    prefs.set("muted", muted ? 1 : 0);
+    if (muted) {
+      hush();
+      quiet?.pause();
+    } else unlockSpeech(words);
+    drawSound();
+  };
+  drawSound();
+  prev.innerHTML = I.prev;
+  function go(to) {
+    hush();
+    if (to >= screens.length) return finishLesson(id, stage, dots, foot, lesson.ask.filter(q => first[q.word]).length);
+    at = to;
+    const { part, make, of } = screens[at];
+    [...dots.children].forEach((d, i) => d.classList.toggle("on", i <= part));
+    dots.ariaLabel = `Part ${part + 1} of 4`;
+    prev.style.visibility = at ? "" : "hidden";
+    next.textContent = at === screens.length - 1 ? "Finish" : "Next";
+    next.disabled = false;
+    // The try and ask screens hold Next back until they're done.
+    const box = el("div", { class: "lesson-screen" });
+    stage.replaceChildren(box);
+    make(box, of, { lesson, first, wait: () => (next.disabled = true), done: () => (next.disabled = false) });
+    scrollTo(0, 0);
+  }
+  const foot = el("div", { class: "lesson-foot" }, prev, next);
+  app.replaceChildren(
+    el(
+      "div",
+      { class: "lesson" },
+      el("nav", { class: "top-bar" }, el("div", {}, backButton("Learn", learnPage), sound)),
+      el("div", { class: "lesson-body" }, dots, stage, foot),
+    ),
+  );
+  loadClips(words);
+  loadEarly(words.pairs.map(p => p.img));
+  unlockSpeech(words);
+  go(0);
+}
+const lessonTitle = (title, text) =>
+  [el("h1", {}, title), text ? el("p", { class: "lesson-text" }, text) : null].filter(Boolean);
+
+/* 1. Hear it: words to tap. */
+function hearScreen(box, { text, words, ask }, { lesson }) {
+  box.append(
+    ...lessonTitle(lesson.name, text),
+    el(
+      "div",
+      { class: "hear-words" },
+      ...words.map(word => {
+        const b = el("button", { onclick: () => (speak(word), replay(b, "bounce")) }, el("b", { lang: "ko" }, word));
+        const picture = lessonPicture(word);
+        if (picture) b.prepend(picture);
+        return b;
+      }),
+    ),
+    el("p", { class: "lesson-text lesson-ask" }, "Tap each word to hear it."),
+    el("div", { class: "lesson-friend" }, readyArt(friendPicture(), "beside"), el("p", { class: "bubble" }, ask)),
+  );
+}
+
+/* 2 and 3. A word in syllables, whose letter can hop to the empty seat after it. */
+// Draws a syllable with its first or last letter in pink, just where it's written. Separate strokes are told apart by the space
+// between them. If the letter touches the rest, the syllable is cut across for a last letter, and stays black for a first one.
+// Gives the pink letter and the rest, and where the letter is in the box: left, top, width and height, from 0 to 1.
+const BOX = 450; // sharp enough for the biggest box on any screen
+function inColour(syllable, isLast) {
+  const paper = () => {
+      const c = el("canvas", { width: BOX, height: BOX });
+      return [c, c.getContext("2d", { willReadFrequently: true })];
+    },
+    [rest, ink] = paper(),
+    [letter, pink] = paper();
+  ink.font = `700 ${BOX * 0.62}px ${getComputedStyle(document.documentElement).getPropertyValue("--kr")}`;
+  ink.textAlign = "center";
+  ink.fillStyle = "#111";
+  const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = ink.measureText(syllable);
+  ink.fillText(syllable, BOX / 2, (BOX + up - down) / 2);
+  const image = ink.getImageData(0, 0, BOX, BOX),
+    { data } = image,
+    inked = i => data[i * 4 + 3] > 0,
+    part = new Int32Array(BOX * BOX), // which piece each dot belongs to
+    parts = [];
+  for (let i = 0; i < part.length; i++) {
+    if (part[i] || !inked(i)) continue;
+    const p = { id: parts.length + 1, left: BOX, right: 0, top: BOX, bottom: 0 },
+      todo = [i];
+    parts.push(p);
+    part[i] = p.id;
+    while (todo.length) {
+      const j = todo.pop(),
+        x = j % BOX,
+        y = (j / BOX) | 0;
+      p.left = Math.min(p.left, x);
+      p.right = Math.max(p.right, x + 1);
+      p.top = Math.min(p.top, y);
+      p.bottom = Math.max(p.bottom, y + 1);
+      for (const k of [j - 1, j + 1, j - BOX, j + BOX])
+        if (k >= 0 && k < part.length && !part[k] && inked(k)) {
+          part[k] = p.id;
+          todo.push(k);
+        }
+    }
+  }
+  const last = (a, b) => (b.bottom > a.bottom ? b : a),
+    first = (a, b) => (b.left + b.top < a.left + a.top ? b : a);
+  let p = parts.reduce(isLast ? last : first),
+    chosen = i => part[i] === p.id;
+  if (isLast && p.top < BOX * 0.42) {
+    // They touch, as in 국. The last letter starts where a thin stroke meets its wide top.
+    const wide = y => {
+      let n = 0;
+      for (let x = 0; x < BOX; x++) if (data[(y * BOX + x) * 4 + 3] > 127) n++;
+      return n;
+    };
+    let cut = 0,
+      most = 0;
+    for (let y = Math.round(BOX * 0.47); y < BOX * 0.7; y++) {
+      const more = wide(y + 2) - wide(y);
+      if (more > most) [most, cut] = [more, y + 1];
+    }
+    chosen = i => i >= cut * BOX;
+    p = { left: BOX, right: 0, top: cut, bottom: p.bottom };
+    for (let i = cut * BOX; i < part.length; i++)
+      if (inked(i)) {
+        p.left = Math.min(p.left, i % BOX);
+        p.right = Math.max(p.right, (i % BOX) + 1);
+      }
+  }
+  if (parts.length < 2 && !isLast) chosen = () => false;
+  const colour = pink.createImageData(BOX, BOX);
+  for (let i = 0; i < part.length; i++)
+    if (inked(i) && chosen(i)) {
+      colour.data.set([224, 24, 128, data[i * 4 + 3]], i * 4);
+      data[i * 4 + 3] = 0;
+    }
+  ink.putImageData(image, 0, 0);
+  pink.putImageData(colour, 0, 0);
+  const at = [p.left, p.top, p.right - p.left, p.bottom - p.top].map(n => n / BOX);
+  return { letter, rest, at };
+}
+function seatRow(word, hop) {
+  const parts = [...word],
+    [first, vowel, last] = letters(parts[hop]),
+    [, ...others] = letters(parts[hop + 1]),
+    after = compose([last, ...others]),
+    start = inColour(parts[hop], true),
+    end = inColour(after, false),
+    tile = el("span", { class: "hopper" }, start.letter),
+    from = el("div", { class: "sound-box leaving" }, el("b", {}, parts[hop]), start.rest, tile),
+    seat = el("div", { class: "sound-box empty-seat" }, el("b", {}, parts[hop + 1])),
+    boxes = parts.map((s, i) =>
+      i === hop ? from : i === hop + 1 ? seat : el("div", { class: "sound-box" }, el("b", {}, s)),
+    ),
+    row = el("div", { class: "sound-boxes", lang: "ko" }, ...boxes);
+  row.style.setProperty("--n", parts.length);
+  ["--x", "--y", "--w", "--h"].forEach((name, i) => tile.style.setProperty(name, start.at[i]));
+  tile.dataset.letter = last;
+  const sit = () => {
+    row.classList.add("sat");
+    $("b", from).textContent = compose([first, vowel]);
+    $("b", seat).textContent = after;
+    seat.append(end.rest, end.letter);
+    tile.style.visibility = "hidden";
+    replay(seat, "land");
+  };
+  // Over to the seat, in an arc, and down to the very place and size it has in the next syllable.
+  const jump = async () => {
+    const a = from.getBoundingClientRect(),
+      b = seat.getBoundingClientRect(),
+      middle = ([x, y, w, h]) => [x + w / 2, y + h / 2],
+      [x1, y1] = middle(start.at),
+      [x2, y2] = middle(end.at),
+      x = b.left - a.left + (x2 - x1) * a.width,
+      y = (y2 - y1) * a.height,
+      size = `scale(${end.at[2] / start.at[2]}, ${end.at[3] / start.at[3]})`,
+      quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.classList.add("hopping");
+    snd.swoosh();
+    await tile
+      .animate(
+        [
+          { transform: "none", easing: "ease-out" },
+          { transform: `translate(${x / 2}px, ${y - a.height * 0.8}px) rotate(12deg) scale(1.15)`, easing: "ease-in" },
+          { transform: `translate(${x}px, ${y}px) ${size}` },
+        ],
+        { duration: quick ? 1 : 1000 },
+      )
+      .finished.catch(() => {});
+    row.classList.remove("hopping");
+    sit();
+  };
+  return { row, tile, seat, sit, jump };
+}
+// The word, and how it's said. Hidden until the letter has moved, but its space is kept so that nothing shifts.
+function saidLine(word) {
+  const b = el("button", { class: "said-line", lang: "ko", onclick: () => speak(word) });
+  b.innerHTML = I.on;
+  b.prepend(el("b", {}, word), el("span", {}, `[${pronounce(word)}]`));
+  b.style.visibility = "hidden";
+  return b;
+}
+function watchScreen(box, { text, word, hop }, { lesson }) {
+  const place = el("div", { class: "watch-word" }),
+    again = el("button", { class: "btn", onclick: () => start(150) }, "Watch again");
+  let turn = 0;
+  async function start(after) {
+    const mine = ++turn,
+      seats = seatRow(word, hop),
+      line = saidLine(word),
+      stopped = () => mine !== turn || !box.isConnected;
+    hush();
+    again.style.visibility = "hidden";
+    place.replaceChildren(seats.row, line);
+    await new Promise(r => setTimeout(r, after));
+    if (stopped()) return;
+    await seats.jump();
+    if (stopped()) return;
+    line.style.visibility = again.style.visibility = "";
+    speak(word);
+  }
+  box.append(...lessonTitle(lesson.name, text), place, again);
+  start(1200); // time to read the sentence first
+}
+function tryScreen(box, { text, word, hop }, { wait, done }) {
+  const { row, tile, seat, sit, jump } = seatRow(word, hop),
+    line = saidLine(word),
+    picture = lessonPicture(word);
+  let free = true;
+  wait();
+  const finished = () => {
+    if (!box.isConnected) return;
+    line.style.visibility = "";
+    snd.ok();
+    setTimeout(() => box.isConnected && speak(word), EFFECT * 1000);
+    done();
+  };
+  tile.classList.add("carry");
+  tile.tabIndex = 0;
+  tile.setAttribute("role", "button");
+  tile.ariaLabel = tile.dataset.letter;
+  // Anywhere over the seat counts, and a little around it.
+  const over = (x, y) => {
+    const r = seat.getBoundingClientRect();
+    return x > r.left - 16 && x < r.right + 30 && y > r.top - 40 && y < r.bottom + 40 ? seat : null;
+  };
+  // A tap sends it over too, for anyone who can't drag.
+  const send = async () => {
+    if (!free) return;
+    free = false;
+    await jump();
+    finished();
+  };
+  draggable(tile, {
+    free: () => free,
+    target: over,
+    drop: () => {
+      free = false;
+      sit();
+      finished();
+    },
+    tap: send,
+  });
+  tile.addEventListener("keydown", e => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), send()));
+  box.append(...lessonTitle("Your turn!", text), ...[picture, row, line].filter(Boolean));
+}
+
+/* 4. How is it said? */
+function askScreen(box, { word, wrong }, { first, wait, done }) {
+  const right = pronounce(word),
+    picture = lessonPicture(word);
+  let open = true;
+  wait();
+  const buttons = shuffle([right, ...wrong]).map(text => {
+    const b = el("button", { class: "btn", lang: "ko" }, `[${text}]`);
+    b.onclick = () => {
+      if (!open) return speak(word);
+      first[word] ??= text === right;
+      if (text !== right) {
+        b.disabled = true;
+        shake(b);
+        return snd.no();
+      }
+      open = false;
+      b.classList.add("right");
+      b.append(mark(true));
+      for (const other of buttons) if (other !== b) other.disabled = true;
+      snd.ok();
+      setTimeout(() => box.isConnected && speak(word), EFFECT * 1000);
+      done();
+    };
+    return b;
+  });
+  box.append(
+    ...lessonTitle("How is it said?"),
+    ...[picture].filter(Boolean),
+    el("p", { class: "ask-word", lang: "ko" }, word),
+    el("div", { class: "ways-said" }, ...buttons),
+  );
+}
+// A star for each question that was right the first time, and always at least one for getting to the end.
+function finishLesson(id, stage, dots, foot, right) {
+  const stars = Math.min(3, Math.max(1, right));
+  prefs.set("learn-" + id, Math.max(stars, starsFor(id)));
+  dots.style.visibility = "hidden";
+  snd.win();
+  stage.replaceChildren(
+    el(
+      "div",
+      { class: "lesson-screen lesson-end" },
+      el("h1", {}, "Well done!"),
+      starRow(stars),
+      readyArt(friendPicture(), "beside"),
+    ),
+  );
+  foot.replaceChildren(
+    el("button", { class: "btn", onclick: () => openLesson(id) }, "Do it again"),
+    el("button", { class: "btn main", onclick: () => learnPage() }, "Finish"),
+  );
+  scrollTo(0, 0);
 }
 /* ---------- worksheets ---------- */
 // Pages are drawn on a canvas at 200 dots per inch, so Hangul prints without embedding a font, then wrapped in a PDF.

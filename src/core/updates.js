@@ -1,6 +1,6 @@
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
-// screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
+// screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
 const VERSION = "{{version}}",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
@@ -37,7 +37,7 @@ async function lookForUpdate() {
   } catch {
     return; // offline
   }
-  if (!G && !$("dialog[open]")) update(scrollY);
+  if (!G && !$(".lesson, dialog[open]")) update(scrollY);
 }
 // Opens the page that was showing before an update, or the one in the address. A set's page in words/ can ask for its worksheets.
 function openFirst() {

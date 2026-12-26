@@ -26,7 +26,12 @@ function home() {
     el(
       "div",
       { class: "page" },
-      holdPlace(el("div", { class: "head" }, el("h1", {}, TITLE)), scenePicture(theme)),
+      el(
+        "div",
+        { class: "welcome" },
+        holdPlace(el("div", { class: "head" }, el("h1", {}, TITLE)), scenePicture(theme)),
+        learnButton(),
+      ),
       el("h2", { class: "step-title" }, "Choose your level"),
       el("div", { class: "levels" }, ...LEVELS.map((v, i) => levelTile(v.id, i))),
       addToHome(),

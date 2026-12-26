@@ -78,6 +78,63 @@ for (const level of [...new Set(sets.map(s => s.level))]) {
   setList(level);
   await checkPage(`The sets in ${level}`);
 }
+// Held sideways, an iPad shows every level with nothing to scroll.
+home();
+await wait(100);
+if (DEVICE.width > 1000 && document.documentElement.scrollHeight > innerHeight) problems.push("The levels don't fit on the screen");
+
+// Every lesson from start to finish, with nothing to scroll and every button in place.
+learnPage();
+await checkPage("Learn");
+for (const [id, lesson] of Object.entries(LESSONS)) {
+  const { name } = lesson;
+  for (const word of wordsOf(lesson)) {
+    if (!lessonWord(word).img) problems.push(`${name}: ${word} has no picture`);
+    if (!CLIPS[word]) problems.push(`${name}: ${word} has no recording`);
+  }
+  for (const { word, wrong } of lesson.ask) if (wrong.includes(pronounce(word))) problems.push(`${name}: a wrong answer for ${word} is right`);
+  document.querySelector(`.lesson-card[aria-label^="${name}"]`).click();
+  const next = () => app.querySelector(".lesson-foot .main"),
+    checkLesson = async what => {
+      await checkPage(`${name}, ${what}`);
+      if (document.documentElement.scrollHeight > innerHeight) problems.push(`${name}, ${what}: taller than the screen by ${document.documentElement.scrollHeight - innerHeight}`);
+    };
+  await checkLesson("hear it");
+  next().click();
+  await wait(2300);
+  if (!app.querySelector(".sat")) problems.push(`${name}: the letter doesn't hop by itself`);
+  await checkLesson("watch it");
+  for (const { word, hop } of lesson.try.words) {
+    next().click();
+    if (!next().disabled) problems.push(`${name}: ${word} can be skipped`);
+    const tile = app.querySelector(".carry"),
+      middle = e => (({ left, top, width, height }) => ({ clientX: left + width / 2, clientY: top + height / 2 }))(e.getBoundingClientRect()),
+      touch = (type, at) => (type === "pointerdown" ? tile : window).dispatchEvent(new PointerEvent(type, { pointerId: 7, buttons: 1, bubbles: true, ...at }));
+    const { height } = tile.getBoundingClientRect(),
+      part = height / tile.parentElement.offsetHeight;
+    if (part < 0.08 || part > 0.35) problems.push(`${name}: the last letter in ${word} isn't picked out properly`);
+    const drag = to => (touch("pointerdown", middle(tile)), touch("pointermove", to), touch("pointerup", to));
+    drag({ clientX: 5, clientY: 5 });
+    if (!next().disabled) problems.push(`${name}: ${word} accepts the wrong place`);
+    drag(middle(app.querySelector(".empty-seat")));
+    if (next().disabled) problems.push(`${name}: ${word} can't be dragged`);
+    const now = [...app.querySelectorAll(".sound-box > b")].map(b => b.textContent);
+    if (now.slice(hop, hop + 2).join("") !== [...pronounce(word)].slice(hop, hop + 2).join("")) problems.push(`${name}: ${word} becomes ${now.join("")}`);
+    await checkLesson(word);
+  }
+  for (const { word } of lesson.ask) {
+    next().click();
+    const choices = [...app.querySelectorAll(".ways-said .btn")];
+    choices.find(b => b.textContent === `[${pronounce(word)}]`).click();
+    if (next().disabled) problems.push(`${name}: the right answer for ${word} isn't accepted`);
+    await checkLesson(word);
+  }
+  next().click();
+  if (starsFor(id) !== 3) problems.push(`${name}: getting everything right gives ${starsFor(id)} stars`);
+  await checkLesson("the end");
+  next().click();
+  if (!app.querySelector(".lesson-card")) problems.push(`${name}: Finish doesn't go back to Learn`);
+}
 menu(sets[0]);
 await wait(300);
 await checkPage("The map");

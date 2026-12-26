@@ -21,9 +21,10 @@ Korean word games for primary school children: https://www.missleesgames.com/. T
 **Already decided by the owner.** Don't undo these unless asked:
 
 - `Classroom instructions` stays in General.
-- English meanings and pronunciations show only in the four games for learning words. Each has a switch in the **Help** menu. Each time the app opens, English is on and pronunciation is off, so don't save them. The word pages in `docs/words/`, made by `pages.py`, have neither.
+- English meanings and pronunciations show only in the four games for learning words, apart from the pronunciations that lessons in **Learn** teach. Each has a switch in the **Help** menu. Each time the app opens, English is on and pronunciation is off, so don't save them. The word pages in `docs/words/`, made by `pages.py`, have neither.
 - Pronunciation is written in Hangul, in brackets, and only for words that aren't said the way they're spelt. It replaced romanisation, which the owner decided doesn't help enough. `src/core/pronounce.js` works it out from rules alone. A word that breaks them has its own `pronunciation` in `sets/sets.json`, which the owner can change in the word editor. Don't put exceptions in the code. `PRONUNCIATION.md` has the rules in plain words, so keep it up to date.
 - In Word list, the cards scroll to the edges of the screen, never cut off beside the buttons, and the buttons float over them. The label at the top scrolls away with the cards.
+- **Learn** has a button on the first page. Lessons go step by step (hear it, watch it, try it, answer), with letters acting out the rule. A letter that moves is shown in pink inside its real syllable, never on a tile beside it, and stays pink where it lands. "The empty seat" is the first, for the owner to try with students before any more are made. Lessons aren't in the list until they're built.
 - Write the word replaced the crossword worksheet, as many sets' words never crossed. Word search is hidden where it doesn't suit.
 
 **The word editor.** After changing `editor/server.py`, restart any editor that's open, as it still has the old code. After changing `editor/app/main.swift`, run `editor/app/build.sh`; macOS then asks about the Documents folder again. The app starts its own hidden server and stops it on closing, but if one is already running on port 8799, it uses that and leaves it running.

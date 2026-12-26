@@ -1,0 +1,443 @@
+/* The way in, under the picture on the first page. */
+.learn-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0 0 20px;
+  padding: 9px 16px;
+  border: 4px solid #111;
+  border-radius: 20px;
+  background: #ffd21f;
+  color: #1a1a1a;
+  text-align: left;
+}
+.learn-button:hover,
+.lesson-card:hover {
+  filter: brightness(1.04);
+}
+.learn-button > span:last-child {
+  margin-left: 4px;
+  line-height: 1.2;
+}
+.learn-button > span:last-child > b {
+  display: block;
+  font-size: clamp(22px, 3vw, 28px);
+}
+.learn-button small {
+  font-size: 15px;
+  font-weight: 600;
+}
+.learn-button .jamo + .jamo {
+  --c: #8fd0ff;
+}
+.welcome {
+  position: relative;
+}
+.welcome .head {
+  margin-bottom: 14px;
+}
+/* Held sideways, it goes on the picture, under the title, so that all the levels still fit. */
+@media (orientation: landscape) and (min-width: 601px) {
+  .welcome .learn-button {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    width: 47%;
+    margin: 0;
+    justify-content: center;
+  }
+  .welcome .head {
+    margin-bottom: 24px;
+    padding-bottom: 96px;
+  }
+}
+/* A letter as a little character. */
+:root {
+  --face: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 28'%3E%3Cellipse cx='7' cy='9' rx='6' ry='8' fill='%23111'/%3E%3Cellipse cx='57' cy='9' rx='6' ry='8' fill='%23111'/%3E%3Cpath d='M21 11h22a11 13 0 0 1-22 0z' fill='%23d0344f' stroke='%23111' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.jamo {
+  --c: #ff9ecb;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  border: 3px solid #111;
+  border-radius: 0.34em;
+  background: var(--c);
+  color: #111;
+  font: 800 30px/1 var(--kr);
+}
+.jamo.with-face {
+  height: 1.75em;
+  padding-bottom: 0.4em;
+}
+.jamo.with-face::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0.14em;
+  width: 0.64em;
+  height: 0.28em;
+  translate: -50% 0;
+  background: var(--face)
+    center / contain no-repeat;
+}
+.lessons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+  gap: 12px;
+}
+.lesson-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+}
+.lesson-card .jamo {
+  --c: #a6e67a;
+}
+.lesson-card > span:nth-child(2) {
+  flex: 1;
+  line-height: 1.25;
+}
+.lesson-card > span > b {
+  display: block;
+}
+.lesson-card > span:nth-child(2) > b {
+  font-size: 20px;
+}
+.lesson-card small {
+  color: #14558c;
+  font: 600 17px var(--kr);
+}
+.lesson-stars {
+  display: flex;
+  gap: 2px;
+}
+.lesson-stars svg {
+  width: 24px;
+  fill: #dcd8e4;
+  stroke: #8a8596;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.lesson-stars .won {
+  fill: #ffd21f;
+  stroke: #111;
+}
+/* A lesson fills the screen, with its buttons along the bottom. */
+.lesson {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.lesson .top-bar .lesson-sound {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  padding: 6px;
+}
+.lesson .lesson-sound svg,
+.said-line svg {
+  width: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lesson-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 14px 16px calc(var(--foot) + 4px);
+}
+.lesson-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.lesson-dots i {
+  width: 34px;
+  height: 11px;
+  border: 2px solid #111;
+  border-radius: 9px;
+  background: #fff;
+}
+.lesson-dots .on {
+  background: #ffd21f;
+}
+.lesson-stage {
+  flex: 1;
+  display: grid;
+}
+.lesson-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: clamp(8px, 1.8vh, 24px);
+  min-width: 0;
+  padding: 8px 0;
+  text-align: center;
+}
+.lesson-screen h1 {
+  font-size: clamp(28px, 4.6vw, 40px);
+}
+.lesson-text {
+  max-width: 30em;
+  margin: 0;
+  font-size: clamp(19px, 2.7vw, 24px);
+  text-wrap: balance;
+}
+.lesson-ask {
+  font-weight: 700;
+}
+.lesson-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lesson-foot .btn {
+  min-width: 64px;
+  min-height: 56px;
+  border-radius: 18px;
+  font-size: 20px;
+}
+.lesson-foot .main {
+  min-width: 128px;
+}
+.lesson-foot svg {
+  display: block;
+  width: 26px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hear-words {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(8px, 2vw, 18px);
+  width: min(100%, 560px, 62vh);
+}
+.hear-words button {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: #111;
+  font: 700 clamp(26px, min(6vw, 5.4vh), 44px) / 1.3 var(--kr);
+}
+.hear-words .pic {
+  aspect-ratio: 1;
+}
+.lesson-friend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.lesson-friend img {
+  height: clamp(96px, 19vh, 210px);
+}
+.lesson-friend .bubble {
+  margin: 0;
+  padding: 12px 18px;
+  border: var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: #1a1a1a;
+  font-size: clamp(19px, 2.7vw, 24px);
+  font-weight: 700;
+}
+/* How big the syllables are depends on how many there are. */
+.sound-boxes {
+  --s: min(150px, 19vh, (min(100vw, 760px) - 32px - (var(--n) - 1) * 10px) / var(--n));
+  display: flex;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.sound-box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--s);
+  height: var(--s);
+  border: 4px solid #111;
+  border-radius: calc(var(--s) * 0.18);
+  background: #fff;
+  color: #111;
+  font: 700 calc(var(--s) * 0.62) / 1 var(--kr);
+}
+.sound-box.leaving {
+  z-index: 1;
+}
+/* A syllable with one letter in pink is a drawing, over the writing. */
+.sound-box:has(> canvas) > b {
+  color: transparent;
+}
+.sound-box > canvas {
+  position: absolute;
+  inset: -4px;
+  width: var(--s);
+  height: var(--s);
+}
+.sat .leaving > canvas {
+  display: none;
+}
+.sat .leaving > b {
+  color: inherit;
+}
+.empty-seat {
+  border-style: dashed;
+  background: #fff8d8;
+}
+.empty-seat.over {
+  background: #ffe04a;
+}
+.sat .empty-seat {
+  border-style: solid;
+  background: #c9f2ab;
+}
+/* The last letter, just where it's written. Its drawing is as big as the box, so only the letter's part is shown. */
+.hopper {
+  position: absolute;
+  left: calc(var(--s) * var(--x) - 4px);
+  top: calc(var(--s) * var(--y) - 4px);
+  width: calc(var(--s) * var(--w));
+  height: calc(var(--s) * var(--h));
+}
+.hopper canvas {
+  position: absolute;
+  left: calc(var(--s) * var(--x) * -1);
+  top: calc(var(--s) * var(--y) * -1);
+  width: var(--s);
+  height: var(--s);
+  pointer-events: none;
+}
+/* It wriggles now and then, to show that it can be moved. */
+.carry:not(.lifted) canvas {
+  animation: wriggle 2.6s 0.8s infinite;
+  transform-origin: calc(var(--s) * (var(--x) + var(--w) / 2)) calc(var(--s) * (var(--y) + var(--h) / 2));
+}
+.hopping .carry canvas {
+  animation: none;
+}
+@keyframes wriggle {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  6%,
+  18% {
+    transform: rotate(-9deg) scale(1.08);
+  }
+  12% {
+    transform: rotate(9deg) scale(1.08);
+  }
+}
+.carry {
+  cursor: grab;
+  touch-action: none;
+  will-change: transform;
+}
+/* Easier to pick up than it looks. */
+.carry::before {
+  content: "";
+  position: absolute;
+  inset: -14px -20px -22px;
+}
+.sound-box.land {
+  animation: seat-pop 0.35s;
+}
+.hear-words .bounce {
+  animation: seat-pop 0.3s;
+}
+@keyframes seat-pop {
+  50% {
+    transform: scale(1.08);
+  }
+}
+.watch-word {
+  display: grid;
+  justify-items: center;
+  gap: clamp(10px, 2.4vh, 24px);
+  padding-top: clamp(30px, 9vh, 110px); /* room to hop */
+}
+.said-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px;
+  border: var(--line);
+  border-radius: 18px;
+  background: #fff;
+  color: #111;
+  font: 700 clamp(25px, 5vw, 38px) / 1.3 var(--kr);
+}
+.said-line span,
+.ways-said .btn {
+  color: #14558c;
+}
+.lesson-screen > .pic {
+  width: min(170px, 18vh);
+  aspect-ratio: 1;
+  border: var(--line);
+  border-radius: 18px;
+}
+.ask-word {
+  margin: 0;
+  font: 700 clamp(38px, min(9vw, 7vh), 64px) / 1.2 var(--kr);
+}
+.ways-said {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 380px);
+}
+[data-theme] .ways-said .btn {
+  position: relative;
+  min-height: clamp(52px, 8vh, 60px);
+  color: #14558c;
+  font: 700 28px/1.2 var(--kr);
+}
+[data-theme] .ways-said .right {
+  background: #a6e67a;
+}
+.ways-said .mark {
+  position: absolute;
+  inset: auto 12px auto auto;
+  top: 50%;
+  translate: 0 -50%;
+  width: 34px;
+  height: 34px;
+}
+.lesson-end .lesson-stars svg {
+  width: clamp(56px, 12vw, 84px);
+}
+.lesson-end img {
+  height: clamp(170px, 34vh, 340px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sound-box.land,
+  .hear-words .bounce,
+  .carry:not(.lifted) canvas {
+    animation: none;
+  }
+}

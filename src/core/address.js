@@ -1,12 +1,13 @@
 /* ---------- addresses ---------- */
 // Each page has its own address, so the browser's back button works, refreshing stays put and any page can be shared:
-// ?level=1, ?set=<id> and ?set=<id>&game=quiz, with &question=<id> for one question of a set.
-// The same pages are described in the code as { level, last }, { set } and { set, game, only }.
+// ?level=1, ?learn=lessons, ?learn=<lesson>, ?set=<id> and ?set=<id>&game=quiz, with &question=<id> for one question of a set.
+// The same pages are described in the code as { level, last }, { learn }, { set } and { set, game, only }.
 let here = {},
   opened = false;
-function addressOf({ level, set, game, only }) {
+function addressOf({ level, learn, set, game, only }) {
   const q = new URLSearchParams();
   if (set) q.set("set", set);
+  else if (learn) q.set("learn", learn);
   else if (level) q.set("level", level);
   if (game) q.set("game", game);
   if (only) q.set("question", only);
@@ -16,13 +17,16 @@ function placeAt(address) {
   const q = new URLSearchParams(address);
   return q.get("set")
     ? { set: q.get("set"), game: q.get("game"), only: q.get("question") }
-    : { level: q.get("level") };
+    : q.get("learn")
+      ? { learn: q.get("learn") }
+      : { level: q.get("level") };
 }
-const depth = ({ level, set, game }) => (set ? (game ? 3 : 2) : level ? 1 : 0);
+const depth = ({ level, learn, set, game }) =>
+  set ? (game ? 3 : 2) : learn ? (learn === "lessons" ? 1 : 2) : level ? 1 : 0;
 // The browser tab says which set is open, then which game. The other pages keep the title in page.html.
 const TAB_TITLE = document.title;
-function nameTab({ set, game }) {
-  const s = sets.find(s => s.id === set);
+function nameTab({ learn, set, game }) {
+  const s = learn ? { title: LESSONS[learn]?.name || "Learn" } : sets.find(s => s.id === set);
   document.title = s ? [s.title, GAMES[game]?.name, "Miss Lee's Games"].filter(Boolean).join(" | ") : TAB_TITLE;
 }
 // Each page calls this first, saying what it shows. True means the new version is loading instead.
@@ -71,6 +75,8 @@ function show(place) {
     preload(s);
     play(s, place.game, place.only);
   } else if (s) menu(s);
+  else if (LESSONS[place.learn]) openLesson(place.learn);
+  else if (place.learn) learnPage();
   else if (!setsAt(place.level).length) home();
   else setList(place.level, find(place.last));
 }
