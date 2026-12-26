@@ -221,7 +221,7 @@ def list_page(sets, names, levels, shared):
     return page("words/", "Korean word lists for kids", description, "\n".join(body), shared, [(SITE, ""), ("Korean word lists", "words/")])
 
 
-def missing_page(picture):
+def missing_page(picture, script):
     """docs/404.html, which GitHub Pages shows for any address that doesn't exist. Its links start with a slash, as it can be shown in any folder."""
     e = html.escape
     return f"""<!DOCTYPE html>
@@ -245,6 +245,7 @@ main img {{ height: min(40vh, 300px); margin-top: 20px; }}
 <p>There may be a mistake in the link. You can still get to everything from here.</p>
 <div class="go"><a href="/">Play the games</a><a href="/words/">See all the word lists</a></div>
 </main>
+<script>{script}</script>
 </body>
 </html>
 """

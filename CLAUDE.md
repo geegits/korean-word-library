@@ -8,6 +8,7 @@ Korean word games for primary school children: https://www.missleesgames.com/. T
 - Commit or push only when the owner asks. Anything that reaches `main` goes live within a minute or two.
 - The owner also edits `sets/sets.json` in the word editor on their Mac. Fetch the latest first, read the file again just before changing it, and change only what was asked for.
 - Don't edit `docs/` by hand. `python3 build.py` makes it.
+- When the site is opened as a home screen app, no page may let anyone highlight text, or show the menu for saving a picture. `src/core/app-links.js` does this, so every page must include it, and new styles or code must not undo it. A test checks every page in `docs/`, including new ones.
 - Already decided: `Classroom instructions` stays in General.
 
 ## 1. Choose the words

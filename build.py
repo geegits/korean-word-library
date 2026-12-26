@@ -237,7 +237,8 @@ def build(root=ROOT):
     page = assemble(root, sets, clips, levels, read_title(root), art)
     sync_folder(docs / "words", word_pages)
     (docs / "sitemap.xml").write_text(sitemap, encoding="utf-8")
-    (docs / "404.html").write_text(pages.missing_page(f"art/themes/moon-friend-{art['themes/moon-friend']}.webp"), encoding="utf-8")
+    app_links = (root / "src" / "core" / "app-links.js").read_text(encoding="utf-8")
+    (docs / "404.html").write_text(pages.missing_page(f"art/themes/moon-friend-{art['themes/moon-friend']}.webp", app_links), encoding="utf-8")
     for kind, files in drawings.items():
         sync_folder(docs / "art" / kind, files)
     sync_folder(docs / "pictures", pictures)
