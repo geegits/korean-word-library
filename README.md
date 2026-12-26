@@ -58,6 +58,8 @@ The website and the word editor pick up changes by themselves. An open page comp
 
 Pictures and audio are kept on each device after they first load, by `src/sw.js`, so they show at once on later visits. A changed picture, clip or drawing gets a new name, so it's always fetched again. Cloudflare keeps them for a year too, from a cache rule for `/pictures/`, `/small/`, `/audio/` and `/art/`.
 
+The website's address is managed in the owner's Cloudflare account. `www.missleesgames.com` must stay **Proxied** there, or that cache rule stops working. `missleesgames.com` is **DNS only**, and GitHub sends visitors on to the `www` address. GitHub Pages must be set to serve `docs/` on `main`.
+
 Everything pushed here is public and stays in the project's history, so leave out names and photos of children.
 
 ## Changing the code
