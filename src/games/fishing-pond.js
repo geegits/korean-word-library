@@ -4,8 +4,9 @@
 // down, waiting at the bottom or on the way up, and only one each time. A drop that touches none costs nothing.
 // The same fish swim on from word to word, and only the caught one is replaced. Each keeps its place in its row even while
 // it's out of sight, so that fish never swim on top of each other.
+// The browser moves the fish. Each is told once to swim across, again and again, so it glides on even while this code is busy,
+// such as when a word starts to play. Where a fish is comes from the same clock, and is only worked out when it's needed.
 const FISH_TIME = 9, // seconds a fish takes to swim across
-  SET_OFF = 0.6, // seconds they take to reach full speed at the start
   HOOK_SPEED = { down: 0.6, up: 1.6 }, // in arena heights a second
   // How near the middle of a fish the hook must be, as a part of its size.
   TOUCH = { x: 0.42, y: 0.3 },
@@ -35,7 +36,10 @@ function fishingGame(g) {
   let floor = 0; // how far down the hook can go
   let word = "",
     fish = [],
-    going = 0, // how much of their full speed the fish have reached
+    swimming = false,
+    clock = 0, // how long the fish have been swimming, in thousandths of a second, up to when they last stopped
+    since = 0, // when they last started, on the browser's own clock
+    shown = null, // how far down the screen the hook was last drawn
     caught = null, // the fish on the hook
     done = false, // whether this word's fish has been caught
     state = "rest", // what the hook is doing: "rest", "down" or "up"
@@ -79,7 +83,8 @@ function fishingGame(g) {
   g.layout = () => {
     const arena = school.parentNode;
     if (caught || (W === arena.clientWidth && H === arena.clientHeight)) return;
-    const before = loop;
+    const before = loop,
+      places = before && fish.map(placeOf);
     W = arena.clientWidth;
     H = arena.clientHeight;
     const wide = W > H;
@@ -110,13 +115,13 @@ function fishingGame(g) {
     fish.forEach((f, i) => {
       const r = i % n,
         inRow = Math.ceil((fish.length - r) / n);
-      Object.assign(f, { row: r, of: n, y: surface + gap * (r + 0.5), way: r % 2 ? -1 : 1, speed: FISH_SPEEDS[r] });
-      f.x = same ? (f.x / before) * loop : (((i / n) | 0) + 0.45 + r * 0.2) * (loop / inRow);
-      f.x %= loop;
-      if (f.away) f.ahead = loop; // out of sight at the new size too
+      Object.assign(f, { row: r, of: n, y: surface + gap * (r + 0.5), way: r % 2 ? -1 : 1, speed: (loop / FISH_TIME / 1000) * pace(g) * FISH_SPEEDS[r] });
+      const x = same ? (places[i] / before) * loop : (((i / n) | 0) + 0.45 + r * 0.2) * (loop / inRow);
+      f.start = x - f.speed * now();
       f.e.style.width = size + "px";
       f.e.classList.toggle("left", f.way < 0);
     });
+    fish.forEach(launch);
     waves();
     const plank = wide ? W * 0.27 : W * 0.42,
       tall = Math.min(top * 0.9, 220),
@@ -132,24 +137,67 @@ function fishingGame(g) {
     rodArt.innerHTML = `<svg width="${tip.x + 10}" height="${top}"><path class="rod" d="${stick}"/><path class="rod in" d="${stick}"/></svg>`;
     aim.innerHTML = `<svg width="10" height="${H - from}"><path class="aim-line" d="M5 0V${H - from}"/></svg>`;
     aim.style.transform = `translate(${tip.x - 5}px,${from}px)`;
+    Object.assign(float.style, { left: tip.x - 13 + "px", top: top - 24 + "px" });
+    shown = null;
     draw();
   };
-  const place = (f, x, y, scale = 1) =>
-    (f.e.style.transform = `translate(${x - size / 2}px,${y - size / 2}px) scale(${scale})`);
-  const middle = f => {
-    const x = f.x + f.ahead;
-    return f.way > 0 ? x - size / 2 : W + size / 2 - x;
+  const at = (x, y, scale = 1) => `translate(${x - size / 2}px,${y - size / 2}px) scale(${scale})`;
+  // The time on the fish's clock, which stops while the game is paused.
+  const now = () => (swimming ? document.timeline.currentTime - since : clock);
+  // How far a fish has swum since it first set off, and since it last came into sight.
+  const distance = f => f.start + f.speed * now();
+  const placeOf = f => ((distance(f) % loop) + loop) % loop;
+  const middle = (f, x = placeOf(f)) => (f.way > 0 ? x - size / 2 : W + size / 2 - x);
+  // Where a fish is drawn, bobbing a little as it swims.
+  const spot = (f, x) => ({ transform: at(middle(f, x), f.y + Math.sin(x / 45) * size * 0.03) });
+  // Hands a movement to the browser. begin is when it started, on the fish's clock. A fish has only one at a time, as Safari loses
+  // its place when one takes over from another.
+  const move = (f, frames, begin, options) => {
+    halt(f);
+    f.moving = f.e.animate(frames, options);
+    f.begin = begin;
+    keepTime(f);
+  };
+  const keepTime = ({ moving, begin }) => {
+    if (!moving) return;
+    if (swimming) return (moving.startTime = since + begin);
+    moving.pause();
+    moving.currentTime = clock - begin;
+  };
+  const halt = f => {
+    f.moving?.cancel();
+    f.moving = null;
+  };
+  // Starts a fish swimming from its place, or again when the screen has changed.
+  const launch = f => {
+    if (f.away) return leave(f, loop); // out of sight at the new size too
+    const steps = Math.ceil(loop / 35),
+      frames = Array.from({ length: steps + 1 }, (_, i) => spot(f, (i / steps) * loop));
+    move(f, frames, now() - placeOf(f) / f.speed, { duration: loop / f.speed, iterations: Infinity });
+  };
+  // Darts off the screen from x, and stays out of sight until its place next comes round.
+  const leave = (f, x) => {
+    const end = loop + size / 2; // well past the edge
+    f.away = true;
+    f.back = Math.floor(distance(f) / loop) + 1;
+    move(f, [spot(f, x), spot(f, end)], now(), { duration: (end - x) / f.speed / DART, fill: "forwards" });
+  };
+  g.freeze = still => {
+    if (still === !swimming || (!still && !g.step)) return;
+    if (still) clock = now();
+    else since = document.timeline.currentTime - clock;
+    swimming = !still;
+    fish.forEach(keepTime);
   };
   const waiting = () => top + Math.min(30, H * 0.05);
   const draw = () => {
-    const bob = Math.sin(performance.now() / 500) * 2,
-      y = hook ?? waiting() + deep;
+    const y = hook ?? waiting() + deep;
+    aim.hidden = state !== "rest" || hook !== null;
+    float.hidden = hook !== null;
+    if (y === shown) return;
+    shown = y;
     hookArt.style.transform = `translate(${tip.x - HOOK.x}px,${y - HOOK.y}px)`;
     string.style.transform = `translate(${tip.x - 1.25}px,${tip.y}px) scaleY(${(y - tip.y) / STRING})`;
-    aim.hidden = state !== "rest" || hook !== null;
-    float.style.transform = `translate(${tip.x - 13}px,${top - 24 + bob}px)`;
-    float.hidden = hook !== null;
-    for (const f of fish) if (f !== caught) place(f, middle(f), f.y + Math.sin(f.x / 45) * size * 0.03);
   };
   const drop = () => {
     if (g.paused || !g.step || done || state !== "rest") return false;
@@ -198,16 +246,10 @@ function fishingGame(g) {
     else if (state === "up" && !deep) state = "rest";
   };
   const swim = dt => {
-    going = Math.min(1, going + dt / SET_OFF);
     for (const f of fish) {
-      const step = ((dt * loop) / FISH_TIME) * pace(g) * f.speed * going;
-      f.x += step;
-      if (f.away && f.ahead < loop) f.ahead += step * (DART - 1);
-      if (f.x < loop) continue;
-      f.x -= loop;
-      if (!f.away) continue;
+      if (!f.away || distance(f) < f.back * loop) continue;
       f.away = false;
-      f.ahead = 0;
+      launch(f);
       $(".mark", f.e)?.remove();
     }
     if (caught) reel(dt);
@@ -222,7 +264,7 @@ function fishingGame(g) {
       others = shuffle([...unique(g.all), ...g.distractors.filter(ready)]).filter(q => fresh(q) && q.word !== word);
     f.pair = g.left.slice(1, 3).find(fresh) || others[0] || f.pair;
     f.away = true;
-    f.ahead = loop;
+    launch(f);
     f.e.classList.remove("caught");
     // Its picture is made ready first, so that it doesn't hold up the other fish.
     const picture = pic(f.pair),
@@ -249,7 +291,7 @@ function fishingGame(g) {
       scale = between(scale, 0.15, over);
     }
     hook = over ? waiting() : y - grip * scale;
-    place(f, x, y, scale);
+    f.e.style.transform = at(x, y, scale);
     if (over < 1) return;
     replace(f);
     caught = hook = null;
@@ -265,13 +307,15 @@ function fishingGame(g) {
       right = f.pair.word === p.word;
     f.e.append(mark(right));
     if (!right) {
-      f.away = true;
+      leave(f, placeOf(f));
       shake(f.e.firstChild);
-      if (!miss(g, p)) g.after(800, () => done || muted || say());
+      if (miss(g, p)) g.freeze(true);
+      else g.after(800, () => done || muted || say());
       return;
     }
     done = true;
     caught = Object.assign(f, { t: 0, from: { x: middle(f), y: f.y, grip: f.y - waiting() - deep } });
+    halt(f); // reel() moves it now
     f.e.classList.add("caught");
     hit(g, p);
     clue.replaceChildren(el("b", { lang: "ko" }, p.word));
@@ -296,14 +340,15 @@ function fishingGame(g) {
       fish = pairs.map((pair, i) => ({
         e: el("div", { class: "fish" }, gamePicture("fish-" + colours[i]), pic(pair)),
         pair,
+        moving: null, // what the browser is doing with it
         away: false, // whether it's leaving, or out of sight
-        ahead: 0, // how far it has darted ahead of its place
       }));
       school.append(...fish.map(f => f.e));
       g.layout();
     }
     const begin = () => {
       g.step = swim;
+      g.freeze(false);
       if (!muted) g.after(400, () => done || say());
     };
     // The fish wait until every picture is ready and the sound has woken up, or they would jerk as they set off.

@@ -117,9 +117,15 @@ function play(set, mode, only) {
     if (g.ready) g.step?.(dt);
     g.raf = requestAnimationFrame(loop);
   };
-  // The loop stops while the game is paused, and this starts it again.
+  // The loop stops while the game is paused, and run() starts it again. A game whose pieces are moved by the browser gives
+  // g.freeze, which is told true to hold them still, and false to let them go.
+  g.stop = () => {
+    g.paused = true;
+    g.freeze?.(true);
+  };
   g.run = () => {
     g.paused = false;
+    g.freeze?.(false);
     last = performance.now();
     cancelAnimationFrame(g.raf);
     g.raf = requestAnimationFrame(loop);
@@ -194,7 +200,7 @@ function pause() {
   if (!g) return;
   g.endOops?.();
   if (g.paused) return;
-  g.paused = true;
+  g.stop();
   const v = veil(
     el(
       "div",
@@ -232,7 +238,7 @@ function bestText(g) {
 }
 function finish(g) {
   g.clock = false;
-  g.paused = true;
+  g.stop();
   g.submit.hidden = true;
   const cards = GAMES[g.mode].cards,
     perfect = g.score === g.total;

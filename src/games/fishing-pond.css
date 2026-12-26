@@ -88,9 +88,16 @@
   animation: cheer 0.35s ease-out;
 }
 .float {
-  left: 0;
-  top: 0;
   width: 26px;
+  animation: bob 1.6s ease-in-out infinite alternate;
+}
+@keyframes bob {
+  from {
+    transform: translateY(-2px);
+  }
+  to {
+    transform: translateY(2px);
+  }
 }
 /* These move all the time. Each gets a layer of its own, so moving it doesn't mean painting it, and all that's behind it, again. */
 .fish,

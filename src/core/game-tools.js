@@ -143,7 +143,7 @@ function oops(g) {
     here = [...g.stage.querySelectorAll("img")].filter(im => im.getAttribute("src") === friendPicture());
   const look = src => here.forEach(im => im.setAttribute("src", src));
   look(sadPicture());
-  g.paused = true;
+  g.stop();
   snd.sad();
   game.append(e);
   g.endOops = () => {
