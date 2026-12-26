@@ -86,3 +86,10 @@
 .road .note.show {
   opacity: 1;
 }
+/* These move all the time. Each gets a layer of its own, so moving it doesn't mean painting it again. */
+.track,
+.car,
+.signs,
+.finish {
+  will-change: transform;
+}

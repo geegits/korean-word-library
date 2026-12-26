@@ -89,7 +89,7 @@ function wheelGame(g) {
     go = el("button", { class: "btn main", onclick: () => start() }, "Spin");
   g.stage.className = "wheel";
   g.stage.replaceChildren(disc, go);
-  const turn = () => disc.lastChild.firstChild.setAttribute("transform", `rotate(${rot})`);
+  const turn = () => (disc.lastChild.style.transform = `rotate(${rot}deg)`);
   const draw = () => {
     const n = left.length,
       at = (a, r) => {

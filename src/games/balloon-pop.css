@@ -40,3 +40,7 @@
     opacity: 0;
   }
 }
+/* These move all the time. Each gets a layer of its own, so moving it doesn't mean painting it again. */
+.balloon {
+  will-change: transform;
+}

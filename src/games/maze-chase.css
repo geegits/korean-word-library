@@ -39,3 +39,7 @@
   height: 124%;
   object-fit: contain;
 }
+/* These move all the time. Each gets a layer of its own, so moving it doesn't mean painting it again. */
+.who {
+  will-change: transform;
+}

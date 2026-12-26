@@ -103,3 +103,7 @@
 .wheel:has(.reveal) > .btn {
   visibility: hidden;
 }
+/* This moves all the time. It gets a layer of its own, so moving it doesn't mean painting it again. */
+.wheel .disc > svg {
+  will-change: transform;
+}

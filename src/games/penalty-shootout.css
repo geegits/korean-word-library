@@ -40,6 +40,11 @@
 .football {
   z-index: 2;
 }
+/* These move all the time. Each gets a layer of its own, so moving it doesn't mean painting it again. */
+.saver,
+.football {
+  will-change: transform;
+}
 .kicker {
   position: absolute;
 }

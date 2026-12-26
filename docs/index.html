@@ -1463,6 +1463,7 @@ dialog.guide {
   position: absolute;
   left: 0;
   top: 0;
+  will-change: transform; /* a layer of its own, so moving it doesn't mean painting it again */
   border: 4px solid #111;
   border-radius: 18px;
   pointer-events: none;
@@ -1796,6 +1797,10 @@ dialog.guide {
   z-index: 2;
   border-radius: 8px;
   box-shadow: 0 0 24px #a58bff99;
+}
+/* This moves all the time. It gets a layer of its own, so moving it doesn't mean painting it again. */
+.pic.fly {
+  will-change: transform;
 }
 .word-list {
   display: grid;
@@ -2361,6 +2366,10 @@ dialog.guide {
 .wheel:has(.reveal) > .btn {
   visibility: hidden;
 }
+/* This moves all the time. It gets a layer of its own, so moving it doesn't mean painting it again. */
+.wheel .disc > svg {
+  will-change: transform;
+}
 .arena:has(.blade) {
   touch-action: none;
   cursor: crosshair;
@@ -2426,16 +2435,29 @@ dialog.guide {
   top: 0;
   z-index: 2;
   width: 8px;
+  height: 0;
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+.rope .line,
+.rope .tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8px;
+  will-change: transform; /* a layer of its own, as it moves all the time */
+}
+.rope .line {
+  height: 100px;
   background: #e9c98f;
   border: solid #111;
   border-width: 0 2px;
-  transform-origin: 50% 0;
-  pointer-events: none;
+  transform-origin: 0 0;
 }
 .claw {
   position: absolute;
   left: 50%;
-  top: calc(100% - 3px);
+  top: -3px;
   translate: -50%;
 }
 .claw svg {
@@ -2471,8 +2493,8 @@ dialog.guide {
 /* Shows where the claw will go. */
 .rope i {
   position: absolute;
-  left: 0;
-  top: calc(100% + 56px);
+  left: 2px;
+  top: 56px;
   height: 90px;
   border-left: 4px dotted #ffffffc0;
 }
@@ -2520,6 +2542,10 @@ dialog.guide {
     scale: 1.5;
     opacity: 0;
   }
+}
+/* These move all the time. Each gets a layer of its own, so moving it doesn't mean painting it again. */
+.balloon {
+  will-change: transform;
 }
 .holes {
   display: grid;
@@ -2687,6 +2713,10 @@ dialog.guide {
   height: 124%;
   object-fit: contain;
 }
+/* These move all the time. Each gets a layer of its own, so moving it doesn't mean painting it again. */
+.who {
+  will-change: transform;
+}
 .cloud {
   position: absolute;
   left: 0;
@@ -2710,8 +2740,14 @@ dialog.guide {
   position: absolute;
   left: 0;
   top: 0;
+  translate: 0 -50%; /* airplane.js places its middle */
   pointer-events: none;
   filter: drop-shadow(0 3px 4px #000a);
+}
+/* These move all the time. Each gets a layer of its own, so moving it doesn't mean painting it again. */
+.cloud,
+.plane {
+  will-change: transform;
 }
 .road {
   position: relative;
@@ -2801,6 +2837,13 @@ dialog.guide {
 .road .note.show {
   opacity: 1;
 }
+/* These move all the time. Each gets a layer of its own, so moving it doesn't mean painting it again. */
+.track,
+.car,
+.signs,
+.finish {
+  will-change: transform;
+}
 /* The word is on a screen in a space station. */
 .escape {
   gap: 12px;
@@ -2859,10 +2902,17 @@ dialog.guide {
   padding: 10px 14px;
   border: solid #111;
   border-width: 0 4px;
-  /* Metal sheets, held on with rivets */
-  background: #8d97ad
-    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><path d="M0 2h80M2 0v80" stroke="%23626c84" stroke-width="4"/><path d="M4 5.5h76M5.5 4v76" stroke="%23b3bccd" stroke-width="3"/><g fill="%23626c84"><circle cx="13" cy="13" r="3"/><circle cx="71" cy="13" r="3"/><circle cx="13" cy="71" r="3"/><circle cx="71" cy="71" r="3"/></g></svg>')
-    0 0 / 80px;
+  /* Metal sheets, held on with rivets. Not an SVG, which Safari draws again for every frame. */
+  background:
+    radial-gradient(circle at 13px 13px, #626c84 2.7px, #0000 3.3px),
+    radial-gradient(circle at 71px 13px, #626c84 2.7px, #0000 3.3px),
+    radial-gradient(circle at 13px 71px, #626c84 2.7px, #0000 3.3px),
+    radial-gradient(circle at 71px 71px, #626c84 2.7px, #0000 3.3px),
+    linear-gradient(#626c84 4px, #0000 0),
+    linear-gradient(90deg, #626c84 4px, #0000 0),
+    linear-gradient(#b3bccd 7px, #0000 0),
+    linear-gradient(90deg, #b3bccd 7px, #8d97ad 0);
+  background-size: 80px 80px;
 }
 /* Short screens: the doors overlap in height, side by side. */
 .doors.triangle {
@@ -3232,9 +3282,9 @@ dialog.guide {
   padding-top: var(--ropes);
   translate: -50%;
   transform-origin: 50% 0;
-  animation: sway 3.6s ease-in-out var(--late) infinite;
+  animation: hang 3.6s ease-in-out var(--late) infinite;
 }
-@keyframes sway {
+@keyframes hang {
   0%,
   100% {
     transform: rotate(4deg);
@@ -3550,10 +3600,16 @@ dialog.guide {
   border-radius: 11px;
   transition: opacity 0.2s;
 }
+.patience div {
+  height: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+}
 .patience i {
   display: block;
   height: 100%;
   border-radius: 6px;
+  will-change: transform; /* a layer of its own, as it moves all the time */
   background: #4fc777;
 }
 .patience[data-mood="1"] i {
@@ -3716,6 +3772,11 @@ dialog.guide {
 .saver.front,
 .football {
   z-index: 2;
+}
+/* These move all the time. Each gets a layer of its own, so moving it doesn't mean painting it again. */
+.saver,
+.football {
+  will-change: transform;
 }
 .kicker {
   position: absolute;
@@ -5869,7 +5930,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "dc5e08adcdbb",
+const VERSION = "15214079ccff",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -6272,7 +6333,7 @@ function play(set, mode, only) {
     const due = [];
     g.jobs = g.jobs.filter(j => (j.t -= dt) > 0 || (due.push(j), false));
     due.forEach(j => j.fn());
-    g.step?.(dt);
+    if (g.ready) g.step?.(dt);
     g.raf = requestAnimationFrame(loop);
   };
   // The loop stops while the game is paused, and this starts it again.
@@ -6295,6 +6356,8 @@ function play(set, mode, only) {
       set.last = mode; // the map shows it, until the page is closed
       g.sad = artwork(sadPicture());
       GAMES[mode].start(g);
+      // Nothing moves until the first pictures and the sound are ready, or it would jerk.
+      allReady(g.stage).then(() => (g.ready = true));
     },
   });
   go.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>START';
@@ -7690,7 +7753,7 @@ function wheelGame(g) {
     go = el("button", { class: "btn main", onclick: () => start() }, "Spin");
   g.stage.className = "wheel";
   g.stage.replaceChildren(disc, go);
-  const turn = () => disc.lastChild.firstChild.setAttribute("transform", `rotate(${rot})`);
+  const turn = () => (disc.lastChild.style.transform = `rotate(${rot}deg)`);
   const draw = () => {
     const n = left.length,
       at = (a, r) => {
@@ -7957,6 +8020,7 @@ function ninjaGame(g) {
       size,
       cards = [],
       trail = [],
+      drawn = false, // whether the blade's canvas has anything on it
       swipe = null,
       wait = 0.6,
       since = 0,
@@ -7969,15 +8033,18 @@ function ninjaGame(g) {
       blade.width = W * devicePixelRatio;
       blade.height = H * devicePixelRatio;
       fitClue(clue);
-      cards.forEach(place);
+      cards.forEach(c => {
+        fit(c);
+        place(c);
+      });
     };
+    const fit = c => (c.e.style.width = c.e.style.height = size + "px");
     // Up and down again, like a ball. t goes from 0 to 1 over the whole throw.
     const place = c => {
       const rise = H * (1 - c.peak) - size * 0.05;
       c.x = (W / lanes) * (c.lane + 0.5 + c.drift * (c.t - 0.5));
       c.y = H + size / 2 - 4 * rise * c.t * (1 - c.t);
       c.a = c.spin * (c.t - 0.5);
-      c.e.style.width = c.e.style.height = size + "px";
       c.e.style.transform = at(c.x, c.y, c.a);
     };
     const at = (x, y, a) => `translate(${x - size / 2}px,${y - size / 2}px) rotate(${a}rad)`;
@@ -7997,6 +8064,7 @@ function ninjaGame(g) {
       c.spin = Math.random() * 1.2 - 0.6;
       cards.push(c);
       arena.append(e);
+      fit(c);
       place(c);
     };
     function nextPicture() {
@@ -8025,6 +8093,8 @@ function ninjaGame(g) {
     };
     // The blade is thickest at the finger and fades to a point behind it.
     function drawBlade() {
+      if (!trail.length && !drawn) return;
+      drawn = trail.length > 0;
       const c = blade.getContext("2d");
       c.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
       c.clearRect(0, 0, W, H);
@@ -8155,7 +8225,9 @@ function minerGame(g) {
       miner = el("div", { class: "miner" }, hero, svgEl(WINCH, "winch")),
       soil = el("div", { class: "soil" }),
       claw = svgEl(CLAW, "claw"),
-      rope = el("div", { class: "rope" }, claw, el("i"));
+      line = el("div", { class: "line" }),
+      tip = el("div", { class: "tip" }, claw, el("i")),
+      rope = el("div", { class: "rope" }, line, tip);
     let cards = pickPairs(g, p, innerWidth > innerHeight && innerHeight >= 500 ? 6 : 4).map(pair => {
       const e = pic(pair);
       e.classList.add("flier");
@@ -8167,14 +8239,19 @@ function minerGame(g) {
       way = Math.random() < 0.5 ? 1 : -1,
       held = null;
     arena.append(miner, soil, ...cards.map(c => c.e), rope);
-    const draw = c => {
+    const fit = c => {
       c.e.style.width = c.e.style.height = size + "px";
+      draw(c);
+    };
+    const draw = c => {
       c.e.style.transform = `translate(${c.x - size / 2}px,${c.y - size / 2}px) rotate(${c.tilt}rad)`;
     };
     // The point this far along the rope's line. The rope hangs from the winch, in the middle of the surface.
     const along = far => ({ x: W / 2 + Math.sin(angle) * far, y: top + Math.cos(angle) * far });
     const hang = () => {
-      rope.style.height = length + "px";
+      // Stretched, not made longer, so that it needn't be drawn again for every frame.
+      line.style.transform = `scaleY(${length / 100})`;
+      tip.style.transform = `translateY(${length}px)`;
       rope.style.transform = `translate(${W / 2 - 4}px,${top}px) rotate(${-angle}rad)`;
     };
     // Also when the screen is turned: the pictures are buried again, and the claw lets go of anything it holds.
@@ -8193,13 +8270,13 @@ function minerGame(g) {
       length = short = top * 0.12;
       $(".found", arena)?.remove();
       hang();
-      if (state === "done") return cards.forEach(draw);
+      if (state === "done") return cards.forEach(fit);
       widest = Math.min(1.4, Math.max(...cards.map(c => Math.abs(c.angle))) + 0.15);
       angle = Math.max(-widest, Math.min(widest, angle));
       state = "swing";
       held = null;
       rope.className = "rope";
-      cards.forEach(draw);
+      cards.forEach(fit);
       hang();
     };
     // Finds random places where no picture is even partly behind another, making them smaller if it must.
@@ -8253,9 +8330,9 @@ function minerGame(g) {
         }
       } else if (state === "down") {
         length += dt * H * ROPE_SPEED.down;
-        const tip = along(length + reach);
-        held = cards.find(c => Math.hypot(c.x - tip.x, c.y - tip.y) < size * 0.5);
-        if (held || tip.x < 0 || tip.x > W || tip.y > H) {
+        const at = along(length + reach);
+        held = cards.find(c => Math.hypot(c.x - at.x, c.y - at.y) < size * 0.5);
+        if (held || at.x < 0 || at.x > W || at.y > H) {
           state = "up";
           rope.classList.add("shut");
           if (held) snd.grab();
@@ -8554,6 +8631,7 @@ function planeGame(g) {
     let W,
       H,
       lane,
+      ch,
       cw,
       pw,
       clouds = [];
@@ -8571,12 +8649,13 @@ function planeGame(g) {
       W = arena.clientWidth;
       H = arena.clientHeight;
       lane = H / n;
+      ch = Math.min(lane * 0.74, 96);
       cw = Math.min(W * 0.4, 230);
       pw = Math.min(W * 0.24, 170);
       plane.style.width = pw + "px";
       clouds.forEach(c => {
         c.e.style.width = cw + "px";
-        c.e.style.height = Math.min(lane * 0.74, 96) + "px";
+        c.e.style.height = ch + "px";
         c.e.firstChild.style.fontSize = textSize(c.word, cw * 0.76, Math.min(lane * 0.4, 44)) + "px";
       });
     };
@@ -8600,13 +8679,12 @@ function planeGame(g) {
     g.step = dt => {
       py += Math.max(-1.3 * dt, Math.min(1.3 * dt, target - py));
       const px = W * 0.05;
-      plane.style.transform = `translate(${px}px,${py * H - plane.offsetHeight / 2}px) rotate(${Math.max(-14, Math.min(14, (target - py) * 90))}deg)`;
+      plane.style.transform = `translate(${px}px,${py * H}px) rotate(${Math.max(-14, Math.min(14, (target - py) * 90))}deg)`;
       for (const c of clouds) {
         if (c.gone) continue;
         c.x -= dt * pace(g) * 0.15;
-        const h = c.e.offsetHeight,
-          cy = (c.lane + 0.5) * lane;
-        c.e.style.transform = `translate(${c.x * W}px,${cy - h / 2}px)`;
+        const cy = (c.lane + 0.5) * lane;
+        c.e.style.transform = `translate(${c.x * W}px,${cy - ch / 2}px)`;
         if (c.x * W + cw < 0) {
           c.gone = true;
           continue;
@@ -8657,13 +8735,14 @@ function raceGame(g) {
     rows = [], // rows of words, and the finish line, coming down the road
     H,
     lw,
+    cw, // how wide the car is
     carTop,
     sign;
   const size = () => {
     const arena = road.parentNode;
     H = arena.clientHeight;
-    const width = Math.min(arena.clientWidth, Math.max(H * 1.15, 480)),
-      cw = Math.min(width / lanes / 2, H * 0.17);
+    const width = Math.min(arena.clientWidth, Math.max(H * 1.15, 480));
+    cw = Math.min(width / lanes / 2, H * 0.17);
     lw = width / lanes;
     sign = Math.min(H * 0.17, 68);
     carTop = H * 0.94 - cw * 1.93;
@@ -8722,8 +8801,7 @@ function raceGame(g) {
     x += Math.max(-7 * dt, Math.min(7 * dt, lane - x));
     travelled = (travelled + moved * H) % 80; // the road's pattern repeats every 80px
     track.style.transform = `translateY(${travelled}px)`;
-    const cw = car.offsetWidth,
-      ahead = (speed - 1) * H * 0.03;
+    const ahead = (speed - 1) * H * 0.03;
     car.style.transform = `translate(${(x + 0.5) * lw - cw / 2}px,${carTop - ahead}px) rotate(${(lane - x) * 14}deg)`;
     for (const row of [...rows]) {
       row.y += moved;
@@ -9497,7 +9575,7 @@ function toyShopGame(g) {
     line = el("div", { class: "queue" }),
     keeper = artwork(friendPicture(), "customer keeper"),
     bar = el("i"),
-    wait = el("div", { class: "patience" }, bar),
+    wait = el("div", { class: "patience" }, el("div", {}, bar)),
     face = el("div", { class: "mood" }),
     order = el("div", { class: "order-bubble" }),
     toys = el("div", { class: "toys" }),
@@ -9579,7 +9657,8 @@ function toyShopGame(g) {
   };
   const patient = part => {
     left = part;
-    bar.style.width = Math.max(0, left) * 100 + "%";
+    // Slides out of view, not made narrower, so that it needn't be drawn again for every frame.
+    bar.style.transform = `translateX(${(Math.max(0, left) - 1) * 100}%)`;
     const mood = MOODS.findLastIndex(([, from]) => left <= from);
     wait.dataset.mood = mood;
     feel(mood);
@@ -10039,6 +10118,7 @@ function findRound(g) {
   let queue = shuffle(pairs),
     cur = null,
     fly = null,
+    flyWide = 0,
     pos = 0,
     moving = false;
   setScore(g);
@@ -10060,6 +10140,7 @@ function findRound(g) {
     const w = tiles.find(t => t.offsetWidth)?.offsetWidth || 200,
       h = tilesEl.clientHeight / Math.ceil(n / c);
     tiles.forEach(t => (t.style.fontSize = textSize(t.word, w * 0.7, Math.min(h * 0.4, 76)) + "px"));
+    if (fly) flyWide = fly.offsetWidth;
   };
   g.layout();
   g.next = () => {
@@ -10068,13 +10149,14 @@ function findRound(g) {
     moving = true;
     fly = pic(cur);
     fly.classList.add("fly");
-    place();
     g.stage.append(fly);
+    flyWide = fly.offsetWidth;
+    place();
     g.stage.classList.remove("wait");
     g.msg.textContent = "Tap the match";
   };
   const place = () => {
-    const w = fly.offsetWidth || 200,
+    const w = flyWide || 200,
       a = innerWidth * 0.04,
       b = innerWidth;
     fly.style.transform = `translateX(${a + (b - a) * pos}px) scale(${Math.min(1, 0.3 + pos * 9)})`;

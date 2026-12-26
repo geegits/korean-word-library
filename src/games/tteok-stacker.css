@@ -16,9 +16,9 @@
   padding-top: var(--ropes);
   translate: -50%;
   transform-origin: 50% 0;
-  animation: sway 3.6s ease-in-out var(--late) infinite;
+  animation: hang 3.6s ease-in-out var(--late) infinite;
 }
-@keyframes sway {
+@keyframes hang {
   0%,
   100% {
     transform: rotate(4deg);

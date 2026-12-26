@@ -21,7 +21,9 @@ function minerGame(g) {
       miner = el("div", { class: "miner" }, hero, svgEl(WINCH, "winch")),
       soil = el("div", { class: "soil" }),
       claw = svgEl(CLAW, "claw"),
-      rope = el("div", { class: "rope" }, claw, el("i"));
+      line = el("div", { class: "line" }),
+      tip = el("div", { class: "tip" }, claw, el("i")),
+      rope = el("div", { class: "rope" }, line, tip);
     let cards = pickPairs(g, p, innerWidth > innerHeight && innerHeight >= 500 ? 6 : 4).map(pair => {
       const e = pic(pair);
       e.classList.add("flier");
@@ -33,14 +35,19 @@ function minerGame(g) {
       way = Math.random() < 0.5 ? 1 : -1,
       held = null;
     arena.append(miner, soil, ...cards.map(c => c.e), rope);
-    const draw = c => {
+    const fit = c => {
       c.e.style.width = c.e.style.height = size + "px";
+      draw(c);
+    };
+    const draw = c => {
       c.e.style.transform = `translate(${c.x - size / 2}px,${c.y - size / 2}px) rotate(${c.tilt}rad)`;
     };
     // The point this far along the rope's line. The rope hangs from the winch, in the middle of the surface.
     const along = far => ({ x: W / 2 + Math.sin(angle) * far, y: top + Math.cos(angle) * far });
     const hang = () => {
-      rope.style.height = length + "px";
+      // Stretched, not made longer, so that it needn't be drawn again for every frame.
+      line.style.transform = `scaleY(${length / 100})`;
+      tip.style.transform = `translateY(${length}px)`;
       rope.style.transform = `translate(${W / 2 - 4}px,${top}px) rotate(${-angle}rad)`;
     };
     // Also when the screen is turned: the pictures are buried again, and the claw lets go of anything it holds.
@@ -59,13 +66,13 @@ function minerGame(g) {
       length = short = top * 0.12;
       $(".found", arena)?.remove();
       hang();
-      if (state === "done") return cards.forEach(draw);
+      if (state === "done") return cards.forEach(fit);
       widest = Math.min(1.4, Math.max(...cards.map(c => Math.abs(c.angle))) + 0.15);
       angle = Math.max(-widest, Math.min(widest, angle));
       state = "swing";
       held = null;
       rope.className = "rope";
-      cards.forEach(draw);
+      cards.forEach(fit);
       hang();
     };
     // Finds random places where no picture is even partly behind another, making them smaller if it must.
@@ -119,9 +126,9 @@ function minerGame(g) {
         }
       } else if (state === "down") {
         length += dt * H * ROPE_SPEED.down;
-        const tip = along(length + reach);
-        held = cards.find(c => Math.hypot(c.x - tip.x, c.y - tip.y) < size * 0.5);
-        if (held || tip.x < 0 || tip.x > W || tip.y > H) {
+        const at = along(length + reach);
+        held = cards.find(c => Math.hypot(c.x - at.x, c.y - at.y) < size * 0.5);
+        if (held || at.x < 0 || at.x > W || at.y > H) {
           state = "up";
           rope.classList.add("shut");
           if (held) snd.grab();

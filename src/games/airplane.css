@@ -21,6 +21,12 @@
   position: absolute;
   left: 0;
   top: 0;
+  translate: 0 -50%; /* airplane.js places its middle */
   pointer-events: none;
   filter: drop-shadow(0 3px 4px #000a);
+}
+/* These move all the time. Each gets a layer of its own, so moving it doesn't mean painting it again. */
+.cloud,
+.plane {
+  will-change: transform;
 }

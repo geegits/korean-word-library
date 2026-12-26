@@ -56,10 +56,17 @@
   padding: 10px 14px;
   border: solid #111;
   border-width: 0 4px;
-  /* Metal sheets, held on with rivets */
-  background: #8d97ad
-    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><path d="M0 2h80M2 0v80" stroke="%23626c84" stroke-width="4"/><path d="M4 5.5h76M5.5 4v76" stroke="%23b3bccd" stroke-width="3"/><g fill="%23626c84"><circle cx="13" cy="13" r="3"/><circle cx="71" cy="13" r="3"/><circle cx="13" cy="71" r="3"/><circle cx="71" cy="71" r="3"/></g></svg>')
-    0 0 / 80px;
+  /* Metal sheets, held on with rivets. Not an SVG, which Safari draws again for every frame. */
+  background:
+    radial-gradient(circle at 13px 13px, #626c84 2.7px, #0000 3.3px),
+    radial-gradient(circle at 71px 13px, #626c84 2.7px, #0000 3.3px),
+    radial-gradient(circle at 13px 71px, #626c84 2.7px, #0000 3.3px),
+    radial-gradient(circle at 71px 71px, #626c84 2.7px, #0000 3.3px),
+    linear-gradient(#626c84 4px, #0000 0),
+    linear-gradient(90deg, #626c84 4px, #0000 0),
+    linear-gradient(#b3bccd 7px, #0000 0),
+    linear-gradient(90deg, #b3bccd 7px, #8d97ad 0);
+  background-size: 80px 80px;
 }
 /* Short screens: the doors overlap in height, side by side. */
 .doors.triangle {

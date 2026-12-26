@@ -12,6 +12,7 @@ function planeGame(g) {
     let W,
       H,
       lane,
+      ch,
       cw,
       pw,
       clouds = [];
@@ -29,12 +30,13 @@ function planeGame(g) {
       W = arena.clientWidth;
       H = arena.clientHeight;
       lane = H / n;
+      ch = Math.min(lane * 0.74, 96);
       cw = Math.min(W * 0.4, 230);
       pw = Math.min(W * 0.24, 170);
       plane.style.width = pw + "px";
       clouds.forEach(c => {
         c.e.style.width = cw + "px";
-        c.e.style.height = Math.min(lane * 0.74, 96) + "px";
+        c.e.style.height = ch + "px";
         c.e.firstChild.style.fontSize = textSize(c.word, cw * 0.76, Math.min(lane * 0.4, 44)) + "px";
       });
     };
@@ -58,13 +60,12 @@ function planeGame(g) {
     g.step = dt => {
       py += Math.max(-1.3 * dt, Math.min(1.3 * dt, target - py));
       const px = W * 0.05;
-      plane.style.transform = `translate(${px}px,${py * H - plane.offsetHeight / 2}px) rotate(${Math.max(-14, Math.min(14, (target - py) * 90))}deg)`;
+      plane.style.transform = `translate(${px}px,${py * H}px) rotate(${Math.max(-14, Math.min(14, (target - py) * 90))}deg)`;
       for (const c of clouds) {
         if (c.gone) continue;
         c.x -= dt * pace(g) * 0.15;
-        const h = c.e.offsetHeight,
-          cy = (c.lane + 0.5) * lane;
-        c.e.style.transform = `translate(${c.x * W}px,${cy - h / 2}px)`;
+        const cy = (c.lane + 0.5) * lane;
+        c.e.style.transform = `translate(${c.x * W}px,${cy - ch / 2}px)`;
         if (c.x * W + cw < 0) {
           c.gone = true;
           continue;

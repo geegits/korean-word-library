@@ -22,13 +22,14 @@ function raceGame(g) {
     rows = [], // rows of words, and the finish line, coming down the road
     H,
     lw,
+    cw, // how wide the car is
     carTop,
     sign;
   const size = () => {
     const arena = road.parentNode;
     H = arena.clientHeight;
-    const width = Math.min(arena.clientWidth, Math.max(H * 1.15, 480)),
-      cw = Math.min(width / lanes / 2, H * 0.17);
+    const width = Math.min(arena.clientWidth, Math.max(H * 1.15, 480));
+    cw = Math.min(width / lanes / 2, H * 0.17);
     lw = width / lanes;
     sign = Math.min(H * 0.17, 68);
     carTop = H * 0.94 - cw * 1.93;
@@ -87,8 +88,7 @@ function raceGame(g) {
     x += Math.max(-7 * dt, Math.min(7 * dt, lane - x));
     travelled = (travelled + moved * H) % 80; // the road's pattern repeats every 80px
     track.style.transform = `translateY(${travelled}px)`;
-    const cw = car.offsetWidth,
-      ahead = (speed - 1) * H * 0.03;
+    const ahead = (speed - 1) * H * 0.03;
     car.style.transform = `translate(${(x + 0.5) * lw - cw / 2}px,${carTop - ahead}px) rotate(${(lane - x) * 14}deg)`;
     for (const row of [...rows]) {
       row.y += moved;

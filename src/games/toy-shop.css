@@ -171,10 +171,16 @@
   border-radius: 11px;
   transition: opacity 0.2s;
 }
+.patience div {
+  height: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+}
 .patience i {
   display: block;
   height: 100%;
   border-radius: 6px;
+  will-change: transform; /* a layer of its own, as it moves all the time */
   background: #4fc777;
 }
 .patience[data-mood="1"] i {

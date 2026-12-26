@@ -114,7 +114,7 @@ function play(set, mode, only) {
     const due = [];
     g.jobs = g.jobs.filter(j => (j.t -= dt) > 0 || (due.push(j), false));
     due.forEach(j => j.fn());
-    g.step?.(dt);
+    if (g.ready) g.step?.(dt);
     g.raf = requestAnimationFrame(loop);
   };
   // The loop stops while the game is paused, and this starts it again.
@@ -137,6 +137,8 @@ function play(set, mode, only) {
       set.last = mode; // the map shows it, until the page is closed
       g.sad = artwork(sadPicture());
       GAMES[mode].start(g);
+      // Nothing moves until the first pictures and the sound are ready, or it would jerk.
+      allReady(g.stage).then(() => (g.ready = true));
     },
   });
   go.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>START';

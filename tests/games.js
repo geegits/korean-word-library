@@ -15,6 +15,7 @@
       play(set, mode);
       $(".go").click();
       await wait(120);
+      for (let i = 0; i < 5; i++) G.step?.(0.05); // without waiting for its pictures, as a student's game does
       games++;
     }
     const words = await Promise.all(set.pairs.map(async p => ({ word: p.word, emoji: p.emoji, im: await loadPic(p) })));

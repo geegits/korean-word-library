@@ -17,6 +17,7 @@ function ninjaGame(g) {
       size,
       cards = [],
       trail = [],
+      drawn = false, // whether the blade's canvas has anything on it
       swipe = null,
       wait = 0.6,
       since = 0,
@@ -29,15 +30,18 @@ function ninjaGame(g) {
       blade.width = W * devicePixelRatio;
       blade.height = H * devicePixelRatio;
       fitClue(clue);
-      cards.forEach(place);
+      cards.forEach(c => {
+        fit(c);
+        place(c);
+      });
     };
+    const fit = c => (c.e.style.width = c.e.style.height = size + "px");
     // Up and down again, like a ball. t goes from 0 to 1 over the whole throw.
     const place = c => {
       const rise = H * (1 - c.peak) - size * 0.05;
       c.x = (W / lanes) * (c.lane + 0.5 + c.drift * (c.t - 0.5));
       c.y = H + size / 2 - 4 * rise * c.t * (1 - c.t);
       c.a = c.spin * (c.t - 0.5);
-      c.e.style.width = c.e.style.height = size + "px";
       c.e.style.transform = at(c.x, c.y, c.a);
     };
     const at = (x, y, a) => `translate(${x - size / 2}px,${y - size / 2}px) rotate(${a}rad)`;
@@ -57,6 +61,7 @@ function ninjaGame(g) {
       c.spin = Math.random() * 1.2 - 0.6;
       cards.push(c);
       arena.append(e);
+      fit(c);
       place(c);
     };
     function nextPicture() {
@@ -85,6 +90,8 @@ function ninjaGame(g) {
     };
     // The blade is thickest at the finger and fades to a point behind it.
     function drawBlade() {
+      if (!trail.length && !drawn) return;
+      drawn = trail.length > 0;
       const c = blade.getContext("2d");
       c.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
       c.clearRect(0, 0, W, H);

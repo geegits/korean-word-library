@@ -19,6 +19,7 @@ function findRound(g) {
   let queue = shuffle(pairs),
     cur = null,
     fly = null,
+    flyWide = 0,
     pos = 0,
     moving = false;
   setScore(g);
@@ -40,6 +41,7 @@ function findRound(g) {
     const w = tiles.find(t => t.offsetWidth)?.offsetWidth || 200,
       h = tilesEl.clientHeight / Math.ceil(n / c);
     tiles.forEach(t => (t.style.fontSize = textSize(t.word, w * 0.7, Math.min(h * 0.4, 76)) + "px"));
+    if (fly) flyWide = fly.offsetWidth;
   };
   g.layout();
   g.next = () => {
@@ -48,13 +50,14 @@ function findRound(g) {
     moving = true;
     fly = pic(cur);
     fly.classList.add("fly");
-    place();
     g.stage.append(fly);
+    flyWide = fly.offsetWidth;
+    place();
     g.stage.classList.remove("wait");
     g.msg.textContent = "Tap the match";
   };
   const place = () => {
-    const w = fly.offsetWidth || 200,
+    const w = flyWide || 200,
       a = innerWidth * 0.04,
       b = innerWidth;
     fly.style.transform = `translateX(${a + (b - a) * pos}px) scale(${Math.min(1, 0.3 + pos * 9)})`;

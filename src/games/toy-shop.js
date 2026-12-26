@@ -17,7 +17,7 @@ function toyShopGame(g) {
     line = el("div", { class: "queue" }),
     keeper = artwork(friendPicture(), "customer keeper"),
     bar = el("i"),
-    wait = el("div", { class: "patience" }, bar),
+    wait = el("div", { class: "patience" }, el("div", {}, bar)),
     face = el("div", { class: "mood" }),
     order = el("div", { class: "order-bubble" }),
     toys = el("div", { class: "toys" }),
@@ -99,7 +99,8 @@ function toyShopGame(g) {
   };
   const patient = part => {
     left = part;
-    bar.style.width = Math.max(0, left) * 100 + "%";
+    // Slides out of view, not made narrower, so that it needn't be drawn again for every frame.
+    bar.style.transform = `translateX(${(Math.max(0, left) - 1) * 100}%)`;
     const mood = MOODS.findLastIndex(([, from]) => left <= from);
     wait.dataset.mood = mood;
     feel(mood);

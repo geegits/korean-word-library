@@ -23,3 +23,7 @@
   border-radius: 8px;
   box-shadow: 0 0 24px #a58bff99;
 }
+/* This moves all the time. It gets a layer of its own, so moving it doesn't mean painting it again. */
+.pic.fly {
+  will-change: transform;
+}
