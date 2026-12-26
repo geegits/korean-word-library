@@ -118,6 +118,7 @@ function loseHeart(g, soundAt = 0) {
   g.losing = true;
   if (g.lives) return false;
   g.step = null;
+  g.freeze?.(true);
   g.clock = false;
   g.left.forEach(q => g.missed.add(q.id));
   g.after(OOPS_AFTER + soundAt * 1000 + 300, () => finish(g));
@@ -278,6 +279,42 @@ function draggable(b, { free, target, drop, tap }) {
       if (t) drop(t);
     },
   });
+}
+// Lets the browser move things along set paths. Each is told its whole path once, so it glides on even while the code is busy, such
+// as when a word starts to play. Where a thing is comes from now(), and is only worked out when it's needed.
+function glider(g) {
+  const moving = new Map(); // each thing's movement, and when it began
+  let going = false,
+    clock = 0, // how long things have been moving, in thousandths of a second, up to when they last stopped
+    since = 0; // when they last started, on the browser's own clock
+  // The time on the game's clock, which stops while the game is paused.
+  const now = () => (going ? document.timeline.currentTime - since : clock);
+  const keepTime = ({ a, begin }) => {
+    if (going) return (a.startTime = since + begin);
+    a.pause();
+    a.currentTime = clock - begin;
+  };
+  const halt = e => {
+    moving.get(e)?.a.cancel();
+    moving.delete(e);
+  };
+  // begin is when the movement started, by now(). A thing has only one at a time, as Safari loses its place when one takes over
+  // from another.
+  const move = (e, frames, begin, options) => {
+    halt(e);
+    const m = { a: e.animate(frames, options), begin };
+    moving.set(e, m);
+    keepTime(m);
+  };
+  // Holds everything still, or lets it go. Nothing goes once g.step is gone, as the word or the game is over.
+  g.freeze = still => {
+    if (still === !going || (!still && !g.step)) return;
+    if (still) clock = now();
+    else since = document.timeline.currentTime - clock;
+    going = !still;
+    moving.forEach(keepTime);
+  };
+  return { now, move, halt };
 }
 // Waits until the pictures in e can be drawn at once.
 const pictureReady = e => Promise.allSettled([...e.querySelectorAll("img")].map(im => im.decode()));

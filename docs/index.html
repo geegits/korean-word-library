@@ -5937,7 +5937,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "83cee40e56fc",
+const VERSION = "664a5f761af6",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -6672,6 +6672,7 @@ function loseHeart(g, soundAt = 0) {
   g.losing = true;
   if (g.lives) return false;
   g.step = null;
+  g.freeze?.(true);
   g.clock = false;
   g.left.forEach(q => g.missed.add(q.id));
   g.after(OOPS_AFTER + soundAt * 1000 + 300, () => finish(g));
@@ -6832,6 +6833,42 @@ function draggable(b, { free, target, drop, tap }) {
       if (t) drop(t);
     },
   });
+}
+// Lets the browser move things along set paths. Each is told its whole path once, so it glides on even while the code is busy, such
+// as when a word starts to play. Where a thing is comes from now(), and is only worked out when it's needed.
+function glider(g) {
+  const moving = new Map(); // each thing's movement, and when it began
+  let going = false,
+    clock = 0, // how long things have been moving, in thousandths of a second, up to when they last stopped
+    since = 0; // when they last started, on the browser's own clock
+  // The time on the game's clock, which stops while the game is paused.
+  const now = () => (going ? document.timeline.currentTime - since : clock);
+  const keepTime = ({ a, begin }) => {
+    if (going) return (a.startTime = since + begin);
+    a.pause();
+    a.currentTime = clock - begin;
+  };
+  const halt = e => {
+    moving.get(e)?.a.cancel();
+    moving.delete(e);
+  };
+  // begin is when the movement started, by now(). A thing has only one at a time, as Safari loses its place when one takes over
+  // from another.
+  const move = (e, frames, begin, options) => {
+    halt(e);
+    const m = { a: e.animate(frames, options), begin };
+    moving.set(e, m);
+    keepTime(m);
+  };
+  // Holds everything still, or lets it go. Nothing goes once g.step is gone, as the word or the game is over.
+  g.freeze = still => {
+    if (still === !going || (!still && !g.step)) return;
+    if (still) clock = now();
+    else since = document.timeline.currentTime - clock;
+    going = !still;
+    moving.forEach(keepTime);
+  };
+  return { now, move, halt };
 }
 // Waits until the pictures in e can be drawn at once.
 const pictureReady = e => Promise.allSettled([...e.querySelectorAll("img")].map(im => im.decode()));
@@ -7842,7 +7879,37 @@ function balloonGame(g) {
       });
     bs.forEach((b, i) => b.style.setProperty("--c", COLORS[(i * 3 + g.score) % 8]));
     arena.append(...bs);
+    const { now, move, halt } = glider(g),
+      speed = pace(g) / 8500; // arena heights in a thousandth of a second
     let W, H, w;
+    // How far down the arena a balloon is, from 0 to 1. It was at b.y when it was last sent off, or it's been stopped there.
+    const height = b => (b.stopped ? b.y : b.y - speed * (now() - b.sent));
+    // It sways a little as it rises.
+    const spot = (b, y) => ({
+      transform: `translate(${(W / bs.length) * (b.lane + 0.5) - w / 2 + Math.sin(y * 9 + b.lane) * w * 0.03}px,${y * H}px)`,
+    });
+    const send = (b, y) => {
+      const end = (-w * 1.35) / H,
+        far = Math.max(0.01, y - end),
+        steps = Math.ceil(far * 24);
+      Object.assign(b, { y, sent: now(), stopped: false });
+      move(
+        b,
+        Array.from({ length: steps + 1 }, (_, i) => spot(b, y - (far * i) / steps)),
+        b.sent,
+        { duration: far / speed, fill: "forwards" },
+      );
+    };
+    const stop = b => {
+      Object.assign(b, { y: height(b), stopped: true });
+      halt(b);
+      b.style.transform = spot(b, b.y).transform;
+    };
+    const pop = b => {
+      stop(b);
+      b.classList.add("pop");
+    };
+    const fit = b => ($("b", b).style.fontSize = textSize(b.word || "-", w * 0.82, w * 0.3) + "px");
     function firstWords(n) {
       const words = [];
       for (let i = 0; i < n; i++) words.push(nextWord(g, words)?.word);
@@ -7850,7 +7917,7 @@ function balloonGame(g) {
     }
     // Sends a balloon up again from the bottom. When there's a clue, it brings another word.
     function again(b) {
-      b.y = 1.02 + Math.random() * 0.2;
+      send(b, 1.02 + Math.random() * 0.2);
       if (p || !g.step) return;
       b.word = nextWord(
         g,
@@ -7860,7 +7927,7 @@ function balloonGame(g) {
       b.found = false;
       b.classList.remove("pop");
       $("i", b).replaceChildren(el("b", {}, b.word || ""));
-      g.layout();
+      fit(b);
     }
     g.layout = () => {
       W = arena.clientWidth;
@@ -7869,23 +7936,22 @@ function balloonGame(g) {
       w = Math.min((W / bs.length) * 0.94, 190, H * 0.6);
       bs.forEach(b => {
         b.style.setProperty("--w", w + "px");
-        $("b", b).style.fontSize = textSize(b.word || "-", w * 0.82, w * 0.3) + "px";
+        fit(b);
+        if (b.stopped) stop(b);
+        else send(b, b.sent == null ? b.y : height(b));
       });
     };
     g.layout();
-    g.step = dt =>
-      bs.forEach(b => {
-        b.y -= (dt * pace(g)) / 8.5;
-        if (b.y * H < -w * 1.3) again(b);
-        b.style.transform = `translate(${(W / bs.length) * (b.lane + 0.5) - w / 2 + Math.sin(b.y * 9 + b.lane) * w * 0.03}px,${b.y * H}px)`;
-      });
-    g.step(0);
+    g.step = () => {
+      g.freeze(false);
+      bs.forEach(b => !b.stopped && height(b) * H < -w * 1.3 && again(b));
+    };
     function tap(b) {
       if (g.paused || !g.step || b.found || b.classList.contains("pop")) return;
       speak(b.word);
       const right = foundBy(g, p, b.word);
       if (!right) {
-        b.classList.add("pop");
+        pop(b);
         miss(g, p);
         if (!p) g.after(700, () => again(b));
         return;
@@ -7895,15 +7961,15 @@ function balloonGame(g) {
         $("i", b).append(mark(true));
         if (foundOne(g, right)) {
           g.step = null;
-          return bs.forEach(x => x !== b && x.classList.add("pop"));
+          return bs.forEach(x => (x === b ? stop(x) : pop(x)));
         }
-        g.after(500, () => b.classList.add("pop"));
+        g.after(500, () => pop(b));
         return g.after(1000, () => again(b));
       }
       g.step = null;
       hit(g, p);
       $("i", b).append(mark(true));
-      bs.forEach(x => x !== b && x.classList.add("pop"));
+      bs.forEach(x => (x === b ? stop(x) : pop(x)));
       g.after(1100, g.nextWord);
     }
   };
@@ -8028,6 +8094,8 @@ function ninjaGame(g) {
       blade = el("canvas", { class: "blade" }),
       pool = p ? pickPairs(g, p, 6) : [],
       lanes = innerWidth < innerHeight ? 3 : 5;
+    const { now, move, halt } = glider(g),
+      air = (AIR * 1000) / pace(g); // how long each one is up, in thousandths of a second
     let W,
       H,
       size,
@@ -8048,17 +8116,30 @@ function ninjaGame(g) {
       fitClue(clue);
       cards.forEach(c => {
         fit(c);
-        place(c);
+        send(c);
       });
     };
     const fit = c => (c.e.style.width = c.e.style.height = size + "px");
     // Up and down again, like a ball. t goes from 0 to 1 over the whole throw.
-    const place = c => {
-      const rise = H * (1 - c.peak) - size * 0.05;
-      c.x = (W / lanes) * (c.lane + 0.5 + c.drift * (c.t - 0.5));
-      c.y = H + size / 2 - 4 * rise * c.t * (1 - c.t);
-      c.a = c.spin * (c.t - 0.5);
-      c.e.style.transform = at(c.x, c.y, c.a);
+    const part = c => (now() - c.thrown) / air;
+    const spot = (c, t = part(c)) => ({
+      x: (W / lanes) * (c.lane + 0.5 + c.drift * (t - 0.5)),
+      y: H + size / 2 - 4 * (H * (1 - c.peak) - size * 0.05) * t * (1 - t),
+      a: c.spin * (t - 0.5),
+    });
+    const send = c =>
+      move(
+        c.e,
+        Array.from({ length: 61 }, (_, i) => {
+          const { x, y, a } = spot(c, i / 60);
+          return { transform: at(x, y, a) };
+        }),
+        c.thrown,
+        { duration: air, fill: "forwards" },
+      );
+    const remove = c => {
+      halt(c.e);
+      c.e.remove();
     };
     const at = (x, y, a) => `translate(${x - size / 2}px,${y - size / 2}px) rotate(${a}rad)`;
     const throwOne = () => {
@@ -8073,12 +8154,12 @@ function ninjaGame(g) {
       if (!pair) return;
       const e = pic(pair);
       e.classList.add("flier");
-      const c = { e, pair, lane: free[0], t: 0, peak: Math.random() * 0.2, drift: Math.random() * 0.5 - 0.25 };
+      const c = { e, pair, lane: free[0], thrown: now(), peak: Math.random() * 0.2, drift: Math.random() * 0.5 - 0.25 };
       c.spin = Math.random() * 1.2 - 0.6;
       cards.push(c);
       arena.append(e);
       fit(c);
-      place(c);
+      send(c);
     };
     function nextPicture() {
       const up = cards.some(c => c.pair === p);
@@ -8091,11 +8172,11 @@ function ninjaGame(g) {
       return pair;
     }
     g.step = dt => {
+      g.freeze(false);
       cards = cards.filter(c => {
-        c.t += (dt * pace(g)) / AIR;
-        if (c.t >= 1) c.e.remove();
-        else place(c);
-        return c.t < 1;
+        const up = part(c) < 1;
+        if (!up) remove(c);
+        return up;
       });
       trail.forEach(q => (q.age += dt));
       trail = trail.filter(q => q.age < 0.16);
@@ -8146,7 +8227,10 @@ function ninjaGame(g) {
       swipe.last = b;
       trail.push(b);
       // Resting a finger isn't slicing: it has to move, and pass near the middle of the picture.
-      const c = swipe.far > 24 && cards.find(c => c.y < H && awayFrom(c, a, b) < size * 0.4);
+      const c = swipe.far > 24 && cards.find(c => {
+        const mid = spot(c);
+        return mid.y < H && awayFrom(mid, a, b) < size * 0.4;
+      });
       if (c) slice(c, b.x - a.x, b.y - a.y);
     };
     arena.onpointerup = arena.onpointercancel = e => {
@@ -8163,9 +8247,10 @@ function ninjaGame(g) {
       const right = foundBy(g, p, c.pair.word);
       if (p || !right) swipe = null; // a swipe ends at a wrong picture, so it can't cost more than one heart
       cards = cards.filter(x => x !== c);
+      const { x, y } = spot(c);
       halve(c, Math.atan2(dy, dx));
       const m = mark(right);
-      m.style.cssText = `left:${c.x - size * 0.3}px;top:${c.y - size * 0.3}px;width:${size * 0.6}px;height:${size * 0.6}px`;
+      m.style.cssText = `left:${x - size * 0.3}px;top:${y - size * 0.3}px;width:${size * 0.6}px;height:${size * 0.6}px`;
       arena.append(m);
       g.after(800, () => m.remove());
       snd.slice();
@@ -8190,26 +8275,27 @@ function ninjaGame(g) {
     }
     // Swaps a picture for two copies, each showing the part on one side of the cut, and lets them fall.
     function halve(c, angle) {
-      const local = angle - c.a,
+      const from = spot(c),
+        local = angle - from.a,
         corner = (along, side) =>
           `${size / 2 + (Math.cos(local) * along - Math.sin(local) * side) * size * 2}px ` +
           `${size / 2 + (Math.sin(local) * along + Math.cos(local) * side) * size * 2}px`;
       for (const side of [1, -1]) {
         const half = c.e.cloneNode(true),
-          x = c.x - Math.sin(angle) * side * size * 0.3,
-          y = c.y + Math.cos(angle) * side * size * 0.3;
+          x = from.x - Math.sin(angle) * side * size * 0.3,
+          y = from.y + Math.cos(angle) * side * size * 0.3;
         half.style.clipPath = `polygon(${corner(-1, 0)},${corner(1, 0)},${corner(1, side)},${corner(-1, side)})`;
         arena.append(half);
         half.animate(
           [
-            { transform: at(c.x, c.y, c.a), easing: "ease-out" },
-            { transform: at(x, y, c.a + side * 0.15), offset: 0.35, easing: "ease-in" },
-            { transform: at(x + (x - c.x), H + size, c.a + side * 0.8) },
+            { transform: at(from.x, from.y, from.a), easing: "ease-out" },
+            { transform: at(x, y, from.a + side * 0.15), offset: 0.35, easing: "ease-in" },
+            { transform: at(x + (x - from.x), H + size, from.a + side * 0.8) },
           ],
           { duration: 1100, fill: "forwards" },
         ).onfinish = () => half.remove();
       }
-      c.e.remove();
+      remove(c);
     }
     g.layout();
   };
@@ -8640,7 +8726,9 @@ function planeGame(g) {
     const arena = arcade(g, p),
       plane = gamePicture("plane", "plane"),
       words = pickWords(g, p, 4),
-      n = words.length;
+      n = words.length,
+      { now, move, halt } = glider(g),
+      speed = (pace(g) * 0.15) / 1000; // arena widths in a thousandth of a second
     let W,
       H,
       lane,
@@ -8648,13 +8736,27 @@ function planeGame(g) {
       cw,
       pw,
       clouds = [];
+    const remove = c => {
+      halt(c.e);
+      c.e.remove();
+    };
+    // Where the left edge of a cloud is, from 0 to 1. It was at c.x when it was last sent off.
+    const across = c => c.x - speed * (now() - c.sent),
+      middle = c => (c.lane + 0.5) * lane;
+    const send = c => {
+      const x = across(c),
+        end = Math.min(x, -cw / W) - 0.02,
+        spot = x => ({ transform: `translate(${x * W}px,${middle(c) - ch / 2}px)` });
+      Object.assign(c, { x, sent: now() });
+      move(c.e, [spot(x), spot(end)], c.sent, { duration: (x - end) / speed, fill: "forwards" });
+    };
     const wave = () => {
-      clouds.forEach(c => c.e.remove());
+      clouds.forEach(remove);
       const order = shuffle(words.map((_, i) => i));
       clouds = shuffle(words).map((w, i) => {
         const e = el("div", { class: "cloud" }, el("b", {}, w));
         arena.append(e);
-        return { e, word: w, lane: i, x: 1.02 + order[i] * 0.34 };
+        return { e, word: w, lane: i, x: 1.02 + order[i] * 0.34, sent: now() };
       });
       size();
     };
@@ -8670,6 +8772,7 @@ function planeGame(g) {
         c.e.style.width = cw + "px";
         c.e.style.height = ch + "px";
         c.e.firstChild.style.fontSize = textSize(c.word, cw * 0.76, Math.min(lane * 0.4, 44)) + "px";
+        send(c);
       });
     };
     g.layout = size;
@@ -8689,20 +8792,22 @@ function planeGame(g) {
       target = Math.max(0.06, Math.min(0.94, target + (k === "ArrowUp" ? -0.5 : 0.5) / n));
       return true;
     };
-    g.step = dt => {
+    const steer = dt => {
       py += Math.max(-1.3 * dt, Math.min(1.3 * dt, target - py));
+      plane.style.transform = `translate(${W * 0.05}px,${py * H}px) rotate(${Math.max(-14, Math.min(14, (target - py) * 90))}deg)`;
+    };
+    g.step = dt => {
+      g.freeze(false);
+      steer(dt);
       const px = W * 0.05;
-      plane.style.transform = `translate(${px}px,${py * H}px) rotate(${Math.max(-14, Math.min(14, (target - py) * 90))}deg)`;
       for (const c of clouds) {
         if (c.gone) continue;
-        c.x -= dt * pace(g) * 0.15;
-        const cy = (c.lane + 0.5) * lane;
-        c.e.style.transform = `translate(${c.x * W}px,${cy - ch / 2}px)`;
-        if (c.x * W + cw < 0) {
+        const left = across(c) * W;
+        if (left + cw < 0) {
           c.gone = true;
           continue;
         }
-        if (c.x * W > px + pw * 0.9 || c.x * W + cw < px + pw * 0.2 || Math.abs(cy - py * H) > lane * 0.4) continue;
+        if (left > px + pw * 0.9 || left + cw < px + pw * 0.2 || Math.abs(middle(c) - py * H) > lane * 0.4) continue;
         c.gone = true;
         const right = c.word === p.word;
         sayAfter(g, c.word, right);
@@ -8710,18 +8815,19 @@ function planeGame(g) {
           snd.swoosh();
           c.e.classList.add("ok");
           g.step = null;
+          g.freeze(true);
           hit(g, p, EFFECT);
           g.after(1800, g.nextWord);
           return;
         }
         snd.puff();
         c.e.classList.add("no");
-        g.after(350, () => c.e.remove());
+        g.after(350, () => remove(c));
         if (miss(g, p, EFFECT)) return;
       }
       if (clouds.every(c => c.gone)) wave(); // the right word got past, so they all come round again
     };
-    g.step(0);
+    steer(0);
   });
 }
 /* ---------- Word race ---------- */
@@ -9110,8 +9216,7 @@ function alienGame(g) {
 // down, waiting at the bottom or on the way up, and only one each time. A drop that touches none costs nothing.
 // The same fish swim on from word to word, and only the caught one is replaced. Each keeps its place in its row even while
 // it's out of sight, so that fish never swim on top of each other.
-// The browser moves the fish. Each is told once to swim across, again and again, so it glides on even while this code is busy,
-// such as when a word starts to play. Where a fish is comes from the same clock, and is only worked out when it's needed.
+// The browser moves the fish, by glider(). Only the hook, and the fish on it, are moved by this code.
 const FISH_TIME = 9, // seconds a fish takes to swim across
   HOOK_SPEED = { down: 0.6, up: 1.6 }, // in arena heights a second
   // How near the middle of a fish the hook must be, as a part of its size.
@@ -9138,13 +9243,11 @@ function fishingGame(g) {
     float = gamePicture("float", "float"),
     school = el("div", { class: "school" });
   hookArt.innerHTML = `<svg width="${HOOK.w}" height="${HOOK.h}">${["", "in"].map(c => `<path class="${c}" d="M${HOOK.x} ${HOOK.y}v14a8 8 0 0 1-16 0v-3"/>`).join("")}</svg>`;
+  const { now, move, halt } = glider(g);
   let W, H, top, size, loop, tip, rod;
   let floor = 0; // how far down the hook can go
   let word = "",
     fish = [],
-    swimming = false,
-    clock = 0, // how long the fish have been swimming, in thousandths of a second, up to when they last stopped
-    since = 0, // when they last started, on the browser's own clock
     shown = null, // how far down the screen the hook was last drawn
     caught = null, // the fish on the hook
     done = false, // whether this word's fish has been caught
@@ -9196,7 +9299,10 @@ function fishingGame(g) {
     const wide = W > H;
     if (!wide && W < 520 && fish.length > FEW) {
       const extra = fish.filter(f => !soon().includes(f.pair.word)).slice(FEW - fish.length);
-      extra.forEach(f => f.e.remove());
+      extra.forEach(f => {
+        halt(f.e);
+        f.e.remove();
+      });
       fish = fish.filter(f => !extra.includes(f));
     }
     top = H * (wide ? 0.33 : 0.27);
@@ -9248,52 +9354,25 @@ function fishingGame(g) {
     draw();
   };
   const at = (x, y, scale = 1) => `translate(${x - size / 2}px,${y - size / 2}px) scale(${scale})`;
-  // The time on the fish's clock, which stops while the game is paused.
-  const now = () => (swimming ? document.timeline.currentTime - since : clock);
   // How far a fish has swum since it first set off, and since it last came into sight.
   const distance = f => f.start + f.speed * now();
   const placeOf = f => ((distance(f) % loop) + loop) % loop;
   const middle = (f, x = placeOf(f)) => (f.way > 0 ? x - size / 2 : W + size / 2 - x);
   // Where a fish is drawn, bobbing a little as it swims.
   const spot = (f, x) => ({ transform: at(middle(f, x), f.y + Math.sin(x / 45) * size * 0.03) });
-  // Hands a movement to the browser. begin is when it started, on the fish's clock. A fish has only one at a time, as Safari loses
-  // its place when one takes over from another.
-  const move = (f, frames, begin, options) => {
-    halt(f);
-    f.moving = f.e.animate(frames, options);
-    f.begin = begin;
-    keepTime(f);
-  };
-  const keepTime = ({ moving, begin }) => {
-    if (!moving) return;
-    if (swimming) return (moving.startTime = since + begin);
-    moving.pause();
-    moving.currentTime = clock - begin;
-  };
-  const halt = f => {
-    f.moving?.cancel();
-    f.moving = null;
-  };
   // Starts a fish swimming from its place, or again when the screen has changed.
   const launch = f => {
     if (f.away) return leave(f, loop); // out of sight at the new size too
     const steps = Math.ceil(loop / 35),
       frames = Array.from({ length: steps + 1 }, (_, i) => spot(f, (i / steps) * loop));
-    move(f, frames, now() - placeOf(f) / f.speed, { duration: loop / f.speed, iterations: Infinity });
+    move(f.e, frames, now() - placeOf(f) / f.speed, { duration: loop / f.speed, iterations: Infinity });
   };
   // Darts off the screen from x, and stays out of sight until its place next comes round.
   const leave = (f, x) => {
     const end = loop + size / 2; // well past the edge
     f.away = true;
     f.back = Math.floor(distance(f) / loop) + 1;
-    move(f, [spot(f, x), spot(f, end)], now(), { duration: (end - x) / f.speed / DART, fill: "forwards" });
-  };
-  g.freeze = still => {
-    if (still === !swimming || (!still && !g.step)) return;
-    if (still) clock = now();
-    else since = document.timeline.currentTime - clock;
-    swimming = !still;
-    fish.forEach(keepTime);
+    move(f.e, [spot(f, x), spot(f, end)], now(), { duration: (end - x) / f.speed / DART, fill: "forwards" });
   };
   const waiting = () => top + Math.min(30, H * 0.05);
   const draw = () => {
@@ -9415,13 +9494,12 @@ function fishingGame(g) {
     if (!right) {
       leave(f, placeOf(f));
       shake(f.e.firstChild);
-      if (miss(g, p)) g.freeze(true);
-      else g.after(800, () => done || muted || say());
+      if (!miss(g, p)) g.after(800, () => done || muted || say());
       return;
     }
     done = true;
     caught = Object.assign(f, { t: 0, from: { x: middle(f), y: f.y, grip: f.y - waiting() - deep } });
-    halt(f); // reel() moves it now
+    halt(f.e); // reel() moves it now
     f.e.classList.add("caught");
     hit(g, p);
     clue.replaceChildren(el("b", { lang: "ko" }, p.word));
@@ -9446,7 +9524,6 @@ function fishingGame(g) {
       fish = pairs.map((pair, i) => ({
         e: el("div", { class: "fish" }, gamePicture("fish-" + colours[i]), pic(pair)),
         pair,
-        moving: null, // what the browser is doing with it
         away: false, // whether it's leaving, or out of sight
       }));
       school.append(...fish.map(f => f.e));

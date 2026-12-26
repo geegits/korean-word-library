@@ -44,7 +44,7 @@ Start with "Changing the code" in `README.md`, which also has the checks to run 
 - Use a finished picture (WebP) for a big moving background. Safari is slow to draw a complicated SVG again.
 - Move things that are already drawn, instead of drawing them again for every frame.
 - Give anything that moves all the time `will-change: transform`, and move it only with `transform`. Changing its size, or reading a size such as `offsetWidth` for every frame, makes Safari lay out or draw the page again.
-- For things on a set path, let the browser do the moving with `animate()`, as Fishing pond does. They glide on even while the code is busy. Give each thing only one movement at a time, as Safari loses its place when one takes over from another. `g.freeze` holds them still when the game is paused.
+- For things on a set path, let the browser do the moving with `glider()` in `src/core/game-tools.js`, as Fishing pond, Balloon pop, Airplane and Picture ninja do. They glide on even while the code is busy. Give each thing only one movement at a time, as Safari loses its place when one takes over from another. `glider()` sees to that, and holds them still when the game is paused.
 - Don't put an SVG background on something that moves. Use CSS gradients or a WebP.
 - Get pictures and sounds ready before the movement starts. `g.ready` in `src/core/game-shell.js` does this at the start of every game.
 - A Mac can't show how smooth it is on a real device, so ask the owner to try it on theirs.

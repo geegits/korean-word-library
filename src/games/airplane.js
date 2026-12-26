@@ -8,7 +8,9 @@ function planeGame(g) {
     const arena = arcade(g, p),
       plane = gamePicture("plane", "plane"),
       words = pickWords(g, p, 4),
-      n = words.length;
+      n = words.length,
+      { now, move, halt } = glider(g),
+      speed = (pace(g) * 0.15) / 1000; // arena widths in a thousandth of a second
     let W,
       H,
       lane,
@@ -16,13 +18,27 @@ function planeGame(g) {
       cw,
       pw,
       clouds = [];
+    const remove = c => {
+      halt(c.e);
+      c.e.remove();
+    };
+    // Where the left edge of a cloud is, from 0 to 1. It was at c.x when it was last sent off.
+    const across = c => c.x - speed * (now() - c.sent),
+      middle = c => (c.lane + 0.5) * lane;
+    const send = c => {
+      const x = across(c),
+        end = Math.min(x, -cw / W) - 0.02,
+        spot = x => ({ transform: `translate(${x * W}px,${middle(c) - ch / 2}px)` });
+      Object.assign(c, { x, sent: now() });
+      move(c.e, [spot(x), spot(end)], c.sent, { duration: (x - end) / speed, fill: "forwards" });
+    };
     const wave = () => {
-      clouds.forEach(c => c.e.remove());
+      clouds.forEach(remove);
       const order = shuffle(words.map((_, i) => i));
       clouds = shuffle(words).map((w, i) => {
         const e = el("div", { class: "cloud" }, el("b", {}, w));
         arena.append(e);
-        return { e, word: w, lane: i, x: 1.02 + order[i] * 0.34 };
+        return { e, word: w, lane: i, x: 1.02 + order[i] * 0.34, sent: now() };
       });
       size();
     };
@@ -38,6 +54,7 @@ function planeGame(g) {
         c.e.style.width = cw + "px";
         c.e.style.height = ch + "px";
         c.e.firstChild.style.fontSize = textSize(c.word, cw * 0.76, Math.min(lane * 0.4, 44)) + "px";
+        send(c);
       });
     };
     g.layout = size;
@@ -57,20 +74,22 @@ function planeGame(g) {
       target = Math.max(0.06, Math.min(0.94, target + (k === "ArrowUp" ? -0.5 : 0.5) / n));
       return true;
     };
-    g.step = dt => {
+    const steer = dt => {
       py += Math.max(-1.3 * dt, Math.min(1.3 * dt, target - py));
+      plane.style.transform = `translate(${W * 0.05}px,${py * H}px) rotate(${Math.max(-14, Math.min(14, (target - py) * 90))}deg)`;
+    };
+    g.step = dt => {
+      g.freeze(false);
+      steer(dt);
       const px = W * 0.05;
-      plane.style.transform = `translate(${px}px,${py * H}px) rotate(${Math.max(-14, Math.min(14, (target - py) * 90))}deg)`;
       for (const c of clouds) {
         if (c.gone) continue;
-        c.x -= dt * pace(g) * 0.15;
-        const cy = (c.lane + 0.5) * lane;
-        c.e.style.transform = `translate(${c.x * W}px,${cy - ch / 2}px)`;
-        if (c.x * W + cw < 0) {
+        const left = across(c) * W;
+        if (left + cw < 0) {
           c.gone = true;
           continue;
         }
-        if (c.x * W > px + pw * 0.9 || c.x * W + cw < px + pw * 0.2 || Math.abs(cy - py * H) > lane * 0.4) continue;
+        if (left > px + pw * 0.9 || left + cw < px + pw * 0.2 || Math.abs(middle(c) - py * H) > lane * 0.4) continue;
         c.gone = true;
         const right = c.word === p.word;
         sayAfter(g, c.word, right);
@@ -78,17 +97,18 @@ function planeGame(g) {
           snd.swoosh();
           c.e.classList.add("ok");
           g.step = null;
+          g.freeze(true);
           hit(g, p, EFFECT);
           g.after(1800, g.nextWord);
           return;
         }
         snd.puff();
         c.e.classList.add("no");
-        g.after(350, () => c.e.remove());
+        g.after(350, () => remove(c));
         if (miss(g, p, EFFECT)) return;
       }
       if (clouds.every(c => c.gone)) wave(); // the right word got past, so they all come round again
     };
-    g.step(0);
+    steer(0);
   });
 }
