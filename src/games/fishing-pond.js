@@ -5,6 +5,7 @@
 // The same fish swim on from word to word, and only the caught one is replaced. Each keeps its place in its row even while
 // it's out of sight, so that fish never swim on top of each other.
 const FISH_TIME = 9, // seconds a fish takes to swim across
+  SET_OFF = 0.6, // seconds they take to reach full speed at the start
   HOOK_SPEED = { down: 0.6, up: 1.6 }, // in arena heights a second
   // How near the middle of a fish the hook must be, as a part of its size.
   TOUCH = { x: 0.42, y: 0.3 },
@@ -34,6 +35,7 @@ function fishingGame(g) {
   let floor = 0; // how far down the hook can go
   let word = "",
     fish = [],
+    going = 0, // how much of their full speed the fish have reached
     caught = null, // the fish on the hook
     done = false, // whether this word's fish has been caught
     state = "rest", // what the hook is doing: "rest", "down" or "up"
@@ -196,8 +198,9 @@ function fishingGame(g) {
     else if (state === "up" && !deep) state = "rest";
   };
   const swim = dt => {
+    going = Math.min(1, going + dt / SET_OFF);
     for (const f of fish) {
-      const step = ((dt * loop) / FISH_TIME) * pace(g) * f.speed;
+      const step = ((dt * loop) / FISH_TIME) * pace(g) * f.speed * going;
       f.x += step;
       if (f.away && f.ahead < loop) f.ahead += step * (DART - 1);
       if (f.x < loop) continue;
@@ -211,6 +214,20 @@ function fishingGame(g) {
     else sink(dt);
     if (g.step) draw();
   };
+  // Waits until the screen has kept up for a few frames in a row.
+  const steady = () =>
+    new Promise(done => {
+      let last = performance.now(),
+        good = 0;
+      const look = () => {
+        const now = performance.now();
+        good = now - last < 40 ? good + 1 : 0;
+        last = now;
+        if (good < 6) requestAnimationFrame(look);
+        else done();
+      };
+      requestAnimationFrame(look);
+    });
   const pictureReady = e => Promise.allSettled([...e.querySelectorAll("img")].map(im => im.decode()));
   // Puts a new fish in the caught one's place. It swims in from the side when that place next comes round.
   // It's usually the word after next, so that a new fish isn't a clue to the answer.
@@ -304,8 +321,8 @@ function fishingGame(g) {
       g.step = swim;
       if (!muted) g.after(400, () => done || say());
     };
-    // The fish wait until every picture is ready to draw, or they would jerk as they set off.
-    if (first) Promise.race([pictureReady(school.parentNode), new Promise(r => setTimeout(r, 800))]).then(begin);
+    // The fish wait until every picture is ready and the sound has woken up, or they would jerk as they set off.
+    if (first) Promise.race([pictureReady(school.parentNode).then(steady), new Promise(r => setTimeout(r, 1000))]).then(begin);
     else begin();
   });
 }

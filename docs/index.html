@@ -4935,7 +4935,12 @@ let muted = prefs.get("muted") === "1",
 function startAudio() {
   if (document.hidden && onApple()) throw new Error("in the background");
   if (onApple()) keepAwake(); // first, so that silent mode doesn't mute what follows
-  ac ||= new (window.AudioContext || window.webkitAudioContext)();
+  if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    // Stays connected, and silent. Without it, the first sound after any silence makes Safari set up the speaker again, which
+    // holds up the page for a moment and makes moving things jerk.
+    ac.createGain().connect(ac.destination);
+  }
   // Only if it needs it, as this holds up the page for a moment, even if it's running already.
   if (ac.state !== "running") ac.resume().catch(() => {});
 }
@@ -5081,7 +5086,7 @@ function loadClips(set) {
 }
 function hush() {
   saying++;
-  voice.pause();
+  if (voice.src !== MOMENT) voice.pause(); // that one is left to finish, as cutting it off holds up the page
   word?.stop();
   word = null;
   if (window.speechSynthesis?.speaking || window.speechSynthesis?.pending) speechSynthesis.cancel();
@@ -5126,8 +5131,8 @@ function deviceSpeak(text) {
 }
 window.speechSynthesis?.getVoices();
 // iPads only allow sound that starts during a tap, until the same player has been used in one. So on Start, play a moment of silence.
-const SILENCE = (() => {
-  const n = 4000, // half a second
+const silence = seconds => {
+  const n = seconds * 8000,
     d = new DataView(new ArrayBuffer(44 + n)),
     text = (at, s) => [...s].forEach((c, i) => d.setUint8(at + i, c.charCodeAt(0)));
   text(0, "RIFF");
@@ -5144,7 +5149,9 @@ const SILENCE = (() => {
   d.setUint32(40, n, true);
   new Uint8Array(d.buffer, 44).fill(128);
   return URL.createObjectURL(new Blob([d], { type: "audio/wav" }));
-})();
+};
+const SILENCE = silence(0.5),
+  MOMENT = silence(0.05); // over before a game has anything moving, as Safari holds up the page when a clip ends or is cut off
 let unlocked = false; // once is enough, and it holds up the page for a moment
 const unlockSpeech = set => {
   if (muted) return;
@@ -5152,7 +5159,7 @@ const unlockSpeech = set => {
     startAudio(); // now, so that it's awake before the first sound
   } catch {}
   if (!unlocked) {
-    voice.src = SILENCE;
+    voice.src = MOMENT;
     voice.play().then(
       () => (unlocked = true),
       () => {},
@@ -5680,7 +5687,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "17cef1749dc4",
+const VERSION = "8dbff85a1e3e",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -8674,6 +8681,7 @@ function alienGame(g) {
 // The same fish swim on from word to word, and only the caught one is replaced. Each keeps its place in its row even while
 // it's out of sight, so that fish never swim on top of each other.
 const FISH_TIME = 9, // seconds a fish takes to swim across
+  SET_OFF = 0.6, // seconds they take to reach full speed at the start
   HOOK_SPEED = { down: 0.6, up: 1.6 }, // in arena heights a second
   // How near the middle of a fish the hook must be, as a part of its size.
   TOUCH = { x: 0.42, y: 0.3 },
@@ -8703,6 +8711,7 @@ function fishingGame(g) {
   let floor = 0; // how far down the hook can go
   let word = "",
     fish = [],
+    going = 0, // how much of their full speed the fish have reached
     caught = null, // the fish on the hook
     done = false, // whether this word's fish has been caught
     state = "rest", // what the hook is doing: "rest", "down" or "up"
@@ -8865,8 +8874,9 @@ function fishingGame(g) {
     else if (state === "up" && !deep) state = "rest";
   };
   const swim = dt => {
+    going = Math.min(1, going + dt / SET_OFF);
     for (const f of fish) {
-      const step = ((dt * loop) / FISH_TIME) * pace(g) * f.speed;
+      const step = ((dt * loop) / FISH_TIME) * pace(g) * f.speed * going;
       f.x += step;
       if (f.away && f.ahead < loop) f.ahead += step * (DART - 1);
       if (f.x < loop) continue;
@@ -8880,6 +8890,20 @@ function fishingGame(g) {
     else sink(dt);
     if (g.step) draw();
   };
+  // Waits until the screen has kept up for a few frames in a row.
+  const steady = () =>
+    new Promise(done => {
+      let last = performance.now(),
+        good = 0;
+      const look = () => {
+        const now = performance.now();
+        good = now - last < 40 ? good + 1 : 0;
+        last = now;
+        if (good < 6) requestAnimationFrame(look);
+        else done();
+      };
+      requestAnimationFrame(look);
+    });
   const pictureReady = e => Promise.allSettled([...e.querySelectorAll("img")].map(im => im.decode()));
   // Puts a new fish in the caught one's place. It swims in from the side when that place next comes round.
   // It's usually the word after next, so that a new fish isn't a clue to the answer.
@@ -8973,8 +8997,8 @@ function fishingGame(g) {
       g.step = swim;
       if (!muted) g.after(400, () => done || say());
     };
-    // The fish wait until every picture is ready to draw, or they would jerk as they set off.
-    if (first) Promise.race([pictureReady(school.parentNode), new Promise(r => setTimeout(r, 800))]).then(begin);
+    // The fish wait until every picture is ready and the sound has woken up, or they would jerk as they set off.
+    if (first) Promise.race([pictureReady(school.parentNode).then(steady), new Promise(r => setTimeout(r, 1000))]).then(begin);
     else begin();
   });
 }

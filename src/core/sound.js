@@ -4,7 +4,12 @@ let muted = prefs.get("muted") === "1",
 function startAudio() {
   if (document.hidden && onApple()) throw new Error("in the background");
   if (onApple()) keepAwake(); // first, so that silent mode doesn't mute what follows
-  ac ||= new (window.AudioContext || window.webkitAudioContext)();
+  if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    // Stays connected, and silent. Without it, the first sound after any silence makes Safari set up the speaker again, which
+    // holds up the page for a moment and makes moving things jerk.
+    ac.createGain().connect(ac.destination);
+  }
   // Only if it needs it, as this holds up the page for a moment, even if it's running already.
   if (ac.state !== "running") ac.resume().catch(() => {});
 }
@@ -150,7 +155,7 @@ function loadClips(set) {
 }
 function hush() {
   saying++;
-  voice.pause();
+  if (voice.src !== MOMENT) voice.pause(); // that one is left to finish, as cutting it off holds up the page
   word?.stop();
   word = null;
   if (window.speechSynthesis?.speaking || window.speechSynthesis?.pending) speechSynthesis.cancel();
@@ -195,8 +200,8 @@ function deviceSpeak(text) {
 }
 window.speechSynthesis?.getVoices();
 // iPads only allow sound that starts during a tap, until the same player has been used in one. So on Start, play a moment of silence.
-const SILENCE = (() => {
-  const n = 4000, // half a second
+const silence = seconds => {
+  const n = seconds * 8000,
     d = new DataView(new ArrayBuffer(44 + n)),
     text = (at, s) => [...s].forEach((c, i) => d.setUint8(at + i, c.charCodeAt(0)));
   text(0, "RIFF");
@@ -213,7 +218,9 @@ const SILENCE = (() => {
   d.setUint32(40, n, true);
   new Uint8Array(d.buffer, 44).fill(128);
   return URL.createObjectURL(new Blob([d], { type: "audio/wav" }));
-})();
+};
+const SILENCE = silence(0.5),
+  MOMENT = silence(0.05); // over before a game has anything moving, as Safari holds up the page when a clip ends or is cut off
 let unlocked = false; // once is enough, and it holds up the page for a moment
 const unlockSpeech = set => {
   if (muted) return;
@@ -221,7 +228,7 @@ const unlockSpeech = set => {
     startAudio(); // now, so that it's awake before the first sound
   } catch {}
   if (!unlocked) {
-    voice.src = SILENCE;
+    voice.src = MOMENT;
     voice.play().then(
       () => (unlocked = true),
       () => {},
