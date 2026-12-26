@@ -1,8 +1,8 @@
 /* ---------- Help with the words ---------- */
 // In the games for learning words, a menu shows how each word is said, in English letters under each syllable, and what it means,
-// in small letters under that. Both are off to start with, then stay as they were left on this device.
-let showEnglish = prefs.get("english") === "1",
-  showSounds = prefs.get("sounds") === "1";
+// in small letters under that. Both are off each time the website opens, then stay as they were left until it's closed.
+let showEnglish = false,
+  showSounds = false;
 const soundsOf = p =>
   soundsFor(p)
     .flat()
@@ -43,14 +43,14 @@ function helpMenu(g) {
         "Romanisation",
         soundsOf(example),
         () => showSounds,
-        on => prefs.set("sounds", (showSounds = on) ? 1 : 0),
+        on => (showSounds = on),
       ),
       meant.length
         ? row(
             "English",
             clean(english),
             () => showEnglish,
-            on => prefs.set("english", (showEnglish = on) ? 1 : 0),
+            on => (showEnglish = on),
           )
         : null,
     ),
