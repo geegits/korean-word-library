@@ -5,7 +5,8 @@ function startAudio() {
   if (document.hidden && onApple()) throw new Error("in the background");
   if (onApple()) keepAwake(); // first, so that silent mode doesn't mute what follows
   ac ||= new (window.AudioContext || window.webkitAudioContext)();
-  ac.resume().catch(() => {});
+  // Only if it needs it, as this holds up the page for a moment, even if it's running already.
+  if (ac.state !== "running") ac.resume().catch(() => {});
 }
 /* iPhones and iPads have two traps:
    - Their media player appears, even on the lock screen and after the sound ends, for any <audio> clip of about a second or more, and for
@@ -213,13 +214,19 @@ const SILENCE = (() => {
   new Uint8Array(d.buffer, 44).fill(128);
   return URL.createObjectURL(new Blob([d], { type: "audio/wav" }));
 })();
+let unlocked = false; // once is enough, and it holds up the page for a moment
 const unlockSpeech = set => {
   if (muted) return;
   try {
     startAudio(); // now, so that it's awake before the first sound
   } catch {}
-  voice.src = SILENCE;
-  voice.play().catch(() => {});
+  if (!unlocked) {
+    voice.src = SILENCE;
+    voice.play().then(
+      () => (unlocked = true),
+      () => {},
+    );
+  }
   // The device's own voice can cut off a clip, so it's only woken if this set needs it.
   if (window.speechSynthesis && textsIn(set).some(text => !CLIPS[text])) {
     const u = new SpeechSynthesisUtterance(" ");

@@ -15,12 +15,14 @@
 }
 .water,
 .school,
+.fishing-string,
 .fishing-line {
   position: absolute;
   left: 0;
   top: 0;
 }
 .fishing-line,
+.fishing-string,
 .angler,
 .float,
 .bucket-of-fish {
@@ -90,6 +92,19 @@
   top: 0;
   width: 26px;
 }
+/* These move all the time. Each gets a layer of its own, so moving it doesn't mean painting it, and all that's behind it, again. */
+.fish,
+.float,
+.fishing-string,
+.fishing-line.hook {
+  will-change: transform;
+}
+.fishing-string {
+  width: 2.5px;
+  height: 100px;
+  background: #111;
+  transform-origin: 0 0;
+}
 .fishing-line path {
   fill: none;
   stroke: #111;
@@ -103,11 +118,11 @@
   stroke: #e0a03c;
   stroke-width: 5;
 }
-.fishing-line .hook {
+.fishing-line.hook path {
   stroke-width: 9;
   stroke-linecap: round;
 }
-.fishing-line .hook.in {
+.fishing-line.hook .in {
   stroke: #dfe5ec;
   stroke-width: 4;
 }

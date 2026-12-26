@@ -10,6 +10,8 @@ const FISH_TIME = 9, // seconds a fish takes to swim across
   TOUCH = { x: 0.42, y: 0.3 },
   FEW = 4, // how many fish there are on an upright phone, so that they're big, with gaps to drop the hook through
   FISH_SPEEDS = [1, 0.88], // of each row
+  HOOK = { w: 32, h: 36, x: 24, y: 6 }, // the size of its drawing, and where the line joins it
+  STRING = 100, // how long the line is before it's stretched
   DART = 7; // how much faster a fish leaves after a wrong answer. It comes back when its place next comes round
 function fishingGame(g) {
   g.lives = 3;
@@ -19,9 +21,15 @@ function fishingGame(g) {
     hero = artwork(friendPicture(), "angler"),
     count = el("b", {}, "0"),
     bucket = el("div", { class: "bucket-of-fish" }, gamePicture("bucket"), count),
-    line = svgEl("", "fishing-line"),
+    // The rod is only drawn again when the screen changes size. The line and hook are pieces of their own, which are moved.
+    // Drawing them all again for every frame made the fish jerky on iPhones and iPads.
+    rodArt = el("div", { class: "fishing-line" }),
+    aim = el("div", { class: "fishing-line" }), // shows where the hook will go
+    string = el("div", { class: "fishing-string" }),
+    hookArt = el("div", { class: "fishing-line hook" }),
     float = gamePicture("float", "float"),
     school = el("div", { class: "school" });
+  hookArt.innerHTML = `<svg width="${HOOK.w}" height="${HOOK.h}">${["", "in"].map(c => `<path class="${c}" d="M${HOOK.x} ${HOOK.y}v14a8 8 0 0 1-16 0v-3"/>`).join("")}</svg>`;
   let W, H, top, size, loop, tip, rod;
   let floor = 0; // how far down the hook can go
   let word = "",
@@ -33,7 +41,7 @@ function fishingGame(g) {
     spent = false, // whether it has touched a fish on this drop, as it only takes one
     held = false, // whether a finger, the mouse or a key is still down
     finger = null, // which finger that is
-    hook = null; // where it is while it's lifting a fish
+    hook = null; // how far down the screen it is while it's lifting a fish
   // The button also turns the sound back on, as the game can't be played without it.
   const say = () => {
     if (muted) {
@@ -47,7 +55,7 @@ function fishingGame(g) {
   const build = () => {
     const arena = arcade(g, null, clue);
     arena.classList.add("open");
-    arena.append(water, dock, bucket, hero, school, line, float);
+    arena.append(water, dock, bucket, hero, school, rodArt, aim, string, hookArt, float);
   };
   const waves = () => {
     const under = 120, // it carries on behind the buttons
@@ -117,6 +125,11 @@ function fishingGame(g) {
     count.style.fontSize = pail * 0.36 + "px";
     rod = { x: plank - tall * 0.16, y: top - tall * 0.42 };
     tip = { x: wide ? W * 0.42 : W * 0.7, y: Math.max(6, top - tall * 0.95) };
+    const stick = `M${rod.x} ${rod.y}Q${(rod.x + tip.x) / 2} ${tip.y} ${tip.x} ${tip.y}`,
+      from = waiting() + 34;
+    rodArt.innerHTML = `<svg width="${tip.x + 10}" height="${top}"><path class="rod" d="${stick}"/><path class="rod in" d="${stick}"/></svg>`;
+    aim.innerHTML = `<svg width="10" height="${H - from}"><path class="aim-line" d="M5 0V${H - from}"/></svg>`;
+    aim.style.transform = `translate(${tip.x - 5}px,${from}px)`;
     draw();
   };
   const place = (f, x, y, scale = 1) =>
@@ -128,15 +141,12 @@ function fishingGame(g) {
   const waiting = () => top + Math.min(30, H * 0.05);
   const draw = () => {
     const bob = Math.sin(performance.now() / 500) * 2,
-      h = hook || { x: tip.x, y: waiting() + deep },
-      stick = `M${rod.x} ${rod.y}Q${(rod.x + tip.x) / 2} ${tip.y} ${tip.x} ${tip.y}`;
-    line.innerHTML =
-      `<svg width="${W}" height="${H}"><path class="rod" d="${stick}"/><path class="rod in" d="${stick}"/><path class="string" d="M${tip.x} ${tip.y}L${h.x} ${h.y}"/>` +
-      (state === "rest" && !hook ? `<path class="aim-line" d="M${h.x} ${h.y + 34}V${H}"/>` : "") +
-      ["", "in"].map(c => `<path class="hook ${c}" d="M${h.x} ${h.y}v14a8 8 0 0 1-16 0v-3"/>`).join("") +
-      "</svg>";
+      y = hook ?? waiting() + deep;
+    hookArt.style.transform = `translate(${tip.x - HOOK.x}px,${y - HOOK.y}px)`;
+    string.style.transform = `translate(${tip.x - 1.25}px,${tip.y}px) scaleY(${(y - tip.y) / STRING})`;
+    aim.hidden = state !== "rest" || hook !== null;
     float.style.transform = `translate(${tip.x - 13}px,${top - 24 + bob}px)`;
-    float.hidden = !!hook;
+    float.hidden = hook !== null;
     for (const f of fish) if (f !== caught) place(f, middle(f), f.y + Math.sin(f.x / 45) * size * 0.03);
   };
   const drop = () => {
@@ -201,6 +211,7 @@ function fishingGame(g) {
     else sink(dt);
     if (g.step) draw();
   };
+  const pictureReady = e => Promise.allSettled([...e.querySelectorAll("img")].map(im => im.decode()));
   // Puts a new fish in the caught one's place. It swims in from the side when that place next comes round.
   // It's usually the word after next, so that a new fish isn't a clue to the answer.
   const replace = f => {
@@ -211,7 +222,10 @@ function fishingGame(g) {
     f.away = true;
     f.ahead = loop;
     f.e.classList.remove("caught");
-    f.e.replaceChildren(f.e.firstChild, pic(f.pair));
+    // Its picture is made ready first, so that it doesn't hold up the other fish.
+    const picture = pic(f.pair),
+      swap = () => f.e.replaceChildren(f.e.firstChild, picture);
+    pictureReady(picture).then(swap);
   };
   // Lifts the fish out of the water, and swings it into the bucket.
   const reel = dt => {
@@ -232,7 +246,7 @@ function fishingGame(g) {
       y = between(y, home.y, over) - Math.sin(over * Math.PI) * 30;
       scale = between(scale, 0.15, over);
     }
-    hook = over ? { x: tip.x, y: waiting() } : { x: tip.x, y: y - grip * scale };
+    hook = over ? waiting() : y - grip * scale;
     place(f, x, y, scale);
     if (over < 1) return;
     replace(f);
@@ -270,7 +284,8 @@ function fishingGame(g) {
     done = false;
     clue.classList.remove("good");
     ask();
-    if (!school.parentNode) {
+    const first = !school.parentNode;
+    if (first) {
       build();
       const colours = shuffle([1, 2, 3, 4, 5, 6]),
         pairs = pickPairs(g, p, 6),
@@ -285,7 +300,12 @@ function fishingGame(g) {
       school.append(...fish.map(f => f.e));
       g.layout();
     }
-    g.step = swim;
-    if (!muted) g.after(400, () => done || say());
+    const begin = () => {
+      g.step = swim;
+      if (!muted) g.after(400, () => done || say());
+    };
+    // The fish wait until every picture is ready to draw, or they would jerk as they set off.
+    if (first) Promise.race([pictureReady(school.parentNode), new Promise(r => setTimeout(r, 800))]).then(begin);
+    else begin();
   });
 }
