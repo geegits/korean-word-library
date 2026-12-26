@@ -4,7 +4,8 @@
 // There are two kinds of rule. In one, a letter hops to the empty seat after it (hop). In the other, two letters meet and one of
 // them changes: "next" if it's the first letter of the next syllable, or "last" if it's the last letter of the one before. at is
 // the first of the two syllables, counted from 0, and choices are the letters to pick from. partners, if there are any, get a
-// screen of their own before watch, and are shown again beside the choices. when says when the rule happens, and sort has words
+// screen of their own before watch, and are shown again beside the choices. when says when the rule happens, with what each letter turns into
+// (turns) if there are no partners, and sort has words
 // that follow it (yes) and words that don't, with the reason.
 const LESSONS = {
   "empty-seat": {
@@ -44,7 +45,23 @@ const LESSONS = {
       words: ["학교", "국밥", "떡국"],
       ask: "Which letter sounds stronger?",
     },
+    when: {
+      first: { name: "First syllable", text: "ends with the sound", letters: "ㄱㄷㅂ" },
+      next: { name: "Next syllable", text: "starts with", letters: "ㄱㄷㅂㅅㅈ" },
+      text: "Then the pink letter powers up!",
+      result: "It powers up!",
+      turns: ["ㄱㄲ", "ㄷㄸ", "ㅂㅃ", "ㅅㅆ", "ㅈㅉ"],
+    },
     watch: { text: "The blue letter bumps the next one and makes it stronger.", word: "학교", at: 0 },
+    sort: {
+      text: "Find the two words that match the rule.",
+      words: [
+        { word: "국물", why: "ㄱ is at the end, but ㅁ comes next. ㅁ can't power up." },
+        { word: "학교", yes: true, why: "Yes! ㄱ is at the end and ㄱ comes next." },
+        { word: "택시", yes: true, why: "Yes! ㄱ is at the end and ㅅ comes next." },
+        { word: "가방", why: "ㅂ comes next, but 가 has no letter at the end." },
+      ],
+    },
     try: {
       text: "Drag the strong letter onto the pink one.",
       choices: ["ㄲ", "ㄸ", "ㅆ"],
@@ -84,6 +101,7 @@ const LESSONS = {
       first: { name: "First syllable", text: "ends with the sound", letters: "ㅂㄷㄱ" },
       next: { name: "Next syllable", text: "starts with", letters: "ㄴㅁ" },
       text: "Then the pink letter turns into its nose partner.",
+      result: "It changes!",
       note: "ㅇ at the start is silent, so it doesn't count.",
     },
     watch: { text: "ㄱ is at the end and ㅁ comes next, so ㄱ turns into its nose partner, ㅇ.", word: "국물", at: 0 },

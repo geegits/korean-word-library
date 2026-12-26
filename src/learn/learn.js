@@ -424,8 +424,12 @@ function partnerScreen(box, { text, pairs }, { lesson }) {
     ),
   );
 }
+// The letter that changes is pink, and the one that makes it change is blue. These are for the end of the first syllable, then the
+// start of the next one.
+const meetingColours = ({ changes }) => (changes === "last" ? ["pink", "blue"] : ["blue", "pink"]);
 // When the rule happens: how the first syllable ends, and how the next one starts.
-function whenScreen(box, { first, next, text, note }) {
+function whenScreen(box, { first, next, text, note, turns }, { lesson }) {
+  const [ends, starts] = meetingColours(lesson);
   const card = ({ name, text, letters }, side) =>
     el(
       "div",
@@ -436,27 +440,33 @@ function whenScreen(box, { first, next, text, note }) {
     );
   box.append(
     ...lessonTitle("When does it happen?", "Both of these have to be true."),
-    el("div", { class: "when-cards" }, card(first, "ends"), el("i", {}, "+"), card(next, "starts")),
+    el("div", { class: "when-cards" }, card(first, ends), el("i", {}, "+"), card(next, starts)),
     el("p", { class: "lesson-text lesson-ask" }, text),
-    el("p", { class: "lesson-text" }, note),
+    ...[
+      turns && el("p", { class: "turns", lang: "ko" }, ...turns.map(([from, to]) => el("span", {}, `${from}→${to}`))),
+      note && el("p", { class: "lesson-text" }, note),
+    ].filter(Boolean),
   );
 }
 // The rule as a formula, to look back at.
-const ruleLine = ({ first, next }) => {
+const ruleLine = lesson => {
+  const { first, next, result } = lesson.when,
+    [ends, starts] = meetingColours(lesson);
   const part = (letters, where, side) =>
     el("div", { class: side }, el("b", { lang: "ko" }, letters), el("span", {}, where));
   return el(
     "div",
     { class: "rule-line" },
-    part(first.letters, "at the end", "ends"),
+    part(first.letters, "at the end", ends),
     el("i", {}, "+"),
-    part(next.letters, "next", "starts"),
-    el("i", {}, "="),
-    el("strong", {}, "It changes!"),
+    part(next.letters, "next", starts),
+    el("p", {}, el("i", {}, "="), el("strong", {}, result)),
   );
 };
 // Lights up the letters that fit the rule, where a word's first two syllables meet. One that doesn't fit stays black.
-function lightUp(b, word, { first, next }) {
+function lightUp(b, word, lesson) {
+  const { first, next } = lesson.when,
+    [ends, starts] = meetingColours(lesson).map(c => ({ pink: PINK_INK, blue: BLUE_INK })[c]);
   const [one, two] = [...word],
     drawn = (syllable, is) => {
       const s = el("span", {}, syllable);
@@ -465,8 +475,8 @@ function lightUp(b, word, { first, next }) {
     },
     fits = (rule, letter) => !!letter && rule.letters.includes(letter);
   b.replaceChildren(
-    drawn(one, fits(first, letters(pronounce(one))[2]) && inColour(one, true)),
-    drawn(two, fits(next, letters(two)[0]) && inColour(two, false, BLUE_INK)),
+    drawn(one, fits(first, letters(pronounce(one))[2]) && inColour(one, true, ends)),
+    drawn(two, fits(next, letters(two)[0]) && inColour(two, false, starts)),
     [...word].slice(2).join(""),
   );
 }
@@ -477,7 +487,7 @@ function sortScreen(box, { text, words }, { lesson, wait, done }) {
   wait();
   box.append(
     ...lessonTitle("Does it change?", text),
-    ruleLine(lesson.when),
+    ruleLine(lesson),
     el(
       "div",
       { class: "sort-words" },
@@ -488,7 +498,7 @@ function sortScreen(box, { text, words }, { lesson, wait, done }) {
         if (picture) b.prepend(picture);
         b.onclick = () => {
           b.disabled = true;
-          lightUp(written, word, lesson.when);
+          lightUp(written, word, lesson);
           reason.textContent = why;
           if (!yes) {
             shake(b);

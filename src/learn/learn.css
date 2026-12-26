@@ -428,25 +428,43 @@
   font-weight: 700;
 }
 .when-card b {
+  text-wrap: balance;
   font: 800 clamp(32px, min(9vw, 7vh), 48px) / 1.2 var(--kr);
 }
-.ends b {
+.pink b {
   color: #e01880;
 }
-.starts b {
+.blue b {
   color: #1757b8;
+}
+.turns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px clamp(12px, 3vw, 26px);
+  margin: 0;
+  color: #e01880;
+  font: 700 clamp(20px, 3vw, 28px) / 1.4 var(--kr);
 }
 .rule-line {
   display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px, 2vw, 18px);
+  gap: 2px clamp(8px, 2vw, 18px);
   padding: 6px clamp(10px, 3vw, 24px);
   border: 3px dashed #111;
   border-radius: 20px;
   background: #fff8d8;
   color: #111;
   white-space: nowrap;
+}
+.rule-line p {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 2vw, 18px);
+  margin: 0;
 }
 .rule-line div {
   display: grid;
