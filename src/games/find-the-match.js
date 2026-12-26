@@ -51,7 +51,7 @@ function findRound(g) {
     place();
     g.stage.append(fly);
     g.stage.classList.remove("wait");
-    g.msg.textContent = "Tap the matching word";
+    g.msg.textContent = "Tap the match";
   };
   const place = () => {
     const w = fly.offsetWidth || 200,

@@ -131,6 +131,26 @@
 [data-theme] .bar > span:empty {
   visibility: hidden;
 }
+/* On a phone, the time and the hearts stay on one line, and a long message goes on two small ones between them. */
+@media (max-width: 480px) {
+  [data-theme] .bar {
+    gap: 5px;
+    font-size: 16px;
+  }
+  [data-theme] .bar > span {
+    padding: 1px 9px;
+    white-space: nowrap;
+  }
+  [data-theme] .bar > span:nth-child(2) {
+    border-radius: 18px;
+    font-size: 15px;
+    line-height: 1.15;
+    padding: 3px 9px;
+    text-align: center;
+    text-wrap: balance;
+    white-space: normal;
+  }
+}
 [data-theme] .icon {
   background: #fffdf7;
   border: var(--line);
