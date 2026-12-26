@@ -63,17 +63,14 @@ h2 {
   line-height: 1.15;
   text-wrap: balance;
 }
-/* When the site is opened from an iPad's Home Screen, the system blurs a strip just below the clock, which fades out
-   28px down. --top moves everything past it. An iPhone has no blur, so needs no gap. */
+/* --top is extra space at the top of every page. None is needed while #top-strip, below, stops the system's blur. If a new
+   version of iPadOS brings the blur back, it faded out 28px down. */
 :root {
   --top: 0px;
   /* The buttons along the bottom of a game: how big they are, how far from the edges, and the space they need. */
   --icon: 52px;
   --edge: 16px;
   --tools: calc(var(--icon) + var(--edge) + 8px);
-}
-.ipad-app {
-  --top: 28px;
 }
 /* In the home screen app on an iPad or iPhone, from version 26, the system blurs whatever is just under the clock, unless
    it finds a solid bar fixed across the top. This is that bar: the system fills the space behind the clock with its

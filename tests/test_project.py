@@ -162,6 +162,15 @@ class BuildTest(ProjectCopy):
             for rule in ("-webkit-touch-callout: none", "-webkit-user-select: none", '"contextmenu", "selectstart", "dragstart"', "touch-action: pan-x pan-y", "overscroll-behavior: none", "user-scalable=no", '"gesturestart"'):
                 self.assertIn(rule, text, f"{name} needs src/core/app-links.js, so that nothing can be highlighted, saved, zoomed or dragged past its edges in the home screen app")
 
+    def test_a_strip_at_the_top_stops_the_blur_under_the_clock(self):
+        self.write_sets([word_set(word(1, "사과"), word(2, "포도"))])
+        builder.build(self.root)
+        text = (self.root / "docs" / "index.html").read_text(encoding="utf-8")
+        self.assertRegex(text, r'<body>\s*<div id="top-strip"', "it must be there from the start")
+        style = re.search(r"#top-strip \{\s*display: block;(.*?)\}", text, re.S).group(1)
+        for rule in ("position: fixed", "inset: 0 0 auto", "height: 12px", "z-index: 2147483647", "background-color: var(--page", "background-clip: text"):
+            self.assertIn(rule, style, "without this, iPads and iPhones blur the top of the home screen app: see src/core/base.css")
+
     def test_a_page_keeps_its_address(self):
         def names():
             builder.build(self.root)

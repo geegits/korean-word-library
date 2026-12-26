@@ -11,10 +11,6 @@
   border-bottom: var(--line);
   padding: calc(8px + var(--top)) 0 8px;
 }
-/* The gap for the blur under an iPad's clock is enough by itself. */
-.ipad-app .top-bar {
-  padding-top: var(--top);
-}
 /* Less blank space under the levels, so that they fit on an iPad held sideways, with nothing to scroll. */
 .ipad-app .page:has(.levels) {
   padding-bottom: var(--foot);

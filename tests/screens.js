@@ -1,5 +1,5 @@
 // The rules for the space around the edges of a screen. test_screens.py runs this on each device in its list, given here
-// as DEVICE. blur: how far below the clock the system blurs. corner: how round the screen's corners are.
+// as DEVICE. The page starts below the clock. corner: how round the screen's corners are.
 const SPACE = 8; // between a box and the curve of the screen's corner
 const GAP = 24; // the most empty space above the first thing on a page
 const problems = [];
@@ -41,8 +41,8 @@ function checkTop(page, things) {
   if (!seen) return;
   const first = seen.reduce((a, b) => (a.getBoundingClientRect().top <= b.getBoundingClientRect().top ? a : b)),
     top = first.getBoundingClientRect().top;
-  if (top < DEVICE.blur) say(`${describe(first)} is ${round(DEVICE.blur - top)} inside the blur under the clock`);
-  if (top > DEVICE.blur + GAP) say(`${round(top - DEVICE.blur)} of empty space above ${describe(first)}. The most is ${GAP}`);
+  if (top < 0) say(`${describe(first)} is ${round(-top)} above the top of the page`);
+  if (top > GAP) say(`${round(top)} of empty space above ${describe(first)}. The most is ${GAP}`);
 }
 function checkCorners(page, things) {
   const { say, seen } = check(page, things) || {};

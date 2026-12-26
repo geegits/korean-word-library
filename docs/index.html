@@ -125,17 +125,14 @@ h2 {
   line-height: 1.15;
   text-wrap: balance;
 }
-/* When the site is opened from an iPad's Home Screen, the system blurs a strip just below the clock, which fades out
-   28px down. --top moves everything past it. An iPhone has no blur, so needs no gap. */
+/* --top is extra space at the top of every page. None is needed while #top-strip, below, stops the system's blur. If a new
+   version of iPadOS brings the blur back, it faded out 28px down. */
 :root {
   --top: 0px;
   /* The buttons along the bottom of a game: how big they are, how far from the edges, and the space they need. */
   --icon: 52px;
   --edge: 16px;
   --tools: calc(var(--icon) + var(--edge) + 8px);
-}
-.ipad-app {
-  --top: 28px;
 }
 /* In the home screen app on an iPad or iPhone, from version 26, the system blurs whatever is just under the clock, unless
    it finds a solid bar fixed across the top. This is that bar: the system fills the space behind the clock with its
@@ -351,10 +348,6 @@ dialog {
   background: var(--page);
   border-bottom: var(--line);
   padding: calc(8px + var(--top)) 0 8px;
-}
-/* The gap for the blur under an iPad's clock is enough by itself. */
-.ipad-app .top-bar {
-  padding-top: var(--top);
 }
 /* Less blank space under the levels, so that they fit on an iPad held sideways, with nothing to scroll. */
 .ipad-app .page:has(.levels) {
@@ -5649,7 +5642,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "18f2c44e726c",
+const VERSION = "53cea510229e",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";

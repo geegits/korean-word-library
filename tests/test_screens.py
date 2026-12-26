@@ -19,13 +19,13 @@ sys.dont_write_bytecode = True
 import build as builder  # noqa: E402
 
 # app: opened from the Home Screen. clock: the height of the strip with the clock, which the page starts below.
-# blur: how far below that strip the system blurs, measured from the owner's screenshots. corner: how round the screen is.
+# corner: how round the screen is.
 DEVICES = [
-    {"name": "iPad mini app", "app": True, "width": 744, "height": 1133, "clock": 32, "blur": 28, "corner": 22},
-    {"name": "iPad mini app, sideways", "app": True, "width": 1133, "height": 744, "clock": 32, "blur": 28, "corner": 22},
-    {"name": "iPhone Air app", "app": True, "width": 420, "height": 912, "clock": 68, "blur": 0, "corner": 62},
-    {"name": "iPhone 13 mini app", "app": True, "width": 375, "height": 812, "clock": 50, "blur": 0, "corner": 44},
-    {"name": "iPhone SE app", "app": True, "width": 375, "height": 667, "clock": 20, "blur": 0, "corner": 0},
+    {"name": "iPad mini app", "app": True, "width": 744, "height": 1133, "clock": 32, "corner": 22},
+    {"name": "iPad mini app, sideways", "app": True, "width": 1133, "height": 744, "clock": 32, "corner": 22},
+    {"name": "iPhone Air app", "app": True, "width": 420, "height": 912, "clock": 68, "corner": 62},
+    {"name": "iPhone 13 mini app", "app": True, "width": 375, "height": 812, "clock": 50, "corner": 44},
+    {"name": "iPhone SE app", "app": True, "width": 375, "height": 667, "clock": 20, "corner": 0},
 ]
 
 

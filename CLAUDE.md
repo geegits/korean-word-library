@@ -182,8 +182,8 @@ The home screen icon, `docs/share.jpg` and `docs/opening/` all show the Chuseok 
 
 This matters most when the site is opened as a home screen app, where it fills the whole screen. `tests/test_screens.py` opens the real pages in Safari's engine at the sizes in its `DEVICES`, and measures the levels, sets, map, and every game with its start page. The rules are in `tests/screens.js`:
 
-- **Top, iPad:** the system blurs a strip that fades out 28 pixels below the clock, so nothing starts higher than that. `--top` in `src/core/base.css` is this space. An iPhone has no blur, so there it's 0.
-- **Top, everywhere:** no more than 24 pixels of empty space above the first thing on a page. Don't add `--top` to an iPhone, or add much more to it on an iPad.
+- **Top, the blur:** from version 26, iPads and iPhones blur whatever is just under the clock, unless there's a solid bar fixed across the top. `#top-strip`, in `src/page.html` and `src/core/base.css`, is that bar. It can't be seen, but don't remove it, change its size or put anything in front of it. The owner checked on a real iPad that it works. If an update brings the blur back, it faded out 28 pixels down, and `--top` in `src/core/base.css` moves every page past it.
+- **Top, everywhere:** no more than 24 pixels of empty space above the first thing on a page.
 - **Bottom and sides:** every box and button stays at least 8 pixels from the edge, and from the curve of an iPhone's round corners. A box at the bottom of the screen uses `--foot` for the space under it, not a number.
 - **Nothing is wider than the screen.**
 
