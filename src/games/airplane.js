@@ -1,6 +1,6 @@
 /* ---------- Airplane ---------- */
 function planeGame(g) {
-  g.lives = 3;
+  g.lives = HEARTS;
   let py = 0.5,
     target = 0.5;
   snd.takeoff();

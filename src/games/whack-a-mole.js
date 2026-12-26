@@ -1,7 +1,7 @@
 /* ---------- Whack-a-mole ---------- */
 const MOST_WRONG = 8;
 function moleGame(g) {
-  g.lives = 3;
+  g.lives = HEARTS;
   // p is missing when every mole whose word belongs has to be whacked.
   const show = p => {
     const clue = p ? pic(p) : clueText(g),

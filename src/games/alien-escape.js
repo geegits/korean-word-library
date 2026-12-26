@@ -14,7 +14,7 @@ const WALL_TIME = 5.5, // seconds to choose, from when all of a wall's pictures 
   CORRIDOR = 2.4, // the width of the corridor's picture, which repeats, in arena heights
   STREAKS = 8; // lines that rush past
 function alienGame(g) {
-  g.lives = 3;
+  g.lives = HEARTS;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches,
     // Enough copies of the corridor to fill the widest arena, one after another.
     corridor = [0, 1, 2, 3].map(() => gamePicture("station", "corridor")),

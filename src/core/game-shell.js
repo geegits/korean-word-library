@@ -135,6 +135,7 @@ function play(set, mode, only) {
       unlockSpeech(set);
       g.run();
       set.last = mode; // the map shows it, until the page is closed
+      g.sad = artwork(sadPicture());
       GAMES[mode].start(g);
     },
   });
@@ -188,7 +189,9 @@ function fullscreen() {
 }
 function pause() {
   const g = G;
-  if (!g || g.paused) return;
+  if (!g) return;
+  g.endOops?.();
+  if (g.paused) return;
   g.paused = true;
   const v = veil(
     el(
@@ -312,4 +315,6 @@ const textSize = (word, w, h) => {
   cv.font = "500 100px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
   return Math.min(h, (w / cv.measureText(word).width) * 100);
 };
-const setScore = g => (g.scoreEl.textContent = (g.lives == null ? "" : "❤️".repeat(g.lives) + " ") + "✓ " + g.score);
+const HEARTS = 3;
+const setScore = g =>
+  (g.scoreEl.textContent = (g.lives == null ? "" : "❤️".repeat(g.lives) + "🤍".repeat(HEARTS - g.lives) + " ") + "✓ " + g.score);

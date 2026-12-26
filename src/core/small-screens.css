@@ -7,6 +7,9 @@
   .runner .dizzy,
   .mole.bonked img,
   .digger.cheer,
+  .oops,
+  .oops > div,
+  .half,
   .mark path,
   .loading::before,
   .map .building {

@@ -15,7 +15,7 @@ const FISH_TIME = 9, // seconds a fish takes to swim across
   STRING = 100, // how long the line is before it's stretched
   DART = 7; // how much faster a fish leaves after a wrong answer. It comes back when its place next comes round
 function fishingGame(g) {
-  g.lives = 3;
+  g.lives = HEARTS;
   const clue = el("button", { class: "clue-word hear", onclick: () => !g.paused && !caught && say() }),
     water = el("div", { class: "water" }),
     dock = el("div", { class: "dock" }),

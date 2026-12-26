@@ -14,7 +14,7 @@ const stackable = p => {
   return ready(p) && n > 1 && n < 8;
 };
 function stackerGame(g) {
-  g.lives = 3;
+  g.lives = HEARTS;
   const rail = el("div", { class: "rail" }),
     hero = artwork(friendPicture(), "stack-friend"),
     plate = gamePicture("plate", "stack-plate"),

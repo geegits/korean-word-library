@@ -10,7 +10,15 @@ Korean word games for primary school children: https://www.missleesgames.com/. T
 - Don't edit `docs/` by hand. `python3 build.py` makes it.
 - When the site is opened as a home screen app, no page may let anyone highlight text, zoom in, bring up the magnifying glass (a double tap that's held), or show the menu for saving a picture. `src/core/app-links.js` does this, so every page must include it, and new styles or code must not undo it. A test checks every page in `docs/`, including new ones.
 - Keep things clear of the edges of the screen, as in section 8. A test measures this at iPhone and iPad sizes.
-- Already decided: `Classroom instructions` stays in General.
+
+**Already decided by the owner.** Don't undo these unless asked:
+
+- `Classroom instructions` stays in General.
+- English meanings show only in the four games for learning words, behind a switch that starts off. The word pages in `docs/words/`, made by `pages.py`, have none.
+- In Word list, the cards scroll to the edges of the screen, never cut off beside the buttons, and the buttons float over them. The label at the top scrolls away with the cards.
+- Write the word replaced the crossword worksheet, as many sets' words never crossed. Word search is hidden where it doesn't suit.
+
+**The word editor.** After changing `editor/server.py`, restart any editor that's open, as it still has the old code. After changing `editor/app/main.swift`, run `editor/app/build.sh`; macOS then asks about the Documents folder again. The app starts its own hidden server and stops it on closing, but if one is already running on port 8799, it uses that and leaves it running.
 
 ## 1. Choose the words
 
@@ -135,7 +143,7 @@ If a worksheet test fails for any reason but a long phrase, fix the code in `src
 ## 6. Check and hand over
 
 1. Run `python3 build.py`, then `python3 -m unittest discover tests`, which also makes and checks every worksheet for every set.
-2. Run every game with `tests/games.js`, as explained in `README.md`.
+2. Run every game with `tests/games.js`, as explained in `README.md`. If you split the sets into parts to save time, Group sort is missed for some, as it needs every set present.
 3. Tell the owner, in a table, the sets, the words and their English, which words you added yourself, and what they should listen to. Then ask before committing and pushing.
 
 ## 7. The website's other artwork
@@ -150,6 +158,7 @@ This is for the drawings in `art/`: visual styles, map places, scenery, game ico
 |---|---|---|
 | Style background, `themes/<name>.webp` | `themes/moon.webp` or `themes/jeju.webp` | 1672 by 941, not transparent |
 | Character, `themes/<name>-friend.webp` | the new style's own background | 640 on the longest side; the `-small` copy is 280 high, or less for a wide one |
+| Sad character, `themes/<name>-sad.webp` | the character, saying to change only its mood | 640 on the longest side |
 | Map places, `maps/<name>-1.webp` to `-4.webp` | another style's places, and the new background for its colours | 450 to 770 wide, about the same scale as each other |
 | Scenery, `scenery/<thing>.webp` | two or three existing ones | 260 on the longest side |
 | Game icon, `icons/<id>.webp` | three or four existing ones | 192 by 192 |

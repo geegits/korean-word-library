@@ -13,7 +13,7 @@ const WINCH =
   '<path d="M68 31v36M76 31v36M84 31v36M92 31v36" stroke="#b98a45" stroke-width="3"/>' +
   '<g fill="#c97b3a" stroke="#111" stroke-width="5"><rect x="50" y="22" width="11" height="54" rx="5"/><rect x="99" y="22" width="11" height="54" rx="5"/></g></svg>';
 function minerGame(g) {
-  g.lives = 3;
+  g.lives = HEARTS;
   run(g, p => {
     const clue = clueWord(p),
       arena = arcade(g, p, clue),

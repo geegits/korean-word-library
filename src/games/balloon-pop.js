@@ -1,6 +1,6 @@
 /* ---------- Balloon pop ---------- */
 function balloonGame(g) {
-  g.lives = 3;
+  g.lives = HEARTS;
   // p is missing when every balloon that belongs has to be popped.
   const show = p => {
     const clue = p ? pic(p) : clueText(g),

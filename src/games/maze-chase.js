@@ -50,7 +50,7 @@ const DIRS = [
   [0, 1],
 ];
 function mazeGame(g) {
-  g.lives = 3;
+  g.lives = HEARTS;
   run(g, p => {
     const arena = arcade(g, p),
       tall = innerWidth < innerHeight,

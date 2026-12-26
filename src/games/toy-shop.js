@@ -11,7 +11,7 @@ const PATIENCE = 12, // seconds the first customer waits
   ],
   ROOF = ["#ff5a6e", "#ffd23f", "#4fb3ff", "#6bcb62"];
 function toyShopGame(g) {
-  g.lives = 3;
+  g.lives = HEARTS;
   const roof = el("div", { class: "roof" }),
     board = el("div", { class: "shop-sign", lang: "ko" }, "장난감 가게"), // "toy shop"
     line = el("div", { class: "queue" }),

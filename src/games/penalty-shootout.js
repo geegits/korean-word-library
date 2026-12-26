@@ -2,7 +2,7 @@
 // The student reads a word, and kicks at its picture in the goal. The goalkeeper only saves a ball kicked at a wrong one.
 const KICK = 0.45; // seconds the ball is in the air
 function shootoutGame(g) {
-  g.lives = 3;
+  g.lives = HEARTS;
   const goal = el("div", { class: "goal" }),
     aims = el("div", { class: "aims" }),
     hero = artwork(friendPicture(), "kicker"),

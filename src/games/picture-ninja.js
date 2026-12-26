@@ -4,7 +4,7 @@ const AIR = 3.6, // seconds a picture spends in the air
   MOST_WRONG_UP = 5, // the right picture always comes after this many others
   CUT = 0.12; // seconds of slicing sound before the chime
 function ninjaGame(g) {
-  g.lives = 3;
+  g.lives = HEARTS;
   // p is missing when every picture that belongs has to be sliced.
   const show = p => {
     const clue = p ? clueWord(p) : clueText(g),

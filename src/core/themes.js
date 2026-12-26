@@ -205,6 +205,7 @@ document.documentElement.classList.toggle(
 let theme = "";
 // The style's character, for games where it talks to the student or is the one to steer.
 const friendPicture = (id = theme) => drawing(`themes/${id}-friend`);
+const sadPicture = (id = theme) => drawing(`themes/${id}-sad`); // the same character, after losing a heart
 // Pictures used by single games, whatever the style.
 const GAME_PICTURES = Object.keys(ART)
   .filter(name => name.startsWith("games/"))

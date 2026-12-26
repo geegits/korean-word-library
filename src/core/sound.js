@@ -97,6 +97,12 @@ const snd = {
     tone(220, at, 0.2, "triangle");
     tone(165, at + 0.14, 0.28, "triangle");
   },
+  // A heart breaking: three notes going down.
+  sad: () => {
+    tone(392, 0.1, 0.22, "triangle");
+    tone(330, 0.32, 0.22, "triangle");
+    tone(262, 0.54, 0.5, "triangle");
+  },
   // A toy hammer: squeezed, then let go.
   squeak: () => {
     tone(700, 0.09, 0.09, "triangle", 0.2, 1700);

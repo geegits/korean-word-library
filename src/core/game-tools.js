@@ -19,7 +19,7 @@ function questionsFor(set, mode) {
 // with no p, instead of one for each word. g.toFind is what's left to find in this round, and g.left in the whole game.
 function findAll(g, show) {
   const q = g.rounds[g.round];
-  g.lives = 3;
+  g.lives = HEARTS;
   g.toFind = q.right;
   g.step = g.layout = null;
   const begin = () => {
@@ -113,12 +113,52 @@ function loseHeart(g, soundAt = 0) {
   if (g.lives == null) return false;
   g.lives--;
   setScore(g);
+  // Two lost at almost the same time are shown together.
+  if (!g.losing) g.after(OOPS_AFTER + soundAt * 1000, () => oops(g));
+  g.losing = true;
   if (g.lives) return false;
   g.step = null;
   g.clock = false;
   g.left.forEach(q => g.missed.add(q.id));
-  g.after(1000 + soundAt * 1000, () => finish(g));
+  g.after(OOPS_AFTER + soundAt * 1000 + 300, () => finish(g));
   return true;
+}
+// Losing a heart: the game stands still while the student's character is sad and one of three big hearts breaks. If the
+// character is in the game too, it stays sad a little longer. Both times are in thousandths of a second.
+const OOPS_AFTER = 300, // so that what went wrong is seen first
+  OOPS_TIME = 1500;
+const HEART = "M50 88C18 62 4 46 4 27 4 12 15 3 28 3c10 0 18 6 22 15C54 9 62 3 72 3c13 0 24 9 24 24 0 19-14 35-46 61z",
+  CRACK = "L42 32 57 46 43 61 50 88";
+const bigHeart = kind =>
+  svgEl(
+    kind === "breaking"
+      ? `<svg viewBox="0 0 100 92"><path class="half" d="M50 88C18 62 4 46 4 27 4 12 15 3 28 3c10 0 18 6 22 15${CRACK}z"/><path class="half" d="M50 88C82 62 96 46 96 27 96 12 85 3 72 3 62 3 54 9 50 18${CRACK}z"/></svg>`
+      : `<svg viewBox="0 0 100 92"><path d="${HEART}"/></svg>`,
+    "big-heart " + kind,
+  );
+function oops(g) {
+  g.losing = false;
+  const hearts = Array.from({ length: HEARTS }, (_, i) => bigHeart(i < g.lives ? "full" : i === g.lives ? "breaking" : "gone")),
+    e = el("div", { class: "oops", role: "status" }, el("div", {}, g.sad, el("b", {}, "앗! Oh no!"), el("div", { class: "hearts" }, ...hearts))),
+    here = [...g.stage.querySelectorAll("img")].filter(im => im.getAttribute("src") === friendPicture());
+  const look = src => here.forEach(im => im.setAttribute("src", src));
+  look(sadPicture());
+  g.paused = true;
+  snd.sad();
+  game.append(e);
+  g.endOops = () => {
+    clearTimeout(timer);
+    g.endOops = null;
+    g.paused = false;
+    e.remove();
+    g.after(900, () => look(friendPicture()));
+  };
+  const timer = setTimeout(() => {
+    if (G !== g) return;
+    g.endOops();
+    g.run();
+    if (document.hidden) pause();
+  }, OOPS_TIME);
 }
 // For games with a sound of their own when a word is chosen. It gets EFFECT seconds, then right or wrong plays, then the word.
 const EFFECT = 0.33;

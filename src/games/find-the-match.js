@@ -1,7 +1,7 @@
 /* ---------- Find the match ---------- */
 const CROSSING = { slow: 16, medium: 10, fast: 6 }; // seconds a picture takes to cross the screen
 function findStart(g) {
-  g.lives = 3;
+  g.lives = HEARTS;
   findRound(g);
   ["3", "2", "1", "GO!"].forEach((t, i) =>
     g.after(i * 900 + 300, () => {
