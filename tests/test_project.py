@@ -159,8 +159,8 @@ class BuildTest(ProjectCopy):
         # Every page there is, so that a new kind of page is checked too, even one put straight into the published folder.
         found |= {f"docs/{page.relative_to(PROJECT / 'docs').as_posix()}": page.read_text(encoding="utf-8") for page in (PROJECT / "docs").rglob("*.html")}
         for name, text in found.items():
-            for rule in ("-webkit-touch-callout: none", "-webkit-user-select: none", '"contextmenu", "selectstart", "dragstart"', "touch-action: pan-x pan-y", "overscroll-behavior: none", "user-scalable=no", '"gesturestart"'):
-                self.assertIn(rule, text, f"{name} needs src/core/app-links.js, so that nothing can be highlighted, saved, zoomed or dragged past its edges in the home screen app")
+            for rule in ("-webkit-touch-callout: none", "-webkit-user-select: none", '"contextmenu", "selectstart", "dragstart"', "touch-action: pan-x pan-y", "overscroll-behavior: none", "user-scalable=no", '"gesturestart"', 'listen("touchstart"'):
+                self.assertIn(rule, text, f"{name} needs src/core/app-links.js, so that nothing can be highlighted, saved, zoomed, magnified or dragged past its edges in the home screen app")
 
     def test_a_strip_at_the_top_stops_the_blur_under_the_clock(self):
         self.write_sets([word_set(word(1, "사과"), word(2, "포도"))])

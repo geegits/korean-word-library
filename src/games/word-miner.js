@@ -5,12 +5,20 @@ const SWING = 0.5, // how fast the claw swings, in radians a second
 const CLAW =
   '<svg viewBox="-24 -4 48 46"><g><path d="M0 2C-20 8-20 28-4 38"/><path d="M0 2C-20 8-20 28-4 38"/></g>' +
   '<g><path d="M0 2C20 8 20 28 4 38"/><path d="M0 2C20 8 20 28 4 38"/></g><circle r="6" cy="2"/></svg>';
+// Stands in front of the student's character. The rope comes out of its underside.
+const WINCH =
+  '<svg viewBox="0 0 160 84"><g fill="#a9622c" stroke="#111" stroke-width="5" stroke-linejoin="round"><path d="M28 78 40 22h12l6 56zM132 78 120 22h-12l-6 56z"/></g>' +
+  '<path d="M20 50V32M140 50V32" stroke="#111" stroke-width="13" stroke-linecap="round"/><path d="M20 50V32M140 50V32" stroke="#b9c0c9" stroke-width="5" stroke-linecap="round"/>' +
+  '<g stroke="#111" stroke-width="5"><rect x="4" y="42" width="152" height="13" rx="6.5" fill="#b9c0c9"/><rect x="58" y="28" width="44" height="42" rx="7" fill="#f3dca4"/></g>' +
+  '<path d="M68 31v36M76 31v36M84 31v36M92 31v36" stroke="#b98a45" stroke-width="3"/>' +
+  '<g fill="#c97b3a" stroke="#111" stroke-width="5"><rect x="50" y="22" width="11" height="54" rx="5"/><rect x="99" y="22" width="11" height="54" rx="5"/></g></svg>';
 function minerGame(g) {
   g.lives = 3;
   run(g, p => {
     const clue = clueWord(p),
       arena = arcade(g, p, clue),
-      miner = gamePicture("miner", "miner"),
+      hero = artwork(friendPicture(), "digger"),
+      miner = el("div", { class: "miner" }, hero, svgEl(WINCH, "winch")),
       soil = el("div", { class: "soil" }),
       claw = svgEl(CLAW, "claw"),
       rope = el("div", { class: "rope" }, claw, el("i"));
@@ -148,7 +156,7 @@ function minerGame(g) {
       rope.classList.add("busy");
       hit(g, p);
       showClue(clue, p);
-      miner.classList.add("cheer");
+      hero.classList.add("cheer");
       g.after(1900, g.nextWord);
     }
     g.layout();

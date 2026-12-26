@@ -54,6 +54,6 @@ final class Device: NSObject, WKNavigationDelegate {
 }
 
 let app = NSApplication.shared
-app.setActivationPolicy(.accessory)
+app.setActivationPolicy(.prohibited)  // with .accessory, it takes focus from the app being used
 let open = devices.map(Device.init)
 app.run()
