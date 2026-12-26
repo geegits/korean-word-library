@@ -334,6 +334,10 @@ dialog {
 .ipad-app .top-bar {
   padding-top: var(--top);
 }
+/* Less blank space under the levels, so that they fit on an iPad held sideways, with nothing to scroll. */
+.ipad-app .page:has(.levels) {
+  padding-bottom: var(--foot);
+}
 .top-bar > div {
   display: flex;
   align-items: center;
@@ -3934,6 +3938,12 @@ dialog.guide {
   width: 100%;
   padding: 14px;
 }
+/* An iPad mini held sideways is the shortest, so its picture is a little shorter too, or the levels wouldn't quite fit. */
+@media (max-height: 760px) {
+  .ipad-app[data-theme] .head:not(.small) {
+    min-height: 40vh;
+  }
+}
 /* On the list of sets, the character stands beside the open right side of the picture. */
 [data-theme] .head.small {
   flex-direction: row;
@@ -5415,11 +5425,13 @@ const isApp = () => !!navigator.standalone || matchMedia("(display-mode: standal
 // iPhones and iPads need the styles, and other devices the events. In a browser, base.css has gentler rules for the games.
 // Nor can the page be zoomed, by quick taps or two fingers. Scrolling still works, and so do the games' own stricter rules
 // for touch-action. In a browser it can, for anyone who needs the words bigger.
+// And nothing can be dragged past its top or bottom, which would bounce it like a website. A tap during a bounce only stops
+// it, so START would miss taps, even though a game hides the page that's bouncing behind it.
 if (isApp()) {
   const rules =
     "-webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent;";
   const style = document.createElement("style");
-  style.textContent = `*, ::before, ::after { ${rules.replaceAll(";", " !important;")} } * { touch-action: pan-x pan-y; }`;
+  style.textContent = `*, ::before, ::after { ${rules.replaceAll(";", " !important;")} } * { touch-action: pan-x pan-y; overscroll-behavior: none; }`;
   document.head.append(style);
   for (const type of ["contextmenu", "selectstart", "dragstart"])
     document.addEventListener(type, e => e.preventDefault(), true);
@@ -5614,7 +5626,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "a97deaedf8a4",
+const VERSION = "c86d21998177",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";

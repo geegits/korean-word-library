@@ -15,6 +15,10 @@
 .ipad-app .top-bar {
   padding-top: var(--top);
 }
+/* Less blank space under the levels, so that they fit on an iPad held sideways, with nothing to scroll. */
+.ipad-app .page:has(.levels) {
+  padding-bottom: var(--foot);
+}
 .top-bar > div {
   display: flex;
   align-items: center;

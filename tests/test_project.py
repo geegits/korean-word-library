@@ -159,8 +159,8 @@ class BuildTest(ProjectCopy):
         # Every page there is, so that a new kind of page is checked too, even one put straight into the published folder.
         found |= {f"docs/{page.relative_to(PROJECT / 'docs').as_posix()}": page.read_text(encoding="utf-8") for page in (PROJECT / "docs").rglob("*.html")}
         for name, text in found.items():
-            for rule in ("-webkit-touch-callout: none", "-webkit-user-select: none", '"contextmenu", "selectstart", "dragstart"', "touch-action: pan-x pan-y", "user-scalable=no", '"gesturestart"'):
-                self.assertIn(rule, text, f"{name} needs src/core/app-links.js, so that nothing can be highlighted, saved or zoomed in the home screen app")
+            for rule in ("-webkit-touch-callout: none", "-webkit-user-select: none", '"contextmenu", "selectstart", "dragstart"', "touch-action: pan-x pan-y", "overscroll-behavior: none", "user-scalable=no", '"gesturestart"'):
+                self.assertIn(rule, text, f"{name} needs src/core/app-links.js, so that nothing can be highlighted, saved, zoomed or dragged past its edges in the home screen app")
 
     def test_a_page_keeps_its_address(self):
         def names():

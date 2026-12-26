@@ -49,6 +49,12 @@
   width: 100%;
   padding: 14px;
 }
+/* An iPad mini held sideways is the shortest, so its picture is a little shorter too, or the levels wouldn't quite fit. */
+@media (max-height: 760px) {
+  .ipad-app[data-theme] .head:not(.small) {
+    min-height: 40vh;
+  }
+}
 /* On the list of sets, the character stands beside the open right side of the picture. */
 [data-theme] .head.small {
   flex-direction: row;
