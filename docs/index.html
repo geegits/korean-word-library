@@ -137,6 +137,28 @@ h2 {
 .ipad-app {
   --top: 28px;
 }
+/* In the home screen app on an iPad or iPhone, from version 26, the system blurs whatever is just under the clock, unless
+   it finds a solid bar fixed across the top. This is that bar: the system fills the space behind the clock with its
+   colour. It can't be seen, as only text would show the background and it has none. It must stay in front, more than
+   10px tall and as wide as the page. It's in page.html, as the blur can stay if the bar isn't there from the start. */
+#top-strip {
+  display: none;
+}
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    #top-strip {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      height: 12px;
+      z-index: 2147483647;
+      background-color: var(--page, #dcdcff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      pointer-events: none;
+    }
+  }
+}
 /* The least space under a box at the bottom of the screen, which is bigger where the screen has round corners. */
 :root {
   --foot: 12px;
@@ -4317,6 +4339,7 @@ dialog.guide {
 </style>
 </head>
 <body>
+<div id="top-strip" aria-hidden="true"></div>
 <script>
 "use strict";
 /* ---------- opening the home screen app ---------- */
@@ -5626,7 +5649,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "c86d21998177",
+const VERSION = "18f2c44e726c",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
