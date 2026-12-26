@@ -45,7 +45,7 @@ function menu(s, open) {
     ),
     el("div", { class: "page wide" }, el("h1", { class: "step-title" }, s.title), map),
   );
-  scrollTo(0, 0);
+  startScroll();
   drawMap(map, places);
   preload(s); // after the map, so its own pictures come first
   places[played]?.focus({ preventScroll: true });

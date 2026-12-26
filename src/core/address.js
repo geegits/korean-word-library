@@ -28,11 +28,22 @@ function nameTab({ set, game }) {
 // Each page calls this first, saying what it shows. True means the new version is loading instead.
 function visit(place) {
   setAddress(place, newer);
-  return update();
+  return update(backTo);
 }
+// Going back to a page returns to how far down it was, and any other page opens at the top. A page's height changes with
+// its width, so this is forgotten if the screen has been turned.
+const leftAt = {}; // how far down each address was when it was left, until the site is closed
+let backTo; // for the page being opened, if there is one to return to
+function rememberScroll(place) {
+  if (opened) leftAt[addressOf(here)] = { y: scrollY, width: innerWidth };
+  const left = depth(place) < depth(here) && leftAt[addressOf(place)];
+  backTo = left && left.width === innerWidth ? left.y : undefined;
+}
+const startScroll = () => scrollTo(0, backTo ?? 0);
 // A page further in is added to the browser's history, and one beside it takes its place. For a page further out it goes
 // back to it if it can, so the back button never leads in circles. trail: the addresses of the pages before this one.
 function setAddress(place, reloading) {
+  rememberScroll(place);
   here = place;
   const from = location.search,
     to = addressOf(place),

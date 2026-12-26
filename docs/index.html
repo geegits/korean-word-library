@@ -5080,7 +5080,7 @@ function home() {
           ),
     ),
   );
-  scrollTo(0, 0);
+  startScroll();
   loadEarly([friendPicture()]);
   loadMap();
 }
@@ -5144,9 +5144,9 @@ function setList(level, last) {
       ]),
     ),
   );
-  scrollTo(0, 0);
+  startScroll();
   const button = last && $(`[data-set="${last.id}"]`);
-  button?.closest(".set").scrollIntoView({ block: "center" });
+  if (backTo == null) button?.closest(".set").scrollIntoView({ block: "center" });
   button?.focus({ preventScroll: true });
   loadMap(); // so it's ready when a set is chosen
 }
@@ -5221,7 +5221,7 @@ function menu(s, open) {
     ),
     el("div", { class: "page wide" }, el("h1", { class: "step-title" }, s.title), map),
   );
-  scrollTo(0, 0);
+  startScroll();
   drawMap(map, places);
   preload(s); // after the map, so its own pictures come first
   places[played]?.focus({ preventScroll: true });
@@ -5490,11 +5490,22 @@ function nameTab({ set, game }) {
 // Each page calls this first, saying what it shows. True means the new version is loading instead.
 function visit(place) {
   setAddress(place, newer);
-  return update();
+  return update(backTo);
 }
+// Going back to a page returns to how far down it was, and any other page opens at the top. A page's height changes with
+// its width, so this is forgotten if the screen has been turned.
+const leftAt = {}; // how far down each address was when it was left, until the site is closed
+let backTo; // for the page being opened, if there is one to return to
+function rememberScroll(place) {
+  if (opened) leftAt[addressOf(here)] = { y: scrollY, width: innerWidth };
+  const left = depth(place) < depth(here) && leftAt[addressOf(place)];
+  backTo = left && left.width === innerWidth ? left.y : undefined;
+}
+const startScroll = () => scrollTo(0, backTo ?? 0);
 // A page further in is added to the browser's history, and one beside it takes its place. For a page further out it goes
 // back to it if it can, so the back button never leads in circles. trail: the addresses of the pages before this one.
 function setAddress(place, reloading) {
+  rememberScroll(place);
   here = place;
   const from = location.search,
     to = addressOf(place),
@@ -5533,7 +5544,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "a43503c374f4",
+const VERSION = "2f1cb87a2d76",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -5841,12 +5852,12 @@ const leaveGame = g => menu(g.set, GAMES[g.mode].group);
 // only: the id of the one question to ask, in a set with questions. Without it, they're all asked.
 function play(set, mode, only) {
   stopGame();
-  app.hidden = true;
   const perRound = set.perRound || 8,
     questions = questionsFor(set, mode),
     asked = questions.filter(q => q.id === only);
   if (!asked.length) only = "";
   setAddress({ set: set.id, game: mode, only });
+  app.hidden = true; // after the address, which notes how far down the map was
   // Group sort makes its own groups from the questions. The other games ask them one by one.
   const rounds = GAMES[mode].pairs
     ? []

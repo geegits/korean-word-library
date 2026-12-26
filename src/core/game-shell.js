@@ -19,12 +19,12 @@ const leaveGame = g => menu(g.set, GAMES[g.mode].group);
 // only: the id of the one question to ask, in a set with questions. Without it, they're all asked.
 function play(set, mode, only) {
   stopGame();
-  app.hidden = true;
   const perRound = set.perRound || 8,
     questions = questionsFor(set, mode),
     asked = questions.filter(q => q.id === only);
   if (!asked.length) only = "";
   setAddress({ set: set.id, game: mode, only });
+  app.hidden = true; // after the address, which notes how far down the map was
   // Group sort makes its own groups from the questions. The other games ask them one by one.
   const rounds = GAMES[mode].pairs
     ? []

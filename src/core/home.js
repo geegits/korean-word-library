@@ -40,7 +40,7 @@ function home() {
           ),
     ),
   );
-  scrollTo(0, 0);
+  startScroll();
   loadEarly([friendPicture()]);
   loadMap();
 }
@@ -104,9 +104,9 @@ function setList(level, last) {
       ]),
     ),
   );
-  scrollTo(0, 0);
+  startScroll();
   const button = last && $(`[data-set="${last.id}"]`);
-  button?.closest(".set").scrollIntoView({ block: "center" });
+  if (backTo == null) button?.closest(".set").scrollIntoView({ block: "center" });
   button?.focus({ preventScroll: true });
   loadMap(); // so it's ready when a set is chosen
 }
