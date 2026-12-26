@@ -2,13 +2,15 @@
 // The student hears a word, and catches the fish with its picture. The word isn't shown until the fish is caught.
 // Holding anywhere on the screen drops the hook, and letting go brings it back up. It takes the first fish it touches, on the way
 // down, waiting at the bottom or on the way up, and only one each time. A drop that touches none costs nothing.
+// The same fish swim on from word to word, and only the caught one is replaced. Each keeps its place in its row even while
+// it's out of sight, so that fish never swim on top of each other.
 const FISH_TIME = 9, // seconds a fish takes to swim across
   HOOK_SPEED = { down: 0.6, up: 1.6 }, // in arena heights a second
   // How near the middle of a fish the hook must be, as a part of its size.
   TOUCH = { x: 0.42, y: 0.3 },
   FEW = 4, // how many fish there are on an upright phone, so that they're big, with gaps to drop the hook through
   FISH_SPEEDS = [1, 0.88], // of each row
-  DART = 7; // how much faster it leaves after a wrong answer
+  DART = 7; // how much faster a fish leaves after a wrong answer. It comes back when its place next comes round
 function fishingGame(g) {
   g.lives = 3;
   const clue = el("button", { class: "clue-word hear", onclick: () => !g.paused && !caught && say() }),
@@ -62,6 +64,8 @@ function fishingGame(g) {
       }),
     );
   };
+  // This word and the next one, which are both kept in the pond.
+  const soon = () => g.left.slice(0, 2).map(p => p.word);
   g.layout = () => {
     const arena = school.parentNode;
     if (caught || (W === arena.clientWidth && H === arena.clientHeight)) return;
@@ -70,9 +74,9 @@ function fishingGame(g) {
     H = arena.clientHeight;
     const wide = W > H;
     if (!wide && W < 520 && fish.length > FEW) {
-      const wrong = fish.filter(f => f.pair.word !== f.p.word).slice(FEW - 1);
-      wrong.forEach(f => f.e.remove());
-      fish = fish.filter(f => !wrong.includes(f));
+      const extra = fish.filter(f => !soon().includes(f.pair.word)).slice(FEW - fish.length);
+      extra.forEach(f => f.e.remove());
+      fish = fish.filter(f => !extra.includes(f));
     }
     top = H * (wide ? 0.33 : 0.27);
     const surface = top + Math.min(40, H * 0.06); // the fish swim below the waiting hook
@@ -99,6 +103,7 @@ function fishingGame(g) {
       Object.assign(f, { row: r, of: n, y: surface + gap * (r + 0.5), way: r % 2 ? -1 : 1, speed: FISH_SPEEDS[r] });
       f.x = same ? (f.x / before) * loop : (((i / n) | 0) + 0.45 + r * 0.2) * (loop / inRow);
       f.x %= loop;
+      if (f.away) f.ahead = loop; // out of sight at the new size too
       f.e.style.width = size + "px";
       f.e.classList.toggle("left", f.way < 0);
     });
@@ -116,7 +121,10 @@ function fishingGame(g) {
   };
   const place = (f, x, y, scale = 1) =>
     (f.e.style.transform = `translate(${x - size / 2}px,${y - size / 2}px) scale(${scale})`);
-  const middle = f => (f.way > 0 ? f.x - size / 2 : W + size / 2 - f.x);
+  const middle = f => {
+    const x = f.x + f.ahead;
+    return f.way > 0 ? x - size / 2 : W + size / 2 - x;
+  };
   const waiting = () => top + Math.min(30, H * 0.05);
   const draw = () => {
     const bob = Math.sin(performance.now() / 500) * 2,
@@ -178,18 +186,32 @@ function fishingGame(g) {
     else if (state === "up" && !deep) state = "rest";
   };
   const swim = dt => {
-    for (const f of [...fish]) {
-      if (f === caught) continue;
-      f.x += ((dt * loop) / FISH_TIME) * pace(g) * f.speed * (f.away ? DART : 1);
+    for (const f of fish) {
+      const step = ((dt * loop) / FISH_TIME) * pace(g) * f.speed;
+      f.x += step;
+      if (f.away && f.ahead < loop) f.ahead += step * (DART - 1);
       if (f.x < loop) continue;
       f.x -= loop;
       if (!f.away) continue;
-      f.e.remove();
-      fish = fish.filter(x => x !== f);
+      f.away = false;
+      f.ahead = 0;
+      $(".mark", f.e)?.remove();
     }
     if (caught) reel(dt);
     else sink(dt);
     if (g.step) draw();
+  };
+  // Puts a new fish in the caught one's place. It swims in from the side when that place next comes round.
+  // It's usually the word after next, so that a new fish isn't a clue to the answer.
+  const replace = f => {
+    const inPond = fish.filter(o => o !== f).map(o => o.pair.word),
+      fresh = q => !inPond.includes(q.word),
+      others = shuffle([...unique(g.all), ...g.distractors.filter(ready)]).filter(q => fresh(q) && q.word !== word);
+    f.pair = g.left.slice(1, 3).find(fresh) || others[0] || f.pair;
+    f.away = true;
+    f.ahead = loop;
+    f.e.classList.remove("caught");
+    f.e.replaceChildren(f.e.firstChild, pic(f.pair));
   };
   // Lifts the fish out of the water, and swings it into the bucket.
   const reel = dt => {
@@ -213,8 +235,7 @@ function fishingGame(g) {
     hook = over ? { x: tip.x, y: waiting() } : { x: tip.x, y: y - grip * scale };
     place(f, x, y, scale);
     if (over < 1) return;
-    f.e.remove();
-    fish = fish.filter(o => o !== f);
+    replace(f);
     caught = hook = null;
     deep = 0;
     state = "rest";
@@ -224,8 +245,8 @@ function fishingGame(g) {
     g.layout();
   };
   function touch(f) {
-    const { p } = f;
-    const right = f.pair.word === p.word;
+    const [p] = g.left,
+      right = f.pair.word === p.word;
     f.e.append(mark(right));
     if (!right) {
       f.away = true;
@@ -245,22 +266,25 @@ function fishingGame(g) {
     g.after(2300, g.nextWord);
   }
   run(g, p => {
-    if (!school.parentNode) build();
     word = p.word;
     done = false;
-    W = loop = caught = hook = finger = null;
-    deep = 0;
-    held = false;
-    state = "rest";
     clue.classList.remove("good");
     ask();
-    const colours = shuffle([1, 2, 3, 4, 5, 6]);
-    fish = pickPairs(g, p, 6).map((pair, i) => {
-      const e = el("div", { class: "fish" }, gamePicture("fish-" + colours[i]), pic(pair));
-      return { e, pair, p };
-    });
-    school.replaceChildren(...fish.map(f => f.e));
-    g.layout();
+    if (!school.parentNode) {
+      build();
+      const colours = shuffle([1, 2, 3, 4, 5, 6]),
+        pairs = pickPairs(g, p, 6),
+        next = g.left[1];
+      if (next && !pairs.some(q => q.word === next.word)) pairs[pairs.findIndex(q => q !== p)] = next;
+      fish = pairs.map((pair, i) => ({
+        e: el("div", { class: "fish" }, gamePicture("fish-" + colours[i]), pic(pair)),
+        pair,
+        away: false, // whether it's leaving, or out of sight
+        ahead: 0, // how far it has darted ahead of its place
+      }));
+      school.append(...fish.map(f => f.e));
+      g.layout();
+    }
     g.step = swim;
     if (!muted) g.after(400, () => done || say());
   });
