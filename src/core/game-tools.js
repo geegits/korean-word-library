@@ -239,6 +239,24 @@ function draggable(b, { free, target, drop, tap }) {
     },
   });
 }
+// Waits until the pictures in e can be drawn at once.
+const pictureReady = e => Promise.allSettled([...e.querySelectorAll("img")].map(im => im.decode()));
+// Waits until the screen has kept up for a few frames in a row.
+const steady = () =>
+  new Promise(done => {
+    let last = performance.now(),
+      good = 0;
+    const look = () => {
+      const now = performance.now();
+      good = now - last < 40 ? good + 1 : 0;
+      last = now;
+      if (good < 6) requestAnimationFrame(look);
+      else done();
+    };
+    requestAnimationFrame(look);
+  });
+// For games where things move all the time: waits for the pictures, and for the sound to wake up, but never for long.
+const allReady = e => Promise.race([pictureReady(e).then(steady), new Promise(r => setTimeout(r, 1000))]);
 // A card that turns over when it gets the class "up".
 function flipCard(front, back) {
   const c = el("button", { class: "flip" }, el("i", {}, front, back));

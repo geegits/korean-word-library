@@ -130,7 +130,7 @@ const GAMES = {
   alien: {
     group: "Action games",
     name: "Alien escape",
-    how: "Tap the door with the right word before the alien gets you!",
+    how: "Tap the airlock with the right picture before you run into the wall. Don't let the alien catch you!",
     keys: "Or use the arrow keys.",
     start: g => alienGame(g),
   },

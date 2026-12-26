@@ -214,21 +214,6 @@ function fishingGame(g) {
     else sink(dt);
     if (g.step) draw();
   };
-  // Waits until the screen has kept up for a few frames in a row.
-  const steady = () =>
-    new Promise(done => {
-      let last = performance.now(),
-        good = 0;
-      const look = () => {
-        const now = performance.now();
-        good = now - last < 40 ? good + 1 : 0;
-        last = now;
-        if (good < 6) requestAnimationFrame(look);
-        else done();
-      };
-      requestAnimationFrame(look);
-    });
-  const pictureReady = e => Promise.allSettled([...e.querySelectorAll("img")].map(im => im.decode()));
   // Puts a new fish in the caught one's place. It swims in from the side when that place next comes round.
   // It's usually the word after next, so that a new fish isn't a clue to the answer.
   const replace = f => {
@@ -322,7 +307,7 @@ function fishingGame(g) {
       if (!muted) g.after(400, () => done || say());
     };
     // The fish wait until every picture is ready and the sound has woken up, or they would jerk as they set off.
-    if (first) Promise.race([pictureReady(school.parentNode).then(steady), new Promise(r => setTimeout(r, 1000))]).then(begin);
+    if (first) allReady(school.parentNode).then(begin);
     else begin();
   });
 }

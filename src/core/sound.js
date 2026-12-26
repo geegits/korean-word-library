@@ -120,6 +120,12 @@ const snd = {
     wind(1400, 250, 0, 0.3, 0.4);
     tone(260, 0, 0.2, "sine", 0.2, 90);
   },
+  // Being chased: a heartbeat, louder as danger gets nearer (from 0 to 1), and running into a wall.
+  heart: near => {
+    tone(70, 0, 0.12, "sine", 0.18 + near * 0.3, 45);
+    tone(60, 0.16, 0.12, "sine", 0.12 + near * 0.2, 40);
+  },
+  crash: () => tone(140, 0, 0.25, "square", 0.1, 40),
   // Boots on a ball, and a fish landing in a bucket.
   kick: () => {
     tone(150, 0, 0.12, "sine", 0.4, 55);
