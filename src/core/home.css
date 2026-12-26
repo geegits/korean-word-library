@@ -11,6 +11,10 @@
   border-bottom: var(--line);
   padding: calc(8px + var(--top)) 0 8px;
 }
+/* The gap for the blur under an iPad's clock is enough by itself. */
+.ipad-app .top-bar {
+  padding-top: var(--top);
+}
 .top-bar > div {
   display: flex;
   align-items: center;

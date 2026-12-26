@@ -63,8 +63,8 @@ h2 {
   line-height: 1.15;
   text-wrap: balance;
 }
-/* When the site is opened from an iPad or iPhone Home Screen, the system blurs a strip just below the clock.
-   --top moves everything down past it. A phone on its side has no clock, so needs no gap. */
+/* When the site is opened from an iPad's Home Screen, the system blurs a strip just below the clock, which fades out
+   28px down. --top moves everything past it. An iPhone has no blur, so needs no gap. */
 :root {
   --top: 0px;
   /* The buttons along the bottom of a game: how big they are, how far from the edges, and the space they need. */
@@ -72,10 +72,8 @@ h2 {
   --edge: 16px;
   --tools: calc(var(--icon) + var(--edge) + 8px);
 }
-@media (min-height: 501px) {
-  .home-screen {
-    --top: 28px;
-  }
+.ipad-app {
+  --top: 28px;
 }
 .back {
   display: flex;

@@ -125,8 +125,8 @@ h2 {
   line-height: 1.15;
   text-wrap: balance;
 }
-/* When the site is opened from an iPad or iPhone Home Screen, the system blurs a strip just below the clock.
-   --top moves everything down past it. A phone on its side has no clock, so needs no gap. */
+/* When the site is opened from an iPad's Home Screen, the system blurs a strip just below the clock, which fades out
+   28px down. --top moves everything past it. An iPhone has no blur, so needs no gap. */
 :root {
   --top: 0px;
   /* The buttons along the bottom of a game: how big they are, how far from the edges, and the space they need. */
@@ -134,10 +134,8 @@ h2 {
   --edge: 16px;
   --tools: calc(var(--icon) + var(--edge) + 8px);
 }
-@media (min-height: 501px) {
-  .home-screen {
-    --top: 28px;
-  }
+.ipad-app {
+  --top: 28px;
 }
 .back {
   display: flex;
@@ -324,6 +322,10 @@ dialog {
   background: var(--page);
   border-bottom: var(--line);
   padding: calc(8px + var(--top)) 0 8px;
+}
+/* The gap for the blur under an iPad's clock is enough by itself. */
+.ipad-app .top-bar {
+  padding-top: var(--top);
 }
 .top-bar > div {
   display: flex;
@@ -4664,8 +4666,8 @@ const THEMES = {
     colors: [ORANGE, PURPLE, RED, TEAL, GREEN, BROWN, BLUE, PINK],
   },
 };
-// Only iPads and iPhones have navigator.standalone.
-document.documentElement.classList.toggle("home-screen", !!navigator.standalone);
+// Opened from an iPad's Home Screen. Only iPads and iPhones have navigator.standalone, and no iPhone's screen is this wide.
+document.documentElement.classList.toggle("ipad-app", !!navigator.standalone && Math.min(screen.width, screen.height) >= 700);
 let theme = "";
 // The style's character, for games where it talks to the student or is the one to steer.
 const friendPicture = (id = theme) => drawing(`themes/${id}-friend`);
@@ -5595,7 +5597,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "7e3d17611a22",
+const VERSION = "622ca2b7b3ba",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";

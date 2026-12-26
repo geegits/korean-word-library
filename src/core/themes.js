@@ -195,8 +195,8 @@ const THEMES = {
     colors: [ORANGE, PURPLE, RED, TEAL, GREEN, BROWN, BLUE, PINK],
   },
 };
-// Only iPads and iPhones have navigator.standalone.
-document.documentElement.classList.toggle("home-screen", !!navigator.standalone);
+// Opened from an iPad's Home Screen. Only iPads and iPhones have navigator.standalone, and no iPhone's screen is this wide.
+document.documentElement.classList.toggle("ipad-app", !!navigator.standalone && Math.min(screen.width, screen.height) >= 700);
 let theme = "";
 // The style's character, for games where it talks to the student or is the one to steer.
 const friendPicture = (id = theme) => drawing(`themes/${id}-friend`);
