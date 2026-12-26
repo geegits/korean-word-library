@@ -34,12 +34,15 @@
   max-width: none;
   object-fit: contain;
   object-position: 50% 100%;
+  transform-origin: 50% 100%;
   pointer-events: none;
   transition:
     left 0.45s ease-out,
     top 0.35s ease-in,
     width 0.45s,
-    height 0.45s;
+    height 0.45s,
+    transform 0.5s ease-out,
+    filter 0.5s;
 }
 .customer.keeper {
   transition: none;
@@ -47,23 +50,69 @@
 .customer.cheer {
   animation: cheer 0.45s ease-out 2;
 }
-/* Leans forward with its head down. */
-.customer.sad {
-  transform: translateY(4%) rotate(-9deg);
-  transform-origin: 50% 100%;
-  filter: saturate(0.55) brightness(0.93);
-  transition:
-    transform 0.5s ease-out,
-    filter 0.5s;
+/* As its patience runs out, the customer sways, then droops, then sinks behind the counter and trembles. */
+.customer[data-mood="1"] {
+  --fidget: sway 2.4s ease-in-out infinite;
+  animation: var(--fidget);
+}
+.customer[data-mood="2"] {
+  transform: translateY(5%) rotate(-2deg) scaleY(0.97);
+  filter: saturate(0.75) brightness(0.97);
+}
+.customer[data-mood="3"] {
+  --fidget: tremble 0.16s linear infinite;
+  transform: translateY(13%) rotate(-4deg) scaleY(0.93);
+  filter: saturate(0.45) brightness(0.92);
+  animation: var(--fidget);
+}
+/* These move by "rotate" and "translate", so the shake for a wrong answer, which uses "transform", still shows. */
+.customer.shake:is([data-mood="1"], [data-mood="3"]) {
+  animation:
+    shake 0.4s,
+    var(--fidget);
+}
+.customer.still[data-mood] {
+  animation: none;
+}
+@keyframes sway {
+  25% {
+    rotate: 4deg;
+  }
+  75% {
+    rotate: -3deg;
+  }
+}
+@keyframes tremble {
+  25% {
+    translate: -1.5px;
+  }
+  75% {
+    translate: 1.5px;
+  }
 }
 .customer.leaving {
   z-index: 1;
   transition: left 1.5s ease-in;
 }
-.sad-face {
+.mood {
   position: absolute;
   z-index: 2;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 5px solid #111;
+  border-radius: 50%;
   line-height: 1;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.mood.bounce {
+  animation: mood 0.4s ease-out;
+}
+@keyframes mood {
+  45% {
+    scale: 1.3;
+  }
 }
 .order-bubble {
   position: absolute;
@@ -95,6 +144,8 @@
   border-radius: 24px;
 }
 .arena .order-bubble b {
+  position: relative;
+  top: 0.06em; /* Korean letters sit a little high in their line */
   font-family: var(--kr);
   line-height: 1.15;
   text-align: center;
@@ -123,11 +174,18 @@
   border-radius: 6px;
   background: #4fc777;
 }
-.patience.low i {
+.patience[data-mood="1"] i {
+  background: #ffd23f;
+}
+.patience[data-mood="2"] i {
+  background: #ff9838;
+}
+.patience[data-mood="3"] i {
   background: #f0503c;
 }
 .coming .order-bubble,
-.coming .patience {
+.coming .patience,
+.coming .mood {
   opacity: 0;
 }
 .toys {
@@ -220,11 +278,12 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .customer,
-  .customer.sad,
   .customer.leaving {
     transition: none;
   }
-  .customer.cheer {
+  .customer.cheer,
+  .customer[data-mood][data-mood],
+  .mood.bounce {
     animation: none;
   }
 }

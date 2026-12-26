@@ -3197,12 +3197,15 @@ dialog.guide {
   max-width: none;
   object-fit: contain;
   object-position: 50% 100%;
+  transform-origin: 50% 100%;
   pointer-events: none;
   transition:
     left 0.45s ease-out,
     top 0.35s ease-in,
     width 0.45s,
-    height 0.45s;
+    height 0.45s,
+    transform 0.5s ease-out,
+    filter 0.5s;
 }
 .customer.keeper {
   transition: none;
@@ -3210,23 +3213,69 @@ dialog.guide {
 .customer.cheer {
   animation: cheer 0.45s ease-out 2;
 }
-/* Leans forward with its head down. */
-.customer.sad {
-  transform: translateY(4%) rotate(-9deg);
-  transform-origin: 50% 100%;
-  filter: saturate(0.55) brightness(0.93);
-  transition:
-    transform 0.5s ease-out,
-    filter 0.5s;
+/* As its patience runs out, the customer sways, then droops, then sinks behind the counter and trembles. */
+.customer[data-mood="1"] {
+  --fidget: sway 2.4s ease-in-out infinite;
+  animation: var(--fidget);
+}
+.customer[data-mood="2"] {
+  transform: translateY(5%) rotate(-2deg) scaleY(0.97);
+  filter: saturate(0.75) brightness(0.97);
+}
+.customer[data-mood="3"] {
+  --fidget: tremble 0.16s linear infinite;
+  transform: translateY(13%) rotate(-4deg) scaleY(0.93);
+  filter: saturate(0.45) brightness(0.92);
+  animation: var(--fidget);
+}
+/* These move by "rotate" and "translate", so the shake for a wrong answer, which uses "transform", still shows. */
+.customer.shake:is([data-mood="1"], [data-mood="3"]) {
+  animation:
+    shake 0.4s,
+    var(--fidget);
+}
+.customer.still[data-mood] {
+  animation: none;
+}
+@keyframes sway {
+  25% {
+    rotate: 4deg;
+  }
+  75% {
+    rotate: -3deg;
+  }
+}
+@keyframes tremble {
+  25% {
+    translate: -1.5px;
+  }
+  75% {
+    translate: 1.5px;
+  }
 }
 .customer.leaving {
   z-index: 1;
   transition: left 1.5s ease-in;
 }
-.sad-face {
+.mood {
   position: absolute;
   z-index: 2;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 5px solid #111;
+  border-radius: 50%;
   line-height: 1;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.mood.bounce {
+  animation: mood 0.4s ease-out;
+}
+@keyframes mood {
+  45% {
+    scale: 1.3;
+  }
 }
 .order-bubble {
   position: absolute;
@@ -3258,6 +3307,8 @@ dialog.guide {
   border-radius: 24px;
 }
 .arena .order-bubble b {
+  position: relative;
+  top: 0.06em; /* Korean letters sit a little high in their line */
   font-family: var(--kr);
   line-height: 1.15;
   text-align: center;
@@ -3286,11 +3337,18 @@ dialog.guide {
   border-radius: 6px;
   background: #4fc777;
 }
-.patience.low i {
+.patience[data-mood="1"] i {
+  background: #ffd23f;
+}
+.patience[data-mood="2"] i {
+  background: #ff9838;
+}
+.patience[data-mood="3"] i {
   background: #f0503c;
 }
 .coming .order-bubble,
-.coming .patience {
+.coming .patience,
+.coming .mood {
   opacity: 0;
 }
 .toys {
@@ -3383,11 +3441,12 @@ dialog.guide {
 }
 @media (prefers-reduced-motion: reduce) {
   .customer,
-  .customer.sad,
   .customer.leaving {
     transition: none;
   }
-  .customer.cheer {
+  .customer.cheer,
+  .customer[data-mood][data-mood],
+  .mood.bounce {
     animation: none;
   }
 }
@@ -5458,7 +5517,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "a1f3a6e5dfbd",
+const VERSION = "95759d5e496b",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -8917,8 +8976,15 @@ function stackerGame(g) {
 }
 /* ---------- Toy shop ---------- */
 // The other styles' characters queue up, and each asks for a word. The student chooses the toy box with its picture.
-const PATIENCE = 15, // seconds the first customer waits
+const PATIENCE = 12, // seconds the first customer waits
   HURRY = 0.95, // each one after that waits a little less
+  // How the customer feels as their patience runs out, and how much of it is left when each feeling starts.
+  MOODS = [
+    ["😊", 1],
+    ["😐", 0.75],
+    ["😟", 0.45],
+    ["😢", 0.2],
+  ],
   ROOF = ["#ff5a6e", "#ffd23f", "#4fb3ff", "#6bcb62"];
 function toyShopGame(g) {
   g.lives = 3;
@@ -8928,6 +8994,7 @@ function toyShopGame(g) {
     keeper = artwork(friendPicture(), "customer keeper"),
     bar = el("i"),
     wait = el("div", { class: "patience" }, bar),
+    face = el("div", { class: "mood" }),
     order = el("div", { class: "order-bubble" }),
     toys = el("div", { class: "toys" }),
     names = shuffle(Object.keys(THEMES).filter(id => id !== theme));
@@ -8952,6 +9019,14 @@ function toyShopGame(g) {
         Object.assign(c.style, { left: x * W - h * 0.45 + "px", top: counter - h * 0.9 + "px", width: h * 0.9 + "px", height: h + "px" });
     queue.forEach((c, i) => put(c, places[i], tall * [1, wide ? 0.8 : 0.66, 0.72][i]));
     put(keeper, wide ? 0.11 : 0.19, tall * (wide ? 0.92 : 0.74));
+    const size = tall * 0.36; // the face is beside the customer's head
+    Object.assign(face.style, {
+      left: places[0] * W + tall * 0.25 + "px",
+      top: counter - tall * 0.86 + "px",
+      width: size + "px",
+      height: size + "px",
+      fontSize: size * 0.68 + "px",
+    });
   };
   g.layout = () => {
     const arena = roof.parentNode;
@@ -8988,17 +9063,27 @@ function toyShopGame(g) {
     toys.style.top = counter + "px";
     stand();
   };
+  // Hides the word, the bar and the face. It happens a little before the next word, which would show as they fade.
+  const hush = () => line.parentNode.classList.add("coming");
+  const feel = mood => {
+    if (queue[0].dataset.mood === `${mood}`) return;
+    queue[0].dataset.mood = mood;
+    face.textContent = MOODS[mood][0];
+    replay(face, "bounce");
+  };
   const patient = part => {
     left = part;
     bar.style.width = Math.max(0, left) * 100 + "%";
-    wait.classList.toggle("low", left < 0.35);
+    const mood = MOODS.findLastIndex(([, from]) => left <= from);
+    wait.dataset.mood = mood;
+    feel(mood);
   };
   run(g, p => {
     let open = false; // whether the customer is waiting for an answer
     if (!roof.parentNode) {
       const arena = arcade(g, p, el("div", { hidden: true }));
-      arena.classList.add("open");
-      arena.append(line, keeper, roof, board, order, wait, toys);
+      arena.classList.add("open", "coming");
+      arena.append(line, keeper, roof, board, order, wait, face, toys);
       W = arena.clientWidth;
       join();
       join();
@@ -9013,9 +9098,9 @@ function toyShopGame(g) {
       }),
     );
     patient(1);
+    face.style.visibility = "";
     void line.offsetWidth; // so that the newest customer is seen walking in
     g.layout();
-    line.parentNode.classList.add("coming");
     g.after(500, () => {
       line.parentNode.classList.remove("coming");
       open = true;
@@ -9030,19 +9115,17 @@ function toyShopGame(g) {
     // Nobody served this customer in time. The right box is shown, and the next customer asks for the next word.
     function giveUp() {
       open = false;
-      const [sad] = queue,
-        face = el("div", { class: "sad-face" }, "😢");
-      Object.assign(face.style, { left: sad.offsetLeft + sad.offsetWidth * 0.74 + "px", top: sad.offsetTop - tall * 0.04 + "px", fontSize: tall * 0.26 + "px" });
-      line.append(face);
-      sad.classList.add("sad");
+      const [sad] = queue;
+      sad.classList.add("still");
       [...toys.children].find(b => b.word === p.word).append(mark(true));
       sayAfter(g, p.word, false);
       if (miss(g, p)) return;
       g.after(1300, () => {
-        face.remove();
+        face.style.visibility = "hidden";
         sad.classList.add("leaving");
         sad.style.left = -tall * 1.2 + "px"; // walks away slowly
       });
+      g.after(2400, hush);
       g.after(2700, () => next(sad));
     }
     function next(gone) {
@@ -9072,10 +9155,12 @@ function toyShopGame(g) {
       hit(g, p);
       sayAfter(g, p.word, true);
       const [fed] = queue;
+      feel(0);
       replay(fed, "cheer");
       g.after(1250, () => {
         fed.style.top = counter + tall * 0.3 + "px"; // hops down behind the counter
         b.style.visibility = "hidden";
+        hush();
       });
       g.after(1650, () => next(fed));
     }

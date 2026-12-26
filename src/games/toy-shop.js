@@ -1,7 +1,14 @@
 /* ---------- Toy shop ---------- */
 // The other styles' characters queue up, and each asks for a word. The student chooses the toy box with its picture.
-const PATIENCE = 15, // seconds the first customer waits
+const PATIENCE = 12, // seconds the first customer waits
   HURRY = 0.95, // each one after that waits a little less
+  // How the customer feels as their patience runs out, and how much of it is left when each feeling starts.
+  MOODS = [
+    ["😊", 1],
+    ["😐", 0.75],
+    ["😟", 0.45],
+    ["😢", 0.2],
+  ],
   ROOF = ["#ff5a6e", "#ffd23f", "#4fb3ff", "#6bcb62"];
 function toyShopGame(g) {
   g.lives = 3;
@@ -11,6 +18,7 @@ function toyShopGame(g) {
     keeper = artwork(friendPicture(), "customer keeper"),
     bar = el("i"),
     wait = el("div", { class: "patience" }, bar),
+    face = el("div", { class: "mood" }),
     order = el("div", { class: "order-bubble" }),
     toys = el("div", { class: "toys" }),
     names = shuffle(Object.keys(THEMES).filter(id => id !== theme));
@@ -35,6 +43,14 @@ function toyShopGame(g) {
         Object.assign(c.style, { left: x * W - h * 0.45 + "px", top: counter - h * 0.9 + "px", width: h * 0.9 + "px", height: h + "px" });
     queue.forEach((c, i) => put(c, places[i], tall * [1, wide ? 0.8 : 0.66, 0.72][i]));
     put(keeper, wide ? 0.11 : 0.19, tall * (wide ? 0.92 : 0.74));
+    const size = tall * 0.36; // the face is beside the customer's head
+    Object.assign(face.style, {
+      left: places[0] * W + tall * 0.25 + "px",
+      top: counter - tall * 0.86 + "px",
+      width: size + "px",
+      height: size + "px",
+      fontSize: size * 0.68 + "px",
+    });
   };
   g.layout = () => {
     const arena = roof.parentNode;
@@ -71,17 +87,27 @@ function toyShopGame(g) {
     toys.style.top = counter + "px";
     stand();
   };
+  // Hides the word, the bar and the face. It happens a little before the next word, which would show as they fade.
+  const hush = () => line.parentNode.classList.add("coming");
+  const feel = mood => {
+    if (queue[0].dataset.mood === `${mood}`) return;
+    queue[0].dataset.mood = mood;
+    face.textContent = MOODS[mood][0];
+    replay(face, "bounce");
+  };
   const patient = part => {
     left = part;
     bar.style.width = Math.max(0, left) * 100 + "%";
-    wait.classList.toggle("low", left < 0.35);
+    const mood = MOODS.findLastIndex(([, from]) => left <= from);
+    wait.dataset.mood = mood;
+    feel(mood);
   };
   run(g, p => {
     let open = false; // whether the customer is waiting for an answer
     if (!roof.parentNode) {
       const arena = arcade(g, p, el("div", { hidden: true }));
-      arena.classList.add("open");
-      arena.append(line, keeper, roof, board, order, wait, toys);
+      arena.classList.add("open", "coming");
+      arena.append(line, keeper, roof, board, order, wait, face, toys);
       W = arena.clientWidth;
       join();
       join();
@@ -96,9 +122,9 @@ function toyShopGame(g) {
       }),
     );
     patient(1);
+    face.style.visibility = "";
     void line.offsetWidth; // so that the newest customer is seen walking in
     g.layout();
-    line.parentNode.classList.add("coming");
     g.after(500, () => {
       line.parentNode.classList.remove("coming");
       open = true;
@@ -113,19 +139,17 @@ function toyShopGame(g) {
     // Nobody served this customer in time. The right box is shown, and the next customer asks for the next word.
     function giveUp() {
       open = false;
-      const [sad] = queue,
-        face = el("div", { class: "sad-face" }, "😢");
-      Object.assign(face.style, { left: sad.offsetLeft + sad.offsetWidth * 0.74 + "px", top: sad.offsetTop - tall * 0.04 + "px", fontSize: tall * 0.26 + "px" });
-      line.append(face);
-      sad.classList.add("sad");
+      const [sad] = queue;
+      sad.classList.add("still");
       [...toys.children].find(b => b.word === p.word).append(mark(true));
       sayAfter(g, p.word, false);
       if (miss(g, p)) return;
       g.after(1300, () => {
-        face.remove();
+        face.style.visibility = "hidden";
         sad.classList.add("leaving");
         sad.style.left = -tall * 1.2 + "px"; // walks away slowly
       });
+      g.after(2400, hush);
       g.after(2700, () => next(sad));
     }
     function next(gone) {
@@ -155,10 +179,12 @@ function toyShopGame(g) {
       hit(g, p);
       sayAfter(g, p.word, true);
       const [fed] = queue;
+      feel(0);
       replay(fed, "cheer");
       g.after(1250, () => {
         fed.style.top = counter + tall * 0.3 + "px"; // hops down behind the counter
         b.style.visibility = "hidden";
+        hush();
       });
       g.after(1650, () => next(fed));
     }
