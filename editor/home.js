@@ -25,6 +25,7 @@ function fold(levels, away) {
 function openSet(id) {
   dropUntouched(id);
   current = id;
+  learnAt = null;
   lastKey = "";
   draw();
   scrollTo(0, 0);
@@ -32,6 +33,7 @@ function openSet(id) {
 function goHome() {
   dropUntouched();
   current = "";
+  learnAt = null;
   lastKey = "";
   $("#home-find").value = "";
   draw();

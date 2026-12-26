@@ -163,7 +163,8 @@ nav ul {
   margin: 0;
   padding: 0;
 }
-#sets {
+#sets,
+#lesson-list {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -241,7 +242,8 @@ main {
 main.drop {
   box-shadow: inset 0 0 0 5px #2a7fc4;
 }
-#home {
+#home,
+#learn {
   max-width: 1240px;
   margin: 0 auto;
 }
@@ -263,6 +265,30 @@ main.drop {
 }
 .intro input {
   width: 260px;
+}
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  padding: 4px;
+  background: #f1eee8;
+  border-radius: 12px;
+}
+.tabs button {
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  padding: 8px 18px;
+  font-weight: 700;
+  color: var(--soft);
+}
+.tabs button:hover {
+  color: var(--ink);
+}
+.tabs button[aria-current] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 4px #0003;
 }
 #site-title,
 #own-pronunciations {
@@ -286,7 +312,8 @@ main.drop {
 #site-title b {
   overflow-wrap: anywhere;
 }
-#home h3 {
+#home h3,
+#learn h3 {
   margin: 26px 0 10px;
   font-size: 19px;
 }
@@ -319,7 +346,8 @@ main.drop {
 #home h3 .level[aria-expanded="true"]::before {
   top: 12px;
 }
-#home h3 small {
+#home h3 small,
+#learn h3 small {
   font-size: 14px;
   font-weight: 400;
   color: var(--soft);
@@ -685,6 +713,141 @@ label.field select {
 }
 .about-word .pill {
   margin-right: 6px;
+}
+.letter {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  font: 700 32px var(--kr);
+}
+.lesson-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.lesson-top div {
+  margin-right: auto;
+}
+.lesson-top h2 {
+  margin: 0;
+  font-size: 28px;
+}
+.lesson-top p {
+  margin: 0;
+}
+#lesson h3 {
+  margin: 26px 0 4px;
+  font-size: 19px;
+}
+#learn .chips {
+  margin: 16px 0 12px;
+}
+select.chip {
+  max-width: 190px;
+}
+.lesson-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  container-type: inline-size;
+}
+.lesson-rows > li {
+  display: grid;
+  grid-template-columns: 60px 110px 120px minmax(0, 1fr) 46px 36px;
+  gap: 4px 12px;
+  align-items: center;
+  min-height: 60px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 10px;
+}
+.lesson-rows.with-lessons > li {
+  grid-template-columns: 60px 110px 120px minmax(0, 1.2fr) minmax(0, 1fr) 46px 36px;
+}
+.lesson-rows > li.drop {
+  background: var(--sky);
+}
+.lesson-rows b {
+  font: 600 22px var(--kr);
+}
+.lesson-rows .said {
+  font: 600 19px var(--kr);
+  color: var(--blue);
+}
+.lesson-rows .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.lesson-rows .tags button {
+  border: 0;
+  border-radius: 99px;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.lesson-rows .from {
+  font-size: 14px;
+  color: var(--soft);
+}
+.lesson-rows .link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--blue);
+  text-align: left;
+  text-decoration: underline;
+}
+.lesson-rows .state:not(:empty) {
+  display: block;
+  margin-top: 2px;
+}
+.lesson-rows .state .pill {
+  margin-right: 6px;
+}
+.lesson-rows .play {
+  height: 46px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  padding: 0;
+  font-size: 0; /* only the speaker shows */
+}
+.lesson-rows .play::before {
+  margin: 0;
+  font-size: 18px;
+}
+.lesson-rows .play:hover {
+  border-color: var(--ink);
+}
+.lesson-rows .play.on {
+  border-color: var(--blue);
+  background: var(--sky);
+}
+.lesson-rows .more {
+  grid-area: auto;
+}
+@container (width <= 690px) {
+  .lesson-rows > li,
+  .lesson-rows.with-lessons > li {
+    grid-template-columns: 60px minmax(0, 1fr) minmax(0, 1fr) 46px 36px;
+  }
+  .lesson-rows .play {
+    grid-area: 1 / 4;
+  }
+  .lesson-rows .more {
+    grid-area: 1 / 5;
+  }
+  .lesson-rows :is(.tags, .from) {
+    grid-column: 2 / -1;
+  }
+  .lesson-rows .from:not(:has(button, .pill)) {
+    display: none;
+  }
 }
 .sound {
   display: inline-flex;

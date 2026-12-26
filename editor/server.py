@@ -1,6 +1,6 @@
 """The word editor. Runs only on this computer: python3 editor/server.py
 
-It edits sets/sets.json, sets/levels.json, sets/site.json and sets/pictures/. "Publish to students" rebuilds docs/, then commits and pushes both.
+It edits sets/sets.json, sets/lessons.json, sets/levels.json, sets/site.json and sets/pictures/. "Publish to students" rebuilds docs/, then commits and pushes both.
 """
 import base64
 import hashlib
@@ -23,11 +23,11 @@ sys.dont_write_bytecode = True
 import build as builder  # noqa: E402  (build.py, pages.py and speech.py are in the folder above)
 import speech  # noqa: E402
 
-STORE, LEVELS, SITE, PICTURES = ROOT / "sets" / "sets.json", ROOT / "sets" / "levels.json", ROOT / "sets" / "site.json", ROOT / "sets" / "pictures"
+STORE, LESSONS, LEVELS, SITE, PICTURES = ROOT / "sets" / "sets.json", ROOT / "sets" / "lessons.json", ROOT / "sets" / "levels.json", ROOT / "sets" / "site.json", ROOT / "sets" / "pictures"
 MAX_TITLE = 40
 PORT = int(os.environ.get("EDITOR_PORT", 8799))
 LIVE = "https://www.missleesgames.com/"
-SHARED = ("hangul.js", "pronounce.js")  # the website's own code that the editor uses too
+SHARED = {"hangul.js": "core", "pronounce.js": "core", "lessons.js": "learn"}  # the website's own code that the editor uses too
 PAGE_TYPES = {".m4a": "audio/mp4", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".avif": "image/avif", ".webmanifest": "application/manifest+json", **builder.PICTURE_TYPES}
 PUBLISHED = ["sets", "docs"]  # the only folders publishing commits
 CODE = ["src", "art", "build.py", "pages.py", "speech.py"]  # what docs/ is built from, besides the words
@@ -58,7 +58,7 @@ def git(*args):
 
 
 def rev():
-    names = builder.format_levels(builder.read_levels(ROOT)) + builder.format_title(builder.read_title(ROOT))
+    names = builder.format_levels(builder.read_levels(ROOT)) + builder.format_title(builder.read_title(ROOT)) + builder.format_lessons(builder.lessons_file(ROOT))
     return hashlib.sha256(STORE.read_bytes() + names.encode()).hexdigest()[:16]
 
 
@@ -75,7 +75,7 @@ STARTED_WITH = fingerprint(*server_code())
 
 def version():
     """What the open editor compares with its own, to know when to load itself again."""
-    pages = [f for f in (ROOT / "editor").iterdir() if f.suffix in (".js", ".css", ".html")] + [ROOT / "src" / "core" / f for f in SHARED]
+    pages = [f for f in (ROOT / "editor").iterdir() if f.suffix in (".js", ".css", ".html")] + [ROOT / "src" / folder / name for name, folder in SHARED.items()]
     return {"rev": rev(), "base": base(), "code": fingerprint(*pages, *server_code()), "restart": must_restart()}
 
 
@@ -127,9 +127,14 @@ def published_title():
     return json.loads(done.stdout)["title"] if done.returncode == 0 else builder.TITLE
 
 
+def published_lessons():
+    done = run("git", "show", last_published() + ":sets/lessons.json")
+    return json.loads(done.stdout) if done.returncode == 0 else {"words": [], "sounds": ""}
+
+
 def published():
     """What students have now, for the editor to compare with."""
-    return {"published": published_sets(), "publishedLevels": published_levels(), "publishedTitle": published_title()}
+    return {"published": published_sets(), "publishedLevels": published_levels(), "publishedTitle": published_title(), "publishedLessons": published_lessons()}
 
 
 def new_sounds(sets):
@@ -144,8 +149,8 @@ def status():
     waiting = run("git", "rev-list", "--count", "@{u}..HEAD").stdout.strip() not in ("", "0")
     new = git("ls-files", "--others", "--exclude-standard", "--", "sets/pictures").split()
     sets = saved_sets()
-    used = json.dumps(sets)
-    return {"rev": rev(), "base": base(), "changed": changed or waiting, "newPictures": sum(pathlib.Path(n).stem in used for n in new), "newSounds": new_sounds(sets)}
+    used = json.dumps([sets, builder.lessons_file(ROOT)])
+    return {"rev": rev(), "base": base(), "changed": changed or waiting, "newPictures": sum(pathlib.Path(n).stem in used for n in new), "newSounds": new_sounds([*sets, builder.read_lessons(ROOT)])}
 
 
 def save(body):
@@ -154,7 +159,9 @@ def save(body):
     sets = body["sets"]
     if not isinstance(sets, list) or not all(isinstance(s, dict) and s.get("id") and all(isinstance(s.get(k, []), list) for k in builder.LISTS) and "pairs" in s for s in sets):
         raise Problem("Those word sets don't look right, so they weren't saved.")
-    levels, title = body.get("levels"), body.get("title")
+    levels, title, lessons = body.get("levels"), body.get("title"), body.get("lessons")
+    if lessons is not None:
+        check_lessons(lessons)
     if levels is not None:
         check_levels(levels)
     if title is not None and not (isinstance(title, str) and 0 < len(title.strip()) <= MAX_TITLE):
@@ -163,8 +170,17 @@ def save(body):
         replace(SITE, builder.format_title(title.strip()))
     if levels is not None:
         replace(LEVELS, builder.format_levels(levels))
+    if lessons is not None and lessons != builder.lessons_file(ROOT)["words"]:
+        replace(LESSONS, builder.format_lessons({**builder.lessons_file(ROOT), "words": lessons}))
     replace(STORE, builder.format_sets(sets))
     return status()
+
+
+def check_lessons(words):
+    """Only the words that no set has are saved here. The lessons themselves are in src/learn/lessons.js."""
+    fine = isinstance(words, list) and all(isinstance(w, dict) and set(w) <= {"word", "asset"} and all(isinstance(v, str) and v.strip() for v in w.values()) and "word" in w for w in words)
+    if not fine or len({w["word"] for w in words}) < len(words):
+        raise Problem("Those lesson words don't look right, so nothing was saved.")
 
 
 def check_levels(levels):
@@ -340,7 +356,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def get(self, path):
         if path == "/api/state":
             with lock:
-                self.reply({**status(), "sets": saved_sets(), "levels": builder.read_levels(ROOT), "maxLevels": builder.MAX_LEVELS, "title": builder.read_title(ROOT), "maxTitle": MAX_TITLE, **published()})
+                self.reply({**status(), "sets": saved_sets(), "levels": builder.read_levels(ROOT), "maxLevels": builder.MAX_LEVELS, "title": builder.read_title(ROOT), "lessons": builder.lessons_file(ROOT), "maxTitle": MAX_TITLE, **published()})
         elif path == "/api/version":
             with lock:
                 self.reply(version())
@@ -363,7 +379,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif path == "/icon.png":
             self.send_file(ROOT / "docs", "icon.png")
         elif path[1:] in SHARED:
-            self.send_file(ROOT / "src" / "core", path[1:])
+            self.send_file(ROOT / "src" / SHARED[path[1:]], path[1:])
         else:
             self.send_file(ROOT / "editor", path[1:] or "index.html")
 

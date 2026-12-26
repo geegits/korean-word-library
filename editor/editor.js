@@ -13,11 +13,12 @@ new ResizeObserver(() => document.documentElement.style.setProperty("--head", $(
 );
 $("#new").onclick = () => newSet(set().level, groupOf(set()));
 $("#undo").onclick = undo;
-$("#preview").onclick = async () => {
+async function openPreview(place = "") {
   const w = open("", "word-preview");
-  if (await save()) w.location = "/preview/";
+  if (await save()) w.location = "/preview/" + place;
   else w.close();
-};
+}
+$("#preview").onclick = () => openPreview();
 addEventListener("keydown", e => {
   if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === "z" && !e.target.matches("textarea")) {
     e.preventDefault();
@@ -29,11 +30,17 @@ addEventListener("dragover", e => {
   e.preventDefault();
   document.querySelectorAll(".drop").forEach(x => x.classList.remove("drop"));
   if (set()) (e.target.closest?.(".rows>li") || $("#main")).classList.add("drop");
+  else e.target.closest?.("[data-lesson-word]")?.classList.add("drop");
 });
 addEventListener("dragleave", e => {
   if (!e.relatedTarget) document.querySelectorAll(".drop").forEach(x => x.classList.remove("drop"));
 });
 function receive(e, f) {
+  const lessonRow = e.target.closest?.("[data-lesson-word]");
+  if (lessonRow && f.length) {
+    e.preventDefault();
+    return setLessonPicture(lessonRow.dataset.lessonWord, f[0]);
+  }
   if (!set() || !f.length) return;
   e.preventDefault();
   const p = [...set().pairs, ...extras(set())].find(p => p.id === e.target.closest?.(".rows>li")?.dataset.id);
@@ -77,7 +84,7 @@ async function lookForChanges() {
     return; // stopped, or an older server
   }
   if (busy()) return;
-  sessionStorage.setItem(RETURN, JSON.stringify({ id: current, y: scrollY }));
+  sessionStorage.setItem(RETURN, JSON.stringify({ id: current, learn: learnAt, y: scrollY }));
   location.reload();
 }
 // Waits for the server to start again with its new code.
@@ -90,9 +97,10 @@ async function untilBack() {
   throw new Error("The editor didn't start again.");
 }
 function returnTo() {
-  const { id = "", y = 0 } = JSON.parse(sessionStorage.getItem(RETURN)) || {};
+  const { id = "", learn = null, y = 0 } = JSON.parse(sessionStorage.getItem(RETURN)) || {};
   sessionStorage.removeItem(RETURN);
   if (sets.some(s => s.id === id)) current = id;
+  else if (!learn || learn === "all" || LESSONS[learn]) learnAt = learn;
   draw();
   scrollTo(0, y);
 }
@@ -100,6 +108,8 @@ if (location.protocol !== "file:")
   api("state")
     .then(async s => {
       ({ sets, levels, maxLevels, title: siteTitle = "", maxTitle } = s);
+      lessonWords = s.lessons.words;
+      lessonSounds = s.lessons.sounds.split(/\s+/).filter(Boolean);
       for (const q of sets) if (!levels.some(v => v.id === q.level)) q.level = "general";
       savedSets = setTexts(forSaving());
       took(s);

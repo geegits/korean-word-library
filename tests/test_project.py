@@ -605,6 +605,39 @@ class EditorTest(PublishedCopy):
         self.assertTrue(kept.exists())
         self.assertEqual({f.name for f in audio.iterdir()}, {speech.clip_name(t) for t in ("사과", "포도", "해돋이", "가")})
 
+    def test_lesson_words_are_saved_and_published(self):
+        store = self.root / "sets" / "lessons.json"
+        asset = self.call("/api/picture", JPEG)[1]["asset"]
+        store.write_text(builder.format_lessons({"words": [{"word": "해돋이", "asset": asset}], "sounds": "가"}), encoding="utf-8")
+        sets = [word_set(word(1, "사과"), word(2, "포도"))]
+        self.save(sets)
+        self.assertEqual(self.call("/api/publish", b"")[0], 200)
+        state = self.call("/api/state")[1]
+        self.assertEqual(state["lessons"], {"words": [{"word": "해돋이", "asset": asset}], "sounds": "가"})
+        self.assertEqual((state["publishedLessons"], state["changed"]), (state["lessons"], False))
+
+        def save(words):
+            body = {"rev": self.call("/api/state")[1]["rev"], "sets": sets, "lessons": words}
+            return self.call("/api/sets", json.dumps(body).encode())
+
+        new = self.call("/api/picture", JPEG + b"new")[1]["asset"]
+        code, answer = save([{"word": "해돋이", "asset": new}])
+        self.assertEqual((code, answer["changed"], answer["newPictures"]), (200, True, 1))
+        self.assertNotEqual(answer["rev"], state["rev"], "an editor that's open elsewhere can tell")
+        self.assertEqual(json.loads(store.read_text(encoding="utf-8")), {"words": [{"word": "해돋이", "asset": new}], "sounds": "가"})
+        for bad in ([{"asset": new}], [{"word": ""}], [{"word": "가"}, {"word": "가"}], [{"word": "가", "html": "x"}], "가"):
+            self.assertEqual(save(bad)[0], 400)
+        self.assertEqual(self.call("/api/publish", b"")[0], 200)
+        self.assertEqual(self.call("/api/state")[1]["publishedLessons"]["words"][0]["asset"], new)
+        self.assertFalse((self.root / "sets" / "pictures" / f"{asset}.jpg").exists(), "the old picture isn't used any more")
+
+    def test_a_new_recording_of_a_lesson_word_shows_as_changed(self):
+        (self.root / "sets" / "lessons.json").write_text(json.dumps({"words": [], "sounds": "가"}), encoding="utf-8")
+        audio = self.root / "sets" / "audio"
+        audio.mkdir(exist_ok=True)
+        (audio / speech.clip_name("가")).write_bytes(b"sound")
+        self.assertEqual(self.call("/api/state")[1]["newSounds"], ["가"])
+
     def test_unfinished_code_is_not_published(self):
         with (self.root / "src" / "core" / "base.css").open("a") as code:
             code.write("/* half done */\n")

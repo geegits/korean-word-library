@@ -56,6 +56,8 @@ The Help menu also has **Pronunciation**, which is off each time. It shows how a
 
 If a word sounds odd, press **⋯** beside it, then **Try new takes**. The editor makes four new recordings to choose from, and your choice is kept until the voice or speed changes.
 
+The **Learn lessons** tab on the editor's first page has the words and single sounds that the lessons in **Learn** use. Open a lesson, or press **All words**, to hear them, try new takes or change a picture. Most of the words come from a word set, so changing one changes the games too. The others are kept in `sets/lessons.json`. Which words a lesson uses can only be changed in `src/learn/lessons.js`, as each question's wrong answers are written to fit its word.
+
 To do this without the editor, change `sets/sets.json`, run `python3 speech.py` and `python3 build.py`, then commit and push.
 
 Making audio needs a Google Cloud key in the Mac's Keychain, as explained in `speech.py`. Without one, everything else works, and new words use each device's own voice.

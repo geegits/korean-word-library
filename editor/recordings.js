@@ -122,7 +122,7 @@ function takesFor(text, now) {
       const state = await api("take", JSON.stringify({ text, id }));
       used = id;
       mark();
-      noteEdited([current]);
+      noteEdited(current ? [current] : []);
       took(state);
       say(changed ? "Saved. Not published yet" : "Saved");
       message.textContent = changed ? "Saved. Students will hear it once you publish." : "Saved.";

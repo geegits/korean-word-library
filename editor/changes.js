@@ -124,7 +124,9 @@ function compare() {
     ...renamed.map(v => `Level renamed: ${was(v.id).name} is now ${v.name}`),
     gone.length ? "Deleted level: " + named(gone) : "",
   ].filter(Boolean);
-  changes.count = changes.list.length + removed.length + changes.moved.length + changes.names.length;
+  changes.lessons = compareLessons();
+  changes.inLessons = [...changes.lessons.values()].filter(w => w.state !== "published");
+  changes.count = changes.list.length + (changes.inLessons.length ? 1 : 0) + removed.length + changes.moved.length + changes.names.length;
 }
 // Marks each word on the page, and counts the changes beside the Publish button.
 function showChanges() {
@@ -187,6 +189,29 @@ function reviewChanges(warnings) {
         ),
       );
     };
+    const fromLessons = state =>
+      changes.inLessons.filter(w => w.state === state).map(w => w.word + (w.what.length ? ` (${w.what.join(", ")})` : ""));
+    const lessons = changes.inLessons.length
+      ? el(
+          "section",
+          {},
+          el(
+            "h3",
+            {},
+            el(
+              "button",
+              {
+                onclick: () => {
+                  d.close();
+                  openLearn();
+                },
+              },
+              "Learn lessons",
+            ),
+          ),
+          el("ul", {}, line("", fromLessons("new"), "new"), line("", fromLessons("edited"), "edited")),
+        )
+      : null;
     const others = [
       ...changes.names,
       changes.removed.length ? "Deleted: " + changes.removed.map(s => clean(s.title)).join(", ") : "",
@@ -200,6 +225,7 @@ function reviewChanges(warnings) {
         "div",
         { class: "list" },
         ...changes.list.map(card),
+        lessons,
         ...others.map(text => el("section", {}, el("p", {}, text))),
         changes.count
           ? null

@@ -22,6 +22,10 @@
   <p>In Finder, open your korean-word-library folder and double-click “Miss Lee's Word Studio”. If macOS asks whether it can access your Documents folder, choose Allow.</p>
 </main>
 <main id="home" hidden>
+  <div class="tabs">
+    <button data-tab="sets" aria-current="page">Word sets</button>
+    <button data-tab="learn">Learn lessons</button>
+  </div>
   <div class="intro">
     <div>
       <h2>Your word sets</h2>
@@ -55,16 +59,42 @@
   </nav>
   <main id="main"></main>
 </div>
+<main id="learn" hidden>
+  <div class="tabs">
+    <button data-tab="sets">Word sets</button>
+    <button data-tab="learn" aria-current="page">Learn lessons</button>
+  </div>
+  <div class="intro">
+    <div>
+      <h2></h2>
+      <p class="hint" id="learn-total"></p>
+    </div>
+    <input type="search" id="learn-find" aria-label="Find a lesson or word" autocomplete="off">
+    <button class="btn" id="all-words"></button>
+  </div>
+  <div id="learn-body"></div>
+</main>
+<div class="cols" id="lesson-cols" hidden>
+  <nav aria-label="Lessons">
+    <div class="tools">
+      <button class="btn" id="all-lessons">‹ All lessons</button>
+      <input type="search" id="lesson-find" placeholder="Find a lesson or word" aria-label="Find a lesson or word" autocomplete="off">
+    </div>
+    <div id="lesson-list"></div>
+  </nav>
+  <main id="lesson"></main>
+</div>
 <script>
 // Opened as a file, this page can't reach the sets, so explain how to start the editor instead.
 if (location.protocol === "file:") {
-  for (const e of document.querySelectorAll("header, .cols, #home")) e.hidden = true;
+  for (const e of document.querySelectorAll("header, .cols, #home, #learn")) e.hidden = true;
   document.getElementById("help").hidden = false;
 }
 </script>
 <script src="helpers.js"></script>
 <script src="hangul.js"></script>
 <script src="pronounce.js"></script>
+<script src="lessons.js"></script>
 <script src="saving.js"></script>
 <script src="pictures.js"></script>
 <script src="set-list.js"></script>
@@ -75,6 +105,7 @@ if (location.protocol === "file:") {
 <script src="diagram.js"></script>
 <script src="recordings.js"></script>
 <script src="pronunciations.js"></script>
+<script src="lesson-words.js"></script>
 <script src="changes.js"></script>
 <script src="publishing.js"></script>
 <script src="editor.js"></script>

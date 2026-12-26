@@ -72,10 +72,19 @@ def format_title(title):
     return json.dumps({"title": title}, ensure_ascii=False) + "\n"
 
 
+def lessons_file(root):
+    file = root / "sets" / "lessons.json"
+    return json.loads(file.read_text(encoding="utf-8")) if file.exists() else {"words": [], "sounds": ""}
+
+
+def format_lessons(kept):
+    words = ",\n".join("    " + json.dumps(word, ensure_ascii=False) for word in kept["words"])
+    return '{\n  "words": [' + (f"\n{words}\n  " if words else "") + '],\n  "sounds": ' + json.dumps(kept["sounds"], ensure_ascii=False) + "\n}\n"
+
+
 def read_lessons(root):
     """What only the lessons in Learn use, like a set: words that aren't in any set, and sounds such as 가, which have no picture. It's kept in sets/lessons.json."""
-    file = root / "sets" / "lessons.json"
-    kept = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {"words": [], "sounds": ""}
+    kept = lessons_file(root)
     return {"pairs": kept["words"] + [{"word": sound} for sound in kept["sounds"].split()]}
 
 

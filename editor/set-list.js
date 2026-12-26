@@ -22,7 +22,8 @@ function drawNav() {
   if (focused) nav.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
   if (moved) nav.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
   showChanges();
-  if (!set()) drawHome();
+  if (learnAt !== null) showLessonChanges();
+  else if (!set()) drawHome();
 }
 const fits = (s, find) => !find || clean(s.title).toLowerCase().includes(find) || wordsFound(s, find).length > 0;
 const wordsFound = (s, find) =>

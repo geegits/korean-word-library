@@ -21,7 +21,7 @@ function took(s) {
   ({ rev, base } = s);
   changed = s.changed;
   newPictures = s.newPictures;
-  if (s.published) ({ published, publishedLevels, publishedTitle = "" } = s);
+  if (s.published) ({ published, publishedLevels, publishedTitle = "", publishedLessons } = s);
   newSounds = new Set(s.newSounds);
   $("#publish").disabled = !changed;
   drawNav();
@@ -86,7 +86,7 @@ function dropUntouched(next) {
 // Each set as it was last saved, to tell which ones have really been edited.
 let savedSets = new Map();
 const setTexts = list => new Map(list.map(s => [s.id, JSON.stringify(s)]));
-const toSend = list => JSON.stringify({ rev, sets: list, levels, title: siteTitle || undefined });
+const toSend = list => JSON.stringify({ rev, sets: list, levels, title: siteTitle || undefined, lessons: lessonWords });
 function save() {
   clearTimeout(timer);
   return (saving = saving.then(async () => {
@@ -148,13 +148,13 @@ addEventListener("pagehide", () => {
 function remember(key = "") {
   if (key && key === lastKey) return;
   lastKey = key;
-  past.push(JSON.stringify({ sets, levels, siteTitle, current }));
+  past.push(JSON.stringify({ sets, lessonWords, levels, siteTitle, current, learnAt }));
   if (past.length > 100) past.shift();
   $("#undo").disabled = false;
 }
 function undo() {
   if (!past.length) return;
-  ({ sets, levels, siteTitle, current } = JSON.parse(past.pop()));
+  ({ sets, lessonWords, levels, siteTitle, current, learnAt } = JSON.parse(past.pop()));
   lastKey = "";
   $("#undo").disabled = !past.length;
   $(".toast")?.remove();

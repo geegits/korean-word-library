@@ -42,9 +42,10 @@ function draw() {
   questions.show = null;
   const s = set(),
     main = $("#main");
-  $("#home").hidden = !!s;
+  $("#home").hidden = !!s || learnAt !== null;
   $(".cols").hidden = !s;
   drawNav();
+  drawLearn();
   if (!s) return main.replaceChildren();
   const choice = (label, key, options) =>
     el(
