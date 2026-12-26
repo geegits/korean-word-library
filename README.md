@@ -25,6 +25,7 @@ There are 29 games, including a word list, flash cards, matching pairs, quizzes,
 - `speech.py`: makes the audio clips with Google Cloud Text-to-Speech. The voice and speed are set at the top.
 - `art/`: the drawings. `themes/` has the picture for each visual style, its character on its own (`<name>-friend.webp`), the character looking sad for when a heart is lost (`<name>-sad.webp`), and a small copy of the character for choosing between them (`<name>-friend-small.webp`). `maps/` has each style's four places on the map of games, numbered in the order of `GROUPS` in `src/core/map.js`, and `scenery/` has what goes between them. `games/` has the pictures used by single games, such as the alien, listed under `GAME_PICTURES` in `src/core/themes.js`. `icons/` has each game's icon for the menu, 192 by 192 on a transparent background, named after the game's id in `src/core/game-list.js`.
 - `tests/`: automatic checks for the build, the word editor, the worksheets, the games and the space around the edges of the screen. The rules that every worksheet keeps are in `worksheets.js`, and those for the edges are in `screens.js`.
+- `CLAUDE.md`: what Claude needs to know when it works on this project. Its guides to making word sets and artwork are in `.claude/skills/`.
 
 ## Changing the words
 
