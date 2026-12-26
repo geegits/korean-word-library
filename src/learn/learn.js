@@ -65,9 +65,9 @@ const lessonPicture = word => {
   const p = lessonWord(word);
   return hasPic(p) ? pic(p) : null;
 };
-const wordsOf = ({ hear, watch, try: tries, ask }) => [
+const wordsOf = ({ hear, watch, sort, try: tries, ask }) => [
   ...hear.words,
-  ...[watch, ...tries.words, ...ask].map(q => q.word),
+  ...[watch, ...(sort?.words || []), ...tries.words, ...ask].map(q => q.word),
 ];
 function openLesson(id) {
   if (visit({ learn: id })) return;
@@ -78,7 +78,10 @@ function openLesson(id) {
     // part: which of the four dots it's under
     screens = [
       { part: 0, make: hearScreen, of: lesson.hear },
+      ...(lesson.partners ? [{ part: 1, make: partnerScreen, of: lesson.partners }] : []),
+      ...(lesson.when ? [{ part: 1, make: whenScreen, of: lesson.when }] : []),
       { part: 1, make: watchScreen, of: lesson.watch },
+      ...(lesson.sort ? [{ part: 2, make: sortScreen, of: lesson.sort }] : []),
       ...lesson.try.words.map(w => ({
         part: 2,
         make: lesson.changes ? chooseScreen : tryScreen,
@@ -144,7 +147,7 @@ function hearScreen(box, { text, words, ask }, { lesson }) {
     ...lessonTitle(lesson.name, text),
     el(
       "div",
-      { class: "hear-words" },
+      { class: "hear-words", style: `--n: ${words.length}` },
       ...words.map(word => {
         const b = el("button", { onclick: () => (speak(word), replay(b, "bounce")) }, el("b", { lang: "ko" }, word));
         const picture = lessonPicture(word);
@@ -331,8 +334,10 @@ function changeRow(word, at, changes) {
     end = inColour(after, isLast),
     push = inColour(parts[by], !isLast, BLUE_INK),
     pusher = movable(push),
-    changer = movable(start),
-    box = (s, i) => {
+    // A last letter such as ㅍ is said as ㅂ, before anything else happens to it.
+    plain = isLast ? pronounce(parts[to]) : parts[to];
+  let changer = movable(start);
+  const box = (s, i) => {
       const b = el("div", { class: "sound-box" }, el("b", {}, s));
       if (i === to) {
         b.classList.add("changing");
@@ -349,6 +354,14 @@ function changeRow(word, at, changes) {
   const change = () => {
     row.classList.add("sat");
     target.replaceChildren(el("b", {}, after), end.rest, end.letter);
+    replay(target, "land");
+  };
+  // Shows the last letter as it's said by itself, as when 앞 becomes 압.
+  const simplify = () => {
+    if (plain === parts[to] || row.classList.contains("sat")) return;
+    const now = inColour(plain, true);
+    changer = movable(now);
+    target.replaceChildren(el("b", {}, plain), now.rest, changer);
     replay(target, "land");
   };
   // The blue letter runs into the pink one, which shakes and swells, then changes.
@@ -381,7 +394,7 @@ function changeRow(word, at, changes) {
     await bump.catch(() => {});
     change();
   };
-  return { row, target, change, jump, letter: letters(after)[isLast ? 2 : 0] };
+  return { row, target, change, simplify, jump, letter: letters(after)[isLast ? 2 : 0] };
 }
 // The word, and how it's said. Hidden until the letter has moved, but its space is kept so that nothing shifts.
 function saidLine(word) {
@@ -390,6 +403,107 @@ function saidLine(word) {
   b.prepend(el("b", {}, word), el("span", {}, `[${pronounce(word)}]`));
   b.style.visibility = "hidden";
   return b;
+}
+// Which letter turns into which.
+function partnerScreen(box, { text, pairs }, { lesson }) {
+  box.append(
+    ...lessonTitle(lesson.name, text),
+    el(
+      "div",
+      { class: "partners" },
+      ...pairs.map(([from, to, where]) =>
+        el(
+          "div",
+          { class: "partner-card" },
+          el("b", { lang: "ko" }, from),
+          el("i", { "aria-label": "turns into" }, "→"),
+          el("b", { lang: "ko", class: "nose" }, to),
+          el("span", {}, where),
+        ),
+      ),
+    ),
+  );
+}
+// When the rule happens: how the first syllable ends, and how the next one starts.
+function whenScreen(box, { first, next, text, note }) {
+  const card = ({ name, text, letters }, side) =>
+    el(
+      "div",
+      { class: "when-card " + side },
+      el("span", {}, name),
+      el("span", {}, text),
+      el("b", { lang: "ko" }, [...letters].join(" ")),
+    );
+  box.append(
+    ...lessonTitle("When does it happen?", "Both of these have to be true."),
+    el("div", { class: "when-cards" }, card(first, "ends"), el("i", {}, "+"), card(next, "starts")),
+    el("p", { class: "lesson-text lesson-ask" }, text),
+    el("p", { class: "lesson-text" }, note),
+  );
+}
+// The rule as a formula, to look back at.
+const ruleLine = ({ first, next }) => {
+  const part = (letters, where, side) =>
+    el("div", { class: side }, el("b", { lang: "ko" }, letters), el("span", {}, where));
+  return el(
+    "div",
+    { class: "rule-line" },
+    part(first.letters, "at the end", "ends"),
+    el("i", {}, "+"),
+    part(next.letters, "next", "starts"),
+    el("i", {}, "="),
+    el("strong", {}, "It changes!"),
+  );
+};
+// Lights up the letters that fit the rule, where a word's first two syllables meet. One that doesn't fit stays black.
+function lightUp(b, word, { first, next }) {
+  const [one, two] = [...word],
+    drawn = (syllable, is) => {
+      const s = el("span", {}, syllable);
+      if (is) s.classList.add("drawn"), s.append(is.rest, is.letter);
+      return s;
+    },
+    fits = (rule, letter) => !!letter && rule.letters.includes(letter);
+  b.replaceChildren(
+    drawn(one, fits(first, letters(pronounce(one))[2]) && inColour(one, true)),
+    drawn(two, fits(next, letters(two)[0]) && inColour(two, false, BLUE_INK)),
+    [...word].slice(2).join(""),
+  );
+}
+// Finding the words that follow the rule. Each one says why it does or doesn't.
+function sortScreen(box, { text, words }, { lesson, wait, done }) {
+  const reason = el("p", { class: "lesson-text sort-why", "aria-live": "polite" });
+  let left = words.filter(w => w.yes).length;
+  wait();
+  box.append(
+    ...lessonTitle("Does it change?", text),
+    ruleLine(lesson.when),
+    el(
+      "div",
+      { class: "sort-words" },
+      ...words.map(({ word, yes, why }) => {
+        const written = el("b", { lang: "ko", class: "meeting" }, word),
+          b = el("button", {}, written),
+          picture = lessonPicture(word);
+        if (picture) b.prepend(picture);
+        b.onclick = () => {
+          b.disabled = true;
+          lightUp(written, word, lesson.when);
+          reason.textContent = why;
+          if (!yes) {
+            shake(b);
+            return snd.no();
+          }
+          b.classList.add("right");
+          snd.ok();
+          setTimeout(() => box.isConnected && speak(word), EFFECT * 1000);
+          if (!--left) done();
+        };
+        return b;
+      }),
+    ),
+    reason,
+  );
 }
 function watchScreen(box, { text, word, hop, at }, { lesson }) {
   const place = el("div", { class: "watch-word" }),
@@ -460,7 +574,7 @@ function tryScreen(box, { text, word, hop }, { wait, done }) {
 
 // Choosing the letter that the pink one turns into.
 function chooseScreen(box, { text, word, at, choices }, { lesson, wait, done }) {
-  const { row, target, change, letter } = changeRow(word, at, lesson.changes),
+  const { row, target, change, simplify, letter } = changeRow(word, at, lesson.changes),
     line = saidLine(word),
     picture = lessonPicture(word);
   let free = true;
@@ -488,7 +602,16 @@ function chooseScreen(box, { text, word, at, choices }, { lesson, wait, done }) 
     });
     return b;
   });
-  const tray = el("div", { class: "choices" }, ...tiles);
+  // With partners, each letter to choose has the one that turns into it beside it.
+  const from = choice => lesson.partners?.pairs.find(p => p[1] === choice)?.[0],
+    tray = el(
+      "div",
+      { class: "choices" + (lesson.partners ? " paired" : "") },
+      ...tiles.map((b, i) =>
+        from(choices[i]) ? el("div", { class: "pair" }, el("b", { lang: "ko" }, from(choices[i])), el("i", {}, "→"), b) : b,
+      ),
+    );
+  setTimeout(() => box.isConnected && simplify(), 1800); // time to read the sentence first
   line.style.display = "none";
   box.append(
     ...lessonTitle("Your turn!", text),

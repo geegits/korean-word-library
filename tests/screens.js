@@ -100,10 +100,33 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
       if (document.documentElement.scrollHeight > innerHeight) problems.push(`${name}, ${what}: taller than the screen by ${document.documentElement.scrollHeight - innerHeight}`);
     };
   await checkLesson("hear it");
+  if (lesson.partners) {
+    next().click();
+    await checkLesson("partners");
+  }
+  if (lesson.when) {
+    next().click();
+    await checkLesson("when it happens");
+  }
   next().click();
   await wait(2300);
   if (!app.querySelector(".sat")) problems.push(`${name}: the letter doesn't hop by itself`);
   await checkLesson("watch it");
+  if (lesson.sort) {
+    next().click();
+    const cards = [...app.querySelectorAll(".sort-words button")];
+    for (const yes of [false, true])
+      for (const [i, w] of lesson.sort.words.entries())
+        if (!!w.yes === yes) {
+          if (!next().disabled) problems.push(`${name}: the sorting can be skipped`);
+          const lit = () => cards[i].querySelectorAll(".drawn").length;
+          if (lit()) problems.push(`${name}: ${w.word} gives away the answer`);
+          cards[i].click();
+          if ((lit() === 2) !== yes) problems.push(`${name}: ${w.word} lights up ${lit()} letters`);
+          await checkLesson(`sorting ${w.word}`);
+        }
+    if (next().disabled) problems.push(`${name}: the sorting can't be finished`);
+  }
   for (const { word, hop, at } of lesson.try.words) {
     next().click();
     if (!next().disabled) problems.push(`${name}: ${word} can be skipped`);

@@ -228,9 +228,9 @@
 }
 .hear-words {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(var(--n), 1fr);
   gap: clamp(8px, 2vw, 18px);
-  width: min(100%, 560px, 62vh);
+  width: calc(min(100%, 560px, 62vh) * var(--n) / 3);
 }
 .hear-words button {
   display: grid;
@@ -344,6 +344,185 @@
 }
 .choice.lifted {
   z-index: 2;
+}
+.pair {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #1a1a1a;
+  font: 700 26px/1 var(--kr);
+}
+.pair i,
+.partner-card i {
+  font-style: normal;
+}
+.pair i {
+  font-size: 20px;
+}
+.paired {
+  gap: clamp(9px, 3vw, 34px);
+}
+@media (max-width: 480px) {
+  .paired .choice {
+    width: 60px;
+    height: 60px;
+  }
+}
+/* Which letter turns into which nose sound. */
+.partners {
+  display: grid;
+  gap: clamp(8px, 1.8vh, 16px);
+  width: min(100%, 420px);
+}
+.partner-card {
+  display: grid;
+  grid-template-columns: auto auto auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(8px, 1.6vh, 14px) 20px;
+  border: var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: #111;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: left;
+}
+.partner-card b {
+  font: 800 clamp(38px, 7vh, 54px) / 1.1 var(--kr);
+}
+.partner-card i {
+  font-size: 26px;
+}
+.partner-card .nose {
+  color: #e01880;
+}
+.partner-card span {
+  padding-left: 8px;
+}
+/* When a rule happens. The colours match the letters in the syllables. */
+.when-cards {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 520px);
+}
+.when-cards > i {
+  font: 800 30px/1 var(--kr);
+}
+.when-card {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  justify-items: center;
+  align-self: stretch;
+  align-content: start;
+  padding: clamp(10px, 2vh, 18px) 6px;
+  border: var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: #111;
+  font-size: 18px;
+}
+.when-card span:first-child {
+  font-weight: 700;
+}
+.when-card b {
+  font: 800 clamp(32px, min(9vw, 7vh), 48px) / 1.2 var(--kr);
+}
+.ends b {
+  color: #e01880;
+}
+.starts b {
+  color: #1757b8;
+}
+.rule-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 18px);
+  padding: 6px clamp(10px, 3vw, 24px);
+  border: 3px dashed #111;
+  border-radius: 20px;
+  background: #fff8d8;
+  color: #111;
+  white-space: nowrap;
+}
+.rule-line div {
+  display: grid;
+  justify-items: center;
+}
+.rule-line b {
+  font: 800 clamp(24px, 4.6vh, 36px) / 1.2 var(--kr);
+  letter-spacing: 0.14em;
+  margin-right: -0.14em;
+}
+.rule-line span {
+  font-size: 15px;
+}
+.rule-line i {
+  font: 800 24px/1 var(--kr);
+}
+.rule-line strong {
+  font-size: 18px;
+}
+.meeting {
+  display: flex;
+  font-weight: 700;
+}
+.meeting span {
+  position: relative;
+}
+.meeting .drawn {
+  color: transparent;
+}
+/* The writing takes up 62% of its drawing. */
+.meeting canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(1em / 0.62);
+  height: calc(1em / 0.62);
+  translate: -50% -50%;
+}
+.sort-words {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(8px, 2vw, 16px);
+  width: min(100%, 480px);
+}
+.sort-words button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  border: var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: #111;
+  font: 700 clamp(28px, 8.8vw, 46px) / 1.2 var(--kr);
+}
+.sort-words .pic {
+  border-radius: 12px;
+  width: clamp(56px, min(11vh, 16vw), 104px);
+  aspect-ratio: 1;
+}
+/* Only the picture fades, so the letters that light up are easy to see. */
+[data-theme] .sort-words button:disabled {
+  opacity: 1;
+}
+.sort-words button:disabled:not(.right) {
+  background: #e9e9f1;
+}
+.sort-words button:disabled:not(.right) .pic {
+  opacity: 0.4;
+}
+.sort-words .right {
+  background: #a6e67a;
+}
+.sort-why {
+  min-height: 3.2em;
 }
 /* The last letter, just where it's written. Its drawing is as big as the box, so only the letter's part is shown. */
 .hopper {

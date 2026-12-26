@@ -4211,9 +4211,9 @@ dialog.guide {
 }
 .hear-words {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(var(--n), 1fr);
   gap: clamp(8px, 2vw, 18px);
-  width: min(100%, 560px, 62vh);
+  width: calc(min(100%, 560px, 62vh) * var(--n) / 3);
 }
 .hear-words button {
   display: grid;
@@ -4327,6 +4327,185 @@ dialog.guide {
 }
 .choice.lifted {
   z-index: 2;
+}
+.pair {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #1a1a1a;
+  font: 700 26px/1 var(--kr);
+}
+.pair i,
+.partner-card i {
+  font-style: normal;
+}
+.pair i {
+  font-size: 20px;
+}
+.paired {
+  gap: clamp(9px, 3vw, 34px);
+}
+@media (max-width: 480px) {
+  .paired .choice {
+    width: 60px;
+    height: 60px;
+  }
+}
+/* Which letter turns into which nose sound. */
+.partners {
+  display: grid;
+  gap: clamp(8px, 1.8vh, 16px);
+  width: min(100%, 420px);
+}
+.partner-card {
+  display: grid;
+  grid-template-columns: auto auto auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(8px, 1.6vh, 14px) 20px;
+  border: var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: #111;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: left;
+}
+.partner-card b {
+  font: 800 clamp(38px, 7vh, 54px) / 1.1 var(--kr);
+}
+.partner-card i {
+  font-size: 26px;
+}
+.partner-card .nose {
+  color: #e01880;
+}
+.partner-card span {
+  padding-left: 8px;
+}
+/* When a rule happens. The colours match the letters in the syllables. */
+.when-cards {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 520px);
+}
+.when-cards > i {
+  font: 800 30px/1 var(--kr);
+}
+.when-card {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  justify-items: center;
+  align-self: stretch;
+  align-content: start;
+  padding: clamp(10px, 2vh, 18px) 6px;
+  border: var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: #111;
+  font-size: 18px;
+}
+.when-card span:first-child {
+  font-weight: 700;
+}
+.when-card b {
+  font: 800 clamp(32px, min(9vw, 7vh), 48px) / 1.2 var(--kr);
+}
+.ends b {
+  color: #e01880;
+}
+.starts b {
+  color: #1757b8;
+}
+.rule-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 18px);
+  padding: 6px clamp(10px, 3vw, 24px);
+  border: 3px dashed #111;
+  border-radius: 20px;
+  background: #fff8d8;
+  color: #111;
+  white-space: nowrap;
+}
+.rule-line div {
+  display: grid;
+  justify-items: center;
+}
+.rule-line b {
+  font: 800 clamp(24px, 4.6vh, 36px) / 1.2 var(--kr);
+  letter-spacing: 0.14em;
+  margin-right: -0.14em;
+}
+.rule-line span {
+  font-size: 15px;
+}
+.rule-line i {
+  font: 800 24px/1 var(--kr);
+}
+.rule-line strong {
+  font-size: 18px;
+}
+.meeting {
+  display: flex;
+  font-weight: 700;
+}
+.meeting span {
+  position: relative;
+}
+.meeting .drawn {
+  color: transparent;
+}
+/* The writing takes up 62% of its drawing. */
+.meeting canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(1em / 0.62);
+  height: calc(1em / 0.62);
+  translate: -50% -50%;
+}
+.sort-words {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(8px, 2vw, 16px);
+  width: min(100%, 480px);
+}
+.sort-words button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  border: var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: #111;
+  font: 700 clamp(28px, 8.8vw, 46px) / 1.2 var(--kr);
+}
+.sort-words .pic {
+  border-radius: 12px;
+  width: clamp(56px, min(11vh, 16vw), 104px);
+  aspect-ratio: 1;
+}
+/* Only the picture fades, so the letters that light up are easy to see. */
+[data-theme] .sort-words button:disabled {
+  opacity: 1;
+}
+.sort-words button:disabled:not(.right) {
+  background: #e9e9f1;
+}
+.sort-words button:disabled:not(.right) .pic {
+  opacity: 0.4;
+}
+.sort-words .right {
+  background: #a6e67a;
+}
+.sort-why {
+  min-height: 3.2em;
 }
 /* The last letter, just where it's written. Its drawing is as big as the box, so only the letter's part is shown. */
 .hopper {
@@ -6483,7 +6662,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "be335157b0c5",
+const VERSION = "1cc21032fd84",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -11052,7 +11231,9 @@ function findRound(g) {
 // have a picture and a recording. How a word is said comes from pronounce.js, so only the wrong answers are written here.
 // There are two kinds of rule. In one, a letter hops to the empty seat after it (hop). In the other, two letters meet and one of
 // them changes: "next" if it's the first letter of the next syllable, or "last" if it's the last letter of the one before. at is
-// the first of the two syllables, counted from 0, and choices are the letters to pick from.
+// the first of the two syllables, counted from 0, and choices are the letters to pick from. partners, if there are any, get a
+// screen of their own before watch, and are shown again beside the choices. when says when the rule happens, and sort has words
+// that follow it (yes) and words that don't, with the reason.
 const LESSONS = {
   "empty-seat": {
     name: "The empty seat",
@@ -11105,6 +11286,56 @@ const LESSONS = {
       { word: "축구", wrong: ["축구", "충구"] },
       { word: "책상", wrong: ["책상", "챙상"] },
       { word: "복숭아", wrong: ["복숭아", "봉숭아"] },
+    ],
+  },
+  "nose-sounds": {
+    name: "Nose sounds",
+    letter: "ㅁ",
+    colour: "#c9aaff",
+    group: "Sound rules",
+    changes: "last",
+    hear: {
+      text: "ㅁ, ㄴ and ㅇ are nose sounds. The air comes out of your nose!",
+      words: ["밥", "밤"],
+      ask: "Pinch your nose. Which one gets stuck?",
+    },
+    // Each letter, the nose sound made in the same place, and where that is.
+    partners: {
+      text: "Every nose sound has a partner, made in the same place.",
+      pairs: [
+        ["ㅂ", "ㅁ", "Lips"],
+        ["ㄷ", "ㄴ", "Tip of your tongue"],
+        ["ㄱ", "ㅇ", "Back of your tongue"],
+      ],
+    },
+    when: {
+      first: { name: "First syllable", text: "ends with the sound", letters: "ㅂㄷㄱ" },
+      next: { name: "Next syllable", text: "starts with", letters: "ㄴㅁ" },
+      text: "Then the pink letter turns into its nose partner.",
+      note: "ㅇ at the start is silent, so it doesn't count.",
+    },
+    watch: { text: "ㄱ is at the end and ㅁ comes next, so ㄱ turns into its nose partner, ㅇ.", word: "국물", at: 0 },
+    sort: {
+      text: "Find the two words that match the rule.",
+      words: [
+        { word: "국밥", why: "ㄱ is at the end, but ㅂ comes next. It has to be ㄴ or ㅁ." },
+        { word: "국물", yes: true, why: "Yes! ㄱ is at the end and ㅁ comes next." },
+        { word: "나무", why: "ㅁ comes next, but 나 has no letter at the end." },
+        { word: "식물", yes: true, why: "Yes! ㄱ is at the end and ㅁ comes next." },
+      ],
+    },
+    try: {
+      choices: ["ㅁ", "ㄴ", "ㅇ"],
+      words: [
+        { word: "식물", at: 0, text: "ㅁ comes next, so drag ㄱ's nose partner onto it." },
+        { word: "앞문", at: 0, text: "At the end, ㅍ sounds like ㅂ. ㅁ comes next, so drag ㅂ's nose partner onto it." },
+        { word: "꽃나무", at: 0, text: "At the end, ㅊ sounds like ㄷ. ㄴ comes next, so drag ㄷ's nose partner onto it." },
+      ],
+    },
+    ask: [
+      { word: "국물", wrong: ["국물", "군물"] },
+      { word: "앞문", wrong: ["앞문", "안문"] },
+      { word: "한국말", wrong: ["한국말", "한굼말"] },
     ],
   },
 };
@@ -11175,9 +11406,9 @@ const lessonPicture = word => {
   const p = lessonWord(word);
   return hasPic(p) ? pic(p) : null;
 };
-const wordsOf = ({ hear, watch, try: tries, ask }) => [
+const wordsOf = ({ hear, watch, sort, try: tries, ask }) => [
   ...hear.words,
-  ...[watch, ...tries.words, ...ask].map(q => q.word),
+  ...[watch, ...(sort?.words || []), ...tries.words, ...ask].map(q => q.word),
 ];
 function openLesson(id) {
   if (visit({ learn: id })) return;
@@ -11188,7 +11419,10 @@ function openLesson(id) {
     // part: which of the four dots it's under
     screens = [
       { part: 0, make: hearScreen, of: lesson.hear },
+      ...(lesson.partners ? [{ part: 1, make: partnerScreen, of: lesson.partners }] : []),
+      ...(lesson.when ? [{ part: 1, make: whenScreen, of: lesson.when }] : []),
       { part: 1, make: watchScreen, of: lesson.watch },
+      ...(lesson.sort ? [{ part: 2, make: sortScreen, of: lesson.sort }] : []),
       ...lesson.try.words.map(w => ({
         part: 2,
         make: lesson.changes ? chooseScreen : tryScreen,
@@ -11254,7 +11488,7 @@ function hearScreen(box, { text, words, ask }, { lesson }) {
     ...lessonTitle(lesson.name, text),
     el(
       "div",
-      { class: "hear-words" },
+      { class: "hear-words", style: `--n: ${words.length}` },
       ...words.map(word => {
         const b = el("button", { onclick: () => (speak(word), replay(b, "bounce")) }, el("b", { lang: "ko" }, word));
         const picture = lessonPicture(word);
@@ -11441,8 +11675,10 @@ function changeRow(word, at, changes) {
     end = inColour(after, isLast),
     push = inColour(parts[by], !isLast, BLUE_INK),
     pusher = movable(push),
-    changer = movable(start),
-    box = (s, i) => {
+    // A last letter such as ㅍ is said as ㅂ, before anything else happens to it.
+    plain = isLast ? pronounce(parts[to]) : parts[to];
+  let changer = movable(start);
+  const box = (s, i) => {
       const b = el("div", { class: "sound-box" }, el("b", {}, s));
       if (i === to) {
         b.classList.add("changing");
@@ -11459,6 +11695,14 @@ function changeRow(word, at, changes) {
   const change = () => {
     row.classList.add("sat");
     target.replaceChildren(el("b", {}, after), end.rest, end.letter);
+    replay(target, "land");
+  };
+  // Shows the last letter as it's said by itself, as when 앞 becomes 압.
+  const simplify = () => {
+    if (plain === parts[to] || row.classList.contains("sat")) return;
+    const now = inColour(plain, true);
+    changer = movable(now);
+    target.replaceChildren(el("b", {}, plain), now.rest, changer);
     replay(target, "land");
   };
   // The blue letter runs into the pink one, which shakes and swells, then changes.
@@ -11491,7 +11735,7 @@ function changeRow(word, at, changes) {
     await bump.catch(() => {});
     change();
   };
-  return { row, target, change, jump, letter: letters(after)[isLast ? 2 : 0] };
+  return { row, target, change, simplify, jump, letter: letters(after)[isLast ? 2 : 0] };
 }
 // The word, and how it's said. Hidden until the letter has moved, but its space is kept so that nothing shifts.
 function saidLine(word) {
@@ -11500,6 +11744,107 @@ function saidLine(word) {
   b.prepend(el("b", {}, word), el("span", {}, `[${pronounce(word)}]`));
   b.style.visibility = "hidden";
   return b;
+}
+// Which letter turns into which.
+function partnerScreen(box, { text, pairs }, { lesson }) {
+  box.append(
+    ...lessonTitle(lesson.name, text),
+    el(
+      "div",
+      { class: "partners" },
+      ...pairs.map(([from, to, where]) =>
+        el(
+          "div",
+          { class: "partner-card" },
+          el("b", { lang: "ko" }, from),
+          el("i", { "aria-label": "turns into" }, "→"),
+          el("b", { lang: "ko", class: "nose" }, to),
+          el("span", {}, where),
+        ),
+      ),
+    ),
+  );
+}
+// When the rule happens: how the first syllable ends, and how the next one starts.
+function whenScreen(box, { first, next, text, note }) {
+  const card = ({ name, text, letters }, side) =>
+    el(
+      "div",
+      { class: "when-card " + side },
+      el("span", {}, name),
+      el("span", {}, text),
+      el("b", { lang: "ko" }, [...letters].join(" ")),
+    );
+  box.append(
+    ...lessonTitle("When does it happen?", "Both of these have to be true."),
+    el("div", { class: "when-cards" }, card(first, "ends"), el("i", {}, "+"), card(next, "starts")),
+    el("p", { class: "lesson-text lesson-ask" }, text),
+    el("p", { class: "lesson-text" }, note),
+  );
+}
+// The rule as a formula, to look back at.
+const ruleLine = ({ first, next }) => {
+  const part = (letters, where, side) =>
+    el("div", { class: side }, el("b", { lang: "ko" }, letters), el("span", {}, where));
+  return el(
+    "div",
+    { class: "rule-line" },
+    part(first.letters, "at the end", "ends"),
+    el("i", {}, "+"),
+    part(next.letters, "next", "starts"),
+    el("i", {}, "="),
+    el("strong", {}, "It changes!"),
+  );
+};
+// Lights up the letters that fit the rule, where a word's first two syllables meet. One that doesn't fit stays black.
+function lightUp(b, word, { first, next }) {
+  const [one, two] = [...word],
+    drawn = (syllable, is) => {
+      const s = el("span", {}, syllable);
+      if (is) s.classList.add("drawn"), s.append(is.rest, is.letter);
+      return s;
+    },
+    fits = (rule, letter) => !!letter && rule.letters.includes(letter);
+  b.replaceChildren(
+    drawn(one, fits(first, letters(pronounce(one))[2]) && inColour(one, true)),
+    drawn(two, fits(next, letters(two)[0]) && inColour(two, false, BLUE_INK)),
+    [...word].slice(2).join(""),
+  );
+}
+// Finding the words that follow the rule. Each one says why it does or doesn't.
+function sortScreen(box, { text, words }, { lesson, wait, done }) {
+  const reason = el("p", { class: "lesson-text sort-why", "aria-live": "polite" });
+  let left = words.filter(w => w.yes).length;
+  wait();
+  box.append(
+    ...lessonTitle("Does it change?", text),
+    ruleLine(lesson.when),
+    el(
+      "div",
+      { class: "sort-words" },
+      ...words.map(({ word, yes, why }) => {
+        const written = el("b", { lang: "ko", class: "meeting" }, word),
+          b = el("button", {}, written),
+          picture = lessonPicture(word);
+        if (picture) b.prepend(picture);
+        b.onclick = () => {
+          b.disabled = true;
+          lightUp(written, word, lesson.when);
+          reason.textContent = why;
+          if (!yes) {
+            shake(b);
+            return snd.no();
+          }
+          b.classList.add("right");
+          snd.ok();
+          setTimeout(() => box.isConnected && speak(word), EFFECT * 1000);
+          if (!--left) done();
+        };
+        return b;
+      }),
+    ),
+    reason,
+  );
 }
 function watchScreen(box, { text, word, hop, at }, { lesson }) {
   const place = el("div", { class: "watch-word" }),
@@ -11570,7 +11915,7 @@ function tryScreen(box, { text, word, hop }, { wait, done }) {
 
 // Choosing the letter that the pink one turns into.
 function chooseScreen(box, { text, word, at, choices }, { lesson, wait, done }) {
-  const { row, target, change, letter } = changeRow(word, at, lesson.changes),
+  const { row, target, change, simplify, letter } = changeRow(word, at, lesson.changes),
     line = saidLine(word),
     picture = lessonPicture(word);
   let free = true;
@@ -11598,7 +11943,16 @@ function chooseScreen(box, { text, word, at, choices }, { lesson, wait, done }) 
     });
     return b;
   });
-  const tray = el("div", { class: "choices" }, ...tiles);
+  // With partners, each letter to choose has the one that turns into it beside it.
+  const from = choice => lesson.partners?.pairs.find(p => p[1] === choice)?.[0],
+    tray = el(
+      "div",
+      { class: "choices" + (lesson.partners ? " paired" : "") },
+      ...tiles.map((b, i) =>
+        from(choices[i]) ? el("div", { class: "pair" }, el("b", { lang: "ko" }, from(choices[i])), el("i", {}, "→"), b) : b,
+      ),
+    );
+  setTimeout(() => box.isConnected && simplify(), 1800); // time to read the sentence first
   line.style.display = "none";
   box.append(
     ...lessonTitle("Your turn!", text),
