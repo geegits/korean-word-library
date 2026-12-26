@@ -101,9 +101,6 @@
   color: var(--ink);
   text-align: left;
 }
-.lesson-card .jamo {
-  --c: #a6e67a;
-}
 .lesson-card > span:nth-child(2) {
   flex: 1;
   line-height: 1.25;
@@ -308,12 +305,45 @@
   border-style: dashed;
   background: #fff8d8;
 }
-.empty-seat.over {
+.empty-seat.over,
+.changing.over {
   background: #ffe04a;
 }
-.sat .empty-seat {
+.sat .empty-seat,
+.sat .changing {
   border-style: solid;
   background: #c9f2ab;
+}
+/* The letter that runs into the other one goes in front of it. */
+.pushing {
+  z-index: 1;
+}
+/* The letters to choose from. How the word is said takes their place, so nothing shifts. */
+.lesson-tray {
+  display: grid;
+  place-items: center;
+  min-height: 76px;
+}
+.choices {
+  display: flex;
+  gap: clamp(14px, 4vw, 26px);
+}
+.choice {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: #e01880;
+  font: 800 42px/1 var(--kr);
+}
+.choice:disabled {
+  opacity: 0.4;
+}
+.choice.lifted {
+  z-index: 2;
 }
 /* The last letter, just where it's written. Its drawing is as big as the box, so only the letter's part is shown. */
 .hopper {
@@ -332,7 +362,7 @@
   pointer-events: none;
 }
 /* It wriggles now and then, to show that it can be moved. */
-.carry:not(.lifted) canvas {
+.hopper.carry:not(.lifted) canvas {
   animation: wriggle 2.6s 0.8s infinite;
   transform-origin: calc(var(--s) * (var(--x) + var(--w) / 2)) calc(var(--s) * (var(--y) + var(--h) / 2));
 }
@@ -359,7 +389,7 @@
   will-change: transform;
 }
 /* Easier to pick up than it looks. */
-.carry::before {
+.hopper.carry::before {
   content: "";
   position: absolute;
   inset: -14px -20px -22px;

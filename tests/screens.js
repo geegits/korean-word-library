@@ -104,22 +104,38 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
   await wait(2300);
   if (!app.querySelector(".sat")) problems.push(`${name}: the letter doesn't hop by itself`);
   await checkLesson("watch it");
-  for (const { word, hop } of lesson.try.words) {
+  for (const { word, hop, at } of lesson.try.words) {
     next().click();
     if (!next().disabled) problems.push(`${name}: ${word} can be skipped`);
-    const tile = app.querySelector(".carry"),
-      middle = e => (({ left, top, width, height }) => ({ clientX: left + width / 2, clientY: top + height / 2 }))(e.getBoundingClientRect()),
-      touch = (type, at) => (type === "pointerdown" ? tile : window).dispatchEvent(new PointerEvent(type, { pointerId: 7, buttons: 1, bubbles: true, ...at }));
-    const { height } = tile.getBoundingClientRect(),
-      part = height / tile.parentElement.offsetHeight;
-    if (part < 0.08 || part > 0.35) problems.push(`${name}: the last letter in ${word} isn't picked out properly`);
-    const drag = to => (touch("pointerdown", middle(tile)), touch("pointermove", to), touch("pointerup", to));
-    drag({ clientX: 5, clientY: 5 });
-    if (!next().disabled) problems.push(`${name}: ${word} accepts the wrong place`);
-    drag(middle(app.querySelector(".empty-seat")));
+    const middle = e => (({ left, top, width, height }) => ({ clientX: left + width / 2, clientY: top + height / 2 }))(e.getBoundingClientRect()),
+      drag = (tile, to) => {
+        const touch = (type, at) => (type === "pointerdown" ? tile : window).dispatchEvent(new PointerEvent(type, { pointerId: 7, buttons: 1, bubbles: true, ...at }));
+        touch("pointerdown", middle(tile));
+        touch("pointermove", to);
+        touch("pointerup", to);
+      },
+      target = app.querySelector(".empty-seat, .changing");
+    for (const letter of app.querySelectorAll(".hopper")) {
+      const part = letter.getBoundingClientRect().height / letter.parentElement.offsetHeight;
+      if (part < 0.08 || part > 0.42) problems.push(`${name}: a letter in ${word} isn't picked out properly`);
+    }
+    const right = lesson.changes ? letters([...pronounce(word)][lesson.changes === "last" ? at : at + 1])[lesson.changes === "last" ? 2 : 0] : null,
+      tiles = [...app.querySelectorAll(".carry")],
+      tile = right ? tiles.find(b => b.textContent === right) : tiles[0];
+    if (!tile) {
+      problems.push(`${name}: ${word} needs ${right}, which isn't one of the choices`);
+      break;
+    }
+    await checkLesson(`${word} to do`);
+    drag(tile, { clientX: 5, clientY: 5 });
+    for (const other of tiles) if (other !== tile) drag(other, middle(target));
+    if (!next().disabled) problems.push(`${name}: ${word} accepts the wrong place or letter`);
+    drag(tile, middle(target));
     if (next().disabled) problems.push(`${name}: ${word} can't be dragged`);
-    const now = [...app.querySelectorAll(".sound-box > b")].map(b => b.textContent);
-    if (now.slice(hop, hop + 2).join("") !== [...pronounce(word)].slice(hop, hop + 2).join("")) problems.push(`${name}: ${word} becomes ${now.join("")}`);
+    const now = [...app.querySelectorAll(".sound-box > b")].map(b => b.textContent),
+      expected = [...word];
+    for (const i of lesson.changes ? [lesson.changes === "last" ? at : at + 1] : [hop, hop + 1]) expected[i] = [...pronounce(word)][i];
+    if (now.join("") !== expected.join("")) problems.push(`${name}: ${word} becomes ${now.join("")}`);
     await checkLesson(word);
   }
   for (const { word } of lesson.ask) {

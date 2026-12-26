@@ -4084,9 +4084,6 @@ dialog.guide {
   color: var(--ink);
   text-align: left;
 }
-.lesson-card .jamo {
-  --c: #a6e67a;
-}
 .lesson-card > span:nth-child(2) {
   flex: 1;
   line-height: 1.25;
@@ -4291,12 +4288,45 @@ dialog.guide {
   border-style: dashed;
   background: #fff8d8;
 }
-.empty-seat.over {
+.empty-seat.over,
+.changing.over {
   background: #ffe04a;
 }
-.sat .empty-seat {
+.sat .empty-seat,
+.sat .changing {
   border-style: solid;
   background: #c9f2ab;
+}
+/* The letter that runs into the other one goes in front of it. */
+.pushing {
+  z-index: 1;
+}
+/* The letters to choose from. How the word is said takes their place, so nothing shifts. */
+.lesson-tray {
+  display: grid;
+  place-items: center;
+  min-height: 76px;
+}
+.choices {
+  display: flex;
+  gap: clamp(14px, 4vw, 26px);
+}
+.choice {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: #e01880;
+  font: 800 42px/1 var(--kr);
+}
+.choice:disabled {
+  opacity: 0.4;
+}
+.choice.lifted {
+  z-index: 2;
 }
 /* The last letter, just where it's written. Its drawing is as big as the box, so only the letter's part is shown. */
 .hopper {
@@ -4315,7 +4345,7 @@ dialog.guide {
   pointer-events: none;
 }
 /* It wriggles now and then, to show that it can be moved. */
-.carry:not(.lifted) canvas {
+.hopper.carry:not(.lifted) canvas {
   animation: wriggle 2.6s 0.8s infinite;
   transform-origin: calc(var(--s) * (var(--x) + var(--w) / 2)) calc(var(--s) * (var(--y) + var(--h) / 2));
 }
@@ -4342,7 +4372,7 @@ dialog.guide {
   will-change: transform;
 }
 /* Easier to pick up than it looks. */
-.carry::before {
+.hopper.carry::before {
   content: "";
   position: absolute;
   inset: -14px -20px -22px;
@@ -6453,7 +6483,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "194fabb89a20",
+const VERSION = "be335157b0c5",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -11020,10 +11050,14 @@ function findRound(g) {
 /* ---------- what the lessons teach ---------- */
 // Each lesson has four parts: hear it, watch it, try it and answer questions. Its words come from the word sets, so they already
 // have a picture and a recording. How a word is said comes from pronounce.js, so only the wrong answers are written here.
+// There are two kinds of rule. In one, a letter hops to the empty seat after it (hop). In the other, two letters meet and one of
+// them changes: "next" if it's the first letter of the next syllable, or "last" if it's the last letter of the one before. at is
+// the first of the two syllables, counted from 0, and choices are the letters to pick from.
 const LESSONS = {
   "empty-seat": {
     name: "The empty seat",
     letter: "ㅇ",
+    colour: "#a6e67a",
     group: "Sound rules",
     hear: {
       text: "At the start of a syllable, ㅇ makes no sound. It's an empty seat!",
@@ -11044,6 +11078,33 @@ const LESSONS = {
       { word: "신어요", wrong: ["신너요", "시어요"] },
       { word: "입어요", wrong: ["이어요", "입버요"] },
       { word: "읽어요", wrong: ["익어요", "이거요"] },
+    ],
+  },
+  "power-up": {
+    name: "Power up!",
+    letter: "ㄲ",
+    colour: "#ffbd6b",
+    group: "Sound rules",
+    changes: "next",
+    hear: {
+      text: "After a ㄱ, ㄷ or ㅂ sound, the next letter can power up!",
+      words: ["학교", "국밥", "떡국"],
+      ask: "Which letter sounds stronger?",
+    },
+    watch: { text: "The blue letter bumps the next one and makes it stronger.", word: "학교", at: 0 },
+    try: {
+      text: "Drag the strong letter onto the pink one.",
+      choices: ["ㄲ", "ㄸ", "ㅆ"],
+      words: [
+        { word: "입구", at: 0 },
+        { word: "식당", at: 0 },
+        { word: "택시", at: 0 },
+      ],
+    },
+    ask: [
+      { word: "축구", wrong: ["축구", "충구"] },
+      { word: "책상", wrong: ["책상", "챙상"] },
+      { word: "복숭아", wrong: ["복숭아", "봉숭아"] },
     ],
   },
 };
@@ -11090,12 +11151,14 @@ function learnPage() {
   startScroll();
 }
 function lessonCard(id) {
-  const { name, letter, watch } = LESSONS[id],
-    stars = starsFor(id);
+  const { name, letter, colour, watch } = LESSONS[id],
+    stars = starsFor(id),
+    tile = letterTile(letter);
+  tile.style.setProperty("--c", colour);
   return el(
     "button",
     { class: "lesson-card", "aria-label": `${name}, ${stars} of 3 stars`, onclick: () => openLesson(id) },
-    letterTile(letter),
+    tile,
     el(
       "span",
       {},
@@ -11126,7 +11189,11 @@ function openLesson(id) {
     screens = [
       { part: 0, make: hearScreen, of: lesson.hear },
       { part: 1, make: watchScreen, of: lesson.watch },
-      ...lesson.try.words.map(w => ({ part: 2, make: tryScreen, of: { ...w, text: lesson.try.text } })),
+      ...lesson.try.words.map(w => ({
+        part: 2,
+        make: lesson.changes ? chooseScreen : tryScreen,
+        of: { ...lesson.try, ...w },
+      })),
       ...lesson.ask.map(q => ({ part: 3, make: askScreen, of: q })),
     ],
     first = {}; // for each question, whether the first answer was right
@@ -11201,11 +11268,13 @@ function hearScreen(box, { text, words, ask }, { lesson }) {
 }
 
 /* 2 and 3. A word in syllables, whose letter can hop to the empty seat after it. */
-// Draws a syllable with its first or last letter in pink, just where it's written. Separate strokes are told apart by the space
-// between them. If the letter touches the rest, the syllable is cut across for a last letter, and stays black for a first one.
-// Gives the pink letter and the rest, and where the letter is in the box: left, top, width and height, from 0 to 1.
+// Draws a syllable with its first or last letter in a colour, just where it's written. Separate strokes are told apart by the
+// space between them. If the letter touches the rest, as in 국 or 구, it's cut off where a thin stroke meets a wide one.
+// Gives the coloured letter and the rest, and where the letter is in the box: left, top, width and height, from 0 to 1.
+const PINK_INK = [224, 24, 128],
+  BLUE_INK = [23, 87, 184];
 const BOX = 450; // sharp enough for the biggest box on any screen
-function inColour(syllable, isLast) {
+function inColour(syllable, isLast, rgb = PINK_INK) {
   const paper = () => {
       const c = el("canvas", { width: BOX, height: BOX });
       return [c, c.getContext("2d", { willReadFrequently: true })];
@@ -11243,36 +11312,58 @@ function inColour(syllable, isLast) {
         }
     }
   }
-  const last = (a, b) => (b.bottom > a.bottom ? b : a),
-    first = (a, b) => (b.left + b.top < a.left + a.top ? b : a);
-  let p = parts.reduce(isLast ? last : first),
-    chosen = i => part[i] === p.id;
-  if (isLast && p.top < BOX * 0.42) {
-    // They touch, as in 국. The last letter starts where a thin stroke meets its wide top.
-    const wide = y => {
+  const [letterOne, vowel, bottom] = letters(syllable),
+    below = "ㅗㅛㅜㅠㅡ".includes(vowel), // the vowel is under the first letter, not beside it
+    wide = y => {
       let n = 0;
       for (let x = 0; x < BOX; x++) if (data[(y * BOX + x) * 4 + 3] > 127) n++;
       return n;
-    };
-    let cut = 0,
-      most = 0;
-    for (let y = Math.round(BOX * 0.47); y < BOX * 0.7; y++) {
-      const more = wide(y + 2) - wide(y);
-      if (more > most) [most, cut] = [more, y + 1];
-    }
-    chosen = i => i >= cut * BOX;
-    p = { left: BOX, right: 0, top: cut, bottom: p.bottom };
-    for (let i = cut * BOX; i < part.length; i++)
-      if (inked(i)) {
-        p.left = Math.min(p.left, i % BOX);
-        p.right = Math.max(p.right, (i % BOX) + 1);
+    },
+    // The line where the ink suddenly gets wider.
+    widens = (from, to) => {
+      let cut = 0,
+        most = 0;
+      for (let y = Math.round(BOX * from); y < BOX * to; y++) {
+        const more = wide(y + 2) - wide(y);
+        if (more > most) [most, cut] = [more, y + 1];
       }
+      return cut;
+    };
+  let chosen;
+  if (isLast) {
+    const p = parts.reduce((a, b) => (b.bottom > a.bottom ? b : a)),
+      // ㅊ, ㅍ and ㅎ are often in pieces, one above the other.
+      more = { ㅊ: 1, ㅍ: 1, ㅎ: 2 }[bottom] || 0,
+      others = parts.filter(q => q !== p && q.top > BOX * 0.46).sort((a, b) => b.top - a.top),
+      ids = [p, ...others.slice(0, more)].map(q => q.id);
+    let cut = 0;
+    if (p.top < BOX * 0.42) {
+      // Down the thin stroke above the letter, until it gets wider.
+      cut = Math.round(BOX * 0.47);
+      let thin = wide(cut);
+      while (cut < BOX * 0.7 && wide(cut) <= thin * 1.4) thin = Math.min(thin, wide(cut++));
+    }
+    chosen = cut ? i => i >= cut * BOX : i => ids.includes(part[i]);
+  } else {
+    // ㄲ and the others like it are often in two pieces.
+    const side = below ? "top" : "left",
+      top = parts.filter(p => p.top < BOX * 0.45).sort((a, b) => a[side] - b[side]),
+      ids = top.slice(0, 1).map(p => p.id);
+    if ("ㄲㄸㅃㅆㅉ".includes(letterOne) && top[1] && top[1].right - top[1].left < BOX * 0.3) ids.push(top[1].id);
+    const cut = below && top[0].right - top[0].left > BOX * 0.46 && widens(0.28, 0.55) * BOX;
+    chosen = cut ? i => i < cut : i => ids.includes(part[i]);
   }
-  if (parts.length < 2 && !isLast) chosen = () => false;
-  const colour = pink.createImageData(BOX, BOX);
+  const colour = pink.createImageData(BOX, BOX),
+    p = { left: BOX, right: 0, top: BOX, bottom: 0 };
   for (let i = 0; i < part.length; i++)
     if (inked(i) && chosen(i)) {
-      colour.data.set([224, 24, 128, data[i * 4 + 3]], i * 4);
+      colour.data.set([...rgb, data[i * 4 + 3]], i * 4);
+      const x = i % BOX,
+        y = (i / BOX) | 0;
+      p.left = Math.min(p.left, x);
+      p.right = Math.max(p.right, x + 1);
+      p.top = Math.min(p.top, y);
+      p.bottom = Math.max(p.bottom, y + 1);
       data[i * 4 + 3] = 0;
     }
   ink.putImageData(image, 0, 0);
@@ -11280,6 +11371,13 @@ function inColour(syllable, isLast) {
   const at = [p.left, p.top, p.right - p.left, p.bottom - p.top].map(n => n / BOX);
   return { letter, rest, at };
 }
+// The coloured letter, which can move by itself.
+function movable({ letter, at }) {
+  const tile = el("span", { class: "hopper" }, letter);
+  ["--x", "--y", "--w", "--h"].forEach((name, i) => tile.style.setProperty(name, at[i]));
+  return tile;
+}
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 function seatRow(word, hop) {
   const parts = [...word],
     [first, vowel, last] = letters(parts[hop]),
@@ -11287,7 +11385,7 @@ function seatRow(word, hop) {
     after = compose([last, ...others]),
     start = inColour(parts[hop], true),
     end = inColour(after, false),
-    tile = el("span", { class: "hopper" }, start.letter),
+    tile = movable(start),
     from = el("div", { class: "sound-box leaving" }, el("b", {}, parts[hop]), start.rest, tile),
     seat = el("div", { class: "sound-box empty-seat" }, el("b", {}, parts[hop + 1])),
     boxes = parts.map((s, i) =>
@@ -11295,7 +11393,6 @@ function seatRow(word, hop) {
     ),
     row = el("div", { class: "sound-boxes", lang: "ko" }, ...boxes);
   row.style.setProperty("--n", parts.length);
-  ["--x", "--y", "--w", "--h"].forEach((name, i) => tile.style.setProperty(name, start.at[i]));
   tile.dataset.letter = last;
   const sit = () => {
     row.classList.add("sat");
@@ -11314,8 +11411,7 @@ function seatRow(word, hop) {
       [x2, y2] = middle(end.at),
       x = b.left - a.left + (x2 - x1) * a.width,
       y = (y2 - y1) * a.height,
-      size = `scale(${end.at[2] / start.at[2]}, ${end.at[3] / start.at[3]})`,
-      quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      size = `scale(${end.at[2] / start.at[2]}, ${end.at[3] / start.at[3]})`;
     row.classList.add("hopping");
     snd.swoosh();
     await tile
@@ -11325,13 +11421,77 @@ function seatRow(word, hop) {
           { transform: `translate(${x / 2}px, ${y - a.height * 0.8}px) rotate(12deg) scale(1.15)`, easing: "ease-in" },
           { transform: `translate(${x}px, ${y}px) ${size}` },
         ],
-        { duration: quick ? 1 : 1000 },
+        { duration: calm() ? 1 : 1000 },
       )
       .finished.catch(() => {});
     row.classList.remove("hopping");
     sit();
   };
   return { row, tile, seat, sit, jump };
+}
+// Two letters that meet: the blue one makes the pink one change. The pink one is the first of the next syllable, or the last of
+// the one before.
+function changeRow(word, at, changes) {
+  const parts = [...word],
+    isLast = changes === "last",
+    to = isLast ? at : at + 1,
+    by = isLast ? at + 1 : at,
+    after = [...pronounce(word)][to],
+    start = inColour(parts[to], isLast),
+    end = inColour(after, isLast),
+    push = inColour(parts[by], !isLast, BLUE_INK),
+    pusher = movable(push),
+    changer = movable(start),
+    box = (s, i) => {
+      const b = el("div", { class: "sound-box" }, el("b", {}, s));
+      if (i === to) {
+        b.classList.add("changing");
+        b.append(start.rest, changer);
+      } else if (i === by) {
+        b.classList.add("pushing");
+        b.append(push.rest, pusher);
+      }
+      return b;
+    },
+    row = el("div", { class: "sound-boxes", lang: "ko" }, ...parts.map(box)),
+    target = $(".changing", row);
+  row.style.setProperty("--n", parts.length);
+  const change = () => {
+    row.classList.add("sat");
+    target.replaceChildren(el("b", {}, after), end.rest, end.letter);
+    replay(target, "land");
+  };
+  // The blue letter runs into the pink one, which shakes and swells, then changes.
+  const jump = async () => {
+    const a = pusher.getBoundingClientRect(),
+      b = changer.getBoundingClientRect(),
+      x = (b.left + b.width / 2 - a.left - a.width / 2) * 0.55,
+      y = (b.top + b.height / 2 - a.top - a.height / 2) * 0.55,
+      time = calm() ? 1 : 1000;
+    snd.swoosh();
+    const bump = pusher.animate(
+      [
+        { transform: "none", easing: "ease-out" },
+        { transform: `translate(${-x * 0.25}px, ${-y * 0.25}px)`, offset: 0.35, easing: "ease-in" },
+        { transform: `translate(${x}px, ${y}px)`, offset: 0.6, easing: "ease-out" },
+        { transform: "none" },
+      ],
+      { duration: time },
+    ).finished;
+    changer.animate(
+      [
+        { transform: "none", offset: 0 },
+        { transform: "none", offset: 0.58 },
+        { transform: "scale(1.35) rotate(10deg)", offset: 0.72 },
+        { transform: "scale(1.25) rotate(-10deg)", offset: 0.86 },
+        { transform: "scale(1.4)", offset: 1 },
+      ],
+      { duration: time },
+    );
+    await bump.catch(() => {});
+    change();
+  };
+  return { row, target, change, jump, letter: letters(after)[isLast ? 2 : 0] };
 }
 // The word, and how it's said. Hidden until the letter has moved, but its space is kept so that nothing shifts.
 function saidLine(word) {
@@ -11341,13 +11501,13 @@ function saidLine(word) {
   b.style.visibility = "hidden";
   return b;
 }
-function watchScreen(box, { text, word, hop }, { lesson }) {
+function watchScreen(box, { text, word, hop, at }, { lesson }) {
   const place = el("div", { class: "watch-word" }),
     again = el("button", { class: "btn", onclick: () => start(150) }, "Watch again");
   let turn = 0;
   async function start(after) {
     const mine = ++turn,
-      seats = seatRow(word, hop),
+      seats = lesson.changes ? changeRow(word, at, lesson.changes) : seatRow(word, hop),
       line = saidLine(word),
       stopped = () => mine !== turn || !box.isConnected;
     hush();
@@ -11363,28 +11523,30 @@ function watchScreen(box, { text, word, hop }, { lesson }) {
   box.append(...lessonTitle(lesson.name, text), place, again);
   start(1200); // time to read the sentence first
 }
+// Shows how the word is said, and lets the student go on.
+function worked(box, line, word, done) {
+  if (!box.isConnected) return;
+  line.style.visibility = "";
+  snd.ok();
+  setTimeout(() => box.isConnected && speak(word), EFFECT * 1000);
+  done();
+}
+// Whether a finger is on a box, or close to it.
+const isOver = (e, x, y) => {
+  const r = e.getBoundingClientRect();
+  return x > r.left - 16 && x < r.right + 30 && y > r.top - 40 && y < r.bottom + 40;
+};
 function tryScreen(box, { text, word, hop }, { wait, done }) {
   const { row, tile, seat, sit, jump } = seatRow(word, hop),
     line = saidLine(word),
-    picture = lessonPicture(word);
+    picture = lessonPicture(word),
+    finished = () => worked(box, line, word, done);
   let free = true;
   wait();
-  const finished = () => {
-    if (!box.isConnected) return;
-    line.style.visibility = "";
-    snd.ok();
-    setTimeout(() => box.isConnected && speak(word), EFFECT * 1000);
-    done();
-  };
   tile.classList.add("carry");
   tile.tabIndex = 0;
   tile.setAttribute("role", "button");
   tile.ariaLabel = tile.dataset.letter;
-  // Anywhere over the seat counts, and a little around it.
-  const over = (x, y) => {
-    const r = seat.getBoundingClientRect();
-    return x > r.left - 16 && x < r.right + 30 && y > r.top - 40 && y < r.bottom + 40 ? seat : null;
-  };
   // A tap sends it over too, for anyone who can't drag.
   const send = async () => {
     if (!free) return;
@@ -11394,7 +11556,7 @@ function tryScreen(box, { text, word, hop }, { wait, done }) {
   };
   draggable(tile, {
     free: () => free,
-    target: over,
+    target: (x, y) => (isOver(seat, x, y) ? seat : null),
     drop: () => {
       free = false;
       sit();
@@ -11404,6 +11566,44 @@ function tryScreen(box, { text, word, hop }, { wait, done }) {
   });
   tile.addEventListener("keydown", e => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), send()));
   box.append(...lessonTitle("Your turn!", text), ...[picture, row, line].filter(Boolean));
+}
+
+// Choosing the letter that the pink one turns into.
+function chooseScreen(box, { text, word, at, choices }, { lesson, wait, done }) {
+  const { row, target, change, letter } = changeRow(word, at, lesson.changes),
+    line = saidLine(word),
+    picture = lessonPicture(word);
+  let free = true;
+  wait();
+  const tiles = choices.map(choice => {
+    const b = el("button", { class: "choice carry", lang: "ko" }, choice),
+      pick = () => {
+        if (!free || b.disabled) return;
+        if (choice !== letter) {
+          b.disabled = true;
+          shake(b);
+          return snd.no();
+        }
+        free = false;
+        tray.style.display = "none"; // how it's said takes its place
+        line.style.display = "";
+        change();
+        worked(box, line, word, done);
+      };
+    draggable(b, {
+      free: () => free && !b.disabled,
+      target: (x, y) => (isOver(target, x, y) ? target : null),
+      drop: pick,
+      tap: pick,
+    });
+    return b;
+  });
+  const tray = el("div", { class: "choices" }, ...tiles);
+  line.style.display = "none";
+  box.append(
+    ...lessonTitle("Your turn!", text),
+    ...[picture, row, el("div", { class: "lesson-tray" }, tray, line)].filter(Boolean),
+  );
 }
 
 /* 4. How is it said? */
