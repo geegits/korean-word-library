@@ -152,5 +152,5 @@
 }
 .sounds small {
   color: #14558c;
-  font: 700 0.46em/1.25 var(--ui);
+  font: 600 max(11px, 0.38em) / 1.25 var(--ui);
 }

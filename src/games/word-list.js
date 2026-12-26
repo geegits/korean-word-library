@@ -55,7 +55,9 @@ function wordList(g) {
     // These are all in proportion to the width of a card.
     const spelt = showSounds ? cards.map(c => ({ b: $("b", c), ways: soundLines($("b", c).parts) })) : [],
       fits = way => Math.min(0.24, 0.88 / way.w),
-      font = Math.min(...spelt.map(({ ways }) => fits(ways.find(way => fits(way) >= 0.17) || ways.reduce((a, b) => (fits(b) > fits(a) ? b : a))))),
+      most = Math.min(...spelt.map(({ ways }) => fits(ways.find(way => fits(way) >= 0.17) || ways.reduce((a, b) => (fits(b) > fits(a) ? b : a))))),
+      // Slightly smaller writing is better than another line.
+      font = Math.min(most, ...spelt.map(({ ways }) => fits(ways.find(way => fits(way) >= most * 0.92)))),
       lines = Math.max(0, ...spelt.map(s => (s.way = s.ways.find(way => fits(way) >= font)).lines.length)),
       shape = showSounds ? Math.max(1.3, 0.6 + lines * font * SOUND_LINE + (showEnglish ? 0.15 : 0)) : 1.3;
     let size = 0,

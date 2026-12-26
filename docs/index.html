@@ -1758,7 +1758,7 @@ dialog.guide {
 }
 .sounds small {
   color: #14558c;
-  font: 700 0.46em/1.25 var(--ui);
+  font: 600 max(11px, 0.38em) / 1.25 var(--ui);
 }
 .match {
   display: flex;
@@ -6017,7 +6017,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or while a dialog is open. The same page then opens again.
-const VERSION = "8f2d3dfc26ef",
+const VERSION = "f8a03bda874e",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -7140,7 +7140,7 @@ function korean(p) {
   b.parts = soundsFor(p);
   return b;
 }
-const SOUND = 0.46; // how big the sounds are, beside the Korean
+const SOUND = 0.38; // how big the sounds are, beside the Korean. The smallest they get is in word-help.css.
 const SOUND_LINE = 1.35 + SOUND * 1.25; // the height of a line of Korean with its sounds, and the gap before the next
 // The ways to put a phrase on one line or more, each with the width of its longest line. Sizes are for Korean that is 1 high.
 function soundLines(sounds, most = 3) {
@@ -7150,7 +7150,7 @@ function soundLines(sounds, most = 3) {
       part.reduce((sum, [c, sound]) => {
         cv.font = "600 100px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
         const letter = cv.measureText(c).width / 100;
-        cv.font = `700 100px ${font}`;
+        cv.font = `600 100px ${font}`;
         return sum + Math.max(letter, (cv.measureText(sound).width / 100) * SOUND * 1.03) + 0.12;
       }, 0),
     parts = sounds.map(part => ({ part, w: wide(part) })),
@@ -7513,7 +7513,9 @@ function wordList(g) {
     // These are all in proportion to the width of a card.
     const spelt = showSounds ? cards.map(c => ({ b: $("b", c), ways: soundLines($("b", c).parts) })) : [],
       fits = way => Math.min(0.24, 0.88 / way.w),
-      font = Math.min(...spelt.map(({ ways }) => fits(ways.find(way => fits(way) >= 0.17) || ways.reduce((a, b) => (fits(b) > fits(a) ? b : a))))),
+      most = Math.min(...spelt.map(({ ways }) => fits(ways.find(way => fits(way) >= 0.17) || ways.reduce((a, b) => (fits(b) > fits(a) ? b : a))))),
+      // Slightly smaller writing is better than another line.
+      font = Math.min(most, ...spelt.map(({ ways }) => fits(ways.find(way => fits(way) >= most * 0.92)))),
       lines = Math.max(0, ...spelt.map(s => (s.way = s.ways.find(way => fits(way) >= font)).lines.length)),
       shape = showSounds ? Math.max(1.3, 0.6 + lines * font * SOUND_LINE + (showEnglish ? 0.15 : 0)) : 1.3;
     let size = 0,

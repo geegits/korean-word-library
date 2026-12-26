@@ -86,7 +86,7 @@ function korean(p) {
   b.parts = soundsFor(p);
   return b;
 }
-const SOUND = 0.46; // how big the sounds are, beside the Korean
+const SOUND = 0.38; // how big the sounds are, beside the Korean. The smallest they get is in word-help.css.
 const SOUND_LINE = 1.35 + SOUND * 1.25; // the height of a line of Korean with its sounds, and the gap before the next
 // The ways to put a phrase on one line or more, each with the width of its longest line. Sizes are for Korean that is 1 high.
 function soundLines(sounds, most = 3) {
@@ -96,7 +96,7 @@ function soundLines(sounds, most = 3) {
       part.reduce((sum, [c, sound]) => {
         cv.font = "600 100px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
         const letter = cv.measureText(c).width / 100;
-        cv.font = `700 100px ${font}`;
+        cv.font = `600 100px ${font}`;
         return sum + Math.max(letter, (cv.measureText(sound).width / 100) * SOUND * 1.03) + 0.12;
       }, 0),
     parts = sounds.map(part => ({ part, w: wide(part) })),
