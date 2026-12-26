@@ -53,6 +53,7 @@ const asSaved = ({ questions, pairs, distractors, diagram, ...s }) => ({
     .map(p => ({
       ...tidy(p),
       ...(clean(p.english) ? { english: clean(p.english) } : {}),
+      ...(p.romanisation && clean(p.word) ? { romanisation: p.romanisation } : {}),
       ...(clean(p.sentence) ? { sentence: clean(p.sentence) } : {}),
     })),
   ...(questions?.some(q => clean(q.clue) || q.words.length)

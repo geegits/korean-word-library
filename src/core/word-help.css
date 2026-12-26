@@ -1,0 +1,156 @@
+.tools .help > .btn {
+  height: var(--icon);
+  padding: 0 20px;
+  border: var(--line);
+  border-radius: 99px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+}
+.tools .help > .btn.on {
+  background: var(--gold);
+  color: #2a1605;
+}
+.help .away {
+  position: fixed;
+  inset: 0;
+}
+.tools .help > .btn {
+  position: relative;
+}
+/* The menu ends level with the last button in the row, and the arrow points at Help. */
+.tools .row {
+  position: relative;
+}
+.tools .help > .btn[aria-expanded="true"]::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: calc(50% - 10px);
+  bottom: calc(100% + 9px);
+  border: 10px solid transparent;
+  border-top-color: #111;
+  border-bottom: 0;
+}
+.help .menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 16px);
+  width: min(330px, 100vw - 2 * var(--edge));
+  padding: 4px 18px;
+  border: 3px solid #111;
+  border-radius: 22px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 8px 24px #0007;
+}
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.switch + .switch {
+  border-top: 2px solid #0002;
+}
+.switch > span {
+  min-width: 0;
+}
+.switch b {
+  display: block;
+  font-size: 19px;
+  line-height: 1.25;
+}
+.switch small {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.switch i {
+  flex: none;
+  width: 52px;
+  height: 30px;
+  padding: 2px;
+  border: 3px solid #111;
+  border-radius: 99px;
+  background: #c9c4d1;
+}
+.switch i::before {
+  content: "";
+  display: block;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #111;
+  border-radius: 50%;
+  background: #fff;
+  transition: translate 0.15s;
+}
+.switch[aria-checked="true"] i {
+  background: var(--gold);
+}
+.switch[aria-checked="true"] i::before {
+  translate: 22px;
+}
+.english {
+  color: var(--muted);
+  font: 600 1em/1.25 var(--ui);
+  text-align: center;
+  text-wrap: balance;
+}
+.english span {
+  display: inline-block;
+}
+/* On a card that turns over, it goes under the word, or under the picture. */
+.flash .face,
+.reveal .face {
+  align-content: center;
+}
+.face .english {
+  margin-top: 0.2em;
+}
+.reveal .face.both {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.reveal .face.both .pic {
+  position: relative;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Korean with the sound of each syllable under it: lines, then words, then syllables. The gaps are also in word-help.js. */
+.sounds > span {
+  display: flex;
+  justify-content: center;
+  gap: 0.3em;
+}
+.sounds > span + span {
+  margin-top: 0.15em;
+}
+.sounds > span > span {
+  display: flex;
+}
+.sounds > span > span > span {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: 0 0.06em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.sounds small {
+  color: #14558c;
+  font: 700 0.46em/1.25 var(--ui);
+}

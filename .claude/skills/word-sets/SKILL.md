@@ -23,13 +23,15 @@ The sources are the NSW syllabus (NESA, *Modern Languages K–6, Language-specif
 
 **Sentences.** Give topic words a short sentence at the level's difficulty, such as `기차`: `지수는 기차로 가요.` It must contain the word exactly as written for "Complete the sentence", and have at least two parts with a space between them for "Unjumble". Leave sentences out of phrases, numbers and most letters-and-sounds sets.
 
-**English.** Give every word its meaning. Only the games for learning words show it, under the word, when **English** is switched on.
+**English.** Give every word its meaning. Only the games for learning words show it, under the word, when **English** is turned on in the Help menu.
 
 - Match the picture and the set: 팔 is "arm" in "My body" and "eight" in "Numbers 일 to 십".
 - Keep it short, in Australian English a child would know (mum, soccer, maths). One long meaning makes every meaning in the set smaller.
 - Use small letters, except for names and for whole phrases, such as "I don't know".
 - Verbs ending in 요 have no "to" (먹어요 is "eat"), and those ending in 다 do (읽다 is "to read").
 - Add a note in brackets when a meaning isn't clear by itself, or two would be the same: "Goodbye (to someone leaving)", "gimbap (seaweed rice roll)".
+
+**Romanisation.** The website works it out, so there's nothing to add. Check it for new words, though, as a few aren't said the way they're spelt: mostly compounds that gain an ㄴ or ㄹ sound (열여섯 is said 열려섯), and nouns with ㄱ, ㄷ or ㅂ before ㅎ (축하 keeps its h). Give those a `"romanisation"` of their own, with a space between syllables, such as `"yeol lyeo seot"`. If the word is already in another set, copy it from there. `ROMANISATION.md` has the rules.
 
 **Questions.** Letters-and-sounds sets usually use "Find all that belong", with 2 to 4 questions such as "Words with ㅏ" and at least 2 words for each. The other questions' words are the wrong answers. Add `distractors` only when there aren't enough of those, as in "Final sound ㄷ", which has one question.
 

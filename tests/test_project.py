@@ -39,6 +39,25 @@ def word_set(*pairs, **more):
     return {"id": "s1", "title": "Test", "perRound": 8, "speed": "slow", "pairs": list(pairs), **more}
 
 
+# Every Mac has this, for running JavaScript without a browser.
+JSC = pathlib.Path("/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc")
+
+# Words whose sounds change, by the rules of Revised Romanisation. The first three lines are the official examples, from
+# https://www.korean.go.kr/front_eng/roman/roman_01.do.
+ROMANISED = dict(
+    pair.split("=")
+    for pair in """
+    백마=baeng-ma 종로=jong-no 왕십리=wang-sim-ni 별내=byeol-lae 신라=sil-la 해돋이=hae-do-ji 같이=ga-chi 굳히다=gu-chi-da
+    좋고=jo-ko 놓다=no-ta 잡혀=ja-pyeo 낳지=na-chi 압구정=ap-gu-jeong 낙동강=nak-dong-gang 울산=ul-san 대관령=dae-gwal-lyeong
+    백암=bae-gam 옥천=ok-cheon 합덕=hap-deok 월곶=wol-got 벚꽃=beot-kkot 한밭=han-bat 설악=seo-rak 울릉=ul-leung 샛별=saet-byeol 팔당=pal-dang
+    한국어=han-gu-geo 음악=eu-mak 국물=gung-mul 설날=seol-lal 앞문=am-mun 꽃나무=kkon-na-mu 윷놀이=yun-no-ri 떡볶이=tteok-bo-kki
+    괜찮아요=gwaen-cha-na-yo 많다=man-ta 끓다=kkeul-ta 앉아요=an-ja-yo 읽어요=il-geo-yo 읽다=ik-da 없다=eop-da 닭=dak 흙=heuk
+    있어요=i-sseo-yo 재미있는=jae-mi-in-neun 못해요=mo-tae-yo 의사=ui-sa 강아지=gang-a-ji
+    열아홉=yeo-ra-hop 넓다=neol-da 입학해요=i-pa-kae-yo
+    """.split()
+)
+
+
 class ProjectCopy(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -255,6 +274,23 @@ class BuildTest(ProjectCopy):
         self.assertEqual(json.loads((self.root / "sets" / "sets.json").read_text(encoding="utf-8")), sets)
         builder.build(self.root)
         self.assertIn('"english":"arm"', self.page())
+
+    @unittest.skipUnless(JSC.exists(), "needs a Mac")
+    def test_words_are_romanised_as_they_are_said(self):
+        code = "".join((PROJECT / "src" / "core" / name).read_text(encoding="utf-8") for name in ("hangul.js", "romanise.js"))
+        words = json.dumps(list(ROMANISED), ensure_ascii=False)
+        # The second has a sound missing, as if its word had changed, so it isn't used.
+        own = json.dumps([{"word": "안녕히 가세요?", "romanisation": f"an nyeong hi {end}"} for end in ("ka se yo", "ka se")], ensure_ascii=False)
+        file = self.root / "romanise.js"
+        file.write_text(
+            f'{code}\nprint(JSON.stringify({words}.map(w => romanise(w).map(([, sound]) => sound).join("-"))));'
+            f'\nprint(JSON.stringify({own}.map(p => soundsFor(p).map(part => part.map(([, sound]) => sound).join("-")).join(" "))));', encoding="utf-8"
+        )
+        result = subprocess.run([JSC, file], capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        worked_out, own = map(json.loads, result.stdout.splitlines())
+        self.assertEqual(dict(zip(ROMANISED, worked_out)), ROMANISED)
+        self.assertEqual(own, ["an-nyeong-hi ka-se-yo-", "an-nyeong-hi ga-se-yo-"])
 
     def test_words_cannot_break_out_of_the_page(self):
         self.write_sets([word_set(word(1, "</script><b>"), word(2, "포도"))])
@@ -660,6 +696,7 @@ class EditorTest(PublishedCopy):
     def test_only_its_own_files_are_served(self):
         self.assertEqual(self.call("/")[0], 200)
         self.assertEqual(self.call("/editor.js")[0], 200)
+        self.assertEqual(self.call("/romanise.js")[0], 200)
         self.assertEqual(self.call("/preview/")[0], 200)
         [drawing] = (self.root / "docs" / "art" / "themes").glob("puppy-????????.webp")
         self.assertEqual(self.call(f"/preview/art/themes/{drawing.name}")[0], 200)

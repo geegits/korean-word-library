@@ -264,7 +264,8 @@ main.drop {
 .intro input {
   width: 260px;
 }
-#site-title {
+#site-title,
+#own-sounds {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -274,7 +275,12 @@ main.drop {
   background: #f6f4ef;
   border-radius: 12px;
 }
-#site-title span {
+#own-sounds {
+  min-height: 57px;
+  margin-top: 8px;
+}
+#site-title span,
+#own-sounds span {
   color: var(--soft);
 }
 #site-title b {
@@ -851,6 +857,78 @@ dialog.text {
 }
 .text form > div {
   margin-top: 18px;
+}
+dialog.sounds {
+  width: auto;
+  min-width: min(400px, 92vw);
+  max-width: min(620px, 92vw);
+}
+.sounds h2 {
+  margin-bottom: 6px;
+}
+.sounds .syllables {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 26px;
+}
+.sounds .syllables > div {
+  gap: 8px;
+}
+.sounds .syllables label {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 88px;
+}
+.sounds .syllables span {
+  font: 600 34px/1.2 var(--kr);
+}
+.sounds .syllables input {
+  padding: 8px 4px;
+  text-align: center;
+}
+.review .own-list ul {
+  display: block;
+  margin: 0;
+}
+.review .own-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 12px 0;
+}
+.review .own-list li + li {
+  border-top: 1px solid var(--line);
+}
+.review .own-list b {
+  font: 600 22px/1.3 var(--kr);
+}
+.review .own-list b span {
+  margin-left: 8px;
+  font: 600 17px -apple-system, sans-serif;
+}
+.review .own-list .btn {
+  grid-area: 1 / 2 / span 2;
+}
+.review .own-list p {
+  display: block;
+  grid-column: 1;
+  margin: 0;
+  color: var(--soft);
+  font-size: 14px;
+}
+.review .own-list .differs {
+  color: var(--todo);
+}
+.review .own-list p button {
+  display: inline;
+  font: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--blue);
+  text-decoration: underline;
 }
 dialog.review {
   width: min(620px, 92vw);

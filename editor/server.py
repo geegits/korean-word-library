@@ -27,6 +27,7 @@ STORE, LEVELS, SITE, PICTURES = ROOT / "sets" / "sets.json", ROOT / "sets" / "le
 MAX_TITLE = 40
 PORT = int(os.environ.get("EDITOR_PORT", 8799))
 LIVE = "https://www.missleesgames.com/"
+SHARED = ("hangul.js", "romanise.js")  # the website's own code that the editor uses too
 PAGE_TYPES = {".m4a": "audio/mp4", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".avif": "image/avif", ".webmanifest": "application/manifest+json", **builder.PICTURE_TYPES}
 PUBLISHED = ["sets", "docs"]  # the only folders publishing commits
 CODE = ["src", "art", "build.py", "pages.py", "speech.py"]  # what docs/ is built from, besides the words
@@ -74,7 +75,7 @@ STARTED_WITH = fingerprint(*server_code())
 
 def version():
     """What the open editor compares with its own, to know when to load itself again."""
-    pages = [f for f in (ROOT / "editor").iterdir() if f.suffix in (".js", ".css", ".html")]
+    pages = [f for f in (ROOT / "editor").iterdir() if f.suffix in (".js", ".css", ".html")] + [ROOT / "src" / "core" / f for f in SHARED]
     return {"rev": rev(), "base": base(), "code": fingerprint(*pages, *server_code()), "restart": must_restart()}
 
 
@@ -361,6 +362,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_file(PICTURES, found.name)
         elif path == "/icon.png":
             self.send_file(ROOT / "docs", "icon.png")
+        elif path[1:] in SHARED:
+            self.send_file(ROOT / "src" / "core", path[1:])
         else:
             self.send_file(ROOT / "editor", path[1:] or "index.html")
 

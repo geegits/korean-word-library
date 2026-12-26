@@ -8,7 +8,7 @@
     "pairs": [
       {"id": "m1", "word": "앞에", "asset": "c1de711603ad2f13ec262ec8773e9896", "english": "in front", "sentence": "쥐가 상자 앞에 있어요."},
       {"id": "m2", "word": "아래로", "asset": "b983eaa4e89aa83fbeae76a2a85e8779", "english": "down", "sentence": "아래로 내려가요."},
-      {"id": "m3", "word": "약해요", "asset": "9d3130cf242fdb9e3403eecba6e92a07", "english": "weak", "sentence": "저는 약해요."},
+      {"id": "m3", "word": "약해요", "asset": "9d3130cf242fdb9e3403eecba6e92a07", "english": "weak", "romanisation": "yak hae yo", "sentence": "저는 약해요."},
       {"id": "m4", "word": "강해요", "asset": "e29f6b6c4a639251355291fcfe403b28", "english": "strong", "sentence": "저는 강해요."},
       {"id": "m5", "word": "당겨요", "asset": "56d50514c1cf40a38fd3f734cffa4634", "english": "pull", "sentence": "상자를 당겨요."},
       {"id": "m6", "word": "위로", "asset": "dc5a39d7f437a0b136da9f0a88466fcc", "english": "up", "sentence": "위로 올라가요."},
@@ -718,9 +718,9 @@
       {"id": "znum3", "word": "열셋", "asset": "b0069364a02d316ec02a1a5a16278e8e", "english": "thirteen"},
       {"id": "znum4", "word": "열넷", "asset": "8409200c0b6bee3b8e9a54ca032dba35", "english": "fourteen"},
       {"id": "znum5", "word": "열다섯", "asset": "43ea44828e86616b42563a81c53ed0c3", "english": "fifteen"},
-      {"id": "znum6", "word": "열여섯", "asset": "4758fb3f7c2152e7bf6c6304fc799292", "english": "sixteen"},
-      {"id": "znum7", "word": "열일곱", "asset": "2cfbcf3505e9383f61878b08e1f473dc", "english": "seventeen"},
-      {"id": "znum8", "word": "열여덟", "asset": "b6f93c859cae3b1d3b01496d3b1ded7b", "english": "eighteen"},
+      {"id": "znum6", "word": "열여섯", "asset": "4758fb3f7c2152e7bf6c6304fc799292", "english": "sixteen", "romanisation": "yeol lyeo seot"},
+      {"id": "znum7", "word": "열일곱", "asset": "2cfbcf3505e9383f61878b08e1f473dc", "english": "seventeen", "romanisation": "yeol lil gop"},
+      {"id": "znum8", "word": "열여덟", "asset": "b6f93c859cae3b1d3b01496d3b1ded7b", "english": "eighteen", "romanisation": "yeol lyeo deol"},
       {"id": "znum9", "word": "열아홉", "asset": "8ca5f2916d2ee25646f7832f3084a266", "english": "nineteen"},
       {"id": "znum10", "word": "스물", "asset": "afbb00f56b77b92ebfa39eaa62d99f54", "english": "twenty"}
     ]
@@ -1065,7 +1065,7 @@
       {"id": "bday4", "word": "학교에 가요", "asset": "7e116827c6688b7a6c71d6ff2f14a8c9", "english": "go to school", "sentence": "저는 아홉 시에 학교에 가요."},
       {"id": "bday5", "word": "공부해요", "asset": "116e6c808d2eb27e13c5ddaa7860a60f", "english": "study", "sentence": "저는 학교에서 공부해요."},
       {"id": "bday6", "word": "놀아요", "asset": "b1485d7c413bf8b3a02c513ddac966d7", "english": "play", "sentence": "저는 친구하고 놀아요."},
-      {"id": "bday7", "word": "목욕해요", "asset": "bc5d121fb99e233e9eea2ef59cf430d7", "english": "have a bath", "sentence": "저는 저녁에 목욕해요."},
+      {"id": "bday7", "word": "목욕해요", "asset": "bc5d121fb99e233e9eea2ef59cf430d7", "english": "have a bath", "romanisation": "mo gyok hae yo", "sentence": "저는 저녁에 목욕해요."},
       {"id": "bday8", "word": "잠을 자요", "asset": "a31f060de4bd9981b170b6e8bc76a8b3", "english": "go to sleep", "sentence": "저는 아홉 시에 잠을 자요."}
     ]
   },
@@ -1153,7 +1153,7 @@
       {"id": "tfn25", "word": "끓다", "asset": "f6c3ccece0485a6f547b7d7c560a67bf", "english": "to boil"},
       {"id": "tfn26", "word": "값", "asset": "d040bb446351397dd0d4400b3bf06434", "english": "price"},
       {"id": "tfn27", "word": "없다", "asset": "9e76a2febfea2a6535551ae0b0da0f53", "english": "there isn't any"},
-      {"id": "tfn28", "word": "밟다", "asset": "cbfce529218410bc98d7f677cdf2ca84", "english": "to step on"},
+      {"id": "tfn28", "word": "밟다", "asset": "cbfce529218410bc98d7f677cdf2ca84", "english": "to step on", "romanisation": "bap da"},
       {"id": "tfn29", "word": "읊다", "asset": "f7cedc3778b954e34f9d5e06af5967ee", "english": "to recite (a poem)"}
     ]
   },
@@ -1384,7 +1384,7 @@
       {"id": "dphr5", "word": "모르겠어요", "asset": "7b0ebac473646fc9475c8e4822407d38", "english": "I don't know"},
       {"id": "dphr6", "word": "다시 말해 주세요", "asset": "7972fc18d82543cbe9d9b02c9eefb164", "english": "Please say that again"},
       {"id": "dphr7", "word": "안녕히 주무세요", "asset": "af89e220aeb9367b489d6ee59dd1a184", "english": "Good night (to an older person)"},
-      {"id": "dphr8", "word": "생신 축하드려요", "asset": "ff68122e699d4827728971d3758c47da", "english": "Happy birthday (to an older person)"}
+      {"id": "dphr8", "word": "생신 축하드려요", "asset": "ff68122e699d4827728971d3758c47da", "english": "Happy birthday (to an older person)", "romanisation": "saeng sin chuk ha deu ryeo yo"}
     ]
   },
   {

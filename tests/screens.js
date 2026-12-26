@@ -98,6 +98,32 @@ for (const mode of Object.keys(GAMES)) {
   const bar = [...game.querySelectorAll(".bar > *")].filter(shown);
   if (bar.length) checkTop(name, bar); // two games have nothing there
   checkCorners(name, [...game.querySelectorAll(".tools button")]);
+  const help = game.querySelector(".help > .btn");
+  if (!help) continue;
+  help.click();
+  checkCorners(`Help in ${name}`, [game.querySelector(".help .menu")]);
+}
+
+// Turns everything on in Help, then checks that every set's words still fit on their cards, and are big enough to read.
+play(sets[0], "list");
+document.querySelector(".intro .go").click();
+document.querySelector(".help > .btn").click();
+for (const b of document.querySelectorAll('.menu .switch[aria-checked="false"]')) b.click();
+if (!document.querySelector(".sounds") || document.querySelector(".english")?.hidden) problems.push("Help doesn't turn everything on");
+document.querySelector(".help .away").click();
+if (shown(document.querySelector(".menu"))) problems.push("A tap beside the Help menu doesn't close it");
+for (const set of sets) {
+  play(set, "list");
+  document.querySelector(".intro .go").click();
+  await wait(10);
+  for (const card of document.querySelectorAll(".cards button")) {
+    const c = card.getBoundingClientRect(),
+      pieces = [...card.querySelectorAll(".sounds *")].map(e => e.getBoundingClientRect());
+    if (pieces.some(p => p.left < c.left + 3 || p.right > c.right - 3) || card.scrollHeight > card.clientHeight + 1)
+      problems.push(`${set.title}: ${card.querySelector("b").word} doesn't fit on its card with its sounds`);
+    if (parseFloat(getComputedStyle(card.querySelector("small")).fontSize) < 11)
+      problems.push(`${set.title}: the sounds of ${card.querySelector("b").word} are too small`);
+  }
 }
 home();
 return { pages, problems };

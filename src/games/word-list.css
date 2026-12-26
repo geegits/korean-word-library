@@ -22,7 +22,7 @@
   grid-column: 2;
   white-space: nowrap;
 }
-.word-list.scrolls ~ .tools :is(.icon, .switch),
+.word-list.scrolls ~ .tools :is(.icon, .help > .btn),
 .word-list .more button {
   box-shadow: 0 4px 14px #0006;
 }

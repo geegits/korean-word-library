@@ -17,7 +17,7 @@ function flashStart(g) {
   const place = () => `${i + 1} of ${n}` + (heard.has(i) ? "" : " · Tap the card");
   const show = () => {
     const p = g.all[i],
-      word = el("b", {}, p.word),
+      word = korean(p),
       hint = "Picture card. Tap to see the word";
     swiped = false;
     card = flipCard(el("div", {}, pic(p)), el("div", {}, word, meaning(p)));

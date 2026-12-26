@@ -185,14 +185,6 @@
     width: 40px;
   }
 }
-/* narrow phones with a full-screen button as well */
-@media (max-width: 380px) {
-  .switch:nth-last-child(3) {
-    gap: 6px;
-    padding: 0 6px 0 11px;
-    font-size: 15px;
-  }
-}
 /* the smallest phones, which have square corners */
 @media (max-width: 340px) {
   :root {
