@@ -249,6 +249,7 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
     for (const other of tiles) if (other !== tile) drag(other, middle(target));
     if (!next().disabled) problems.push(`${name}: ${word} accepts the wrong place or letter`);
     drag(tile, middle(target));
+    if (getComputedStyle(app.querySelector(".said-line")).pointerEvents !== "none") problems.push(`${name}: the tap that answers ${word} can say it twice`);
     if (next().disabled) problems.push(`${name}: ${word} can't be dragged`);
     const now = [...app.querySelectorAll(".sound-box > b")].map(b => b.textContent),
       expected = [...word];

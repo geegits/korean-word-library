@@ -72,8 +72,11 @@ const pickAsks = ask => {
 };
 // Which kind of screen a rule needs. A word can have its own way of changing.
 const waysOf = (lesson, q) => (q.build || q.missing ? "build" : q.changes || lesson.changes || "hop");
+let showStep; // goes to a step of the open lesson, for the browser's back and forward buttons
 function openLesson(id) {
   if (visit({ learn: id })) return;
+  // Starting again, or the page was refreshed partway: back to the first step in the history too.
+  if (stepsBack()) history.go(-stepsBack());
   stopGame();
   dress();
   const lesson = LESSONS[id],
@@ -99,8 +102,8 @@ function openLesson(id) {
   let at = 0;
   const dots = el("div", { class: "lesson-dots", role: "img" }, ...[0, 1, 2, 3].map(() => el("i"))),
     stage = el("div", { class: "lesson-stage" }),
-    prev = el("button", { class: "btn", "aria-label": "Back", onclick: () => go(at - 1) }),
-    next = el("button", { class: "btn main", onclick: () => go(at + 1) }),
+    prev = el("button", { class: "btn", "aria-label": "Back", onclick: () => (stepsBack() ? history.back() : go(at - 1)) }),
+    next = el("button", { class: "btn main", onclick: () => (addStep(at + 1), go(at + 1)) }),
     sound = el("button", { class: "btn lesson-sound", "aria-label": "Sound on or off" });
   const drawSound = () => (sound.innerHTML = I[muted ? "off" : "on"]);
   sound.onclick = () => {
@@ -116,8 +119,10 @@ function openLesson(id) {
   prev.innerHTML = I.prev;
   function go(to) {
     hush();
-    if (to >= screens.length) return finishLesson(id, stage, dots, foot, asks.filter(q => first[q.word]).length / asks.length);
     at = to;
+    if (at >= screens.length) return finishLesson(id, stage, dots, foot, asks.filter(q => first[q.word]).length / asks.length);
+    foot.replaceChildren(prev, next); // the end of the lesson has other buttons, and no dots
+    dots.style.visibility = "";
     const { part, make, of } = screens[at];
     [...dots.children].forEach((d, i) => d.classList.toggle("on", i <= part));
     dots.ariaLabel = `Part ${part + 1} of 4`;
@@ -130,7 +135,8 @@ function openLesson(id) {
     make(box, of, { lesson, first, wait: () => (next.disabled = true), done: () => (next.disabled = false) });
     scrollTo(0, 0);
   }
-  const foot = el("div", { class: "lesson-foot" }, prev, next);
+  const foot = el("div", { class: "lesson-foot" });
+  showStep = to => to !== at && go(to);
   app.replaceChildren(
     el(
       "div",
@@ -685,8 +691,13 @@ function watchScreen(box, { text, ...q }, { lesson }) {
 function worked(box, line, word, done) {
   if (!box.isConnected) return;
   line.style.visibility = "";
+  // It can appear right under the finger, and the same tap would then say the word an extra time.
+  line.style.pointerEvents = "none";
   snd.ok();
-  setTimeout(() => box.isConnected && speak(word), EFFECT * 1000);
+  setTimeout(() => {
+    line.style.pointerEvents = "";
+    if (box.isConnected) speak(word);
+  }, EFFECT * 1000);
   done();
 }
 // Whether a finger is on a box, or close to it.

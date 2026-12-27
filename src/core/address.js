@@ -47,6 +47,9 @@ function rememberScroll(place) {
 const startScroll = () => scrollTo(0, backTo ?? 0);
 // A page further in is added to the browser's history, and one beside it takes its place. For a page further out it goes
 // back to it if it can, so the back button never leads in circles. trail: the addresses of the pages before this one.
+// Not when it's an app on an iPad's home screen, where a swipe from the edge would then leave the game. Android's
+// apps need it for the device's own back button.
+const addsPages = () => !(isApp() && isApple());
 function setAddress(place, reloading) {
   rememberScroll(place);
   here = place;
@@ -54,19 +57,38 @@ function setAddress(place, reloading) {
     to = addressOf(place),
     trail = history.state?.trail || [],
     at = trail.lastIndexOf(to),
-    // Not when it's an app on an iPad's home screen, where a swipe from the edge would then leave the game. Android's
-    // apps need it for the device's own back button.
-    add = opened && !(isApp() && isApple()) && depth(place) > depth(placeAt(from));
+    steps = stepsBack(),
+    add = opened && addsPages() && depth(place) > depth(placeAt(from));
   opened = true;
   if (to === from) return nameTab(place);
   try {
     if (at >= 0 && !reloading) history.go(at - trail.length);
-    else if (add) history.pushState({ trail: [...trail, from] }, "", location.pathname + to);
+    else if (steps && !add) {
+      // Leaves a lesson that was opened from a link: its first step becomes the new page.
+      rewound = () => history.replaceState({ trail: trail.slice(0, -steps) }, "", location.pathname + to);
+      history.go(-steps);
+    } else if (add) history.pushState({ trail: [...trail, from] }, "", location.pathname + to);
     else history.replaceState({ trail: at < 0 ? trail : trail.slice(0, at) }, "", location.pathname + to);
   } catch {
     // Safari allows only so many changes in a short time. The page still opens, with the address as it was.
   }
   nameTab(place); // after the address, or the page before would get this name in the browser's history
+}
+// Each step of a lesson is also added to the history, with the lesson's own address, so that the back button goes back one step.
+let rewound; // what to do once the history has gone back to a lesson's first step, if anything
+function addStep(step) {
+  if (!addsPages()) return;
+  try {
+    history.pushState({ trail: [...(history.state?.trail || []), location.search], step }, "");
+  } catch {
+    // too many changes in a short time, as above
+  }
+}
+// How many steps of the open lesson are in the history before this one.
+function stepsBack() {
+  const trail = history.state?.trail || [],
+    first = trail.indexOf(location.search);
+  return first < 0 ? 0 : trail.length - first;
 }
 // Opens a page from its description, or the nearest one there is, as a set may have been deleted.
 function show(place) {
@@ -83,7 +105,16 @@ function show(place) {
   else home();
 }
 addEventListener("popstate", () => {
-  if (addressOf(here) === location.search) return; // already showing, as one of the page's own buttons went back
+  if (rewound) {
+    rewound();
+    rewound = null;
+    return nameTab(here);
+  }
+  if (addressOf(here) === location.search) {
+    // Another step of the same lesson, or already showing, as one of the page's own buttons went back.
+    if (LESSONS[here.learn]) showStep(history.state?.step || 0);
+    return;
+  }
   for (const d of document.querySelectorAll("dialog[open]")) d.close();
   show({ ...placeAt(location.search), last: here.set });
 });

@@ -54,14 +54,25 @@ class ScreenTest(unittest.TestCase):
         self.addCleanup(server.shutdown)
         self.address = f"http://127.0.0.1:{server.server_port}/"
 
-    def test_nothing_is_too_close_to_the_edges(self):
-        opener = self.root / "screens"
-        subprocess.run(["swiftc", "-swift-version", "5", PROJECT / "tests" / "screens.swift", "-o", opener], check=True)
+        self.opener = self.root / "screens"
+        subprocess.run(["swiftc", "-swift-version", "5", PROJECT / "tests" / "screens.swift", "-o", self.opener], check=True)
 
+    def run_on(self, device, script, address=""):
+        return subprocess.run(
+            [self.opener, self.address + address, PROJECT / "tests" / script, json.dumps([device])], capture_output=True, encoding="utf-8", timeout=90
+        )
+
+    def test_back_goes_through_a_lesson(self):
+        """In a browser, or an Android app, where the back button uses the history. Opened from the first page, then from a link."""
+        for address in ("", "?learn=vowels"):
+            with self.subTest(address=address):
+                result = self.run_on({"name": "browser", "app": False, "width": 400, "height": 800, "clock": 0, "corner": 0}, "back.js", address)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(json.loads(result.stdout)["browser"], {"problems": []})
+
+    def test_nothing_is_too_close_to_the_edges(self):
         def look(device):
-            return subprocess.run(
-                [opener, self.address, PROJECT / "tests" / "screens.js", json.dumps([device])], capture_output=True, encoding="utf-8", timeout=90
-            )
+            return self.run_on(device, "screens.js")
 
         # All at the same time, as each takes a while.
         with ThreadPoolExecutor(len(DEVICES)) as pool:
