@@ -1,7 +1,6 @@
 /* ---------- how each letter is written ---------- */
 // Each letter's strokes, in the order they're written. A stroke is a list of points, across and down from 0 to 1, starting where
-// the pen starts. There's no official order, so this follows the charts of a Korean teachers' college:
-// http://contents2.kocw.or.kr/KOCW/document/2016/gnue/limsonggyu/1.pdf (pages 4 to 7).
+// the pen starts. There's no official order, so this follows the charts of a Korean teachers' college. STROKES.md has the sources.
 // "o" is the ring of ㅇ and ㅎ, which goes round to the left from the top, with the box it fills.
 const across = (y, from = 0, to = 1) => [[from, y], [to, y]], // prettier-ignore
   down = (x, from = 0, to = 1) => [[x, from], [x, to]], // prettier-ignore

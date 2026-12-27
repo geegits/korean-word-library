@@ -1,0 +1,166 @@
+/* The countryside fills the whole screen, behind the buttons too. --line is how far down the stage the train's wheels are. */
+.country {
+  position: absolute;
+  inset: calc(-44px - var(--top)) 0 calc(-1 * var(--tools));
+  overflow: hidden;
+  background: #7fdcff;
+  pointer-events: none;
+}
+.country img {
+  position: absolute;
+  left: 50%;
+  top: calc(44px + var(--top) + var(--line) - 10px);
+  width: max(100%, 760px);
+  max-width: none;
+  translate: -50% -100%;
+}
+.rails {
+  position: absolute;
+  inset: calc(44px + var(--top) + var(--line) - 10px) 0 0;
+  background: #aeee66;
+}
+.rails::before {
+  content: "";
+  position: absolute;
+  inset: 8px 0 auto;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, #8a5a35 0 18px, #0000 18px 40px);
+  border-top: 5px solid #111;
+}
+.word-train .clue-word,
+.word-train .arena {
+  z-index: 1;
+}
+.word-train .clue-word {
+  height: clamp(54px, 11%, 84px);
+}
+.word-train .clue-word em {
+  font-family: var(--ui), var(--kr);
+}
+.train {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--tall);
+  display: flex;
+  justify-content: center;
+  will-change: transform;
+}
+.front,
+.carriage {
+  position: relative;
+  flex: none;
+  height: 100%;
+}
+.front > img,
+.carriage > img {
+  display: block;
+  height: 100%;
+}
+.carriage {
+  margin-left: calc(var(--tall) * -0.03);
+}
+/* The windows. A carriage's is drawn again here, a little bigger, so that the picture in it is too. */
+.cab {
+  position: absolute;
+  left: 53.5%;
+  top: 25%;
+  width: 34%;
+  height: 35.5%;
+  border-radius: calc(var(--tall) * 0.07);
+  overflow: hidden;
+}
+.driver {
+  position: absolute;
+  left: 0;
+  top: 6%;
+  width: 100%;
+  height: 200%;
+  object-fit: contain;
+  object-position: 50% 0;
+  transform-origin: 50% 40%;
+}
+.driver.talk {
+  animation: talk 0.28s ease-in-out 3;
+}
+.seat {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 18.5%;
+  height: 48%;
+  display: grid;
+  place-items: center;
+  background: #5bdcff;
+  border: calc(var(--tall) * 0.024) solid #111;
+  border-radius: calc(var(--tall) * 0.09);
+}
+.seat b {
+  font: 800 calc(var(--tall) * 0.28) / 1 var(--ui);
+  color: #0b4a86;
+}
+.seat.taken {
+  background: #fff;
+}
+.carriage.saying .seat {
+  background: #ffd84a;
+  box-shadow: 0 0 0 calc(var(--tall) * 0.03) #ffd84a;
+}
+[data-theme] #stage .seat .pic,
+[data-theme] #stage .rider .pic {
+  width: 100%;
+  height: 100%;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.rider-name {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: calc(100% + 3px);
+  height: calc(var(--name) - 6px);
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #1d1b1a;
+  border: 3px solid #111;
+  border-radius: 10px;
+  animation: pop 0.25s;
+}
+.rider-name b {
+  position: relative;
+  top: 0.06em; /* Korean letters sit a little high in their line */
+  text-align: center;
+  white-space: pre;
+}
+.riders {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.rider {
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  padding: calc(var(--size) * 0.04);
+  background: #fff;
+  border: 4px solid #111;
+  border-radius: 18px;
+  overflow: hidden;
+  transition: opacity 0.2s;
+}
+.riders.wait .rider {
+  opacity: 0.6;
+  cursor: default;
+}
+.rider.aboard {
+  background: #fff5;
+  border: 4px dashed #1118;
+}
+.rider.aboard .pic {
+  visibility: hidden;
+}

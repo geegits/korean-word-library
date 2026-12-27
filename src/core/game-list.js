@@ -70,6 +70,14 @@ const GAMES = {
     how: "Listen, then tap the word you hear.",
     start: g => listenGame(g),
   },
+  train: {
+    group: "Match and choose",
+    name: "Word train",
+    how: "Listen, then tap the pictures in the order you heard.",
+    pairs: set => unique(set.pairs.filter(ready)),
+    min: 4,
+    start: g => trainGame(g),
+  },
   sort: {
     group: "Match and choose",
     name: "Group sort",
