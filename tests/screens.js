@@ -82,9 +82,35 @@ if (doors.length !== 2 || Math.abs(doors[0].width - doors[1].width) > 1 || Math.
 if (!document.querySelector(".doorway").matches(".learn")) problems.push("Learn isn't first");
 if (document.documentElement.scrollHeight > innerHeight) problems.push(`Learn and Play don't fit on the screen, by ${document.documentElement.scrollHeight - innerHeight}`);
 scrollTo(0, 0);
-const above = document.querySelector(".welcome").getBoundingClientRect().top - document.querySelector(".top-bar").getBoundingClientRect().bottom,
+const above = document.querySelector(".banner").getBoundingClientRect().top - document.querySelector(".top-bar").getBoundingClientRect().bottom,
   below = innerHeight - document.querySelector(".version-line").getBoundingClientRect().bottom; // the version is part of what's centred
 if (Math.abs(above - below) > 24) problems.push(`Learn and Play aren't in the middle: ${round(above)} above and ${round(below)} below`);
+// In every style, the banner's words fit in it, and its picture fills it.
+for (const id of Object.keys(THEMES)) {
+  chosen = id;
+  home();
+  await Promise.all([...document.querySelectorAll(".banner img")].map(im => im.decode()));
+  const banner = document.querySelector(".banner").getBoundingClientRect(),
+    picture = document.querySelector(".banner-picture").getBoundingClientRect(),
+    title = document.querySelector(".banner h1").getBoundingClientRect();
+  if (picture.top > banner.top + 5 || picture.bottom < banner.bottom - 5) problems.push(`The banner's picture doesn't fill it in ${id}`);
+  if (title.top < banner.top + 4 || title.bottom > banner.bottom - 4) problems.push(`The banner's words don't fit in ${id}`);
+}
+chosen = "";
+home();
+await wait(100);
+// The drawings on the doors stay inside them, however short the window makes them.
+const doorways = document.querySelector(".doorways");
+for (let tall = 170; tall <= 530; tall += 10) {
+  doorways.style.setProperty("--tall", `${tall}px`);
+  for (const art of document.querySelectorAll(".doorway-art")) {
+    const a = art.parentNode.getBoundingClientRect(),
+      name = art.nextSibling.getBoundingClientRect();
+    if ([...art.children].map(e => e.getBoundingClientRect()).some(d => d.top < a.top + 4 || d.bottom > name.top || d.left < a.left + 4 || d.right > a.right - 4))
+      problems.push(`The drawings don't fit on a door ${tall} tall`);
+  }
+}
+doorways.style.removeProperty("--tall");
 document.querySelector(".version-line").click();
 await wait(250);
 checkCorners("The version", [document.querySelector(".version-panel"), ...boxes(document.querySelector(".version-panel"))]);

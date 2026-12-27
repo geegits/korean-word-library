@@ -17,7 +17,8 @@ const RED = "#d3222a",
   TEAL = "#0c7180",
   BROWN = "#7a4520";
 const THEMES = {
-  // The order they show in: Chuseok moon, the other Korean ones, then the rest.
+  // The order they show in: Chuseok moon, the other Korean ones, then the rest. y is where the first page's banner starts, as a part
+  // of the picture's height: just above the character's head.
   moon: {
     name: "Chuseok moon",
     places: ["Moon-viewing hill", "Lantern path", "Songpyeon kitchen", "Ssireum ring"],
@@ -26,7 +27,7 @@ const THEMES = {
     scenery: ["pampas", "lantern", "star"],
     page: "#dcdcff",
     accent: PURPLE,
-    y: "22%",
+    y: 0.095,
     colors: [PURPLE, PINK, BLUE, ORANGE, GREEN, RED, TEAL, BROWN],
   },
   hanok: {
@@ -37,7 +38,7 @@ const THEMES = {
     scenery: ["onggi", "azalea", "tree"],
     page: "#d3f0ff",
     accent: PINK,
-    y: "18%",
+    y: 0.245,
     colors: [PINK, BLUE, GREEN, ORANGE, PURPLE, TEAL, RED, BROWN],
   },
   palace: {
@@ -48,7 +49,7 @@ const THEMES = {
     scenery: ["blossom-tree", "lotus", "park-bush"],
     page: "#d2f7f2",
     accent: RED,
-    y: "22%",
+    y: 0.315,
     colors: [RED, TEAL, PURPLE, GREEN, BLUE, ORANGE, PINK, BROWN],
   },
   river: {
@@ -59,7 +60,7 @@ const THEMES = {
     scenery: ["ginkgo", "gimbap", "bicycle"],
     page: "#d3f0ff",
     accent: TEAL,
-    y: "20%",
+    y: 0.3,
     colors: [TEAL, ORANGE, BLUE, PINK, GREEN, PURPLE, RED, BROWN],
   },
   night: {
@@ -70,7 +71,7 @@ const THEMES = {
     scenery: ["street-lamp", "light-stick", "tteokbokki"],
     page: "#e0d8ff",
     accent: PINK,
-    y: "35%",
+    y: 0.345,
     colors: [PINK, PURPLE, TEAL, ORANGE, BLUE, RED, GREEN, BROWN],
   },
   jeju: {
@@ -81,7 +82,7 @@ const THEMES = {
     scenery: ["hallabong", "canola", "seashell"],
     page: "#d3f0ff",
     accent: ORANGE,
-    y: "45%",
+    y: 0.275,
     colors: [ORANGE, TEAL, BLUE, GREEN, PINK, PURPLE, RED, BROWN],
   },
   admiral: {
@@ -92,7 +93,7 @@ const THEMES = {
     scenery: ["signal-kite", "drum", "pine"],
     page: "#d3ebff",
     accent: RED,
-    y: "0%",
+    y: 0.13,
     colors: [RED, BLUE, TEAL, ORANGE, PURPLE, GREEN, PINK, BROWN],
   },
   sejong: {
@@ -103,7 +104,7 @@ const THEMES = {
     scenery: ["hangul-blocks", "brush", "blossom-tree"],
     page: "#d6f7fa",
     accent: PURPLE,
-    y: "69%",
+    y: 0.215,
     colors: [PURPLE, RED, TEAL, ORANGE, BLUE, GREEN, PINK, BROWN],
   },
   puppy: {
@@ -114,7 +115,7 @@ const THEMES = {
     scenery: ["tree", "flowers", "daisies"],
     page: "#cdeeff",
     accent: RED,
-    y: "22%",
+    y: 0.135,
     colors: [RED, GREEN, ORANGE, BLUE, BROWN, PURPLE, TEAL, PINK],
   },
   library: {
@@ -125,7 +126,7 @@ const THEMES = {
     scenery: ["purple-bush", "books", "mushrooms"],
     page: "#ecdcff",
     accent: PURPLE,
-    y: "25%",
+    y: 0.165,
     colors: [PURPLE, RED, GREEN, BLUE, BROWN, PINK, ORANGE, TEAL],
   },
   race: {
@@ -136,7 +137,7 @@ const THEMES = {
     scenery: ["tree", "tyres", "flowers"],
     page: "#ffe58a",
     accent: RED,
-    y: "72%",
+    y: 0.365,
     colors: [RED, BLUE, "#2b2b2b", PINK, GREEN, ORANGE, TEAL, PURPLE],
   },
   fairy: {
@@ -147,7 +148,7 @@ const THEMES = {
     scenery: ["tulip", "mushrooms", "daisies"],
     page: "#d3d6ff",
     accent: PINK,
-    y: "28%",
+    y: 0.05,
     colors: [PINK, PURPLE, GREEN, ORANGE, BLUE, BROWN, RED, TEAL],
   },
   cat: {
@@ -158,7 +159,7 @@ const THEMES = {
     scenery: ["planet", "star", "cloud", "crater"],
     page: "#ffd6ec",
     accent: PURPLE,
-    y: "20%",
+    y: 0.04,
     colors: [PURPLE, ORANGE, PINK, BROWN, TEAL, BLUE, RED, GREEN],
   },
   jungle: {
@@ -169,7 +170,7 @@ const THEMES = {
     scenery: ["leaves", "rock", "tree"],
     page: "#ffe9c2",
     accent: GREEN,
-    y: "30%",
+    y: 0.095,
     colors: [GREEN, BROWN, RED, PINK, TEAL, ORANGE, BLUE, PURPLE],
   },
   soccer: {
@@ -180,7 +181,7 @@ const THEMES = {
     scenery: ["flag", "park-bush", "ball"],
     page: "#c9f2bb",
     accent: BLUE,
-    y: "50%",
+    y: 0.225,
     colors: [BLUE, GREEN, PURPLE, PINK, "#2b2b2b", RED, ORANGE, TEAL],
   },
   basketball: {
@@ -191,7 +192,7 @@ const THEMES = {
     scenery: ["park-bush", "basketball", "tree"],
     page: "#ffd3bf",
     accent: PURPLE,
-    y: "38%",
+    y: 0.2,
     colors: [ORANGE, PURPLE, RED, TEAL, GREEN, BROWN, BLUE, PINK],
   },
 };

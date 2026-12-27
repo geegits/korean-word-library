@@ -4,7 +4,7 @@ const starsFor = id => +prefs.get("learn-" + id) || 0;
 const starRow = n =>
   svgEl(
     [0, 1, 2]
-      .map(i => `<svg viewBox="0 0 42 42" class="${i < n ? "won" : ""}"><path d="M21 3l5.5 12 13 1.5-9.7 8.9 2.6 12.9L21 32l-11.4 6.3 2.6-12.9-9.7-8.9 13-1.5z"/></svg>`)
+      .map(i => `<svg viewBox="0 0 42 42" class="${i < n ? "won" : ""}">${STAR}</svg>`)
       .join(""),
     "lesson-stars",
   );
@@ -23,7 +23,7 @@ function learnPage() {
     el(
       "div",
       { class: "page" },
-      holdPlace(el("div", { class: "head small" }, friend, el("h1", {}, "Learn sounds")), scenePicture(theme), friend),
+      holdPlace(el("div", { class: "head" }, friend, el("h1", {}, "Learn sounds")), scenePicture(theme), friend),
       ...groups.flatMap(name => [
         el("h2", { class: "group-title" }, name),
         el("div", { class: "lessons" }, ...ids.filter(id => LESSONS[id].group === name).map(lessonCard)),

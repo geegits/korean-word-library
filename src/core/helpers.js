@@ -16,6 +16,7 @@ const svgEl = (html, cls) => {
   d.innerHTML = html;
   return d;
 };
+const STAR = '<path d="M21 3l5.5 12 13 1.5-9.7 8.9 2.6 12.9L21 32l-11.4 6.3 2.6-12.9-9.7-8.9 13-1.5z"/>'; // in a viewBox of 0 0 42 42
 const shuffle = a => {
   a = [...a];
   for (let i = a.length - 1; i > 0; i--) {

@@ -37,41 +37,54 @@
 [data-theme] :focus-visible {
   outline-color: #1757b8;
 }
+/* The character stands beside the open right side of the style's picture. */
 [data-theme] .head {
-  flex-direction: column;
   flex-wrap: nowrap;
-  align-items: flex-end;
-  justify-content: center;
-  background: var(--scene) 0 var(--y) / cover;
-  border: 4px solid #111;
-  border-radius: 22px;
-  min-height: max(190px, min(42vh, 52vw));
-  width: 100%;
-  padding: 14px;
-}
-/* An iPad mini held sideways is the shortest, so its picture is a little shorter too, or the levels wouldn't quite fit. */
-@media (max-height: 760px) {
-  .ipad-app[data-theme] .head:not(.small) {
-    min-height: 40vh;
-  }
-}
-/* On the list of sets, the character stands beside the open right side of the picture. */
-[data-theme] .head.small {
-  flex-direction: row;
-  align-items: center;
   gap: 16px;
   height: clamp(96px, 15vh, 150px);
-  min-height: 0;
+  width: 100%;
   margin-bottom: 18px;
   padding: 8px 14px;
-  background-size: 210% auto;
-  background-position: 100% 48%;
+  border: 4px solid #111;
+  border-radius: 22px;
+  background: var(--scene) 100% 48% / 210% auto;
 }
 /* Every character gets the same space, so the title stays where it is when the style changes. */
-.head.small img {
+.head .beside {
   height: 100%;
   aspect-ratio: 1.2;
   object-fit: contain;
+}
+/* On the first page, the picture is as wide as the banner. It starts --y of the way down, just above the character's head, but never so
+   far down that it ends before the banner does. */
+[data-theme] .head.banner {
+  position: relative;
+  flex: none;
+  justify-content: flex-end;
+  height: var(--banner);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.banner-picture {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  transform: translateY(max(var(--y) * -100%, var(--banner) - 8px - 100%));
+}
+@media (max-height: 500px) and (min-width: 601px) {
+  .banner-picture {
+    display: none;
+  }
+  [data-theme] .head.banner {
+    justify-content: space-between;
+    padding: 2px 14px;
+  }
+}
+@media (min-height: 501px), (max-width: 600px) {
+  .banner .beside {
+    display: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
@@ -89,6 +102,19 @@
   padding: 8px 10px;
   font-size: clamp(20px, 4.4vw, 38px);
   overflow-wrap: anywhere;
+}
+[data-theme] .banner h1 {
+  position: relative;
+  width: 49%;
+  font-size: clamp(20px, 4vw, 34px);
+  text-wrap: balance;
+}
+@media (max-height: 500px) and (min-width: 601px) {
+  [data-theme] .banner h1 {
+    width: auto;
+    padding: 4px 16px;
+    font-size: 26px;
+  }
 }
 [data-theme] .head .side,
 [data-theme] .head > .btn {

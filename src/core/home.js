@@ -17,8 +17,7 @@ function home() {
   stopGame();
   dress();
   if (!pickedStyle()) return pickFriend();
-  const friend = readyArt(friendPicture(), "beside"),
-    levels = LEVELS.filter(v => setsAt(v.id).length).length;
+  const levels = LEVELS.filter(v => setsAt(v.id).length).length;
   app.replaceChildren(
     el(
       "nav",
@@ -28,7 +27,7 @@ function home() {
     el(
       "div",
       { class: "page" },
-      el("div", { class: "welcome" }, friend, el("h1", {}, "What do you want to do?")),
+      banner("What do you want to do?"),
       // The two are equally important, so they're the same size.
       el(
         "div",
@@ -61,8 +60,13 @@ function home() {
     ),
   );
   startScroll();
-  loadEarly([drawing(`themes/${theme}`)]); // for the next page
   loadMap();
+}
+// The style's picture, with its character. A phone held sideways has no room for it, so it shows the character by itself.
+function banner(text) {
+  const picture = readyArt(drawing(`themes/${theme}`), "banner-picture"),
+    friend = readyArt(friendPicture(), "beside");
+  return holdPlace(el("div", { class: "head banner" }, picture, friend, el("h1", {}, text)), picture, friend);
 }
 const door = (kind, name, about, go, drawings) =>
   el(
@@ -76,18 +80,18 @@ function levelsPage() {
   if (visit({ levels: true })) return;
   stopGame();
   dress();
+  const friend = readyArt(friendPicture(), "beside");
   app.replaceChildren(
     el("nav", { class: "top-bar" }, el("div", {}, backButton("Home", home), styleButton(levelsPage))),
     el(
       "div",
       { class: "page" },
-      holdPlace(el("div", { class: "head" }, el("h1", {}, TITLE)), scenePicture(theme)),
-      el("h2", { class: "step-title" }, "Choose your level"),
+      holdPlace(el("div", { class: "head" }, friend, el("h1", {}, TITLE)), scenePicture(theme), friend),
+      el("h2", { class: "group-title" }, "Choose your level"),
       el("div", { class: "levels" }, ...LEVELS.map((v, i) => levelTile(v.id, i))),
     ),
   );
   startScroll();
-  loadEarly([friendPicture()]);
   loadMap();
 }
 function pickFriend() {
@@ -103,8 +107,11 @@ function pickFriend() {
   );
   scrollTo(0, 0);
 }
+// A tile like a lesson's: its number in its own colour, or a star if its name doesn't end with one.
 function levelTile(level, i) {
   const n = setsAt(level).length,
+    number = levelName(level).match(/\d{1,2}$/)?.[0],
+    sign = number ? el("i", {}, number) : svgEl(`<svg viewBox="0 0 42 42">${STAR}</svg>`, "level-star"),
     tile = el(
       "button",
       {
@@ -112,8 +119,8 @@ function levelTile(level, i) {
         onpointerenter: () => loadCovers(level), // a moment before the tap
         onclick: () => setList(level),
       },
-      el("b", {}, levelName(level)),
-      el("small", {}, n ? `${n} word set${n === 1 ? "" : "s"}` : "Coming soon"),
+      sign,
+      el("span", {}, el("b", {}, levelName(level)), el("small", {}, n ? `${n} word set${n === 1 ? "" : "s"}` : "Coming soon")),
     );
   tile.style.setProperty("--c", [...COLORS, ...MORE_COLORS][i]);
   return tile;
@@ -140,7 +147,7 @@ function setList(level, last) {
       "div",
       { class: "page" },
       holdPlace(
-        el("div", { class: "head small" }, friend, el("h1", {}, levelName(level))),
+        el("div", { class: "head" }, friend, el("h1", {}, levelName(level))),
         scenePicture(theme),
         friend,
       ),

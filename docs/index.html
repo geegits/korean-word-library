@@ -483,12 +483,26 @@ dialog {
   text-align: center;
 }
 /* The first page: two doors of the same size. They're side by side, or one above the other on an upright phone, and as tall
-   as the screen allows, so that both can be seen without scrolling. --art is the size of the drawings on them. */
+   as the screen allows, so that both can be seen without scrolling. */
 #app:has(.doorways) {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   min-height: 100svh;
+}
+/* --banner is how tall the picture at the top is. */
+.page:has(.doorways) {
+  --banner: clamp(190px, 27vh, 240px);
+}
+@media (max-width: 600px) {
+  .page:has(.doorways) {
+    --banner: clamp(100px, 15.5vh, 140px);
+  }
+}
+@media (max-height: 500px) and (min-width: 601px) {
+  .page:has(.doorways) {
+    --banner: 64px;
+  }
 }
 /* In the middle of the space under the bar, as an upright iPad has some to spare. */
 .page:has(.doorways) {
@@ -498,28 +512,14 @@ dialog {
   justify-content: center;
   width: 100%;
 }
-.welcome {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(10px, 2vw, 20px);
-  margin-bottom: 16px;
-}
-.welcome img {
-  height: clamp(52px, 13vh, 112px);
-}
-.welcome h1 {
-  font-size: clamp(23px, 4.6vw, 42px);
-}
 .doorways {
-  --art: clamp(56px, min(14vh, 14vw), 120px);
-  --tall: calc(100vh - 370px);
+  --tall: calc(100vh - 258px - var(--banner));
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
 }
 .ipad-app .doorways {
-  --tall: calc(100vh - 290px);
+  --tall: calc(100vh - 178px - var(--banner));
 }
 .doorway {
   display: flex;
@@ -592,25 +592,30 @@ dialog {
   font-size: clamp(15px, 2.2vw, 20px);
   font-weight: 600;
 }
-/* On phones there's only room for one line of drawings. */
-@media (max-width: 600px), (max-height: 500px) {
-  .doorways {
-    --art: 60px;
-  }
+/* The drawings go by the height of the door, not the screen's, so they fit in a short browser window too. A short door, as on
+   phones, only has room for one line of them. */
+.doorway {
+  container-type: size;
+}
+.doorway-art {
+  --art: clamp(56px, min(14vh, 14vw, (100cqh - 130px) / 2.25), 120px);
+}
+@container (max-height: 290px) {
   .doorway .doorway-art {
+    --art: 60px;
     max-width: none;
     flex-wrap: nowrap;
   }
   .doorway-name {
     padding: 8px;
   }
+  .doorway-name b {
+    font-size: clamp(28px, 5vw, 36px);
+  }
 }
 @media (max-width: 600px) {
-  .welcome img {
-    height: clamp(52px, 9vh, 76px);
-  }
   .doorways {
-    --tall: calc(50vh - 142px);
+    --tall: calc(50vh - 112px - var(--banner) / 2);
     grid-template-columns: 1fr;
     gap: 14px;
   }
@@ -618,7 +623,6 @@ dialog {
 @media (max-height: 500px) and (min-width: 601px) {
   .doorways {
     --tall: calc(100vh - 230px);
-    --art: clamp(40px, 6vw, 60px);
   }
 }
 /* The version, under the doors, and the panel it opens. */
@@ -687,45 +691,71 @@ dialog {
 .version-panel .btn {
   flex: 1;
 }
+/* Tiles like the lessons' on the Learn page. --c is the level's colour. */
 .levels {
   display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+  gap: 12px;
 }
 .levels button {
-  display: grid;
-  place-content: center;
-  gap: 4px;
-  min-height: 112px;
-  padding: 10px 6px;
-  border: 4px solid #111;
-  border-radius: 20px;
-  background: var(--c);
-  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  padding: 8px 14px;
+  border: var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
 }
 .levels button:hover:enabled {
-  filter: brightness(1.12);
+  filter: brightness(1.04);
 }
 .levels button:disabled {
-  background: #fffdf7;
-  color: #4d4d4d;
   border: 3px dashed #777;
+  color: #4d4d4d;
   cursor: default;
 }
+.levels :is(i, .level-star) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 3px solid #111;
+  border-radius: 11px;
+  background: var(--c);
+  color: #fff;
+  font-size: 28px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+}
+.levels button:disabled :is(i, .level-star) {
+  border-color: #777;
+  background: #777;
+}
+.level-star svg {
+  width: 28px;
+  fill: #fff;
+}
+.levels button > span:last-child {
+  min-width: 0;
+  line-height: 1.25;
+}
 .levels b {
+  display: block;
   overflow-wrap: anywhere;
-  font-size: clamp(20px, 3vw, 28px);
+  font-size: 20px;
 }
 .levels small {
-  font-size: 14px;
+  color: #14558c;
+  font-size: 17px;
+  font-weight: 600;
 }
-@media (max-width: 600px) {
-  .levels {
-    grid-template-columns: 1fr 1fr;
-  }
-  .levels button {
-    min-height: 84px;
-  }
+.levels button:disabled small {
+  color: inherit;
 }
 .group-title {
   margin: 24px 0 10px;
@@ -5355,41 +5385,54 @@ dialog.guide {
 [data-theme] :focus-visible {
   outline-color: #1757b8;
 }
+/* The character stands beside the open right side of the style's picture. */
 [data-theme] .head {
-  flex-direction: column;
   flex-wrap: nowrap;
-  align-items: flex-end;
-  justify-content: center;
-  background: var(--scene) 0 var(--y) / cover;
-  border: 4px solid #111;
-  border-radius: 22px;
-  min-height: max(190px, min(42vh, 52vw));
-  width: 100%;
-  padding: 14px;
-}
-/* An iPad mini held sideways is the shortest, so its picture is a little shorter too, or the levels wouldn't quite fit. */
-@media (max-height: 760px) {
-  .ipad-app[data-theme] .head:not(.small) {
-    min-height: 40vh;
-  }
-}
-/* On the list of sets, the character stands beside the open right side of the picture. */
-[data-theme] .head.small {
-  flex-direction: row;
-  align-items: center;
   gap: 16px;
   height: clamp(96px, 15vh, 150px);
-  min-height: 0;
+  width: 100%;
   margin-bottom: 18px;
   padding: 8px 14px;
-  background-size: 210% auto;
-  background-position: 100% 48%;
+  border: 4px solid #111;
+  border-radius: 22px;
+  background: var(--scene) 100% 48% / 210% auto;
 }
 /* Every character gets the same space, so the title stays where it is when the style changes. */
-.head.small img {
+.head .beside {
   height: 100%;
   aspect-ratio: 1.2;
   object-fit: contain;
+}
+/* On the first page, the picture is as wide as the banner. It starts --y of the way down, just above the character's head, but never so
+   far down that it ends before the banner does. */
+[data-theme] .head.banner {
+  position: relative;
+  flex: none;
+  justify-content: flex-end;
+  height: var(--banner);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.banner-picture {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  transform: translateY(max(var(--y) * -100%, var(--banner) - 8px - 100%));
+}
+@media (max-height: 500px) and (min-width: 601px) {
+  .banner-picture {
+    display: none;
+  }
+  [data-theme] .head.banner {
+    justify-content: space-between;
+    padding: 2px 14px;
+  }
+}
+@media (min-height: 501px), (max-width: 600px) {
+  .banner .beside {
+    display: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
@@ -5407,6 +5450,19 @@ dialog.guide {
   padding: 8px 10px;
   font-size: clamp(20px, 4.4vw, 38px);
   overflow-wrap: anywhere;
+}
+[data-theme] .banner h1 {
+  position: relative;
+  width: 49%;
+  font-size: clamp(20px, 4vw, 34px);
+  text-wrap: balance;
+}
+@media (max-height: 500px) and (min-width: 601px) {
+  [data-theme] .banner h1 {
+    width: auto;
+    padding: 4px 16px;
+    font-size: 26px;
+  }
 }
 [data-theme] .head .side,
 [data-theme] .head > .btn {
@@ -5816,7 +5872,7 @@ const closeOpening = (() => {
 })();
 </script>
 <main id="app">
-<h1>Fun Word Games</h1>
+<h1>Play with words</h1>
 <p>Miss Lee's Games: free Korean word games and printable worksheets for primary school children.</p>
 <p><a href="words/">Korean word lists</a></p>
 <noscript><p>Please turn on JavaScript to play the games.</p></noscript>
@@ -5847,6 +5903,7 @@ const svgEl = (html, cls) => {
   d.innerHTML = html;
   return d;
 };
+const STAR = '<path d="M21 3l5.5 12 13 1.5-9.7 8.9 2.6 12.9L21 32l-11.4 6.3 2.6-12.9-9.7-8.9 13-1.5z"/>'; // in a viewBox of 0 0 42 42
 const shuffle = a => {
   a = [...a];
   for (let i = a.length - 1; i > 0; i--) {
@@ -5957,7 +6014,8 @@ const RED = "#d3222a",
   TEAL = "#0c7180",
   BROWN = "#7a4520";
 const THEMES = {
-  // The order they show in: Chuseok moon, the other Korean ones, then the rest.
+  // The order they show in: Chuseok moon, the other Korean ones, then the rest. y is where the first page's banner starts, as a part
+  // of the picture's height: just above the character's head.
   moon: {
     name: "Chuseok moon",
     places: ["Moon-viewing hill", "Lantern path", "Songpyeon kitchen", "Ssireum ring"],
@@ -5966,7 +6024,7 @@ const THEMES = {
     scenery: ["pampas", "lantern", "star"],
     page: "#dcdcff",
     accent: PURPLE,
-    y: "22%",
+    y: 0.095,
     colors: [PURPLE, PINK, BLUE, ORANGE, GREEN, RED, TEAL, BROWN],
   },
   hanok: {
@@ -5977,7 +6035,7 @@ const THEMES = {
     scenery: ["onggi", "azalea", "tree"],
     page: "#d3f0ff",
     accent: PINK,
-    y: "18%",
+    y: 0.245,
     colors: [PINK, BLUE, GREEN, ORANGE, PURPLE, TEAL, RED, BROWN],
   },
   palace: {
@@ -5988,7 +6046,7 @@ const THEMES = {
     scenery: ["blossom-tree", "lotus", "park-bush"],
     page: "#d2f7f2",
     accent: RED,
-    y: "22%",
+    y: 0.315,
     colors: [RED, TEAL, PURPLE, GREEN, BLUE, ORANGE, PINK, BROWN],
   },
   river: {
@@ -5999,7 +6057,7 @@ const THEMES = {
     scenery: ["ginkgo", "gimbap", "bicycle"],
     page: "#d3f0ff",
     accent: TEAL,
-    y: "20%",
+    y: 0.3,
     colors: [TEAL, ORANGE, BLUE, PINK, GREEN, PURPLE, RED, BROWN],
   },
   night: {
@@ -6010,7 +6068,7 @@ const THEMES = {
     scenery: ["street-lamp", "light-stick", "tteokbokki"],
     page: "#e0d8ff",
     accent: PINK,
-    y: "35%",
+    y: 0.345,
     colors: [PINK, PURPLE, TEAL, ORANGE, BLUE, RED, GREEN, BROWN],
   },
   jeju: {
@@ -6021,7 +6079,7 @@ const THEMES = {
     scenery: ["hallabong", "canola", "seashell"],
     page: "#d3f0ff",
     accent: ORANGE,
-    y: "45%",
+    y: 0.275,
     colors: [ORANGE, TEAL, BLUE, GREEN, PINK, PURPLE, RED, BROWN],
   },
   admiral: {
@@ -6032,7 +6090,7 @@ const THEMES = {
     scenery: ["signal-kite", "drum", "pine"],
     page: "#d3ebff",
     accent: RED,
-    y: "0%",
+    y: 0.13,
     colors: [RED, BLUE, TEAL, ORANGE, PURPLE, GREEN, PINK, BROWN],
   },
   sejong: {
@@ -6043,7 +6101,7 @@ const THEMES = {
     scenery: ["hangul-blocks", "brush", "blossom-tree"],
     page: "#d6f7fa",
     accent: PURPLE,
-    y: "69%",
+    y: 0.215,
     colors: [PURPLE, RED, TEAL, ORANGE, BLUE, GREEN, PINK, BROWN],
   },
   puppy: {
@@ -6054,7 +6112,7 @@ const THEMES = {
     scenery: ["tree", "flowers", "daisies"],
     page: "#cdeeff",
     accent: RED,
-    y: "22%",
+    y: 0.135,
     colors: [RED, GREEN, ORANGE, BLUE, BROWN, PURPLE, TEAL, PINK],
   },
   library: {
@@ -6065,7 +6123,7 @@ const THEMES = {
     scenery: ["purple-bush", "books", "mushrooms"],
     page: "#ecdcff",
     accent: PURPLE,
-    y: "25%",
+    y: 0.165,
     colors: [PURPLE, RED, GREEN, BLUE, BROWN, PINK, ORANGE, TEAL],
   },
   race: {
@@ -6076,7 +6134,7 @@ const THEMES = {
     scenery: ["tree", "tyres", "flowers"],
     page: "#ffe58a",
     accent: RED,
-    y: "72%",
+    y: 0.365,
     colors: [RED, BLUE, "#2b2b2b", PINK, GREEN, ORANGE, TEAL, PURPLE],
   },
   fairy: {
@@ -6087,7 +6145,7 @@ const THEMES = {
     scenery: ["tulip", "mushrooms", "daisies"],
     page: "#d3d6ff",
     accent: PINK,
-    y: "28%",
+    y: 0.05,
     colors: [PINK, PURPLE, GREEN, ORANGE, BLUE, BROWN, RED, TEAL],
   },
   cat: {
@@ -6098,7 +6156,7 @@ const THEMES = {
     scenery: ["planet", "star", "cloud", "crater"],
     page: "#ffd6ec",
     accent: PURPLE,
-    y: "20%",
+    y: 0.04,
     colors: [PURPLE, ORANGE, PINK, BROWN, TEAL, BLUE, RED, GREEN],
   },
   jungle: {
@@ -6109,7 +6167,7 @@ const THEMES = {
     scenery: ["leaves", "rock", "tree"],
     page: "#ffe9c2",
     accent: GREEN,
-    y: "30%",
+    y: 0.095,
     colors: [GREEN, BROWN, RED, PINK, TEAL, ORANGE, BLUE, PURPLE],
   },
   soccer: {
@@ -6120,7 +6178,7 @@ const THEMES = {
     scenery: ["flag", "park-bush", "ball"],
     page: "#c9f2bb",
     accent: BLUE,
-    y: "50%",
+    y: 0.225,
     colors: [BLUE, GREEN, PURPLE, PINK, "#2b2b2b", RED, ORANGE, TEAL],
   },
   basketball: {
@@ -6131,7 +6189,7 @@ const THEMES = {
     scenery: ["park-bush", "basketball", "tree"],
     page: "#ffd3bf",
     accent: PURPLE,
-    y: "38%",
+    y: 0.2,
     colors: [ORANGE, PURPLE, RED, TEAL, GREEN, BROWN, BLUE, PINK],
   },
 };
@@ -6609,8 +6667,7 @@ function home() {
   stopGame();
   dress();
   if (!pickedStyle()) return pickFriend();
-  const friend = readyArt(friendPicture(), "beside"),
-    levels = LEVELS.filter(v => setsAt(v.id).length).length;
+  const levels = LEVELS.filter(v => setsAt(v.id).length).length;
   app.replaceChildren(
     el(
       "nav",
@@ -6620,7 +6677,7 @@ function home() {
     el(
       "div",
       { class: "page" },
-      el("div", { class: "welcome" }, friend, el("h1", {}, "What do you want to do?")),
+      banner("What do you want to do?"),
       // The two are equally important, so they're the same size.
       el(
         "div",
@@ -6653,8 +6710,13 @@ function home() {
     ),
   );
   startScroll();
-  loadEarly([drawing(`themes/${theme}`)]); // for the next page
   loadMap();
+}
+// The style's picture, with its character. A phone held sideways has no room for it, so it shows the character by itself.
+function banner(text) {
+  const picture = readyArt(drawing(`themes/${theme}`), "banner-picture"),
+    friend = readyArt(friendPicture(), "beside");
+  return holdPlace(el("div", { class: "head banner" }, picture, friend, el("h1", {}, text)), picture, friend);
 }
 const door = (kind, name, about, go, drawings) =>
   el(
@@ -6668,18 +6730,18 @@ function levelsPage() {
   if (visit({ levels: true })) return;
   stopGame();
   dress();
+  const friend = readyArt(friendPicture(), "beside");
   app.replaceChildren(
     el("nav", { class: "top-bar" }, el("div", {}, backButton("Home", home), styleButton(levelsPage))),
     el(
       "div",
       { class: "page" },
-      holdPlace(el("div", { class: "head" }, el("h1", {}, TITLE)), scenePicture(theme)),
-      el("h2", { class: "step-title" }, "Choose your level"),
+      holdPlace(el("div", { class: "head" }, friend, el("h1", {}, TITLE)), scenePicture(theme), friend),
+      el("h2", { class: "group-title" }, "Choose your level"),
       el("div", { class: "levels" }, ...LEVELS.map((v, i) => levelTile(v.id, i))),
     ),
   );
   startScroll();
-  loadEarly([friendPicture()]);
   loadMap();
 }
 function pickFriend() {
@@ -6695,8 +6757,11 @@ function pickFriend() {
   );
   scrollTo(0, 0);
 }
+// A tile like a lesson's: its number in its own colour, or a star if its name doesn't end with one.
 function levelTile(level, i) {
   const n = setsAt(level).length,
+    number = levelName(level).match(/\d{1,2}$/)?.[0],
+    sign = number ? el("i", {}, number) : svgEl(`<svg viewBox="0 0 42 42">${STAR}</svg>`, "level-star"),
     tile = el(
       "button",
       {
@@ -6704,8 +6769,8 @@ function levelTile(level, i) {
         onpointerenter: () => loadCovers(level), // a moment before the tap
         onclick: () => setList(level),
       },
-      el("b", {}, levelName(level)),
-      el("small", {}, n ? `${n} word set${n === 1 ? "" : "s"}` : "Coming soon"),
+      sign,
+      el("span", {}, el("b", {}, levelName(level)), el("small", {}, n ? `${n} word set${n === 1 ? "" : "s"}` : "Coming soon")),
     );
   tile.style.setProperty("--c", [...COLORS, ...MORE_COLORS][i]);
   return tile;
@@ -6732,7 +6797,7 @@ function setList(level, last) {
       "div",
       { class: "page" },
       holdPlace(
-        el("div", { class: "head small" }, friend, el("h1", {}, levelName(level))),
+        el("div", { class: "head" }, friend, el("h1", {}, levelName(level))),
         scenePicture(theme),
         friend,
       ),
@@ -7227,8 +7292,8 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "733d975cc5bc",
-  RELEASED = "2026-12-27T03:27:00Z", // when this version was made
+const VERSION = "d963e1403e15",
+  RELEASED = "2026-12-27T03:41:00Z", // when this version was made
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -12866,7 +12931,7 @@ const starsFor = id => +prefs.get("learn-" + id) || 0;
 const starRow = n =>
   svgEl(
     [0, 1, 2]
-      .map(i => `<svg viewBox="0 0 42 42" class="${i < n ? "won" : ""}"><path d="M21 3l5.5 12 13 1.5-9.7 8.9 2.6 12.9L21 32l-11.4 6.3 2.6-12.9-9.7-8.9 13-1.5z"/></svg>`)
+      .map(i => `<svg viewBox="0 0 42 42" class="${i < n ? "won" : ""}">${STAR}</svg>`)
       .join(""),
     "lesson-stars",
   );
@@ -12885,7 +12950,7 @@ function learnPage() {
     el(
       "div",
       { class: "page" },
-      holdPlace(el("div", { class: "head small" }, friend, el("h1", {}, "Learn sounds")), scenePicture(theme), friend),
+      holdPlace(el("div", { class: "head" }, friend, el("h1", {}, "Learn sounds")), scenePicture(theme), friend),
       ...groups.flatMap(name => [
         el("h2", { class: "group-title" }, name),
         el("div", { class: "lessons" }, ...ids.filter(id => LESSONS[id].group === name).map(lessonCard)),
