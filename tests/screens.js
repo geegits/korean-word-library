@@ -332,7 +332,7 @@ menu(sets[0]);
 await wait(300);
 await checkPage("The map");
 
-// Each place on the map, with the set that has the most games there. Every game says which skills it's for.
+// Each place on the map, with the set that has the most games there.
 for (const group of GROUPS) {
   const here = s => gamesFor(s).filter(m => GAMES[m].group === group),
     set = sets.reduce((a, b) => (here(b).length > here(a).length ? b : a));
@@ -342,7 +342,6 @@ for (const group of GROUPS) {
   checkCorners(group, [list]);
   if (games.length !== here(set).length) problems.push(`${group}: shows ${games.length} games, not ${here(set).length}`);
   for (const b of games) {
-    if (!b.querySelector(".skill")) problems.push(`${group}: ${describe(b)} has no skill`);
     if (b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight) problems.push(`${group}: ${describe(b)} doesn't fit its button`);
   }
   list.close();

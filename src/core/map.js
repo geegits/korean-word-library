@@ -159,7 +159,6 @@ function openPlace(s, group, place) {
             },
             gameIcon(m),
             GAMES[m].name,
-            skillLabels(m),
             m === s.last ? el("em", {}, "Last played") : null,
           ),
         ),
