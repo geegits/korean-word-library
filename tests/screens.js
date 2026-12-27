@@ -151,6 +151,8 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
     if (app.querySelectorAll(".twin").length !== lesson.compare.pairs.length * 2) problems.push(`${name}: there's nothing to compare`);
     for (const b of app.querySelectorAll(".twin"))
       if (b.scrollWidth > b.clientWidth || b.querySelector("b").offsetHeight > 1.6 * parseFloat(getComputedStyle(b).fontSize)) problems.push(`${name}: ${b.textContent} doesn't fit beside its picture`);
+    const pictured = lesson.compare.pairs.filter(pair => pair.every(w => lessonWord(w).img)).length;
+    if (pictured && pictured < lesson.compare.pairs.length) problems.push(`${name}: only some of the words to compare have pictures`);
     await checkLesson("compare");
   }
   if (lesson.sort) {

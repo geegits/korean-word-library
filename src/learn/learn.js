@@ -965,23 +965,23 @@ function buildScreen(box, { text, word, at, missing, choices = [], guess }, { le
   );
 }
 
-// Two words, or two sounds, that are easy to mix up, side by side. They have pictures if both of them do.
-function pairTiles(pair, tap) {
-  const pictures = pair.map(lessonPicture);
-  return pair.map((word, i) => {
+// Two words, or two sounds, that are easy to mix up, side by side.
+function pairTiles(pair, tap, pictures) {
+  return pair.map(word => {
     const b = el("button", { class: "twin", onclick: () => tap(b, word) }, el("b", { lang: "ko" }, word));
-    if (pictures.every(Boolean)) b.prepend(pictures[i]);
+    if (pictures) b.prepend(lessonPicture(word));
     return b;
   });
 }
 function compareScreen(box, { text, sides, pairs }) {
+  const pictures = pairs.flat().every(lessonPicture); // all of them or none
   box.append(
     ...lessonTitle("Hear the difference", text),
     el(
       "div",
       { class: "compare" + (pairs.length > 3 ? " many" : "") },
       ...sides.map(side => el("span", {}, side)),
-      ...pairs.flatMap(pair => pairTiles(pair, (b, word) => (speak(word), replay(b, "bounce")))),
+      ...pairs.flatMap(pair => pairTiles(pair, (b, word) => (speak(word), replay(b, "bounce")), pictures)),
     ),
   );
 }

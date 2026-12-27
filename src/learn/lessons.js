@@ -11,6 +11,7 @@
 //   ask: a sound to listen to
 // Some of these teach letters that are easy to mix up with ones students know, such as ㅃ and ㅂ. In those:
 //   compare: words that differ only in that letter, side by side to tap. The one students know is always first.
+//     Either every word has a picture, or they're all single sounds.
 //   try.words has only the other letter in choices, as the question names both. Some answers are the letter students know.
 //   ask: a pair. Which one is played changes each time.
 // Every letter a lesson teaches is practised: in the basics, each one is in ask, and in compare if there is one. In the sound rules, each
@@ -214,8 +215,8 @@ const LESSONS = {
       text: "The only difference is the y sound. Tap one, then the other.",
       sides: ["No y", "With a y"],
       pairs: [
-        ["거울", "겨울"],
         ["아", "야"],
+        ["어", "여"],
         ["오", "요"],
         ["우", "유"],
       ],
@@ -360,9 +361,9 @@ const LESSONS = {
       sides: ["Relaxed", "Tight"],
       pairs: [
         ["고리", "꼬리"],
-        ["다", "따"],
+        ["달", "딸"],
         ["방", "빵"],
-        ["사", "싸"],
+        ["사요", "싸요"],
         ["자요", "짜요"],
       ],
     },
@@ -413,7 +414,7 @@ const LESSONS = {
       text: "Adding ㅣ changes the sound. Tap one, then the other.",
       sides: ["Without ㅣ", "With ㅣ"],
       pairs: [
-        ["사", "새"],
+        ["아", "애"],
         ["어", "에"],
         ["야", "얘"],
         ["여", "예"],
