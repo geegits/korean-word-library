@@ -6,16 +6,39 @@ const WRITE_HINTS = {
 };
 const SHOW_AFTER = 5; // seconds without writing, before the next stroke is shown
 const pathOf = points => "M" + points.map(p => p.map(n => n.toFixed(1)).join(" ")).join("L");
+// A small picture of ㅈ or ㅊ written one of its two ways, with its strokes numbered.
+function wayPicture(letter, way) {
+  const box = letter === "ㅊ" ? [18, 14, 64, 72] : [18, 22, 64, 58],
+    strokes = letterStrokes(letter, box)[0].either.both[way],
+    // The numbers of the two legs go beside them, as they start so close together.
+    aside = i => (i < strokes.length - 2 + (way ? 0 : 1) ? [0, 0] : way && i === strokes.length - 2 ? [-16, 14] : [way ? 15 : 10, 0]);
+  return svgEl(
+    `<svg viewBox="0 0 100 100" aria-hidden="true">${strokes.map(s => `<path class="wide" d="${pathOf(s)}"/>`).join("")}${strokes
+      .map((s, i) => {
+        const all = evenly(s, 30),
+          [x, y] = all[29],
+          [fx, fy] = all[26],
+          turn = (Math.atan2(y - fy, x - fx) * 180) / Math.PI,
+          [dx, dy] = aside(i);
+        return (
+          `<path class="dash" d="${pathOf(s)}"/><path d="M-5-5L0 0-5 5" transform="translate(${x} ${y})rotate(${turn})"/>` +
+          `<circle cx="${s[0][0] + dx}" cy="${s[0][1] + dy}" r="8.5"/><text x="${s[0][0] + dx}" y="${s[0][1] + dy}" dy=".36em">${i + 1}</text>`
+        );
+      })
+      .join("")}</svg>`,
+    "way-picture",
+  );
+}
 // Writes one syllable at a time in a big square. Strokes must be in order and go the right way, but needn't be neat: each one is
 // tidied up once it's right.
 function writeGame(g) {
-  let way = 0; // how ㅈ and ㅊ are shown: 0 as Korean schools teach them, or 1 with the bar on its own
+  let picked = null; // the way of writing ㅈ and ㅊ that was tapped: 0 with the bar and left leg in one, or 1 with the bar on its own
   run(g, p => {
     const syls = syllables(p.word),
       chips = syls.map(s => el("div", { class: "syl", lang: "ko" }, s)),
       hint = el("p", { class: "tell", role: "status" }),
-      show = el("button", { class: "btn", onclick: () => !g.paused && !done && !drawn && demo(next) }, "👀 Show me"),
-      either = el("div", { class: "either" }), // ㅈ: 2 or 3 strokes
+      show = el("button", { class: "btn", onclick: () => !g.paused && !done && !drawn && guide() }, "👀 Show me"),
+      either = el("div", { class: "either" }), // both ways to write ㅈ or ㅊ, side by side
       paper = svgEl('<svg viewBox="0 0 100 100"></svg>', "paper"),
       svg = $("svg", paper);
     let at = 0, // which syllable
@@ -23,6 +46,7 @@ function writeGame(g) {
       strokes = [],
       drawn = null, // the points of the stroke being written
       idle = 0,
+      guided = false, // whether help with this stroke has been given
       done = false;
     const line = (points, cls) => `<path class="${cls}" d="${pathOf(points)}"/>`;
     const draw = () => {
@@ -31,6 +55,9 @@ function writeGame(g) {
       let html = `<path class="cross" d="M50 2V98M2 50H98"/><g class="${thin}">`;
       strokes.forEach((s, i) => i >= next && (html += line(s.points, "ghost")));
       strokes.forEach((s, i) => i < next && (html += line(s.points, `ink part-${s.part}`)));
+      // Where the two ways to write ㅈ part, there's only the dot until one is picked, as neither is the main one.
+      const e = now?.either,
+        open = e && e.step === e.both[0].length - 2 && picked === null && !guided;
       if (now) {
         const { points } = now,
           [x, y] = points[0],
@@ -38,22 +65,21 @@ function writeGame(g) {
           [tx, ty] = all[28],
           [fx, fy] = all[25],
           turn = (Math.atan2(ty - fy, tx - fx) * 180) / Math.PI;
+        if (!open)
+          html +=
+            line(points, "now") +
+            line(points, "way") +
+            `<path class="tip" d="M-2.6-2.6L1 0-2.6 2.6" transform="translate(${tx} ${ty})rotate(${turn})"/>`;
         html +=
-          line(points, "now") +
-          line(points, "way") +
-          `<path class="tip" d="M-2.6-2.6L1 0-2.6 2.6" transform="translate(${tx} ${ty})rotate(${turn})"/>` +
           `<circle class="start" cx="${x}" cy="${y}" r="4.6"/><text x="${x}" y="${y}" dy=".36em">${next + 1}</text>`;
       }
-      const e = now?.either;
       either.hidden = !e;
       if (e)
         either.replaceChildren(
-          el("b", { lang: "ko" }, e.letter),
-          ...e.both.flatMap((strokes, i) => [
-            i ? "or" : "",
-            el("button", { "aria-pressed": String(i === e.way), "aria-label": `${strokes.length} strokes`, onclick: () => choose(i) }, strokes.length),
-          ]),
-          "strokes",
+          ...e.both.map((strokes, i) =>
+            el("button", { "aria-pressed": String(i === picked), onclick: () => choose(i) }, wayPicture(e.letter, i), `${strokes.length} strokes`),
+          ),
+          el("span", {}, "or"),
         );
       svg.innerHTML = html + '</g><g class="demo"></g><path class="trace"/>';
       chips.forEach((c, i) => {
@@ -90,10 +116,16 @@ function writeGame(g) {
       });
       group.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, delay: wait + 300, fill: "forwards" });
     };
+    // Shows the arrow for the next stroke, then how it's written, or everything that's left.
+    const guide = to => {
+      guided = true;
+      draw();
+      demo(next, to);
+    };
     // Changes every ㅈ and ㅊ that's still to be written.
     const change = to => {
-      way = to;
-      for (let i = next; i < strokes.length; i++) if (strokes[i].either && strokes[i].either.way !== way) strokes = otherWay(strokes, i);
+      picked = to;
+      for (let i = next; i < strokes.length; i++) if (strokes[i].either && strokes[i].either.way !== to) strokes = otherWay(strokes, i);
     };
     const choose = to => {
       if (g.paused || done || drawn) return;
@@ -105,7 +137,8 @@ function writeGame(g) {
     const begin = () => {
       strokes = strokesOf(syls[at]);
       next = 0;
-      change(way);
+      guided = false;
+      if (picked !== null) change(picked);
       next = idle = 0;
       draw();
     };
@@ -139,7 +172,8 @@ function writeGame(g) {
     function write(result) {
       // Carries on the way the student writes it.
       if (result === "other") {
-        change(1 - way);
+        if (picked === null) strokes = otherWay(strokes, next);
+        else change(1 - picked);
         result = "right";
       }
       if (result !== "right") {
@@ -148,10 +182,11 @@ function writeGame(g) {
         else miss(g, p);
         hint.textContent = WRITE_HINTS[result](next + 1);
         shake(paper);
-        demo(next, next + 1);
+        guide(next + 1);
         return;
       }
       next++;
+      guided = false;
       hint.textContent = "";
       snd.drop();
       draw();
@@ -171,7 +206,7 @@ function writeGame(g) {
       speak(p.word);
       g.after(1700, g.nextWord);
     }
-    g.stage.className = "write";
+    g.stage.className = syls.some(s => strokesOf(s).some(s => s.either)) ? "write two-ways" : "write";
     g.stage.replaceChildren(
       el("div", { class: "to-write" }, pic(p), el("div", { class: "syls" }, ...chips)),
       paper,
@@ -180,7 +215,7 @@ function writeGame(g) {
     begin();
     speak(p.word);
     g.step = dt => {
-      if (!done && !drawn && next < strokes.length && (idle += dt) > SHOW_AFTER) demo(next, next + 1);
+      if (!done && !drawn && next < strokes.length && (idle += dt) > SHOW_AFTER) guide(next + 1);
     };
   });
 }

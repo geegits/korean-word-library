@@ -85,7 +85,7 @@ for (const syllable of syllables(word.word)) {
 await until(() => G.left[0] !== word);
 if (G.score !== 0) problems.push("A word with a stroke out of order scores");
 
-// The choice between 2 and 3 strokes: ㅈ has it, tapping it changes the strokes, and so does writing it the other way.
+// Both ways to write ㅈ are shown, and neither is the main one. Tapping one gives its arrows, and either can be written.
 const real = GAMES.write.pairs,
   has = p => letters(syllables(p.word)[0])[0] === "ㅈ",
   set = sets.find(s => gamesFor(s).includes("write") && real(s).some(has));
@@ -97,13 +97,16 @@ await until(() => document.querySelector(".either button"));
 const buttons = () => [...document.querySelectorAll(".either button")],
   chosenWay = () => buttons().findIndex(b => b.getAttribute("aria-pressed") === "true"),
   ghosts = () => document.querySelectorAll(".paper .ghost").length,
+  arrows = () => document.querySelectorAll(".paper .now").length,
   two = ghosts();
-if (buttons().map(b => b.textContent).join() !== "2,3" || chosenWay() !== 0) problems.push("ㅈ doesn't start with a choice of 2 or 3");
+if (buttons().map(b => b.lastChild.textContent).join() !== "2 strokes,3 strokes") problems.push("ㅈ isn't shown both ways");
+if (chosenWay() !== -1 || arrows()) problems.push("One way to write ㅈ is picked already");
 buttons()[1].click();
-if (chosenWay() !== 1 || ghosts() !== two + 1 || document.querySelector(".demo").children.length) problems.push("Choosing 3 strokes doesn't just change the arrows");
+if (chosenWay() !== 1 || !arrows() || ghosts() !== two + 1 || document.querySelector(".demo").children.length) problems.push("Tapping 3 strokes doesn't just give its arrows");
 buttons()[0].click();
+if (chosenWay() !== 0 || !arrows() || ghosts() !== two) problems.push("Tapping 2 strokes doesn't give its arrows");
 const jieut = strokesOf(syllables(G.left[0].word)[0]);
 otherWay(jieut, 0).slice(0, 3).forEach(s => draw(s.points));
 if (document.querySelectorAll(".paper .ink").length !== 3) problems.push("ㅈ can't be written in 3 strokes when 2 are shown");
-if (!document.querySelector(".either").hidden) problems.push("The choice stays after ㅈ is written");
+if (!document.querySelector(".either").hidden) problems.push("Both ways stay after ㅈ is written");
 return { problems, syllables: new Set(all).size };

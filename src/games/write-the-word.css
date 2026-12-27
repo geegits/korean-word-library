@@ -137,39 +137,84 @@
 .write .btn {
   flex: none;
 }
-/* ㅈ: 2 or 3 strokes. A hint takes its place, as there isn't room for both on a phone. */
+/* Both ways to write ㅈ or ㅊ. A hint takes their place, as there isn't room for both on a phone. */
 .either {
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 14px 3px 12px;
-  background: #fff;
-  color: #1d1b1a;
-  border: 3px solid #111;
-  border-radius: 16px;
-  font-weight: 700;
-  font-size: 16px;
+  gap: 14px;
 }
 .either[hidden],
 .either:has(+ .tell:not(:empty)) {
   display: none;
 }
-.either b {
-  font-size: 22px;
-}
 .either button {
-  width: 40px;
-  height: 40px;
-  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 16px 2px 6px;
   border: 3px solid #111;
-  border-radius: 12px;
+  border-radius: 16px;
   background: #fff;
-  color: inherit;
+  color: #1d1b1a;
   font: inherit;
-  font-size: 18px;
+  font-weight: 700;
+  font-size: 17px;
+  white-space: nowrap;
+}
+.either button:first-child {
+  padding-right: 22px;
+}
+.either button + button {
+  padding-left: 14px;
 }
 .either button[aria-pressed="true"] {
-  background: #ffd58a;
+  background: #ffeec9;
+  box-shadow: 0 0 0 4px #ffc93c;
+}
+.either > span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  padding: 2px 8px;
+  border: 3px solid #111;
+  border-radius: 99px;
+  background: #fff;
+  color: #1d1b1a;
+  font-weight: 800;
+  font-size: 15px;
+}
+.way-picture svg {
+  display: block;
+  width: 88px;
+  height: 88px;
+  fill: none;
+  stroke: #5c3b00;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.way-picture .wide {
+  stroke: #ffd58a;
+  stroke-width: 11;
+}
+.way-picture .dash {
+  stroke-width: 1.7;
+  stroke-dasharray: 3.4 4.2;
+}
+.way-picture circle {
+  fill: #111;
+  stroke: none;
+}
+.way-picture text {
+  fill: #fff;
+  stroke: none;
+  font: 800 12px var(--ui);
+  text-anchor: middle;
+}
+/* The same height for the whole word, so that the square doesn't change size between letters. */
+.two-ways .write-help {
+  min-height: 102px;
 }
 @media (max-width: 480px) {
   .to-write {
@@ -194,9 +239,23 @@
     gap: 8px;
   }
   .either {
-    gap: 5px;
-    padding: 2px 8px;
-    font-size: 15px;
+    gap: 8px;
+  }
+  .either button,
+  .either button:first-child,
+  .either button + button {
+    flex-direction: column;
+    gap: 0;
+    padding: 2px 8px 5px;
+    font-size: 14px;
+  }
+  .way-picture svg {
+    width: 68px;
+    height: 68px;
+  }
+  .either > span {
+    padding: 1px 6px;
+    font-size: 13px;
   }
 }
 /* sideways: the picture and word go beside the square */
@@ -219,5 +278,16 @@
   .write-help {
     flex-wrap: wrap;
     text-align: center;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .either button {
+    gap: 2px;
+    padding-left: 4px;
+    font-size: 14px;
+  }
+  .way-picture svg {
+    width: 54px;
+    height: 54px;
   }
 }

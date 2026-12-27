@@ -354,6 +354,29 @@ for (const mode of Object.keys(GAMES)) {
   checkCorners(`Help in ${name}`, [game.querySelector(".help .menu")]);
 }
 
+// Write the word shows both ways to write ㅈ and ㅊ. Everything fits, and the square stays the same size after them.
+const wordsToWrite = GAMES.write.pairs;
+for (const letter of "ㅈㅊ") {
+  const has = p => letters(syllables(p.word)[0])[0] === letter,
+    set = sets.find(s => gamesFor(s).includes("write") && wordsToWrite(s).some(has));
+  GAMES.write.pairs = s => wordsToWrite(s).filter(has).slice(0, 1);
+  play(set, "write");
+  GAMES.write.pairs = wordsToWrite;
+  document.querySelector(".intro .go").click();
+  await wait(200);
+  const help = document.querySelector(".write-help"),
+    tall = () => document.querySelector(".paper svg").getBoundingClientRect().height,
+    before = tall();
+  checkCorners(`Writing ${letter}`, [...help.querySelectorAll("button")]);
+  for (const e of [...help.querySelectorAll("button"), document.querySelector(".to-write")])
+    for (const other of [document.querySelector(".paper svg"), ...document.querySelectorAll(".tools button")]) {
+      const [a, b] = [e, other].map(x => x.getBoundingClientRect());
+      if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) problems.push(`Writing ${letter}: ${describe(e)} overlaps something`);
+    }
+  document.querySelector(".either").hidden = true;
+  if (Math.abs(tall() - before) > 0.5) problems.push(`The square changes size after ${letter}, from ${round(before)} to ${round(tall())}`);
+}
+
 // Turns everything on in Help, then checks that every set's words still fit on their cards, and are big enough to read.
 play(sets[0], "list");
 document.querySelector(".intro .go").click();
