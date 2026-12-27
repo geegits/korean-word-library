@@ -54,6 +54,7 @@ function play(set, mode, only) {
     distractors: (set.distractors || []).map(p => ({ ...p, word: clean(p.word) })),
     round: 0,
     score: 0,
+    slips: 0,
     time: 0,
     clock: false,
     paused: true,

@@ -96,15 +96,18 @@ function run(g, show) {
   };
   g.nextWord();
 }
-// Games with hearts score every word found. The others score only words that were right first time.
+// Only words that were right first time score. In a round that asks for every word that belongs, a wrong choice isn't a try at
+// any one word, so it costs the point for the next one found instead. g.slips counts those.
 // In hit, miss and loseHeart, soundAt is how many seconds to wait before the sound.
 function hit(g, p, soundAt = 0) {
-  if (g.lives != null || !g.missed.has(p.id)) g.score++;
+  if (g.slips) g.slips--;
+  else if (!g.missed.has(p.id)) g.score++;
   setScore(g);
   snd.ok(soundAt);
 }
 function miss(g, p, soundAt = 0) {
   if (p) g.missed.add(p.id);
+  else g.slips++;
   return loseHeart(g, soundAt);
 }
 // Returns true if that was the last heart. Games without hearts only play the sound.

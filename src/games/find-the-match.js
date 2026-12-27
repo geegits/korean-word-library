@@ -89,9 +89,7 @@ function findRound(g) {
       return;
     }
     moving = false;
-    g.score++;
-    setScore(g);
-    snd.ok();
+    hit(g, cur);
     g.msg.textContent = "Correct!";
     t.classList.add("hit");
     t.append(mark(true));

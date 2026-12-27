@@ -7292,8 +7292,8 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "d963e1403e15",
-  RELEASED = "2026-12-27T03:41:00Z", // when this version was made
+const VERSION = "047cfba6da5b",
+  RELEASED = "2026-12-27T03:51:00Z", // when this version was made
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -7715,6 +7715,7 @@ function play(set, mode, only) {
     distractors: (set.distractors || []).map(p => ({ ...p, word: clean(p.word) })),
     round: 0,
     score: 0,
+    slips: 0,
     time: 0,
     clock: false,
     paused: true,
@@ -8085,15 +8086,18 @@ function run(g, show) {
   };
   g.nextWord();
 }
-// Games with hearts score every word found. The others score only words that were right first time.
+// Only words that were right first time score. In a round that asks for every word that belongs, a wrong choice isn't a try at
+// any one word, so it costs the point for the next one found instead. g.slips counts those.
 // In hit, miss and loseHeart, soundAt is how many seconds to wait before the sound.
 function hit(g, p, soundAt = 0) {
-  if (g.lives != null || !g.missed.has(p.id)) g.score++;
+  if (g.slips) g.slips--;
+  else if (!g.missed.has(p.id)) g.score++;
   setScore(g);
   snd.ok(soundAt);
 }
 function miss(g, p, soundAt = 0) {
   if (p) g.missed.add(p.id);
+  else g.slips++;
   return loseHeart(g, soundAt);
 }
 // Returns true if that was the last heart. Games without hearts only play the sound.
@@ -9469,7 +9473,7 @@ function balloonGame(g) {
         const b = el("button", { class: "balloon", onclick: () => tap(b) }, el("i", {}, el("b", {}, w)));
         return Object.assign(b, { word: w, lane: i, y: 0.75 + Math.random() * 0.5 });
       });
-    bs.forEach((b, i) => b.style.setProperty("--c", COLORS[(i * 3 + g.score) % 8]));
+    bs.forEach((b, i) => b.style.setProperty("--c", COLORS[(i * 3 + g.left.length) % 8]));
     arena.append(...bs);
     const { now, move, halt } = glider(g),
       speed = pace(g) / 8500; // arena heights in a thousandth of a second
@@ -10687,7 +10691,7 @@ function alienGame(g) {
     follow = 1;
     say("👽 Got you!");
     replay(hero.firstChild, "dizzy");
-    if (miss(g, p)) draw();
+    if (loseHeart(g)) draw(); // crash() notes a wrong door, and being too slow isn't a wrong word
   };
   const chase = dt => {
     time += dt;
@@ -11074,7 +11078,7 @@ function fishingGame(g) {
     caught = hook = null;
     deep = 0;
     state = "rest";
-    count.textContent = g.score;
+    count.textContent = +count.textContent + 1; // every fish, not only the ones that score
     replay(bucket, "plop");
     snd.splash();
     g.layout();
@@ -11915,9 +11919,7 @@ function findRound(g) {
       return;
     }
     moving = false;
-    g.score++;
-    setScore(g);
-    snd.ok();
+    hit(g, cur);
     g.msg.textContent = "Correct!";
     t.classList.add("hit");
     t.append(mark(true));

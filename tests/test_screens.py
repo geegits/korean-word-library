@@ -75,6 +75,11 @@ class ScreenTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(json.loads(result.stdout)["browser"], {"problems": []})
 
+    def test_only_words_right_first_time_score(self):
+        result = self.run_on({"name": "browser", "app": False, "width": 1000, "height": 700, "clock": 0, "corner": 0}, "scores.js")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout)["browser"], {"problems": []})
+
     def test_nothing_is_too_close_to_the_edges(self):
         def look(device):
             return self.run_on(device, "screens.js")

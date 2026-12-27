@@ -40,6 +40,7 @@ Start with "Changing the code" in `README.md`, which also has the checks to run 
 **Decided by the owner.** Don't undo these unless asked:
 
 - **Losing a heart**, in every game with hearts: the game stops for a moment, the student's character looks sad and a big heart breaks. Lost hearts stay at the top as empty ones. A new game gets this by setting `g.lives = HEARTS` and using `miss` or `loseHeart`.
+- **Scores:** in every game, a word scores only if it was right first time, so a full score means nothing was wrong. A heart lost without choosing a wrong word, such as being caught in the maze, doesn't cost a point.
 - **Fishing pond:** holding anywhere on the screen drops the hook at a steady speed, and letting go brings it up. It takes the first fish it touches, going down or up. There are two rows at most, and only the caught fish is replaced, so that one word runs into the next.
 - **Alien escape:** the running never stops. The word is at the top and the pictures are on the airlock doors. Tapping a door sends the character through at once. The background is the space station.
 - **Word miner:** the student's own character does the mining.

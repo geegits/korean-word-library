@@ -270,7 +270,7 @@ function fishingGame(g) {
     caught = hook = null;
     deep = 0;
     state = "rest";
-    count.textContent = g.score;
+    count.textContent = +count.textContent + 1; // every fish, not only the ones that score
     replay(bucket, "plop");
     snd.splash();
     g.layout();

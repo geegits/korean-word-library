@@ -135,7 +135,7 @@ function alienGame(g) {
     follow = 1;
     say("👽 Got you!");
     replay(hero.firstChild, "dizzy");
-    if (miss(g, p)) draw();
+    if (loseHeart(g)) draw(); // crash() notes a wrong door, and being too slow isn't a wrong word
   };
   const chase = dt => {
     time += dt;

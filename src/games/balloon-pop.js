@@ -10,7 +10,7 @@ function balloonGame(g) {
         const b = el("button", { class: "balloon", onclick: () => tap(b) }, el("i", {}, el("b", {}, w)));
         return Object.assign(b, { word: w, lane: i, y: 0.75 + Math.random() * 0.5 });
       });
-    bs.forEach((b, i) => b.style.setProperty("--c", COLORS[(i * 3 + g.score) % 8]));
+    bs.forEach((b, i) => b.style.setProperty("--c", COLORS[(i * 3 + g.left.length) % 8]));
     arena.append(...bs);
     const { now, move, halt } = glider(g),
       speed = pace(g) / 8500; // arena heights in a thousandth of a second
