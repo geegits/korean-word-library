@@ -84,7 +84,8 @@ function drawMap(map, places) {
         h: p.offsetTop + label.offsetTop + label.offsetHeight - top,
       };
     });
-    const unit = Math.sqrt(w * h) / 100,
+    const unit = Math.min(12, Math.sqrt(w * h) / 100), // the road and scenery stop growing when the buildings do
+      most = Math.max(16, Math.round((w * h) / 130000)),
       points = spots.map(b => [b.x + b.w / 2, b.y + b.h * 0.6]);
     // The path stops at the near side of the last place, as some have gaps it would show through.
     const reach = spots[3].w * 0.28;
@@ -100,7 +101,7 @@ function drawMap(map, places) {
     // Always the same scatter for the same shape, so nothing jumps about.
     let seed = 7;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let tries = 0; tries < 600 && n < 16; tries++) {
+    for (let tries = 0; tries < 600 && n < most; tries++) {
       const s = size * (tries < 200 ? 0.8 + random() * 0.3 : 0.6), // smaller ones fit the gaps that are left
         x = random() * (w - s),
         y = random() * (h - s),

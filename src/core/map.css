@@ -79,6 +79,7 @@
   flex: 0 1 auto;
   min-height: 0;
   width: 94%;
+  max-height: 380px; /* on a big screen, so that there's still a map around it */
   object-fit: contain;
 }
 /* While the pictures load, each place is a plain shape. */
@@ -119,7 +120,7 @@
   margin-top: 2px;
   font-style: normal;
   font-weight: 600;
-  font-size: clamp(12px, calc(2.3 * var(--part)), 18px);
+  font-size: clamp(12px, calc(2.3 * var(--part)), 23px);
 }
 .place:hover > span {
   background: #fff6cf;
@@ -129,10 +130,10 @@
 }
 .place b {
   display: block;
-  font-size: clamp(14px, calc(3 * var(--part)), 24px);
+  font-size: clamp(14px, calc(3 * var(--part)), 31px);
 }
 .place small {
-  font-size: clamp(11px, calc(2.1 * var(--part)), 16px);
+  font-size: clamp(11px, calc(2.1 * var(--part)), 21px);
   color: var(--muted);
 }
 .place:focus-visible {
@@ -144,10 +145,10 @@
 }
 .here {
   position: absolute;
-  left: 2%;
-  bottom: 3%;
+  left: max(2%, 50% - 380px); /* beside the building, on a big screen too */
+  bottom: max(3%, 50% - 220px);
   width: 24%;
-  height: 40%;
+  height: min(40%, 190px);
   object-fit: contain;
   object-position: left bottom;
   pointer-events: none;
