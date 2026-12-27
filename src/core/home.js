@@ -24,6 +24,7 @@ function home() {
       { class: "top-bar" },
       el("div", {}, el("b", { class: "brand" }, "Miss Lee's Games"), styleButton(home)),
     ),
+    addStrip() || "",
     el(
       "div",
       { class: "page" },

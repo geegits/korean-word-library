@@ -78,6 +78,14 @@ class ScreenTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(json.loads(result.stdout)["device"], {"problems": []})
 
+    def test_the_strip_for_the_home_screen(self):
+        """On a phone or tablet, but not in the home screen app."""
+        for app in (True, False):
+            with self.subTest(app=app):
+                result = self.run_on({"name": "device", "app": app, "width": 390, "height": 750, "clock": 0, "corner": 0}, "strip.js")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(json.loads(result.stdout)["device"], {"problems": []})
+
     def test_only_words_right_first_time_score(self):
         result = self.run_on({"name": "browser", "app": False, "width": 1000, "height": 700, "clock": 0, "corner": 0}, "scores.js")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
