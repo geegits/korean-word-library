@@ -136,6 +136,12 @@
   padding: 8px 0;
   text-align: center;
 }
+/* On the shortest phones, such as the iPhone SE, so that every step fits with nothing to scroll. */
+@media (max-height: 660px) {
+  .lesson-screen {
+    padding: 4px 0;
+  }
+}
 .lesson-screen h1 {
   font-size: clamp(28px, 4.6vw, 40px);
 }
