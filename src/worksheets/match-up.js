@@ -1,7 +1,7 @@
 function matchSheet(title, rows, link) {
   return pagesOf(rows, 12).map(list => () => {
     const x = newPage(title, "Draw a line from each word to its picture.", link),
-      h = Math.min(43, 252 / list.length),
+      h = Math.min(43, 227 / list.length),
       S = Math.min(30, h - 4),
       pics = mixed(list);
     const dot = (cx, cy) => {
@@ -11,7 +11,7 @@ function matchSheet(title, rows, link) {
       x.fill();
     };
     list.forEach((r, i) => {
-      const y = 37 + h * (i + 0.5);
+      const y = 33 + h * (i + 0.5);
       x.mid(r.word, 46, y, 11, { weight: 600, width: 62 });
       dot(83, y);
       dot(142, y);

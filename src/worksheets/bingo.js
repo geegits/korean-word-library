@@ -23,10 +23,10 @@ function bingoSheet(title, rows) {
   const cards = bingoCards(rows),
     size = cards[0].length;
   const pages = pagesOf(cards, 4).map(list => () => {
-    const x = newPage("", "", null, false),
+    const x = newPage("", "", null, false, false),
       S = 84,
       w = S / 2,
-      h = Math.min(50, 216 / size);
+      h = Math.min(50, 207 / size);
     x.line(105, 6, 105, 291, "#bbb", 0.3, [2, 2]);
     x.line(6, 148.5, 204, 148.5, "#bbb", 0.3, [2, 2]);
     list.forEach((card, i) => {
@@ -46,6 +46,7 @@ function bingoSheet(title, rows) {
         align: "center",
         color: "#555",
       });
+      x.credit("www.missleesgames.com", left + w, top + (h * size) / 2 + 7.5, 6.4, 3.2);
     });
     return x;
   });
@@ -58,7 +59,7 @@ function bingoSheet(title, rows) {
     );
     list.forEach((r, i) => {
       const a = 14 + ((i / 18) | 0) * 93,
-        b = 36 + (i % 18) * 14;
+        b = 36 + (i % 18) * 13.5;
       x.box(a, b + 1, 6, 6, "#555");
       x.pic(r, a + 10, b - 1, 11);
       x.put(r.word, a + 25, b + 7, 6.5, { weight: 600, width: 64 });

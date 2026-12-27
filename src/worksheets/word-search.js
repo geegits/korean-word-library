@@ -100,9 +100,9 @@ function searchSheet(title, rows, link) {
   return pagesOf(list, 10).map(list => () => {
     const { grid, size } = makeSearch(list.map(r => r.word)),
       x = newPage(title, "Find each word. Look across and down.", link),
-      cell = Math.min(182 / size, 21),
+      cell = Math.min(172 / size, 21),
       left = 105 - (cell * size) / 2,
-      top = 37;
+      top = 33;
     grid.forEach((ch, q) => {
       const a = left + (q % size) * cell,
         b = top + ((q / size) | 0) * cell;
@@ -112,7 +112,7 @@ function searchSheet(title, rows, link) {
     const across = list.length > 5 ? Math.ceil(list.length / 2) : list.length,
       wide = 182 / across,
       y0 = top + size * cell + 7,
-      h = Math.min(36, (285 - y0) / 2);
+      h = Math.min(36, (260 - y0) / 2);
     list.forEach((r, k) => {
       const cx = 14 + wide * ((k % across) + 0.5),
         cy = y0 + ((k / across) | 0) * h;

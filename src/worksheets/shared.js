@@ -43,8 +43,10 @@ function squaresOf(word) {
   }
   return { squares, length: at };
 }
-// link is for the QR code in the top corner, if it has one.
-function newPage(title, note, link, name = true) {
+let bunny; // the picture beside the web address, which worksheet() loads first. Without it there's only the address.
+// link is for the QR code in the bottom corner, if it has one, so anything further right than 175 has to end by 260. credit is for the
+// bunny and the web address in the middle, so everything else has to end by 278. Pages that are cut up have a credit on each piece instead.
+function newPage(title, note, link, name = true, credit = true) {
   const c = el("canvas", { width: Math.round(210 * MM), height: Math.round(297 * MM) }),
     x = c.getContext("2d");
   x.scale(MM, MM);
@@ -108,7 +110,22 @@ function newPage(title, note, link, name = true) {
       x.drawImage(big, px, py, S, S);
     }
   };
-  // A QR code in the face of the Chuseok moon's bunny, with a caption: 20 mm wide and 30 mm high. A scanner still reads round dots, but it needs the
+  const round = (px, py, w, h, r, color) => {
+    x.fillStyle = color;
+    x.beginPath();
+    x.roundRect(px, py, w, h, r);
+    x.fill();
+  };
+  // The bunny, H mm high, beside the web address, in the middle of cx.
+  x.credit = (text, cx, top, H, size) => {
+    x.font = `600 ${size}px ${KR}`;
+    const W = bunny ? (H * bunny.naturalWidth) / bunny.naturalHeight : 0,
+      left = cx - (W + 1.5 + x.measureText(text).width) / 2;
+    x.imageSmoothingQuality = "high";
+    if (bunny) x.drawImage(bunny, left, top, W, H);
+    x.put(text, left + W + 1.5, top + H * 0.66 + size * 0.36, size, { color: "#333", weight: 600 });
+  };
+  // A QR code in the face of the Chuseok moon's bunny: 20 mm wide and 27 mm high. A scanner still reads round dots, but it needs the
   // clear space inside the frame, and dark colours.
   x.qr = (link, right, top) => {
     const dot = 4 / MM, // four of the canvas's own dots
@@ -118,12 +135,6 @@ function newPage(title, note, link, name = true) {
       face = top + 7,
       a = Math.round((left + (W - S) / 2) * MM) / MM,
       b = Math.round((face + (W - S) / 2) * MM) / MM;
-    const round = (px, py, size, r, color) => {
-      x.fillStyle = color;
-      x.beginPath();
-      x.roundRect(px, py, size, size, r);
-      x.fill();
-    };
     x.fillStyle = "#fff";
     x.fillRect(left, top, W, W + 7);
     // Each ear leans out, and its bottom is hidden behind the face.
@@ -141,8 +152,8 @@ function newPage(title, note, link, name = true) {
         x.ellipse(cx, top + 6.7, wide, tall, lean, 0, 7);
         x.fill();
       }
-    round(left, face, W, 4, "#111");
-    round(left + 0.6, face + 0.6, W - 1.2, 3.4, "#fff");
+    round(left, face, W, W, 4, "#111");
+    round(left + 0.6, face + 0.6, W - 1.2, W - 1.2, 3.4, "#fff");
     const dark = "#111",
       last = DOTS - 7,
       corners = [
@@ -153,7 +164,7 @@ function newPage(title, note, link, name = true) {
     qrCode(link).forEach((row, r) =>
       row.forEach((on, c) => {
         if (on && !corners.some(([p, q]) => r >= p && r < p + 7 && c >= q && c < q + 7))
-          round(a + c * dot, b + r * dot, dot, dot / 2, dark);
+          round(a + c * dot, b + r * dot, dot, dot, dot / 2, dark);
       }),
     );
     for (const [r, c] of corners)
@@ -162,16 +173,16 @@ function newPage(title, note, link, name = true) {
         [1, 1.4, "#fff"],
         [2, 1.1, dark],
       ])
-        round(a + (c + inset) * dot, b + (r + inset) * dot, (7 - inset * 2) * dot, curve * dot, color);
-    x.put("More word games", left + W / 2, top + 30, 3, { color: "#555", align: "center" });
+        round(a + (c + inset) * dot, b + (r + inset) * dot, (7 - inset * 2) * dot, (7 - inset * 2) * dot, curve * dot, color);
   };
   x.put(title, 14, 21, 7, { weight: 700, width: name ? 84 : 180 });
   if (name) {
     x.put("이름 Name", 102, 21, 4, { color: "#555" });
-    x.line(122, 21.5, 171, 21.5);
+    x.line(122, 21.5, 196, 21.5);
   }
-  if (note) x.put(note, 14, 29, 4, { color: "#555", width: link ? 155 : 182 });
-  if (link) x.qr(link, 197, 5);
+  if (note) x.put(note, 14, 29, 4, { color: "#555", width: 182 });
+  if (link) x.qr(link, 197, 261);
+  if (credit) x.credit("www.missleesgames.com", 105, 279.5, 8.4, 3.6);
   x.canvasEl = c;
   return x;
 }

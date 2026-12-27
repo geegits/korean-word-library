@@ -3,10 +3,10 @@ function traceSheet(title, rows, link) {
     const x = newPage(title, "", link);
     list.forEach((row, i) => {
       const { word } = row,
-        top = 37 + i * 51,
-        S = 34;
+        top = 28 + i * 46.8,
+        S = 32;
       x.pic(row, 14, top, S);
-      x.put(word, 14 + S / 2, top + 43, 6.5, { align: "center", weight: 600, width: S });
+      x.put(word, 14 + S / 2, top + 39.5, 6, { align: "center", weight: 600, width: S });
       // Long phrases use smaller squares. Short ones are repeated, further apart than the words in a phrase.
       const { squares, length } = squaresOf(word),
         gap = /\s/.test(word) ? 1.5 : 0.5,

@@ -55,6 +55,7 @@ async function makePdf(pages) {
 async function worksheet(set, kind, status) {
   status.textContent = "Making worksheet…";
   try {
+    bunny ??= await loadPic({ img: drawing("games/bunny") }).catch(() => null);
     const sheet = SHEETS[kind],
       rows = await Promise.all(
         set.pairs.filter(ready).map(async p => ({ word: clean(p.word), emoji: p.emoji, im: await loadPic(p) })),

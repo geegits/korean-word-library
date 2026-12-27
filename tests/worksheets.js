@@ -9,7 +9,7 @@ Math.random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
 const document = {
   addEventListener() {},
   createElement() {
-    const drawn = { texts: [], pics: [], boxes: [], lines: [], codes: [] },
+    const drawn = { texts: [], pics: [], boxes: [], lines: [], codes: [], bunnies: [] },
       add = (kind, name, left, top, width, height, more) =>
         drawn[kind].push({ name, left, top, right: left + width, bottom: top + height, ...more });
     const size = () => parseFloat(x.font.split(" ")[1]);
@@ -27,7 +27,7 @@ const document = {
           left = a - { left: 0, center: width / 2, right: width }[x.textAlign];
         if (text) add("texts", text, left, b - UP * size(), width, (UP + DOWN) * size(), { size: size() });
       },
-      drawImage: (im, ...place) => add("pics", im.word, ...place, { id: im.id }),
+      drawImage: (im, ...place) => im === bunny ? add("bunnies", "the bunny", ...place) : add("pics", im.word, ...place, { id: im.id }),
       // A QR code starts with the white square behind it. Its dots and the page itself aren't kept.
       fillRect: (a, b, width, height) => width > 10 && width < 100 && add("codes", "a QR code", a, b, width, height),
       strokeRect: (...place) => add("boxes", "a box", ...place),
@@ -83,12 +83,19 @@ function squareLines({ boxes, texts }) {
 }
 
 /* ---------- rules for every sheet ---------- */
-function checkPage({ texts, pics, boxes, lines, codes }, words) {
+function checkPage({ texts, pics, boxes, lines, codes, bunnies }, words) {
   for (const code of codes) {
     if (!within(code, { left: 5, right: 205, top: 5, bottom: 290 }))
       fail("Every QR code is on the page", `${code.left}, ${code.top}`);
     for (const t of [...texts, ...pics, ...boxes, ...lines])
       if (over(t, code)) fail("Every QR code has clear space around it, so that it scans", t.name);
+  }
+  const credits = texts.filter(t => t.name.endsWith("www.missleesgames.com")),
+    cards = texts.filter(t => t.name === "빙고 Bingo").length || 1;
+  if (credits.length !== cards || bunnies.length !== cards) fail("Every page, or bingo card, has the bunny and the web address once", credits.length);
+  for (const b of bunnies) {
+    if (b.top < 5 || b.bottom > 292) fail("The bunny is on the page", b.bottom);
+    for (const t of [...texts, ...pics, ...boxes, ...lines, ...codes]) if (over(t, b)) fail("The bunny isn't on top of anything", t.name);
   }
   const things = [...texts, ...pics];
   for (const t of [...things, ...boxes])
@@ -250,6 +257,7 @@ function checkGrid(page) {
 
 // Makes every sheet for each set, a number of times, and returns the broken rules and the sheets each set is offered.
 function checkSheets(sets, times) {
+  bunny = { naturalWidth: 280, naturalHeight: 320 };
   const offered = {},
     share = list => list.filter(Boolean).length / list.length;
   let made = 0;
