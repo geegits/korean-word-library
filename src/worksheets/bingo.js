@@ -22,7 +22,7 @@ function bingoCards(rows) {
 function bingoSheet(title, rows) {
   const cards = bingoCards(rows),
     size = cards[0].length;
-  const pages = pagesOf(cards, 4).map(list => () => {
+  return pagesOf(cards, 4).map(list => () => {
     const x = newPage("", "", null, false, false),
       S = 84,
       w = S / 2,
@@ -50,21 +50,4 @@ function bingoSheet(title, rows) {
     });
     return x;
   });
-  const callers = pagesOf(shuffle(rows), 36).map(list => () => {
-    const x = newPage(
-      title + " bingo: caller's list",
-      `Read the words out in this order and tick them off. The first to cover all ${size} pictures wins.`,
-      null,
-      false,
-    );
-    list.forEach((r, i) => {
-      const a = 14 + ((i / 18) | 0) * 93,
-        b = 36 + (i % 18) * 13.5;
-      x.box(a, b + 1, 6, 6, "#555");
-      x.pic(r, a + 10, b - 1, 11);
-      x.put(r.word, a + 25, b + 7, 6.5, { weight: 600, width: 64 });
-    });
-    return x;
-  });
-  return [...callers, ...pages];
 }

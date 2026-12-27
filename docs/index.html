@@ -7871,8 +7871,8 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "54d72ccde0b6",
-  RELEASED = "2026-12-27T13:34:00Z", // when this version was made
+const VERSION = "252a3cfd865b",
+  RELEASED = "2026-12-27T13:41:00Z", // when this version was made
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -14900,7 +14900,7 @@ const SHEETS = {
   write: { name: "Write the word", how: "Choose each picture's word from the box", min: 2, make: writeSheet },
   search: { name: "Word search", how: "Find the hidden words", min: 5, suits: suitsSearch, make: searchSheet },
   cards: { name: "Flash cards", how: "Cut out, then fold, or play matching pairs", min: 1, make: cardSheet },
-  bingo: { name: "Bingo", how: "24 cards and a caller's list", min: 5, make: bingoSheet },
+  bingo: { name: "Bingo", how: "24 cards. Use Random wheel to call the words", min: 5, make: bingoSheet },
 };
 const sheetsFor = words => Object.entries(SHEETS).filter(([, s]) => !s.suits || s.suits(words));
 async function loadPic(p) {
@@ -15396,7 +15396,7 @@ function bingoCards(rows) {
 function bingoSheet(title, rows) {
   const cards = bingoCards(rows),
     size = cards[0].length;
-  const pages = pagesOf(cards, 4).map(list => () => {
+  return pagesOf(cards, 4).map(list => () => {
     const x = newPage("", "", null, false, false),
       S = 84,
       w = S / 2,
@@ -15424,23 +15424,6 @@ function bingoSheet(title, rows) {
     });
     return x;
   });
-  const callers = pagesOf(shuffle(rows), 36).map(list => () => {
-    const x = newPage(
-      title + " bingo: caller's list",
-      `Read the words out in this order and tick them off. The first to cover all ${size} pictures wins.`,
-      null,
-      false,
-    );
-    list.forEach((r, i) => {
-      const a = 14 + ((i / 18) | 0) * 93,
-        b = 36 + (i % 18) * 13.5;
-      x.box(a, b + 1, 6, 6, "#555");
-      x.pic(r, a + 10, b - 1, 11);
-      x.put(r.word, a + 25, b + 7, 6.5, { weight: 600, width: 64 });
-    });
-    return x;
-  });
-  return [...callers, ...pages];
 }
 // Pages are drawn one at a time, because several big canvases at once is too much for a phone.
 async function makePdf(pages) {

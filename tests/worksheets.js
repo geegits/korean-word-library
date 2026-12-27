@@ -194,15 +194,9 @@ const RULES = {
   bingo(pages, words) {
     const size = words.length < 8 ? 4 : 6,
       note = `all ${size} pictures`,
-      isCaller = page => page.texts.some(t => /caller's list$/.test(t.name)),
-      callers = pages.filter(isCaller),
       cards = [];
     for (const page of pages) checkLabels(page, words);
-    if (!same(names(callers.flatMap(page => page.pics)), words))
-      fail("The caller's list has every word once", names(callers.flatMap(page => page.pics)));
-    if (!callers.every(page => page.texts.some(t => t.name.includes(note))))
-      fail("Bingo says how to win", "caller's list");
-    for (const page of pages.filter(page => !isCaller(page)))
+    for (const page of pages)
       for (const part of [0, 1, 2, 3]) {
         const here = t => (t.left > 105 ? 1 : 0) + (t.top > 148.5 ? 2 : 0) === part;
         cards.push(page.pics.filter(here).map(p => p.id));

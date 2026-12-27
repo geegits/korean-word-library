@@ -9,7 +9,7 @@ const SHEETS = {
   write: { name: "Write the word", how: "Choose each picture's word from the box", min: 2, make: writeSheet },
   search: { name: "Word search", how: "Find the hidden words", min: 5, suits: suitsSearch, make: searchSheet },
   cards: { name: "Flash cards", how: "Cut out, then fold, or play matching pairs", min: 1, make: cardSheet },
-  bingo: { name: "Bingo", how: "24 cards and a caller's list", min: 5, make: bingoSheet },
+  bingo: { name: "Bingo", how: "24 cards. Use Random wheel to call the words", min: 5, make: bingoSheet },
 };
 const sheetsFor = words => Object.entries(SHEETS).filter(([, s]) => !s.suits || s.suits(words));
 async function loadPic(p) {
