@@ -47,7 +47,7 @@ const LESSONS = {
         ["ㅏ", "아", "f*a*ther"],
         ["ㅓ", "어", "h*o*t"],
         ["ㅗ", "오", "*or*"],
-        ["ㅜ", "우", "m*oo*n"],
+        ["ㅜ", "우", "p*oo*l"],
         ["ㅡ", "으", "oo, but smile"],
         ["ㅣ", "이", "s*ee*"],
       ],
@@ -195,7 +195,7 @@ const LESSONS = {
       text: "These vowels start with a y sound.",
       letters: [
         ["ㅑ", "야", "*ya*rd"],
-        ["ㅕ", "여", "*yo*nder"],
+        ["ㅕ", "여", "be*yo*nd"],
         ["ㅛ", "요", "*your*"],
         ["ㅠ", "유", "*you*"],
       ],
@@ -445,7 +445,7 @@ const LESSONS = {
       text: "Two vowels can slide together. Most of them start like w.",
       letters: [
         ["ㅘ", "와", "*wa*sabi"],
-        ["ㅝ", "워", "*wo*n"],
+        ["ㅝ", "워", "*wa*nt"],
         ["ㅟ", "위", "*we*"],
         ["ㅢ", "의", "ㅡ then ㅣ"],
         ["ㅚ", "외", "*we*t"],
