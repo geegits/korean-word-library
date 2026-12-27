@@ -29,6 +29,12 @@ final class Device: NSObject, WKNavigationDelegate {
         window = NSWindow(contentRect: size.offsetBy(dx: -9000, dy: -9000), styleMask: .borderless, backing: .buffered, defer: false)
         let awake = NSSelectorFromString("_setWindowOcclusionDetectionEnabled:")
         if view.responds(to: awake) { view.perform(awake, with: nil) }
+        // The games still play their words and sounds, but nobody hears them. 1 is for the sound.
+        let mute = NSSelectorFromString("_setPageMuted:")
+        if view.responds(to: mute) {
+            typealias Mute = @convention(c) (NSObject, Selector, UInt) -> Void
+            unsafeBitCast(view.method(for: mute), to: Mute.self)(view, mute, 1)
+        }
         super.init()
         view.navigationDelegate = self
         window.contentView = view
