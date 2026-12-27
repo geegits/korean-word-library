@@ -44,13 +44,23 @@ expect("The first visit keeps a copy", await until(async () => navigator.service
 await visit(page => until(() => page.querySelector(".friends img")?.complete)); // keeps the drawings too
 
 await pretend({ internet: "off" }).catch(() => {});
+// A picture that isn't kept has a placeholder, until the internet is back.
+const unseen = pic(sets[9].pairs[0]),
+  picture = unseen.firstChild,
+  address = picture.src;
+document.body.append(unseen);
+expect("A picture that isn't kept has a placeholder", await until(() => picture.src === ASLEEP && picture.naturalWidth > 0), true);
 let went = await visit(async page => {
   const ready = () => [...page.querySelectorAll(".friends img")].some(im => im.complete && im.naturalWidth);
   expect("The first page is drawn offline", await until(ready), true);
 });
 expect("Offline", went.seen, "a");
 
-await pretend({ internet: "on", version: version("b") });
+await pretend({ internet: "on" });
+dispatchEvent(new Event("online"));
+expect("The picture comes back", await until(() => picture.src === address && picture.naturalWidth > 0), true);
+unseen.remove();
+await pretend({ version: version("b") });
 went = await visit();
 expect("A new version opens at once", went.seen, "b");
 expect("It's kept", await until(async () => (await copy()) === "b"), true);
