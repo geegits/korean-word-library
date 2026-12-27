@@ -96,11 +96,15 @@ await checkPage("Learn");
 for (const [id, lesson] of Object.entries(LESSONS)) {
   const { name } = lesson;
   for (const word of wordsOf(lesson)) {
-    const isSound = lesson.hear.letters?.some(([, sound]) => sound === word) || lesson.watch.build === word || (lesson.watch.build && lesson.ask.some(q => q.word === word));
+    const isSound = lesson.hear.letters?.some(([, sound]) => sound === word) || lesson.watch.build === word || (lesson.watch.build && lesson.ask.some(q => q.word === word)) || (lesson.compare && [...word].length === 1 && !lessonWord(word).img);
     if (!isSound && !lessonWord(word).img) problems.push(`${name}: ${word} has no picture`);
     if (!CLIPS[word]) problems.push(`${name}: ${word} has no recording`);
   }
-  for (const { word, wrong } of lesson.ask) if (wrong.includes(lesson.watch.build ? word : pronounce(word))) problems.push(`${name}: a wrong answer for ${word} is right`);
+  for (const [one, other] of [...(lesson.compare?.pairs || []), ...lesson.ask.flatMap(q => (q.pair ? [q.pair] : []))]) {
+    const letter = [...one].map((c, i) => letters(c).filter((l, j) => l !== letters([...other][i])[j]).length);
+    if (one.length !== other.length || letter.reduce((a, b) => a + b) !== 1) problems.push(`${name}: ${one} and ${other} don't differ by one letter`);
+  }
+  for (const { word, wrong } of lesson.ask) if (wrong?.includes(lesson.watch.build ? word : pronounce(word))) problems.push(`${name}: a wrong answer for ${word} is right`);
   document.querySelector(`.lesson-card[aria-label^="${name}"]`).click();
   const next = () => app.querySelector(".lesson-foot .main"),
     checkLesson = async what => {
@@ -125,6 +129,13 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
   await wait(100);
   if (!app.querySelector(".sat")) problems.push(`${name}: the letter doesn't hop by itself`);
   await checkLesson("watch it");
+  if (lesson.compare) {
+    next().click();
+    if (app.querySelectorAll(".twin").length !== lesson.compare.pairs.length * 2) problems.push(`${name}: there's nothing to compare`);
+    for (const b of app.querySelectorAll(".twin"))
+      if (b.scrollWidth > b.clientWidth || b.querySelector("b").offsetHeight > 1.6 * parseFloat(getComputedStyle(b).fontSize)) problems.push(`${name}: ${b.textContent} doesn't fit beside its picture`);
+    await checkLesson("compare");
+  }
   if (lesson.sort) {
     next().click();
     const cards = [...app.querySelectorAll(".sort-words button")];
@@ -216,15 +227,30 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
     if (now.join("") !== expected.join("")) problems.push(`${name}: ${word} becomes ${now.join("")}`);
     await checkLesson(word);
   }
-  for (const { word } of lesson.ask) {
+  for (let i = 0; i < 40; i++) {
+    const picked = pickAsks(lesson.ask).filter(q => q.pair);
+    if (picked.length && new Set(picked.map(q => q.pair.indexOf(q.word))).size < 2) problems.push(`${name}: every answer is on the same side`);
+  }
+  let missed = 0;
+  for (const { word, pair } of lesson.ask) {
     next().click();
+    if (pair) {
+      if (!next().disabled) problems.push(`${name}: ${pair} can be skipped`);
+      await checkLesson(`${pair} to do`);
+      const tiles = [...app.querySelectorAll(".twin")];
+      tiles[0].click();
+      if (next().disabled) missed++, tiles[1].click();
+      if (next().disabled || tiles.some(b => b.disabled)) problems.push(`${name}: ${pair} can't be answered, then compared`);
+      await checkLesson(pair);
+      continue;
+    }
     const choices = [...app.querySelectorAll(".ways-said .btn, .lesson-heard .choice")];
     choices.find(b => b.textContent === (lesson.watch.build ? word : `[${pronounce(word)}]`)).click();
     if (next().disabled) problems.push(`${name}: the right answer for ${word} isn't accepted`);
     await checkLesson(word);
   }
   next().click();
-  if (starsFor(id) !== 3) problems.push(`${name}: getting everything right gives ${starsFor(id)} stars`);
+  if (starsFor(id) !== Math.max(1, 3 - missed)) problems.push(`${name}: getting ${missed ? missed + " wrong" : "everything right"} gives ${starsFor(id)} stars`);
   await checkLesson("the end");
   next().click();
   if (!app.querySelector(".lesson-card")) problems.push(`${name}: Finish doesn't go back to Learn`);

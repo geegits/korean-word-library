@@ -9,6 +9,10 @@
 //   try.words: at is the syllable to build, counted from 0. missing is the part to find: "first", "vowel", "last" or "all".
 //     choices are wrong letters to go with the right ones. guess also offers a wrong place for the vowel.
 //   ask: a sound to listen to
+// Some of these teach letters that are easy to mix up with ones students know, such as ㅃ and ㅂ. In those:
+//   compare: words that differ only in that letter, side by side to tap. The one students know is always first.
+//   try.words has only the other letter in choices, as the question names both. Some answers are the letter students know.
+//   ask: a pair. Which one is played changes each time.
 //
 // Sound rules show how a word is said when that's not how it's spelt. at is the syllable where it happens, counted from 0.
 //   hop: the syllable whose last letter moves to the empty seat after it
@@ -196,19 +200,23 @@ const LESSONS = {
       ],
     },
     watch: { text: "It goes in the same place as before.", build: "야" },
-    try: {
-      text: "Listen, then drag in the missing vowel.",
-      words: [
-        { word: "야구", at: 0, missing: "vowel", choices: ["ㅏ", "ㅛ"] },
-        { word: "우유", at: 1, missing: "vowel", choices: ["ㅜ", "ㅑ"] },
-        { word: "여우", at: 0, missing: "vowel", choices: ["ㅓ", "ㅠ"] },
+    compare: {
+      text: "The only difference is the y sound. Tap one, then the other.",
+      sides: ["No y", "With a y"],
+      pairs: [
+        ["거울", "겨울"],
+        ["오", "요"],
+        ["우", "유"],
       ],
     },
-    ask: [
-      { word: "유", wrong: ["우", "야"] },
-      { word: "야", wrong: ["아", "요"] },
-      { word: "요", wrong: ["오", "여"] },
-    ],
+    try: {
+      words: [
+        { word: "야구", at: 0, missing: "vowel", choices: ["ㅏ"] },
+        { word: "오이", at: 0, missing: "vowel", choices: ["ㅛ"] },
+        { word: "여우", at: 0, missing: "vowel", choices: ["ㅓ"] },
+      ],
+    },
+    ask: [{ pair: ["어", "여"] }, { pair: ["오", "요"] }, { pair: ["거울", "겨울"] }],
   },
   "bottom-letters": {
     name: "A letter underneath",
@@ -278,19 +286,23 @@ const LESSONS = {
       note: "The extra line adds the puff.",
     },
     watch: { text: "ㅋ goes first, just like ㄱ.", build: "카" },
-    try: {
-      text: "Listen, then drag in the first letter.",
-      words: [
-        { word: "코", at: 0, missing: "first", choices: ["ㄱ", "ㅍ"] },
-        { word: "토끼", at: 0, missing: "first", choices: ["ㄷ", "ㅊ"] },
-        { word: "치마", at: 0, missing: "first", choices: ["ㅈ", "ㅋ"] },
+    compare: {
+      text: "The only difference is the puff of air. Tap one, then the other.",
+      sides: ["Small puff", "Big puff"],
+      pairs: [
+        ["발", "팔"],
+        ["달", "탈"],
+        ["공", "콩"],
       ],
     },
-    ask: [
-      { word: "파", wrong: ["바", "카"] },
-      { word: "카", wrong: ["가", "차"] },
-      { word: "타", wrong: ["다", "파"] },
-    ],
+    try: {
+      words: [
+        { word: "코", at: 0, missing: "first", choices: ["ㄱ"] },
+        { word: "가방", at: 0, missing: "first", choices: ["ㅋ"] },
+        { word: "치마", at: 0, missing: "first", choices: ["ㅈ"] },
+      ],
+    },
+    ask: [{ pair: ["바", "파"] }, { pair: ["가", "카"] }, { pair: ["공", "콩"] }],
   },
   doubles: {
     name: "Double letters",
@@ -320,19 +332,23 @@ const LESSONS = {
       ],
     },
     watch: { text: "Both halves share the first place.", build: "까" },
-    try: {
-      text: "Listen, then drag in the first letter.",
-      words: [
-        { word: "꼬리", at: 0, missing: "first", choices: ["ㄱ", "ㅃ"] },
-        { word: "딸기", at: 0, missing: "first", choices: ["ㄷ", "ㅉ"] },
-        { word: "빵", at: 0, missing: "first", choices: ["ㅂ", "ㄲ"] },
+    compare: {
+      text: "The only difference is how tight the sound is. Tap one, then the other.",
+      sides: ["Relaxed", "Tight"],
+      pairs: [
+        ["방", "빵"],
+        ["고리", "꼬리"],
+        ["자요", "짜요"],
       ],
     },
-    ask: [
-      { word: "싸", wrong: ["사", "까"] },
-      { word: "까", wrong: ["가", "빠"] },
-      { word: "짜", wrong: ["자", "따"] },
-    ],
+    try: {
+      words: [
+        { word: "꼬리", at: 0, missing: "first", choices: ["ㄱ"] },
+        { word: "딸기", at: 0, missing: "first", choices: ["ㄷ"] },
+        { word: "바나나", at: 0, missing: "first", choices: ["ㅃ"] },
+      ],
+    },
+    ask: [{ pair: ["바", "빠"] }, { pair: ["가", "까"] }, { pair: ["방", "빵"] }],
   },
   twins: {
     name: "Sound twins",
@@ -362,19 +378,23 @@ const LESSONS = {
       note: "They sound alike, so remember which one each word uses.",
     },
     watch: { text: "Tall vowels stand beside the first letter.", build: "애" },
-    try: {
-      text: "Listen, then drag in the missing vowel.",
-      words: [
-        { word: "새", at: 0, missing: "vowel", choices: ["ㅏ", "ㅣ"] },
-        { word: "게", at: 0, missing: "vowel", choices: ["ㅓ", "ㅕ"] },
-        { word: "시계", at: 1, missing: "vowel", choices: ["ㅏ", "ㅓ"] },
+    compare: {
+      text: "Adding ㅣ changes the sound. Tap one, then the other.",
+      sides: ["Without ㅣ", "With ㅣ"],
+      pairs: [
+        ["사", "새"],
+        ["아", "애"],
+        ["어", "에"],
       ],
     },
-    ask: [
-      { word: "애", wrong: ["아", "이"] },
-      { word: "예", wrong: ["여", "야"] },
-      { word: "에", wrong: ["어", "으"] },
-    ],
+    try: {
+      words: [
+        { word: "새", at: 0, missing: "vowel", choices: ["ㅏ"] },
+        { word: "머리", at: 0, missing: "vowel", choices: ["ㅔ"] },
+        { word: "시계", at: 1, missing: "vowel", choices: ["ㅕ"] },
+      ],
+    },
+    ask: [{ pair: ["아", "애"] }, { pair: ["어", "에"] }, { pair: ["사", "새"] }],
   },
   "mixed-vowels": {
     name: "Vowels that mix",

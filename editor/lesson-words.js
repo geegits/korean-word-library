@@ -20,10 +20,11 @@ function lessonWord(word) {
     sound: !having.length && !own && lessonSounds.includes(word),
   };
 }
-const lessonUses = ({ hear, watch, sort, try: tries, ask }) => [
+const lessonUses = ({ hear, watch, compare, sort, try: tries, ask }) => [
   ...new Set([
     ...(hear.words || hear.letters.map(([, sound]) => sound)),
-    ...[watch, ...(sort?.words || []), ...tries.words, ...ask].map(q => q.word || q.build),
+    ...(compare?.pairs.flat() || []),
+    ...[watch, ...(sort?.words || []), ...tries.words, ...ask].flatMap(q => q.pair || q.word || q.build),
   ]),
 ];
 const lessonGroups = () => [...new Set(Object.values(LESSONS).map(l => l.group))];

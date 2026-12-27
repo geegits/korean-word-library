@@ -697,6 +697,47 @@
   font-weight: 800;
   text-underline-offset: 3px;
 }
+/* Two that are easy to mix up, side by side. */
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(8px, 1.6vh, 16px) clamp(10px, 2.4vw, 20px);
+  width: min(100%, 520px);
+}
+.compare > span {
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+}
+.twin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: clamp(72px, 13vh, 130px);
+  padding: 6px;
+  border: var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: #111;
+  font: 800 clamp(28px, min(5.4vh, 8.6vw), 56px) / 1.2 var(--kr);
+  white-space: nowrap;
+}
+.twin .pic {
+  width: clamp(56px, min(10vh, 17vw), 110px);
+  aspect-ratio: 1;
+}
+.twin.bounce {
+  animation: seat-pop 0.3s;
+}
+.lesson-heard .twin {
+  flex-direction: column;
+  gap: 4px;
+  min-height: clamp(96px, 16vh, 150px);
+}
+.twin:disabled {
+  opacity: 0.4;
+}
 /* A rule as sums. */
 .rule-card {
   display: flex;
@@ -896,6 +937,7 @@
   .sound-box.land,
   .letter-place.land,
   .hear-words .bounce,
+  .twin.bounce,
   .carry:not(.lifted) canvas {
     animation: none;
   }

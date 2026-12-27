@@ -68,10 +68,16 @@ const lessonPicture = word => {
   const p = lessonWord(word);
   return hasPic(p) ? pic(p) : null;
 };
-const wordsOf = ({ hear, watch, sort, try: tries, ask }) => [
+const wordsOf = ({ hear, watch, compare, sort, try: tries, ask }) => [
   ...(hear.words || hear.letters.map(([, sound]) => sound)),
-  ...[watch, ...(sort?.words || []), ...tries.words, ...ask].map(q => q.word || q.build),
+  ...(compare?.pairs.flat() || []),
+  ...[watch, ...(sort?.words || []), ...tries.words, ...ask].flatMap(q => q.pair || q.word || q.build),
 ];
+// Picks which one of each pair to play. Both sides come up at least once, so the answers can't be guessed from the lesson's name.
+const pickAsks = ask => {
+  const sides = shuffle(ask.map((_, i) => (i < 2 ? i : Math.floor(Math.random() * 2))));
+  return ask.map((q, i) => (q.pair ? { ...q, word: q.pair[sides[i]] } : q));
+};
 // Which kind of screen a rule needs. A word can have its own way of changing.
 const waysOf = (lesson, q) => (q.build || q.missing ? "build" : q.changes || lesson.changes || "hop");
 function openLesson(id) {
@@ -80,6 +86,7 @@ function openLesson(id) {
   dress();
   const lesson = LESSONS[id],
     words = { pairs: wordsOf(lesson).map(lessonWord) },
+    asks = pickAsks(lesson.ask),
     // part: which of the four dots it's under
     screens = [
       { part: 0, make: hearScreen, of: lesson.hear },
@@ -87,13 +94,14 @@ function openLesson(id) {
       ...(lesson.when ? [{ part: 1, make: whenScreen, of: lesson.when }] : []),
       ...(lesson.rule ? [{ part: 1, make: ruleScreen, of: lesson.rule }] : []),
       { part: 1, make: lesson.watch.build ? watchBuild : watchScreen, of: lesson.watch },
+      ...(lesson.compare ? [{ part: 1, make: compareScreen, of: lesson.compare }] : []),
       ...(lesson.sort ? [{ part: 2, make: sortScreen, of: lesson.sort }] : []),
       ...lesson.try.words.map(w => ({
         part: 2,
         make: { build: buildScreen, hop: tryScreen, silent: silentScreen }[waysOf(lesson, w)] || chooseScreen,
         of: { ...lesson.try, ...w },
       })),
-      ...lesson.ask.map(q => ({ part: 3, make: lesson.watch.build ? listenScreen : askScreen, of: q })),
+      ...asks.map(q => ({ part: 3, make: q.pair ? pairScreen : lesson.watch.build ? listenScreen : askScreen, of: q })),
     ],
     first = {}; // for each question, whether the first answer was right
   let at = 0;
@@ -116,7 +124,7 @@ function openLesson(id) {
   prev.innerHTML = I.prev;
   function go(to) {
     hush();
-    if (to >= screens.length) return finishLesson(id, stage, dots, foot, lesson.ask.filter(q => first[q.word]).length);
+    if (to >= screens.length) return finishLesson(id, stage, dots, foot, asks.filter(q => first[q.word]).length);
     at = to;
     const { part, make, of } = screens[at];
     [...dots.children].forEach((d, i) => d.classList.toggle("on", i <= part));
@@ -902,6 +910,7 @@ function buildScreen(box, { text, word, at, missing, choices = [], guess }, { le
     line = saidLine(word),
     needed = slots.filter(s => s.letter && !s.classList.contains("filled")),
     kindOf = where => (where === "beneath" || where === "beside" ? "vowel" : where);
+  if (lesson.compare) text = `Is it ${[needed[0].letter, ...choices].sort().join(" or ")}? Listen, then drag it in.`;
   $("span", line).remove(); // these words are said the way they're spelt
   let free = true;
   wait();
@@ -956,7 +965,58 @@ function buildScreen(box, { text, word, at, missing, choices = [], guess }, { le
   );
 }
 
+// Two words, or two sounds, that are easy to mix up, side by side. They have pictures if both of them do.
+function pairTiles(pair, tap) {
+  const pictures = pair.map(lessonPicture);
+  return pair.map((word, i) => {
+    const b = el("button", { class: "twin", onclick: () => tap(b, word) }, el("b", { lang: "ko" }, word));
+    if (pictures.every(Boolean)) b.prepend(pictures[i]);
+    return b;
+  });
+}
+function compareScreen(box, { text, sides, pairs }) {
+  box.append(
+    ...lessonTitle("Hear the difference", text),
+    el(
+      "div",
+      { class: "compare" },
+      ...sides.map(side => el("span", {}, side)),
+      ...pairs.flatMap(pair => pairTiles(pair, (b, word) => (speak(word), replay(b, "bounce")))),
+    ),
+  );
+}
+
 /* 4. Which one is it, or how is it said? */
+// Which of two did you hear? Afterwards, both can be tapped to compare them.
+function pairScreen(box, { pair, word }, { first, wait, done }) {
+  let open = true;
+  wait();
+  const after = el("p", { class: "lesson-text lesson-ask" }, "Now tap them both to compare."),
+    tiles = pairTiles(pair, (b, text) => {
+      if (!open) return speak(text), replay(b, "bounce");
+      first[word] ??= text === word;
+      if (text !== word) {
+        b.disabled = true;
+        shake(b);
+        return snd.no();
+      }
+      open = false;
+      b.classList.add("right");
+      for (const tile of tiles) tile.disabled = false;
+      after.style.visibility = "";
+      snd.ok();
+      setTimeout(() => box.isConnected && speak(word), EFFECT * 1000);
+      done();
+    });
+  after.style.visibility = "hidden";
+  box.append(
+    ...lessonTitle(`Do you hear ${pair.join(" or ")}?`),
+    readyArt(friendPicture(), "beside"),
+    listenButton(word),
+    el("div", { class: "compare lesson-heard" }, ...tiles),
+    after,
+  );
+}
 function listenScreen(box, { word, wrong }, { first, wait, done }) {
   let open = true;
   wait();

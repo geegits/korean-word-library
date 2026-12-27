@@ -4680,6 +4680,47 @@ dialog.guide {
   font-weight: 800;
   text-underline-offset: 3px;
 }
+/* Two that are easy to mix up, side by side. */
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(8px, 1.6vh, 16px) clamp(10px, 2.4vw, 20px);
+  width: min(100%, 520px);
+}
+.compare > span {
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+}
+.twin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: clamp(72px, 13vh, 130px);
+  padding: 6px;
+  border: var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: #111;
+  font: 800 clamp(28px, min(5.4vh, 8.6vw), 56px) / 1.2 var(--kr);
+  white-space: nowrap;
+}
+.twin .pic {
+  width: clamp(56px, min(10vh, 17vw), 110px);
+  aspect-ratio: 1;
+}
+.twin.bounce {
+  animation: seat-pop 0.3s;
+}
+.lesson-heard .twin {
+  flex-direction: column;
+  gap: 4px;
+  min-height: clamp(96px, 16vh, 150px);
+}
+.twin:disabled {
+  opacity: 0.4;
+}
 /* A rule as sums. */
 .rule-card {
   display: flex;
@@ -4879,6 +4920,7 @@ dialog.guide {
   .sound-box.land,
   .letter-place.land,
   .hear-words .bounce,
+  .twin.bounce,
   .carry:not(.lifted) canvas {
     animation: none;
   }
@@ -6913,7 +6955,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "0abe544534d2",
+const VERSION = "7343bc2236ab",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -11488,6 +11530,10 @@ function findRound(g) {
 //   try.words: at is the syllable to build, counted from 0. missing is the part to find: "first", "vowel", "last" or "all".
 //     choices are wrong letters to go with the right ones. guess also offers a wrong place for the vowel.
 //   ask: a sound to listen to
+// Some of these teach letters that are easy to mix up with ones students know, such as ㅃ and ㅂ. In those:
+//   compare: words that differ only in that letter, side by side to tap. The one students know is always first.
+//   try.words has only the other letter in choices, as the question names both. Some answers are the letter students know.
+//   ask: a pair. Which one is played changes each time.
 //
 // Sound rules show how a word is said when that's not how it's spelt. at is the syllable where it happens, counted from 0.
 //   hop: the syllable whose last letter moves to the empty seat after it
@@ -11675,19 +11721,23 @@ const LESSONS = {
       ],
     },
     watch: { text: "It goes in the same place as before.", build: "야" },
-    try: {
-      text: "Listen, then drag in the missing vowel.",
-      words: [
-        { word: "야구", at: 0, missing: "vowel", choices: ["ㅏ", "ㅛ"] },
-        { word: "우유", at: 1, missing: "vowel", choices: ["ㅜ", "ㅑ"] },
-        { word: "여우", at: 0, missing: "vowel", choices: ["ㅓ", "ㅠ"] },
+    compare: {
+      text: "The only difference is the y sound. Tap one, then the other.",
+      sides: ["No y", "With a y"],
+      pairs: [
+        ["거울", "겨울"],
+        ["오", "요"],
+        ["우", "유"],
       ],
     },
-    ask: [
-      { word: "유", wrong: ["우", "야"] },
-      { word: "야", wrong: ["아", "요"] },
-      { word: "요", wrong: ["오", "여"] },
-    ],
+    try: {
+      words: [
+        { word: "야구", at: 0, missing: "vowel", choices: ["ㅏ"] },
+        { word: "오이", at: 0, missing: "vowel", choices: ["ㅛ"] },
+        { word: "여우", at: 0, missing: "vowel", choices: ["ㅓ"] },
+      ],
+    },
+    ask: [{ pair: ["어", "여"] }, { pair: ["오", "요"] }, { pair: ["거울", "겨울"] }],
   },
   "bottom-letters": {
     name: "A letter underneath",
@@ -11757,19 +11807,23 @@ const LESSONS = {
       note: "The extra line adds the puff.",
     },
     watch: { text: "ㅋ goes first, just like ㄱ.", build: "카" },
-    try: {
-      text: "Listen, then drag in the first letter.",
-      words: [
-        { word: "코", at: 0, missing: "first", choices: ["ㄱ", "ㅍ"] },
-        { word: "토끼", at: 0, missing: "first", choices: ["ㄷ", "ㅊ"] },
-        { word: "치마", at: 0, missing: "first", choices: ["ㅈ", "ㅋ"] },
+    compare: {
+      text: "The only difference is the puff of air. Tap one, then the other.",
+      sides: ["Small puff", "Big puff"],
+      pairs: [
+        ["발", "팔"],
+        ["달", "탈"],
+        ["공", "콩"],
       ],
     },
-    ask: [
-      { word: "파", wrong: ["바", "카"] },
-      { word: "카", wrong: ["가", "차"] },
-      { word: "타", wrong: ["다", "파"] },
-    ],
+    try: {
+      words: [
+        { word: "코", at: 0, missing: "first", choices: ["ㄱ"] },
+        { word: "가방", at: 0, missing: "first", choices: ["ㅋ"] },
+        { word: "치마", at: 0, missing: "first", choices: ["ㅈ"] },
+      ],
+    },
+    ask: [{ pair: ["바", "파"] }, { pair: ["가", "카"] }, { pair: ["공", "콩"] }],
   },
   doubles: {
     name: "Double letters",
@@ -11799,19 +11853,23 @@ const LESSONS = {
       ],
     },
     watch: { text: "Both halves share the first place.", build: "까" },
-    try: {
-      text: "Listen, then drag in the first letter.",
-      words: [
-        { word: "꼬리", at: 0, missing: "first", choices: ["ㄱ", "ㅃ"] },
-        { word: "딸기", at: 0, missing: "first", choices: ["ㄷ", "ㅉ"] },
-        { word: "빵", at: 0, missing: "first", choices: ["ㅂ", "ㄲ"] },
+    compare: {
+      text: "The only difference is how tight the sound is. Tap one, then the other.",
+      sides: ["Relaxed", "Tight"],
+      pairs: [
+        ["방", "빵"],
+        ["고리", "꼬리"],
+        ["자요", "짜요"],
       ],
     },
-    ask: [
-      { word: "싸", wrong: ["사", "까"] },
-      { word: "까", wrong: ["가", "빠"] },
-      { word: "짜", wrong: ["자", "따"] },
-    ],
+    try: {
+      words: [
+        { word: "꼬리", at: 0, missing: "first", choices: ["ㄱ"] },
+        { word: "딸기", at: 0, missing: "first", choices: ["ㄷ"] },
+        { word: "바나나", at: 0, missing: "first", choices: ["ㅃ"] },
+      ],
+    },
+    ask: [{ pair: ["바", "빠"] }, { pair: ["가", "까"] }, { pair: ["방", "빵"] }],
   },
   twins: {
     name: "Sound twins",
@@ -11841,19 +11899,23 @@ const LESSONS = {
       note: "They sound alike, so remember which one each word uses.",
     },
     watch: { text: "Tall vowels stand beside the first letter.", build: "애" },
-    try: {
-      text: "Listen, then drag in the missing vowel.",
-      words: [
-        { word: "새", at: 0, missing: "vowel", choices: ["ㅏ", "ㅣ"] },
-        { word: "게", at: 0, missing: "vowel", choices: ["ㅓ", "ㅕ"] },
-        { word: "시계", at: 1, missing: "vowel", choices: ["ㅏ", "ㅓ"] },
+    compare: {
+      text: "Adding ㅣ changes the sound. Tap one, then the other.",
+      sides: ["Without ㅣ", "With ㅣ"],
+      pairs: [
+        ["사", "새"],
+        ["아", "애"],
+        ["어", "에"],
       ],
     },
-    ask: [
-      { word: "애", wrong: ["아", "이"] },
-      { word: "예", wrong: ["여", "야"] },
-      { word: "에", wrong: ["어", "으"] },
-    ],
+    try: {
+      words: [
+        { word: "새", at: 0, missing: "vowel", choices: ["ㅏ"] },
+        { word: "머리", at: 0, missing: "vowel", choices: ["ㅔ"] },
+        { word: "시계", at: 1, missing: "vowel", choices: ["ㅕ"] },
+      ],
+    },
+    ask: [{ pair: ["아", "애"] }, { pair: ["어", "에"] }, { pair: ["사", "새"] }],
   },
   "mixed-vowels": {
     name: "Vowels that mix",
@@ -12464,10 +12526,16 @@ const lessonPicture = word => {
   const p = lessonWord(word);
   return hasPic(p) ? pic(p) : null;
 };
-const wordsOf = ({ hear, watch, sort, try: tries, ask }) => [
+const wordsOf = ({ hear, watch, compare, sort, try: tries, ask }) => [
   ...(hear.words || hear.letters.map(([, sound]) => sound)),
-  ...[watch, ...(sort?.words || []), ...tries.words, ...ask].map(q => q.word || q.build),
+  ...(compare?.pairs.flat() || []),
+  ...[watch, ...(sort?.words || []), ...tries.words, ...ask].flatMap(q => q.pair || q.word || q.build),
 ];
+// Picks which one of each pair to play. Both sides come up at least once, so the answers can't be guessed from the lesson's name.
+const pickAsks = ask => {
+  const sides = shuffle(ask.map((_, i) => (i < 2 ? i : Math.floor(Math.random() * 2))));
+  return ask.map((q, i) => (q.pair ? { ...q, word: q.pair[sides[i]] } : q));
+};
 // Which kind of screen a rule needs. A word can have its own way of changing.
 const waysOf = (lesson, q) => (q.build || q.missing ? "build" : q.changes || lesson.changes || "hop");
 function openLesson(id) {
@@ -12476,6 +12544,7 @@ function openLesson(id) {
   dress();
   const lesson = LESSONS[id],
     words = { pairs: wordsOf(lesson).map(lessonWord) },
+    asks = pickAsks(lesson.ask),
     // part: which of the four dots it's under
     screens = [
       { part: 0, make: hearScreen, of: lesson.hear },
@@ -12483,13 +12552,14 @@ function openLesson(id) {
       ...(lesson.when ? [{ part: 1, make: whenScreen, of: lesson.when }] : []),
       ...(lesson.rule ? [{ part: 1, make: ruleScreen, of: lesson.rule }] : []),
       { part: 1, make: lesson.watch.build ? watchBuild : watchScreen, of: lesson.watch },
+      ...(lesson.compare ? [{ part: 1, make: compareScreen, of: lesson.compare }] : []),
       ...(lesson.sort ? [{ part: 2, make: sortScreen, of: lesson.sort }] : []),
       ...lesson.try.words.map(w => ({
         part: 2,
         make: { build: buildScreen, hop: tryScreen, silent: silentScreen }[waysOf(lesson, w)] || chooseScreen,
         of: { ...lesson.try, ...w },
       })),
-      ...lesson.ask.map(q => ({ part: 3, make: lesson.watch.build ? listenScreen : askScreen, of: q })),
+      ...asks.map(q => ({ part: 3, make: q.pair ? pairScreen : lesson.watch.build ? listenScreen : askScreen, of: q })),
     ],
     first = {}; // for each question, whether the first answer was right
   let at = 0;
@@ -12512,7 +12582,7 @@ function openLesson(id) {
   prev.innerHTML = I.prev;
   function go(to) {
     hush();
-    if (to >= screens.length) return finishLesson(id, stage, dots, foot, lesson.ask.filter(q => first[q.word]).length);
+    if (to >= screens.length) return finishLesson(id, stage, dots, foot, asks.filter(q => first[q.word]).length);
     at = to;
     const { part, make, of } = screens[at];
     [...dots.children].forEach((d, i) => d.classList.toggle("on", i <= part));
@@ -13298,6 +13368,7 @@ function buildScreen(box, { text, word, at, missing, choices = [], guess }, { le
     line = saidLine(word),
     needed = slots.filter(s => s.letter && !s.classList.contains("filled")),
     kindOf = where => (where === "beneath" || where === "beside" ? "vowel" : where);
+  if (lesson.compare) text = `Is it ${[needed[0].letter, ...choices].sort().join(" or ")}? Listen, then drag it in.`;
   $("span", line).remove(); // these words are said the way they're spelt
   let free = true;
   wait();
@@ -13352,7 +13423,58 @@ function buildScreen(box, { text, word, at, missing, choices = [], guess }, { le
   );
 }
 
+// Two words, or two sounds, that are easy to mix up, side by side. They have pictures if both of them do.
+function pairTiles(pair, tap) {
+  const pictures = pair.map(lessonPicture);
+  return pair.map((word, i) => {
+    const b = el("button", { class: "twin", onclick: () => tap(b, word) }, el("b", { lang: "ko" }, word));
+    if (pictures.every(Boolean)) b.prepend(pictures[i]);
+    return b;
+  });
+}
+function compareScreen(box, { text, sides, pairs }) {
+  box.append(
+    ...lessonTitle("Hear the difference", text),
+    el(
+      "div",
+      { class: "compare" },
+      ...sides.map(side => el("span", {}, side)),
+      ...pairs.flatMap(pair => pairTiles(pair, (b, word) => (speak(word), replay(b, "bounce")))),
+    ),
+  );
+}
+
 /* 4. Which one is it, or how is it said? */
+// Which of two did you hear? Afterwards, both can be tapped to compare them.
+function pairScreen(box, { pair, word }, { first, wait, done }) {
+  let open = true;
+  wait();
+  const after = el("p", { class: "lesson-text lesson-ask" }, "Now tap them both to compare."),
+    tiles = pairTiles(pair, (b, text) => {
+      if (!open) return speak(text), replay(b, "bounce");
+      first[word] ??= text === word;
+      if (text !== word) {
+        b.disabled = true;
+        shake(b);
+        return snd.no();
+      }
+      open = false;
+      b.classList.add("right");
+      for (const tile of tiles) tile.disabled = false;
+      after.style.visibility = "";
+      snd.ok();
+      setTimeout(() => box.isConnected && speak(word), EFFECT * 1000);
+      done();
+    });
+  after.style.visibility = "hidden";
+  box.append(
+    ...lessonTitle(`Do you hear ${pair.join(" or ")}?`),
+    readyArt(friendPicture(), "beside"),
+    listenButton(word),
+    el("div", { class: "compare lesson-heard" }, ...tiles),
+    after,
+  );
+}
 function listenScreen(box, { word, wrong }, { first, wait, done }) {
   let open = true;
   wait();
