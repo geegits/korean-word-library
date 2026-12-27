@@ -25,6 +25,12 @@ muted = true;
 
 await wait(300);
 document.querySelector(".friends button").click();
+if (!DEVICE.app) {
+  for (let i = 0; i < 50 && !document.querySelector(".doorways"); i++) await wait(100);
+  if (!document.querySelector(".doorways")) problems.push("The first page didn't open");
+  if (line()) problems.push("The version shows in a browser");
+  return { problems };
+}
 for (let i = 0; i < 50 && !line(); i++) await wait(100); // the character's drawings have to arrive first
 await wait(200);
 expect("Up to date", line(), `Version ${mine} · Up to date`);

@@ -56,7 +56,7 @@ async function lookForUpdate(now) {
   if (now === true) return update(scrollY);
   if (!G && !$(".lesson, dialog[open]")) update(scrollY);
 }
-// The version on the first page, so that a teacher can see at a glance whether every iPad has the latest one. A tap shows more.
+// The version on the first page of the home screen app, so that a teacher can see at a glance whether every iPad has the latest one. A tap shows more.
 const SIGNS = {
   checking: ["Checking…", "M6 12h.01M12 12h.01M18 12h.01"],
   latest: ["Up to date", "M6 12.5l4 4 8-9"],
@@ -92,7 +92,6 @@ function fillVersionPanel(d) {
       "This device": versionName(RELEASED),
       Latest: state === "offline" ? "Not known" : state === "checking" ? "Checking…" : versionName(released),
       "Last checked": !at ? "Not yet" : Date.now() - at < 60000 ? "Just now" : clock(new Date(at)),
-      "Opened as": isApp() ? "Home Screen app" : "Website",
       Screen: `${innerWidth} × ${innerHeight}`,
     },
     note = {

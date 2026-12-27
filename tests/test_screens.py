@@ -71,9 +71,12 @@ class ScreenTest(unittest.TestCase):
                 self.assertEqual(json.loads(result.stdout)["browser"], {"problems": []})
 
     def test_the_first_page_shows_the_version(self):
-        result = self.run_on({"name": "browser", "app": False, "width": 820, "height": 1180, "clock": 0, "corner": 0}, "version.js")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(json.loads(result.stdout)["browser"], {"problems": []})
+        """In the home screen app, but not in a browser."""
+        for app in (True, False):
+            with self.subTest(app=app):
+                result = self.run_on({"name": "device", "app": app, "width": 820, "height": 1180, "clock": 0, "corner": 0}, "version.js")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(json.loads(result.stdout)["device"], {"problems": []})
 
     def test_only_words_right_first_time_score(self):
         result = self.run_on({"name": "browser", "app": False, "width": 1000, "height": 700, "clock": 0, "corner": 0}, "scores.js")

@@ -47,7 +47,7 @@ function home() {
           ["quiz", "race", "balloon", "fishing"].map(gameIcon),
         ),
       ),
-      versionLine(),
+      isApp() ? versionLine() : null, // for checking a row of iPads
       addToHome(),
       isApp()
         ? null
