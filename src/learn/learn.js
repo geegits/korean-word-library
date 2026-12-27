@@ -952,7 +952,7 @@ function buildScreen(box, { text, word, at, missing, choices = [], guess }, { le
   box.append(
     ...lessonTitle(missing === "all" ? `Build ${word}!` : "Your turn!", text),
     el("div", { class: "build-help" }, ...[picture, listenButton(word)].filter(Boolean)),
-    ...[ruleReminder(lesson), row, el("div", { class: "lesson-tray" }, tray, line)].filter(Boolean),
+    ...[lesson.rule?.keep ? ruleReminder(lesson) : null, row, el("div", { class: "lesson-tray" }, tray, line)].filter(Boolean),
   );
 }
 

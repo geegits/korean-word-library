@@ -24,8 +24,8 @@
 //   when: when the rule happens, with what each letter turns into (turns) if there are no partners
 //   sort: words that follow the rule (yes) and words that don't, with the reason
 //
-// rule is a formula, for either kind. It gets a screen of its own, and stays in sight while students try it. Each row is [from, to]
-// or [one, other, result].
+// rule is a formula, for either kind. It gets a screen of its own. In the sound rules it stays in sight while students try it. In the
+// basics it only does with keep, for when it helps them find the answer. Each row is [from, to] or [one, other, result].
 const LESSONS = {
   vowels: {
     name: "Six vowels",
@@ -115,6 +115,7 @@ const LESSONS = {
     },
     rule: {
       title: "Where does the vowel go?",
+      keep: true,
       text: "Look at its long line.",
       rows: [
         ["ㅏ ㅓ ㅣ", "beside"],
@@ -395,6 +396,7 @@ const LESSONS = {
     },
     rule: {
       title: "Vowel sums",
+      keep: true,
       text: "Say the two vowels faster and faster.",
       rows: [
         ["ㅗ", "ㅏ", "ㅘ"],
