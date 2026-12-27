@@ -2083,35 +2083,6 @@ dialog.guide {
   align-content: center;
   row-gap: 2px;
 }
-.find .tiles {
-  position: absolute;
-  left: 2%;
-  right: 2%;
-  bottom: 0;
-  height: 56%;
-  display: grid;
-  gap: 10px;
-}
-.find.wait .tile {
-  opacity: 0.3;
-  cursor: default;
-}
-.find.wait .tile.hit {
-  opacity: 1;
-}
-.pic.fly {
-  position: absolute;
-  top: 2%;
-  height: 38%;
-  aspect-ratio: 1.25;
-  z-index: 2;
-  border-radius: 8px;
-  box-shadow: 0 0 24px #a58bff99;
-}
-/* This moves all the time. It gets a layer of its own, so moving it doesn't mean painting it again. */
-.pic.fly {
-  will-change: transform;
-}
 .word-list {
   display: grid;
   gap: 12px;
@@ -2604,7 +2575,13 @@ dialog.guide {
   color: #1d1b1a;
   border: 3px solid #111;
   border-radius: 10px;
-  animation: pop 0.25s;
+  animation: name-in 0.35s ease-out;
+}
+@keyframes name-in {
+  from {
+    opacity: 0;
+    transform: translateY(30%);
+  }
 }
 .rider-name b {
   position: relative;
@@ -3026,43 +3003,6 @@ dialog.guide {
     width: 54px;
     height: 54px;
   }
-}
-.boxes {
-  display: grid;
-  gap: 12px;
-  padding: 8px 14px;
-  grid-auto-rows: minmax(0, 1fr);
-}
-.boxes > button {
-  position: relative;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c);
-  color: #fff;
-  font-size: clamp(28px, 5vw, 48px);
-  font-weight: 700;
-  box-shadow:
-    inset 0 10px 0 #ffffff2e,
-    inset 0 0 0 3px #ffffff33,
-    0 5px 12px #0008;
-}
-.boxes img {
-  position: absolute;
-  inset: 5%;
-  width: 90%;
-  height: 90%;
-  object-fit: contain;
-}
-/* The number goes on the front of the box, below the bow. */
-.boxes > button span {
-  position: absolute;
-  inset: 40% 0 8%;
-  color: #1d1b1a;
-  display: grid;
-  place-items: center;
-}
-.boxes > button.gone {
-  visibility: hidden;
 }
 .wheel {
   display: grid;
@@ -6137,13 +6077,6 @@ dialog.guide {
 [data-theme] .tile.right {
   outline: 6px solid var(--gold);
 }
-[data-theme] .find.wait .tile {
-  opacity: 1;
-  filter: brightness(0.72);
-}
-[data-theme] .find.wait .tile.hit {
-  filter: none;
-}
 [data-theme] .slot {
   background: #ffffffb8;
   box-shadow: none;
@@ -6216,11 +6149,6 @@ dialog.guide {
 [data-theme] .blank {
   color: var(--accent);
   border-color: var(--accent);
-}
-[data-theme] .boxes > button {
-  border: 4px solid #111;
-  border-radius: 18px;
-  box-shadow: inset 0 12px 0 #ffffff40;
 }
 [data-theme] .reveal {
   color: #fff;
@@ -6363,7 +6291,7 @@ const closeOpening = (() => {
 <script type="application/json" id="levels">[{"id":"1","name":"Level 1"},{"id":"2","name":"Level 2"},{"id":"3","name":"Level 3"},{"id":"4","name":"Level 4"},{"id":"5","name":"Level 5"},{"id":"6","name":"Level 6"},{"id":"7","name":"Level 7"},{"id":"general","name":"General"}]</script>
 <script type="application/json" id="lesson-words">[{"word":"난로","img":"pictures/239a7c95dfe9717f455b30fe1ba75d4d.jpg","light":1},{"word":"물놀이","img":"pictures/45d058aa6d2da445272daec272d50c46.jpg","light":1},{"word":"달나라","img":"pictures/a13f6a92b54eb51ae20977696ad2e096.jpg","light":1},{"word":"한라산","img":"pictures/46582e31e245d9a9289ab6cb2d96b6af.jpg","light":1},{"word":"음료수","img":"pictures/0608d94c23b799ded2962b65cd617bf6.jpg","light":1},{"word":"정류장","img":"pictures/475ac28a0ac8ee28b01dd51bbae4e26c.jpg","light":1},{"word":"대통령","img":"pictures/660d906cb4dd47d7df3ad9ee05b55a74.jpg","light":1},{"word":"종로","img":"pictures/a0cb0394886ce35efc967a240c3b3974.jpg","light":1},{"word":"해돋이","img":"pictures/0f22b8b8fb2a49ba540d27e54a2cb845.jpg","light":1},{"word":"같이","img":"pictures/b7afda303fdd9eb0d6e9154ae6908046.jpg","light":1},{"word":"붙이다","img":"pictures/a8c1c628703d1cd0baabcb178cd58f09.jpg","light":1},{"word":"미닫이","img":"pictures/52f998f33251fbc13d103e06a6c9039d.jpg","light":1},{"word":"희망","img":"pictures/fac9fb5be56d0edbebc09f334af566b3.jpg","light":1},{"word":"좋아요","img":"pictures/afcbb7e96f2a90b3d2aca7414d18f170.jpg","light":1},{"word":"많아요","img":"pictures/a40e17c9eefbf4251192b2f8257af4e5.jpg","light":1},{"word":"싫어요","img":"pictures/d2f0e722c4faa6ac89d2f04980110efe.jpg","light":1},{"word":"쌓아요","img":"pictures/0d892a28a85869135c0384a66ec2f7ec.jpg","light":1},{"word":"입학","img":"pictures/9b7d89677ac4d3be7a0842f9988346f5.jpg","light":1},{"word":"넓고","img":"pictures/b5083f6e01554fd3bec991a950a6d002.jpg","light":1},{"word":"앉자","img":"pictures/8a0b43c7d55a46a059948581cc01c519.jpg","light":1},{"word":"흰색","img":"pictures/715438cbd48468eed03858c89df1761a.jpg","light":1},{"word":"숙제","img":"pictures/638d52b16f1eeae54d1147449e70cc6d.jpg","light":1},{"word":"맞히다","img":"pictures/04587bfd7f97ef2c17fbd2de289eb1b8.jpg","light":1},{"word":"있다","img":"pictures/7734e8b27d20657759d241a1e42aef17.jpg","light":1},{"word":"넓습니다","img":"pictures/b5083f6e01554fd3bec991a950a6d002.jpg","light":1},{"word":"딸","img":"pictures/4d48a38be927de57ee0f74766be5da57.jpg","light":1},{"word":"사요","img":"pictures/34f4257711ca4457310a10ed535f7ca3.jpg","light":1},{"word":"싸요","img":"pictures/30d9b1a33e9c319367fedf7bb77056a7.jpg","light":1},{"word":"자","img":"pictures/f10ec815f57cf8d95f898ed01157b20e.jpg","light":1},{"word":"차","img":"pictures/1d24e2de3265bbb11ac5cc6105162aec.jpg","light":1}]</script>
 <script type="application/json" id="clips">{"앞에":"audio/6d7d973e75608daa7e3f6a13d814bdb3.m4a","쥐가 상자 앞에 있어요.":"audio/412aad379b2758f3d36bb05e5e5fdff9.m4a","아래로":"audio/c1bf6ac2aa1218f234aeb1f4a94fcc1e.m4a","아래로 내려가요.":"audio/6f47b96adaf9f8268268e8ed0d8b2eca.m4a","약해요":"audio/337f6a82c8cb9806d78fdaacd6067a85.m4a","저는 약해요.":"audio/a6fbd3486b164eaf7ea34d98fb108760.m4a","강해요":"audio/f323e1f50614460c6b96dc7072565614.m4a","저는 강해요.":"audio/6ee47ec61e5a490cb487a72a7bb99b22.m4a","당겨요":"audio/4f437310625cba543dc5393f07a1c773.m4a","상자를 당겨요.":"audio/aea15981a4b06f3e7cf15b68877c715f.m4a","위로":"audio/f627914b65f7b572c39510a40a9f93ab.m4a","위로 올라가요.":"audio/64d28f302ade7269ee4586e9162aed15.m4a","뒤에":"audio/279c2b010d16ca099125c1471f64559c.m4a","쥐가 상자 뒤에 있어요.":"audio/28c78a57f4b87a40dcd46ebdb3231c5c.m4a","밀어요":"audio/194212c1de60b6b50975b361436dd62e.m4a","상자를 밀어요.":"audio/68c3b9c1384193e37af74dd3e5a1c788.m4a","강아지":"audio/24ab2767429de2a3d66419bcac4e0bfc.m4a","강아지가 달려요.":"audio/7199be62877d4be2429fbaf00f9b62de.m4a","고양이":"audio/0b176fd5f893a9d37a1bdb09143ee72e.m4a","고양이가 자요.":"audio/bf71b01d2a9df0283983abd193af0f4d.m4a","토끼":"audio/d68718c18aa41adc153284611dee8251.m4a","토끼가 당근을 먹어요.":"audio/be92084f1a9d914974737412ab437998.m4a","곰":"audio/05ac9edb1f49331da23185c7c8c2a154.m4a","곰이 커요.":"audio/d8ecbf92381cd7cc6699a7a37e69e489.m4a","돼지":"audio/abc9d15e3301f41eb6c553622640466f.m4a","돼지가 밥을 먹어요.":"audio/ce03ad188dff913c48142818e72e4842.m4a","호랑이":"audio/02502b5707c3a420247e2d602704de74.m4a","호랑이가 무서워요.":"audio/101040036f789d5bff6831dae6b232b1.m4a","원숭이":"audio/9db7be862df0c6b266795663bee17769.m4a","원숭이가 바나나를 먹어요.":"audio/e9c0d1e3c9900763268a1acfd9329fa9.m4a","물고기":"audio/05dbb2ee260ff7597f9277ab6bec54ad.m4a","물고기가 헤엄쳐요.":"audio/deede36037a80a6deaf7fda88a2df25e.m4a","사과":"audio/3a7d98dce7e1e936bd8542f7244b1956.m4a","저는 사과를 좋아해요.":"audio/327fb8300224f700ef8199f64c60b4c8.m4a","바나나":"audio/55afe23f550f14c5a06cd8d29fd535fd.m4a","저는 바나나를 좋아해요.":"audio/99a316495e9c591837389f88cb771d5d.m4a","딸기":"audio/4f69af2991c02c480b5ff3f665716402.m4a","저는 딸기를 좋아해요.":"audio/08d7a0ce95b7d16c589923827d08507a.m4a","포도":"audio/d9f09d16c6378728dd8ddac33dc40c34.m4a","저는 포도를 좋아해요.":"audio/6159ecd1f84f0303d6664bb242ae6bbe.m4a","수박":"audio/2112ea00c79c3fd7a4f796b7eed21477.m4a","저는 수박을 좋아해요.":"audio/89d3df8a8c530d660448b50b02feeecc.m4a","복숭아":"audio/2e63ad05ecc3e4f45a17638abe3cbd08.m4a","저는 복숭아를 좋아해요.":"audio/811d133b329dc82b28be7b9675ca19f8.m4a","뜨거운 커피":"audio/6b935158ce531172edc0efe43e61cb36.m4a","뜨거운 커피 한 잔 주세요.":"audio/2530e4a108f643246903401b90053e3d.m4a","아이스 커피":"audio/e12a33ad5b3779c25b7fa653499e72cb.m4a","아이스 커피 한 잔 주세요.":"audio/f1114f3acf4fd6bce7c61bd37f7b96c4.m4a","바나나 우유":"audio/0aeb96f3cf2687a4bbab687ca9e8a61f.m4a","바나나 우유 한 잔 주세요.":"audio/62d5ac32d3cafa4c5ce9ea5b4a41e465.m4a","핫 초코":"audio/0a0871464f402f4ea847bbd13aa931a2.m4a","핫 초코 한 잔 주세요.":"audio/81b476c8e09dfdf42d4cacccd30be59c.m4a","아이스 초코":"audio/d41851094a2026acd3edf2f8d884bd70.m4a","아이스 초코 한 잔 주세요.":"audio/3943bac9298767fb48a62961a16da239.m4a","케이크":"audio/2bbacd38d9ab6bd04461cbd8cd2c8665.m4a","케이크 하나 주세요.":"audio/b0d74720dddc4800caf5c86620ae7a94.m4a","치즈 토스트":"audio/64f9a3160924271459b8e2518c963617.m4a","치즈 토스트 하나 주세요.":"audio/00c04604ff9eb390b21128829fa8e14a.m4a","햄 토스트":"audio/091f23b0d5d3dc1f53b137dabe49b6c2.m4a","햄 토스트 하나 주세요.":"audio/b285e91eb6234bed1dd1104d12964080.m4a","일어나세요":"audio/a971286ecf95c2d5b5c6838489ffc7f7.m4a","앉으세요":"audio/9d14b690eb7cab30e38d0fee5ad90134.m4a","들으세요":"audio/63b345fb7543fcc758ffc2bb9bd2a92b.m4a","보세요":"audio/3a72a65b2c5d5ea522fb510da0496979.m4a","줄 서세요":"audio/09222ad734642ff78b4e8b79411170cc.m4a","손 드세요":"audio/ec8c209b2615cede8cc42230f1d28544.m4a","기다려요":"audio/946ad2fdbec064ed6455e415e13f8a9f.m4a","끝났어요":"audio/959d685488d57817925e8b4f089ee426.m4a","할머니":"audio/23ce3ad1df15a723bbee53ac67a1f14f.m4a","우리 할머니예요.":"audio/6cd76cd086641f80af587aad93018eaa.m4a","할아버지":"audio/faf6c036af4414ba383811702d54ff4c.m4a","우리 할아버지예요.":"audio/a815551ec9a73e8e3311cf91ac0c5121.m4a","엄마":"audio/3aa3dfbe2113c8257a13020b33dfd83f.m4a","우리 엄마예요.":"audio/cba1bbf227aeed28cb37b8d8bf0f1cd0.m4a","아빠":"audio/e48157c0de0c0665331bc4c2f261463a.m4a","우리 아빠예요.":"audio/ecce437e3d9f03d4d15b993adb2033fe.m4a","아기":"audio/78b66c9de7337b319f2f86e26bc5e82a.m4a","우리 아기예요.":"audio/2b3ba270d83e01d57eb04ae3deaa4898.m4a","가족":"audio/dd2f418bb7243814e3843bfa36c0c43c.m4a","우리 가족이에요.":"audio/edb32ff07509d4c16bf2a2cae838652d.m4a","우리 강아지예요.":"audio/3fc4fabbbfccab61384b7c52c5ce5a32.m4a","우리 고양이예요.":"audio/7080dfdca56f4c12d22d97e26a5568d4.m4a","가방":"audio/ceff6f602b2d3e92150c4bf91dcceec8.m4a","가방이 있어요.":"audio/51334c49341ee8c2ac6261a281e695f5.m4a","책":"audio/8d46aad94c0db7e893a6600620f38028.m4a","책이 있어요.":"audio/cce0b60cc74fed24efd36f43ae04d2eb.m4a","연필":"audio/84c28406f9b8f46bbe3725449010516a.m4a","연필이 있어요.":"audio/630c0b84a704536b93e05c81f4203ebe.m4a","가위":"audio/e594b112872b53c2fa8bd081eb782e0d.m4a","가위가 있어요.":"audio/a7438eece47d14cffccc7b6c209e1758.m4a","의자":"audio/d920cd2af6f6075e23470857e96c6fbc.m4a","의자가 있어요.":"audio/4a15e6f239a5f33b3a47c5db4d6feafe.m4a","책상":"audio/8ac9ade2f61ebd27741f6363a03c1cf2.m4a","책상이 있어요.":"audio/768cfaf99f1a2e5d9d6145613fc15297.m4a","문":"audio/b822b1837aa59641b86effdfed077731.m4a","문이 있어요.":"audio/17cb5816c2ec94034e828ff615775260.m4a","창문":"audio/160cc50e9ab05121a67e009f51543d8c.m4a","창문이 있어요.":"audio/4c1173ded33313a6f905c2b858971e60.m4a","하나":"audio/f044b5480e5606ca0de2488fd278dcd0.m4a","둘":"audio/6dab3603314a9f8218c7012d6b2af826.m4a","셋":"audio/30e06404793c73d6e36ce3431f94a7f3.m4a","넷":"audio/e882e123be9a456439a65738cc9358df.m4a","다섯":"audio/c53352ea4300c278694087a9a5890db3.m4a","여섯":"audio/a939974716dea9c2de2871634117ad80.m4a","일곱":"audio/310944213952b01e5eb677f1d633358e.m4a","여덟":"audio/6e99b197023f1805441d9facc4f75384.m4a","아홉":"audio/8d8a10d1e85001a972e6636f5d6d2db5.m4a","열":"audio/9fbcc0e55474c5f27018fcc4e860cf45.m4a","빨강":"audio/da73139a4d485d67f65c80bb8b95c05e.m4a","저는 빨강을 좋아해요.":"audio/1da2840e456e4bc023d067a08cd0e9d8.m4a","주황":"audio/8f3b356eb1e03b6d0810c05e5f045199.m4a","저는 주황을 좋아해요.":"audio/e80efca4d6019f51a961034420532853.m4a","노랑":"audio/75f888a00ecce893c09f1bf56935317b.m4a","저는 노랑을 좋아해요.":"audio/941591402c34fa2ca78e947b0deac6d4.m4a","초록":"audio/029c74b4509b5b8605381de54f566e89.m4a","저는 초록을 좋아해요.":"audio/f185d44b3b408746658bc558cd3a51f1.m4a","파랑":"audio/636cf6e26158ea2479bea2154db9ca12.m4a","저는 파랑을 좋아해요.":"audio/2124dfb68c2bc0abd4da551e6f679672.m4a","보라":"audio/7e1c22b621013da80c5edae0e6f59f77.m4a","저는 보라를 좋아해요.":"audio/625bf9bbc7d31d851775bb9fb2451566.m4a","분홍":"audio/a3355c256bb9f2a4c51eabb431bacdf0.m4a","저는 분홍을 좋아해요.":"audio/5503ecde461268741b01bc5465f68e9e.m4a","검정":"audio/c9727a1725aa0767c6a7ba92d1ba661e.m4a","저는 검정을 좋아해요.":"audio/78fd19bb14ed826c83ab2e8292890588.m4a","하양":"audio/207f466203c8f77dbcd4496aa528abf5.m4a","저는 하양을 좋아해요.":"audio/348eb7f21b18dbed35ce2682e61e6f64.m4a","발":"audio/e4d64e53372375ca7d905a88b374ec54.m4a","소":"audio/1299c7f7e2ecccbf73a426bd5ef6f69d.m4a","코":"audio/4b30e7920b77cf35272fbd7c6264d55f.m4a","눈":"audio/07342c40148a0ebbba77534191b4abc5.m4a","비":"audio/d871cb9186a01aab062cb053f3318642.m4a","집":"audio/d5acaa69ba8f26effb9dd4d4aa20f0aa.m4a","머리":"audio/e0fbfe199f3ede949700961bf5ce8ee3.m4a","커피":"audio/b31d73db1e8999b7148fa735e206e0d6.m4a","주스":"audio/b4750e679b36584c292aa3848eae8d16.m4a","치즈":"audio/6cf0dff1ea2bec87e228eb4877ca91fb.m4a","포크":"audio/b03d30b62f865342a944adf02eb684b4.m4a","해":"audio/3cdd5f2493af051cf83997ba56ef35c9.m4a","배":"audio/b80e68d64004b17985fa482ec0bd5692.m4a","새":"audio/f997e83f676eb69a9d6ce57d701ee927.m4a","게":"audio/ca90d1fe660803b5efcbdd5e2274972c.m4a","가게":"audio/3ee4f8eb739059bf18e83802993b11ea.m4a","다리":"audio/1ca386e3da8dbf9f1445b463d8e85207.m4a","달":"audio/6832313f42bf84a35be10c12a52322ea.m4a","모자":"audio/fdbc3df15107e4d17bbbf4b63d4c22cb.m4a","말":"audio/d2be53a54f0b2012cfd33f97a04879d5.m4a","밥":"audio/8fd1ce3f19416e16140317b70bb39351.m4a","불":"audio/e0b7bf95e912ed3aed059ef23d4a35ef.m4a","가수":"audio/1c8ff649ad65e118adedc4b2bff26791.m4a","기차":"audio/56c2cc28bff6afe6f1054cdf8336cd4f.m4a","나비":"audio/44594438fd2bf16d5481bf9573826fc7.m4a","나무":"audio/b2c1e0f9dc6a048893270c6c990f739f.m4a","낙타":"audio/0aa1d356b43293030327922015ef21e3.m4a","아이":"audio/033098e2f0823664d91db63610e63ede.m4a","오이":"audio/36983b41174fc383c5b1df87f7f29a04.m4a","우유":"audio/ac6c63ff0809226ef6e7ec7e72c51d73.m4a","라디오":"audio/dd15e0dc4abaffcf85438e2d855375e2.m4a","로봇":"audio/756815d52ed45f5cff49f417b67093c2.m4a","레몬":"audio/8834ab6b59c2a30710d7c030043d3b07.m4a","라면":"audio/a84a58d6b497c80d11a1023019657a3d.m4a","시계":"audio/b427d792bfc2bf9f7cb99ddfebc6fef1.m4a","지우개":"audio/579c88c3e88d40cc65a95634e1ff7b4c.m4a","피아노":"audio/9e551f05e810ffe017e1f500276a3bc2.m4a","팔":"audio/ee3436e2ebcf7d6bee956eae1de407dd.m4a","하마":"audio/e5c50f4f6588d0115bea7cdced686466.m4a","치마":"audio/37c574a306553e400fd190c991d10e50.m4a","택시":"audio/be5252c5fe49c56671ee7733079d9bf0.m4a","토스트":"audio/c1d1cfc56d58ea6f4a8f74e9bba8b289.m4a","야구":"audio/b3f261c9e2172e2cb60c3e18a946dec8.m4a","야옹":"audio/f2424965fddbeac4e327d9f7cb3cf8d3.m4a","여우":"audio/7215204aa69981de6cbe58065310c38e.m4a","여자":"audio/9913b0a1e2c33da9c672951213b7b8a2.m4a","요요":"audio/7da6dd25ae252b6006cd2b04ce0368fe.m4a","요리":"audio/48444ae58e17f3260dd1ac883dc5ae19.m4a","유리":"audio/29cb657ad4db97e839ff68eb14411ebb.m4a","얘기":"audio/f767fca6acf90ab867d79ab6cd9f7b89.m4a","얘들아":"audio/647da9ef58e19e7ff0cea7701163bb67.m4a","계단":"audio/29ee0ab39df6853f3a8292067eb3b912.m4a","계란":"audio/a60d1b7a41fcfe433bb37ec6eb592f59.m4a","강":"audio/b58be34100c9cc302caa1ea9062eedb9.m4a","공":"audio/9aac10de83727ff70139be85539295e5.m4a","방":"audio/c19c99ae1b066f07cc57f4288e51c678.m4a","빵":"audio/167f69b846b045401dfc76121676a92e.m4a","김":"audio/a20687baa49a15273fc7c764c80c1f1d.m4a","밤":"audio/e9da7bb40e2ffb241d3dbd9edd32bc9a.m4a","입":"audio/bf02927d7e9ac5b1a91c6bf7cb2f9da7.m4a","기뻐요":"audio/3586795be419b41b7ee1da4d0dbf7705.m4a","저는 기뻐요.":"audio/c91bbbeaf32d5e9e3801b8d52447aa55.m4a","슬퍼요":"audio/edf22ba2b7eb36ea689cdb0917c72c93.m4a","저는 슬퍼요.":"audio/546ca53f3ec35ababef2dd701ddcc766.m4a","화나요":"audio/f6c683c26146aad4bb0854b4d4accf46.m4a","저는 화나요.":"audio/8cd82cee7e4bf7a9724881c50a1c889f.m4a","무서워요":"audio/d791cd2664e2239c75fb5f6cb2a39f7f.m4a","저는 무서워요.":"audio/2332d8f52906081e2b61ccc32cae0745.m4a","놀랐어요":"audio/d14b1060efe36db761cf46c922c88134.m4a","저는 놀랐어요.":"audio/790d6aa43ccd262fb9f519f1fbbbdf82.m4a","졸려요":"audio/4cc143066e754c557f0f81881809b5cf.m4a","저는 졸려요.":"audio/77faec32759c8678ca248b843363c4f2.m4a","배고파요":"audio/910d4c559f860e3a0e466875e34c5315.m4a","저는 배고파요.":"audio/cd145fba9c91307f71c09eb262ea9df4.m4a","아파요":"audio/5beeafc9a81e8fe14008fdc107a71a21.m4a","저는 아파요.":"audio/ad825efdc3ca86aa11dd137c4f681688.m4a","먹어요":"audio/14a891137a8c962cf9109d17138a6f17.m4a","밥을 먹어요.":"audio/31a3e204680bca053c2ac15dd1f5cba4.m4a","마셔요":"audio/398e3e33f4e23794aa6f79ba2ff433b7.m4a","물을 마셔요.":"audio/e84ca09afbb20faefc0a618ab2269dc9.m4a","읽어요":"audio/e35ca1a9d506798ecddda00ca2c40bd1.m4a","책을 읽어요.":"audio/3dbef43907e08251b13712b2f8191ec6.m4a","써요":"audio/ff08ed7b05b650dc65c745d684019c78.m4a","글씨를 써요.":"audio/494d04ee5f3002f9f0c46b46e4cfe1fc.m4a","그려요":"audio/e52e003f97f4239cb240c13c346588e5.m4a","그림을 그려요.":"audio/f4174ee72ae33e25e996e00194003da8.m4a","입어요":"audio/68a9e96cf83773496b43289439ab19aa.m4a","옷을 입어요.":"audio/5cdf89ada5683f2dd600e78776a10aed.m4a","신어요":"audio/ec9c9fbe9d6d0c9ab1c8286a75ec39d0.m4a","신발을 신어요.":"audio/abaef1a473dcffdadfb446c377d9b04d.m4a","자요":"audio/af5a0600a6ca9b0d85a137290df4c719.m4a","지수는 자요.":"audio/bdc83ecd78f2fac8a9082bf5264c3427.m4a","머리가 아파요.":"audio/509798c7623e03a3be37a59f68ab5c10.m4a","눈이 커요.":"audio/5b2e34883d93266dd29d08c6445ce15c.m4a","코가 작아요.":"audio/f4c62be8cae2f036c27ceb03b5b0aef9.m4a","입이 커요.":"audio/70b184ac55ccbcb54546c9910c8ccb0c.m4a","귀":"audio/e439b5ead6b9efe792545103e4ad8218.m4a","귀가 작아요.":"audio/7f9e736d6139e9f87fbb611267c71c56.m4a","손":"audio/bde599e10712772e329f7dd367fe302b.m4a","손을 씻어요.":"audio/3acdc6193a92be1097b19129a1e983f9.m4a","팔이 길어요.":"audio/bd9689a603d993c9e3cbea9b90a83c66.m4a","발이 작아요.":"audio/6e20348797db3f42be8729a1722ed64f.m4a","봄":"audio/28edea0500c94e6460f0998bb0819fe1.m4a","봄은 따뜻해요.":"audio/00c3815bcb990f70dd1ed24af6ee9a53.m4a","여름":"audio/90ce264c0040b346955c019029d1b37e.m4a","여름은 더워요.":"audio/ec13ea1338cb91084a793f8fc2706622.m4a","가을":"audio/7ae589d2d6e7c5efd7404afa84c46eba.m4a","가을은 시원해요.":"audio/655028b965f942654aead5ade4d970f8.m4a","겨울":"audio/4305d40145a369eff73e42d2b92e8162.m4a","겨울은 추워요.":"audio/373c6e0416b17ab6b6321d2131c1d099.m4a","해가 떠요.":"audio/02c9561a993b3ea2e672de749d5d6401.m4a","비가 와요.":"audio/244930b932f6e3d4288b4fe0be2f7816.m4a","바람":"audio/d75ff3266e6e1099ee7a1a09eaee2d5d.m4a","바람이 불어요.":"audio/afd6ef41c2ea706467a6098463f4ba25.m4a","번개":"audio/207bb87f77b6aa91f510ddcdf248470b.m4a","번개가 쳐요.":"audio/6d84782d114b0325a3cbda77c988cacc.m4a","안녕하세요":"audio/167610cc420962cce5e2d467563c3961.m4a","안녕히 가세요":"audio/e5148f9ca3f60ce6a320b48fe1d554cd.m4a","안녕히 계세요":"audio/8c272e099687fa00ea2a073dd9ba50d1.m4a","고마워요":"audio/a1e1edd22f97df1cb4f5724da6c44ad0.m4a","미안해요":"audio/cf8ffa3f9560460ae29e29991074bf06.m4a","도와주세요":"audio/9e319a9e3e44419974552c6baf8dc09f.m4a","네":"audio/05acbd4b7420652cc9a025dc3a7d6504.m4a","아니요":"audio/792928351e92ff59beaff501290afc9e.m4a","언니":"audio/258d82d7f4c9acbfae99211be62cc571.m4a","우리 언니는 키가 커요.":"audio/b616b25e07a41939add7284cb47a9fe1.m4a","오빠":"audio/1f42821be3aab084f2b9e5fdfd36b96a.m4a","오빠는 축구를 해요.":"audio/6f749791c7adaad898c5d409ed5303ba.m4a","누나":"audio/ac47c6e989572f9678a4484f4a8c94a3.m4a","누나는 책을 읽어요.":"audio/a88a76e0de9af3bf871c47667c474fc1.m4a","형":"audio/10d457a5da8a935ed936fab3b654bbd7.m4a","형은 자전거를 타요.":"audio/ad31c2d46750954c6c6efd501a48008a.m4a","여동생":"audio/2bffda3f6be56419f28673228948d98e.m4a","여동생이 귀여워요.":"audio/8c8be0e177c6757d5967ba833ea50103.m4a","남동생":"audio/6c4b608b4344ed1b917c65989b719272.m4a","남동생은 우유를 마셔요.":"audio/93011d45628b64fb88c04b6cd68af713.m4a","쌍둥이":"audio/7bc8d93d3226113a5c184dd46b3fd85c.m4a","우리는 쌍둥이예요.":"audio/a37c7fd68119707390bd8189198756d8.m4a","나":"audio/af424182d48f5967052ed07ece69c27a.m4a","나는 학생이에요.":"audio/05475cf77a2424bc3c2808e4f65528f7.m4a","까치":"audio/bc20e17c6c3b2bde4ed6cffb27a6439e.m4a","꽃":"audio/d85c410271d0568ebeed2d3ba70f9a68.m4a","꼬리":"audio/25b205810624d1198a2ff75f6011ab45.m4a","떡":"audio/6f0010f45e33758b5ad64581e1831d8d.m4a","땅콩":"audio/ba0d7a75f68984e7f240a5e16dcb4270.m4a","뿌리":"audio/a4cf819aa002bff5cf8d448a51e624ba.m4a","빨대":"audio/cd5349817adacfefec3674a98ffc3aa1.m4a","씨":"audio/33850381efa29f5a115c4675cac0db90.m4a","쌀":"audio/b9d21b2cd4adff9b9919d958c8ed38f0.m4a","씨름":"audio/41e9d6092d8d2a56e7299aba468af858.m4a","찌개":"audio/96568d9ec7c83aa69455c7c276181657.m4a","짝짝":"audio/de28d0144c4742d645c206a2b2b4adfb.m4a","짜요":"audio/fde30dfbee74805010119ad278f49b3f.m4a","찐빵":"audio/0e0f2428209382bd09ba664c9930993e.m4a","국":"audio/25e2689a48f58cdf13cfb01fb3866423.m4a","산":"audio/63cb43d5bd5fbb41009e8403b0f9def8.m4a","걷다":"audio/b6f0d6fef375f23ce7240428a7850117.m4a","닫다":"audio/9810392a9a0bde1994b6a15e3c8ec224.m4a","물":"audio/15bbf9af66144af40b121145393814a7.m4a","옷":"audio/489ac4daa8a6ba560c23ea1353f86112.m4a","빗":"audio/644adbd7b96a1242b9e8eda46e9e52e2.m4a","과자":"audio/35137c3c5bcb14aa1e2864de0eb6c001.m4a","외투":"audio/858ac00c02d1a1c3dd96d85b7b38d49b.m4a","열쇠":"audio/48b96811b025361843167f2d5edc5c7a.m4a","쥐":"audio/cf827adce88fd809efb6a2eed0783e9e.m4a","의사":"audio/ff979f047751366fa2043d9139300b43.m4a","지수는 기차로 가요.":"audio/25adaf42b7a08287431d90eec6ae4548.m4a","버스":"audio/b4f6cc1a868498ba5d950a3b4be16b4e.m4a","지수는 버스로 가요.":"audio/f1780a2cc88ce30b3d0f435bae7f6c5f.m4a","지수는 택시로 가요.":"audio/791f7b61d72000727ac428302a1966d6.m4a","자동차":"audio/8f6c15cc4c1491593bd75f45d82bf9ce.m4a","지수는 자동차로 가요.":"audio/ddaa9dafb1959ed7404e2714a6278db0.m4a","비행기":"audio/f45d0f20fdb317a18d860b308864a7f0.m4a","지수는 비행기로 가요.":"audio/6b124adc9b62e11e50988020dc911d21.m4a","지수는 배로 가요.":"audio/f3388440788a869292f51b89de3b36ec.m4a","자전거":"audio/f6105c04cd1c7b6eaa2153984a965fc9.m4a","지수는 자전거로 가요.":"audio/dea803e0a6c64cd3a60078e6973971ee.m4a","헬리콥터":"audio/293637b57844c3480c82544153768441.m4a","지수는 헬리콥터로 가요.":"audio/6e13cde4ebafe45b5c236a92f29f4a42.m4a","학교":"audio/1e543766bf1a5d1b53dd0f239718ab30.m4a","지수는 학교에 가요.":"audio/e2ee95c7111989d631c76aef7225d9b3.m4a","지수는 집에 가요.":"audio/8958b9f26d8cdc8bce391049277ad3ac.m4a","식당":"audio/d7df0cab79b0a7fa8a84dbdb992d4e2c.m4a","지수는 식당에 가요.":"audio/f2472bc1517131686a8be82593a20e3e.m4a","지수는 가게에 가요.":"audio/48ebe84b723d9de5261c8d86e5cf380c.m4a","병원":"audio/64709e106879891d3468afa59519d380.m4a","지수는 병원에 가요.":"audio/c21ddde4353690932350c3cbace0194f.m4a","공원":"audio/fc6c1e4d6f8dc7c8e8f99a7509179647.m4a","지수는 공원에 가요.":"audio/1cee03c8ebb403350c1307508e82c603.m4a","도서관":"audio/56aeecf049b9fe0111e36d7d535b31ad.m4a","지수는 도서관에 가요.":"audio/5ce03b8895c697b7f622b22a8a67f78a.m4a","화장실":"audio/7f93c7b4b7d8ddffa7f5fdf57fb0c93a.m4a","지수는 화장실에 가요.":"audio/cd54a4e6e93861f24d1e9113f744ec28.m4a","밥 주세요.":"audio/b788f134c90df810e6c58798c496b266.m4a","김치":"audio/14e96d6a4f337afe5eb533d4d751750d.m4a","김치 주세요.":"audio/23daacc0278dd6006e34ea488ed74087.m4a","빵 주세요.":"audio/b8d082d84942fcba554d8ec0c054c858.m4a","과자 주세요.":"audio/e020d85e114193873faaafcf5f3a142b.m4a","아이스크림":"audio/74d22eb7c7580af7278f25638f257ff1.m4a","아이스크림 주세요.":"audio/2e9dfaa67a6f07b7cfe910124c37e7e8.m4a","떡국":"audio/db6c50c2f4905c46cba3411149e1d48a.m4a","떡국 주세요.":"audio/83578f3d80ef9502438f38628945c39d.m4a","물 주세요.":"audio/e50bc737828fcaf12c864f8e8ce3dc2a.m4a","우유 주세요.":"audio/09a1a426ef9e9d395f0043602ee405f7.m4a","음메":"audio/d2c90cc2839187392d7286c3e9694515.m4a","소가 음메 울어요.":"audio/d3717b742b00df7cb282d226c88d67b8.m4a","멍멍":"audio/f13dcbc3555ab519636d4b733f3cc786.m4a","강아지가 멍멍 짖어요.":"audio/9f4595409c4a498654b77d4fe281ea6c.m4a","꿀꿀":"audio/364437caddf8f1ca3b15363db9f43b15.m4a","돼지가 꿀꿀 울어요.":"audio/6dc5396bda6e89a3b20a4be8f82f094b.m4a","어흥":"audio/1bc93295dca04595ef15cf21a5445894.m4a","호랑이가 어흥 울어요.":"audio/7c9703d3a25dee8c945d31279ff9287e.m4a","고양이가 야옹 울어요.":"audio/bb7903df6d4a9f4cd57e36764a06f126.m4a","개굴개굴":"audio/08215befead93564a99a9e32a76870de.m4a","개구리가 개굴개굴 울어요.":"audio/4d7cbe826425a424b92ade7fbc70d8cf.m4a","꽥꽥":"audio/6a7ee352ab0d81b169c6dcf5ca7be4db.m4a","오리가 꽥꽥 울어요.":"audio/c551bb6e56c23ed49bfe774979d9a13f.m4a","삐약삐약":"audio/8366ff2278f80084470b6cae7b256e40.m4a","병아리가 삐약삐약 울어요.":"audio/c72fb5ad6a7f0bf133acd8ac408f542f.m4a","열하나":"audio/ee801fe026504dff2311d1b17134d692.m4a","열둘":"audio/07cb9716f5c61b40e1c43c7ff6276df3.m4a","열셋":"audio/add276d6229129ed17916fd2bbf01375.m4a","열넷":"audio/c0868b2088831af66a21db4f554898ef.m4a","열다섯":"audio/995722fad1bcbd9b13b3733ddff435ee.m4a","열여섯":"audio/73436762607108e64ea9c5006f5af80f.m4a","열일곱":"audio/c5cc453ef846b17b371ffa676cad7e16.m4a","열여덟":"audio/35d4e20c6c58cd533de576232e999a29.m4a","열아홉":"audio/331573d1ed4b43e0f84d34e9ee77929e.m4a","스물":"audio/c5b0e8d6d793813b32bda5fc5c68308f.m4a","일":"audio/da3b290e5aa26a7a12a487b98b7af864.m4a","이":"audio/52c09d16675767f6b66845b24229e254.m4a","삼":"audio/4ada410ea05e3faff8e2c240ac8816a2.m4a","사":"audio/0090a53b13b5eb8712dc73ece255fa45.m4a","오":"audio/c5596a465ff23316d4fb10ffd480f77f.m4a","육":"audio/f056e53bfd1022bec3c7421a2ac5d09b.m4a","칠":"audio/4736d012d525b394fa679e4b2ca957b3.m4a","구":"audio/e89c25b3c0760d500381e8bc09cdc7fd.m4a","십":"audio/69720ff4707b42b6f3488399d37310b8.m4a","파":"audio/924fa6fa210a198c26f79d854f70724b.m4a","콩":"audio/048ed41f4166e4532965e1e53a076a5e.m4a","회사":"audio/8b91e33c4bef9273953fcbe851a30f6f.m4a","괴물":"audio/d7f856ad446bef824df17b2b91fae6cc.m4a","바퀴":"audio/cb08a6c7298945d98aecb71cef53467b.m4a","튀김":"audio/8cdea5f2c56d99713a34e6fde655e3cc.m4a","전화":"audio/c344ab8def9615524c6a997fb03de575.m4a","화가":"audio/21e6a509ae84f5a5fab80a93895ca1bb.m4a","원":"audio/77db47e1443a5d7262cfa1fad28b942e.m4a","태권도":"audio/a108e73d82ec56a4376849ecb70d1018.m4a","횃불":"audio/6cb342675fe7500667a83d8310ed8671.m4a","괜찮아요":"audio/a0e71b1b8d1f0cb9f23c286c4f0434e3.m4a","웨이터":"audio/47a7c1ecabae51ad29d2c78c75d48b1a.m4a","스웨터":"audio/250d0fd1297f8c6265ab93c9553bf90e.m4a","꿰매요":"audio/4d576006bd1ad32a4d704ea474eb3287.m4a","무늬":"audio/2eb4f962227e9348d821194217c8bfbb.m4a","붓":"audio/a379cce3badd2c8368caf942333925d9.m4a","버섯":"audio/2b7a98138cfe0d5e8a79c3f4549283d2.m4a","그릇":"audio/9d379818634f84f37072d32b6fcda8ca.m4a","낮":"audio/dcac27a8d2874e96f8066c914d3e3bd2.m4a","밭":"audio/3e7ef131a0b547b2f32da96f86da4579.m4a","나는 학교에 가요.":"audio/86d354adea46dca313d956506ce4d109.m4a","친구":"audio/2bb1a91e794626aa9ff16b9d4f488b41.m4a","친구를 만나요.":"audio/dd21f49e5f8f2f4c262b1926f3a9503c.m4a","사과를 먹어요.":"audio/cfe493afc67b73e30c57b61484135e9f.m4a","나무가 커요.":"audio/d4e00272a4a8ae93966c8a3cc0ce6eba.m4a","바다":"audio/f8ec47187237eef67b66850c870c02d8.m4a","바다에 가요.":"audio/46e6dc72d170cb450e4ec7a800e491fb.m4a","선생님":"audio/fb9f1cab6136bcc0f8acff3e963303c9.m4a","선생님이 책을 읽어요.":"audio/a477afb733b18d1617bb875d64ef0970.m4a","연필로 글을 써요.":"audio/5f3d36e4a9a0bdbc742e2384fe6f2dab.m4a","침대":"audio/25ed42fd4d53cd363cbd73cf74016f51.m4a","방에 침대가 있어요.":"audio/f7ae0fb289e26f6dd37b61242e70de5e.m4a","컴퓨터":"audio/299b9bfeb1d17496c20387e1cc9f9c97.m4a","방에 컴퓨터가 있어요.":"audio/a5072c7ca8d51e2910da574c41a3bb04.m4a","텔레비전":"audio/40422b59e3aa47c20779c20ab5bd1de6.m4a","우리 집에 텔레비전이 있어요.":"audio/e6a73d9330f16df29ea8bf5122fb28cb.m4a","소파":"audio/ec31ccaad51189207dd8f689d2c42b05.m4a","우리 집에 소파가 있어요.":"audio/1a6a4d91b71de3eb20bfd48dc7a732fd.m4a","냉장고":"audio/9da5194b10b35d6d2c302b8c5d3a2bc1.m4a","우리 집에 냉장고가 있어요.":"audio/3241ed0c8e02b0e338bc6f928abfb739.m4a","방에 시계가 있어요.":"audio/8299bed22f59d99a1c1dbc253a2e0a6e.m4a","거울":"audio/7952bbd15dd52f4131f3831320fa4d47.m4a","방에 거울이 있어요.":"audio/784041578f8b72ea8c9dc48fabfac747.m4a","부엌":"audio/b6a046c3253d23befa2a9dcf3af87f0b.m4a","우리 집에 부엌이 있어요.":"audio/1b5659758d9f8a95f00080c0fc2b91af.m4a","사과 한 개":"audio/4cc3214b152f7b2f9649d8593d4fa6ee.m4a","사과 한 개가 있어요.":"audio/d1a392ea1d05581a74cb5249b6997810.m4a","새 두 마리":"audio/5ac9237420306fee4eeb43d61a7aa0e5.m4a","새 두 마리가 있어요.":"audio/d33c03dab965ba2c18508d64d3cdaaa0.m4a","곰 세 마리":"audio/17ec052480254961467c423ede7fcce8.m4a","곰 세 마리가 있어요.":"audio/e644a04ef3424266e340635e3d9017b4.m4a","공 네 개":"audio/a0d8d906b1df12ac84bc3d3d14b57859.m4a","공 네 개가 있어요.":"audio/48e4b0fdb0c96680bec309b7a6a82c54.m4a","별 다섯 개":"audio/5d08cb0288c3ede73bfc7c8772cb9b4a.m4a","별 다섯 개가 있어요.":"audio/90b7174691bc39eb1da496d87e90674d.m4a","개 여섯 마리":"audio/66a0e3ae3b62b799b563a00f19d76c1e.m4a","개 여섯 마리가 있어요.":"audio/bf798d8bbce95fcb3d7098f59ea36e01.m4a","달걀 일곱 개":"audio/fa73168d253bb5521f4808b7c3525b15.m4a","달걀 일곱 개가 있어요.":"audio/bf82cd1aa6e3ac076725b721ac93a4e3.m4a","오리 여덟 마리":"audio/f10ccc5862038b2686b739a460a34ccc.m4a","오리 여덟 마리가 있어요.":"audio/b320794d8418e10975dd6da1a26fe1d6.m4a","뚝뚝":"audio/909ee27801fdfaf19b3d7dcd05b0a8fa.m4a","물이 뚝뚝 떨어져요.":"audio/7a19e2c780707bd96c6a26dff13669e9.m4a","쿵":"audio/936ddfe281042de52fdf9f8a4768a8f7.m4a","상자가 쿵 떨어져요.":"audio/e5a1412c987710ab71fbdd5e775b2579.m4a","쨍그랑":"audio/618cb3e6ac947cf23f9d92b6e57ed88e.m4a","접시가 쨍그랑 깨져요.":"audio/9729c7f73aa956ec20eff540faf14689.m4a","손뼉을 짝짝 쳐요.":"audio/9182cff2f90bf192ca8b16bbd93c4e8a.m4a","딩동":"audio/5096028559eb738ecf785239acc72acf.m4a","초인종이 딩동 울려요.":"audio/af1f54881eba75824f859e90575b2fce.m4a","빵빵":"audio/ff860ac03d9a1d28d04f6d0f8d31c5ee.m4a","자동차가 빵빵 소리를 내요.":"audio/79b56eebe821fe65da89c59c64ce866d.m4a","칙칙폭폭":"audio/a42481dc5123e1c3cb1830bd7ff829a8.m4a","기차가 칙칙폭폭 달려요.":"audio/02004869e5975affcb8feac4f76ad919.m4a","똑딱똑딱":"audio/f67920bb893a39e5420dc789cb6e2f43.m4a","시계가 똑딱똑딱 가요.":"audio/605be04a14a409be72be6744d7b139ae.m4a","한 시":"audio/232bd1b704cb5dfa8aaa710fcfb23da3.m4a","한 시에 공부해요.":"audio/d254509ed2d18aecd7e8a4e953e8d45c.m4a","두 시":"audio/cd516b1a083de8ac83dcc7df55167e7a.m4a","두 시에 책을 읽어요.":"audio/8b700346b68417e32f40bd2a2bd0e580.m4a","세 시":"audio/3062faf76788666851a29e73d95e3012.m4a","세 시에 집에 가요.":"audio/2542a225115e373fc9ad640551181a8c.m4a","네 시":"audio/d955ef1f68a3f22c98fe8873edf5e207.m4a","네 시에 친구와 놀아요.":"audio/d376771afbb473a69b8188933627ad2f.m4a","다섯 시":"audio/6cc242c636a61c0965d4cc20d3022e5d.m4a","다섯 시에 숙제를 해요.":"audio/92e55479e9e3a94ac56407f083bb43e3.m4a","여섯 시":"audio/3a1315e1e799438e96a230dbf6391e14.m4a","여섯 시에 저녁을 먹어요.":"audio/e9dae467dd53dca8589d377b43975343.m4a","일곱 시":"audio/7fdb00700046abf79916fed5a06fdb9a.m4a","일곱 시에 일어나요.":"audio/5be92ad02cefc9a7d5a958bd1041f751.m4a","여덟 시":"audio/a82bfbd339787355bee083db3982e728.m4a","여덟 시에 밥을 먹어요.":"audio/8a19e3e80f9862bc2a6c2a12594f9109.m4a","아홉 시":"audio/dc8e0f6728212d7d6a827dc18660998c.m4a","아홉 시에 학교에 가요.":"audio/82be88737338dee745d3d2496e976fb2.m4a","열 시":"audio/11a1a6ff036836a5309520491d45c9a2.m4a","열 시에 과자를 먹어요.":"audio/922780896a4a21461b5272be38ed6ad8.m4a","열한 시":"audio/4ee3b0727b860960fb6b9b5adfbf6393.m4a","열한 시에 그림을 그려요.":"audio/5ff1e46280db991602087482ebadf739.m4a","열두 시":"audio/c4372cf087c4f9a83a08b920cf540501.m4a","열두 시에 점심을 먹어요.":"audio/23b0407b53571f386d61dbd6f58c5658.m4a","밖":"audio/6117663d987c71ee66711481f2d56c6f.m4a","길":"audio/bf19bf8e8087108b6a653e3c717bab68.m4a","감":"audio/fa74bf1a1c8405d7f3c62239277ca5ba.m4a","숲":"audio/5a7effa0f073a8f2c44b51532e44a827.m4a","사랑":"audio/e06521064c3ec6e970ff99c80a54cc36.m4a","한국어":"audio/45fffb09d7f50491bb9d7e339e66000a.m4a","저는 한국어를 공부해요.":"audio/e210d6bb4569835baf8109c79924dfa8.m4a","친구와 학교에 가요.":"audio/30c96cb3f918c72ecf399875caead52a.m4a","봄에 꽃이 펴요.":"audio/61b2dd7f37a10b45dfd1386fa6c8e1ca.m4a","운동장":"audio/e859395136d1186e84acf589ae40e298.m4a","운동장에서 놀아요.":"audio/5f29129d3d1212b47b5e8a9d9ccb2102.m4a","책상에서 공부해요.":"audio/dd5ddc17ae2c19927c20e990627c731e.m4a","도서관에서 책을 읽어요.":"audio/2414e775fc564e793cfd1424166443e6.m4a","연필로 그림을 그려요.":"audio/699a551d30db109a8ca626d1480d5d29.m4a","축구":"audio/48ef3797418b56c5c4038c64f205db01.m4a","저는 축구를 해요.":"audio/ca320ea0ad7819994c97e23b3afb53eb.m4a","수영":"audio/fef86e73337fac1d8d0e0dc879d3ccfa.m4a","저는 수영을 해요.":"audio/efb59d3b68e0132096b591a8d5cb22a1.m4a","달리기":"audio/603fec9db25a6be193a13d16a6a246f2.m4a","저는 달리기를 해요.":"audio/62f95e3a04af8edfc70982d61d47bb43.m4a","저는 태권도를 해요.":"audio/3b919189ac6ea805c7d00b115df72554.m4a","농구":"audio/cf39dcc0ee4ed0e782c8d700d96cd18c.m4a","저는 농구를 해요.":"audio/89e41f255b494852a2ddebb512f1eb99.m4a","탁구":"audio/5e4181647dc2dd7a87700d118c3f0727.m4a","저는 탁구를 쳐요.":"audio/861c15aacf7dee19da1ae4bc643414ff.m4a","테니스":"audio/b2f7966063079618270c40204384eb9f.m4a","저는 테니스를 쳐요.":"audio/15807be663066281b668b9bff074bb81.m4a","저는 야구를 해요.":"audio/0a05007ec39200fb6259b16904a6a81b.m4a","일어나요":"audio/eb56b401955dcff1ead2ad863b816d36.m4a","저는 일곱 시에 일어나요.":"audio/f3ff92bb27c6eaa6cfcaef8538e9aca7.m4a","세수해요":"audio/41567f7d0cc5f339d92423ec03e94b22.m4a","저는 아침에 세수해요.":"audio/812a8295eef9b777ea780fbab6469eda.m4a","이를 닦아요":"audio/739335d57befa9e17c84ae78ea0cf735.m4a","저는 아침에 이를 닦아요.":"audio/f27b559901a5d76889b233098741d243.m4a","학교에 가요":"audio/ea3153a15a7404a6db5355ca4cc5a0a5.m4a","저는 아홉 시에 학교에 가요.":"audio/d9ce7b759bc69e3edb8fa42d3b966ac7.m4a","공부해요":"audio/ff2cf7934754e711acf13f1d871cfded.m4a","저는 학교에서 공부해요.":"audio/016611cc6b329c0c6ce9654a456547af.m4a","놀아요":"audio/3821df6af9cf7663168227b7167db9ac.m4a","저는 친구하고 놀아요.":"audio/9581748a36a86ce7e392d4221fc5310e.m4a","목욕해요":"audio/dae7e78970a0fa7c782e4a4ac2c4530f.m4a","저는 저녁에 목욕해요.":"audio/205b86c011ec0081ba748ada9345de06.m4a","잠을 자요":"audio/79092f9342c9af62f582e89a1139bd3c.m4a","저는 아홉 시에 잠을 자요.":"audio/ba2d40fa4cd034d252814f3b5c9025f9.m4a","바지":"audio/fc618d404b9cd76b6d424c3ae5042dbc.m4a","바지를 사고 싶어요.":"audio/5a7681e010465f7c3522e8a90047a3b5.m4a","치마를 사고 싶어요.":"audio/0a836996bd457ef9d8459b8e2a755dcd.m4a","티셔츠":"audio/bd7bdadd148f9e692778c635f482a0a6.m4a","티셔츠를 사고 싶어요.":"audio/839bf853d927b1be87e8fdd68e7608f2.m4a","양말":"audio/cafd8bf40ca7680f63b5b6861a48e777.m4a","양말을 사고 싶어요.":"audio/8fa33bdf455a975f2b6ba0070650f94a.m4a","운동화":"audio/d8f4c9d259b3f4dae994846463379132.m4a","운동화를 사고 싶어요.":"audio/c60e6f325ea271b82ba5a0e006d9ca12.m4a","장갑":"audio/d5595131245953f2cbafcf5422b71a3a.m4a","장갑을 사고 싶어요.":"audio/dae2008c85d135b520afcb57756be09b.m4a","안경":"audio/3dd28eca022c73b77a4de061e44694f5.m4a","안경을 사고 싶어요.":"audio/8a430159c768a40a4a5630a90e97ccb8.m4a","코트":"audio/9757e8c6dbfda64fb7626bb2b0acc507.m4a","코트를 사고 싶어요.":"audio/05de6f1673005506108e9e62e5b93e0d.m4a","생일":"audio/436f92b40b6c5c151db7fc5c76ee2f64.m4a","오늘은 생일이에요.":"audio/cafc527f38bfc7383136cec6362cb665.m4a","설날":"audio/cc6d7fbd79d0ff7149d296e6d104bbbc.m4a","오늘은 설날이에요.":"audio/b94cfef1fbba0f73bcb563d062a83806.m4a","추석":"audio/4e162620bd4c050a3808489019fb9d2d.m4a","오늘은 추석이에요.":"audio/368ba4305b46fd77a4588087c426eb0c.m4a","크리스마스":"audio/2a9c4f191f3ba7c8ce755f83cd2b1c9a.m4a","오늘은 크리스마스예요.":"audio/59ffe9c65471ab2a91b14119bcc1c18b.m4a","우리는 케이크를 먹어요.":"audio/0a5f6225d101810b465ae9a57337c4e1.m4a","선물":"audio/5d44d38d522976ff03c2c9dbf3aade6d.m4a","생일 선물을 사고 싶어요.":"audio/893c4158f79f8bb8d777071af6a62d2f.m4a","한복":"audio/2688da1dea9f9c5a77a178837b67c9b5.m4a","저는 설날에 한복을 입어요.":"audio/05353e420b2ec217081b0659e9748061.m4a","송편":"audio/f27b324d05b3469defdba3c10abe7b36.m4a","우리는 송편을 먹어요.":"audio/d1babb985f3868fc2af3802c73d24607.m4a","닭":"audio/0ada4fbccd2ae5f00f9139e36c179006.m4a","흙":"audio/620dad7c8869b02927ae1b0b4a12065e.m4a","읽다":"audio/c438555ceeca84fd63a07916cdd23bbe.m4a","몫":"audio/1ff68cf6447adff4dfec81b9251ad851.m4a","앉다":"audio/f6e859aba0f3d24b2a31a4a5263a3108.m4a","많다":"audio/f23f26087bcd314905cdcfd390d99b24.m4a","끊다":"audio/2325f2826fa2af2bf99cf2cfe9f6977b.m4a","닮다":"audio/4fe2e6d9f4a3bd87416e604f7433a375.m4a","젊다":"audio/5c64a250fcff0088b28d26f138b72a4d.m4a","삶다":"audio/12d62c3ee4cf94cbe7a1a16809720022.m4a","짧다":"audio/c7d7fca8c23a7a049cac4b550626a36b.m4a","넓다":"audio/a5af23f9117f759795e33be6490156eb.m4a","핥다":"audio/3ecd50c6e46edf8467ba9356beab1b0f.m4a","끓다":"audio/37fb4a6c00ec9093230e9cd6f7f4b6c2.m4a","값":"audio/28bb7e96f3c76fbfa4910dc8e8c758d0.m4a","없다":"audio/708bbb0587bc6ae7185fd2ae6fa4a269.m4a","밟다":"audio/41558f2409108f8e8d5fa605c4d7d46c.m4a","읊다":"audio/979f2a23378de525c086bfee8cd9544a.m4a","피자":"audio/9d4216760d06866405079f82a2b40c9e.m4a","비디오":"audio/71f20dc3f0e33c98df1f1b101638b7e5.m4a","바이올린":"audio/5e1b15e6ba1550aeddca26bef82b2a42.m4a","지퍼":"audio/e77b36599cbf8749d508cafa1c1d11ff.m4a","제로":"audio/d166f39ca69f2cfd9c1f3fc4c0ae8dc1.m4a","꽃이 예뻐요.":"audio/a03fa2d6c37ce69dbea3667d848252eb.m4a","라디오를 들어요.":"audio/35a5f532e448f16d15ae67e14906705f.m4a","옷이 많아요.":"audio/6330dd9cb8e9f087de5fd30467070081.m4a","문을 열어요.":"audio/750a7d2a7686c578d38ce1d2da457a68.m4a","산이 높아요.":"audio/3b51f9065c492c54b19ab81526fa3f57.m4a","영어":"audio/fcd422c2f7f2c6aa836c2ce14bfeeefd.m4a","저는 영어를 좋아해요.":"audio/6fa96c8985bb8a9348eb43d163af0ed3.m4a","저는 한국어를 좋아해요.":"audio/2ddcbda5c191b01d54181c19a2ec2a14.m4a","수학":"audio/055af2eac36bbe62cd4568b54226c473.m4a","저는 수학을 좋아해요.":"audio/84e0efea64e9665ee4db37f6b1366c1b.m4a","과학":"audio/b2dd1907348364f7a3fdc024a2d2d9b1.m4a","저는 과학을 좋아해요.":"audio/b99d14e15f26ef83da45e0bea48525c9.m4a","사회":"audio/04679690ac936655fd617d8c0c0f0091.m4a","저는 사회를 좋아해요.":"audio/a02cada0012067340ac52e4d37ced0da.m4a","미술":"audio/779ab584c378c7f38ce4e9b1c7797833.m4a","저는 미술을 좋아해요.":"audio/358bc6b4de65b3d4cf575dc3e2262cd5.m4a","음악":"audio/5f40ed6914d21ca5c570276f5d375e50.m4a","저는 음악을 좋아해요.":"audio/be5cba0ae9ef63e5c8e782f8669c8a1a.m4a","체육":"audio/5737dadd1d96f06a36e8a36f9467f63f.m4a","저는 체육을 좋아해요.":"audio/c858eb357c006a0b0e8d2b6d3fdaedd4.m4a","김밥":"audio/97a34976f2453b7377edd67dc675ff13.m4a","저는 맛있는 김밥을 먹어요.":"audio/445f77d3d786a13ec857ae388a2476ae.m4a","불고기":"audio/7912661bf647ddaf0d509200f273e984.m4a","저는 맛있는 불고기를 먹어요.":"audio/0d13b071dbef92670b6e22e81e03e23d.m4a","떡볶이":"audio/873314ff9214bda3e5ef9b08e0244834.m4a","저는 맛있는 떡볶이를 먹어요.":"audio/6449e63862f03a6f0745f95a27327945.m4a","비빔밥":"audio/4ae8ac195d9bc829f62873e50585e35e.m4a","저는 맛있는 비빔밥을 먹어요.":"audio/f8f6db8cabf9828af1a6d37c2730f064.m4a","냉면":"audio/f4aa3c68f93ff2c57beb12566ca86171.m4a","저는 맛있는 냉면을 먹어요.":"audio/b8492b65ab10193b8b1e885dcff0bd4b.m4a","만두":"audio/364d6d791f8e168b5abdce66f8ece189.m4a","저는 맛있는 만두를 먹어요.":"audio/4acfae5c6507b8f3a908fb68e00e95e3.m4a","저는 맛있는 찌개를 먹어요.":"audio/ff4e2dd40720b3cdb84b7834d9297da9.m4a","죽":"audio/6857fb02601c5401123eeac3db17e4c3.m4a","저는 맛있는 죽을 먹어요.":"audio/1ad36bafd9992b79c1a37dd5de35ec12.m4a","커요":"audio/1030790dddc31159c94a53a6012dd403.m4a","코끼리는 커요.":"audio/75a09c23408cce5c3951c1d5a3ea2a69.m4a","작아요":"audio/6f0cc2a63999e351c4e4c7802398b7cb.m4a","개미는 작아요.":"audio/89435bd888ac1ca687d7ef5dccb585ac.m4a","빨라요":"audio/d3d6ec31b896216f41c305b0f8eb5cc1.m4a","치타는 빨라요.":"audio/76d2866b589a1f996bb7b9896fae9615.m4a","느려요":"audio/82eb77e62a2100756d943c924872bd48.m4a","거북이는 느려요.":"audio/ae390c939fed6069c3fcbfa262fe4bec.m4a","더워요":"audio/44613b5af9c25ca71214693099ece931.m4a","추워요":"audio/8460a4866763b4b007672eb782a2902a.m4a","무거워요":"audio/663410ba53823aabda4871b19575209e.m4a","돌은 무거워요.":"audio/4b268369ea65b17fd1233076bfb48122.m4a","가벼워요":"audio/f1a7946870d9b1e387e1cf835c842003.m4a","깃털은 가벼워요.":"audio/117a66cf42182fc5b9a1581ea6cbf891.m4a","포크로 케이크를 먹어요.":"audio/99ed8ba205f1fb0326873562d2aa1588.m4a","엄마가 커피를 마셔요.":"audio/19f134f7527a822824250aaa3241b78f.m4a","저는 피아노를 쳐요.":"audio/d34314e2bea30070169fa843a00ce080.m4a","아빠가 라디오를 들어요.":"audio/ef9d6b1e41f599399be1679862ea8953.m4a","저는 치즈를 좋아해요.":"audio/c4d5472b408421b71c1d547b75e02190.m4a","아침에 토스트를 먹어요.":"audio/3ee1e65af06194bfcd24ac6e1b8ea5a4.m4a","오렌지":"audio/f10e821ef7cb236ae3cacad12616ddb5.m4a","오렌지가 맛있어요.":"audio/eb8cc49fdde160aba1ba5414fe3786c4.m4a","로봇이 춤을 춰요.":"audio/4d4d8d81c438900014cb9cff76d5bac7.m4a","식물":"audio/3d1fabfefc667378c2e20eb6b2a45500.m4a","식물은 햇빛과 물이 필요해요.":"audio/a516491025108ab392b7fe405d35d763.m4a","환경":"audio/fd739a6636fd46d52d7a248566bbe4ec.m4a","환경을 보호해요.":"audio/8d2d037634035a8b0e6de62e6252af17.m4a","관찰":"audio/1467c8750098125df2966dfbf634dff0.m4a","곤충을 관찰해요.":"audio/7944f650b7d04583ff1233916adb717e.m4a","실험":"audio/c65b88adb678eadcb22299e9033d893d.m4a","과학 실험을 해요.":"audio/78ce7e5d736a14ff02343e7f1861ee24.m4a","지구":"audio/0d9b7cf29c8fcb6068c61e698b47e2a7.m4a","지구는 둥글어요.":"audio/875d1ed7b8ec6ab8af44d6ecb87b41c5.m4a","생태계":"audio/9091d3f99f76ab07a7458aca0d233a4f.m4a","생태계는 중요해요.":"audio/674ee720ce4a8f7d3ff82fd6d75c3017.m4a","전통":"audio/5b9741b83cffcf11229dee0005712f86.m4a","전통 놀이를 해요.":"audio/0ed60ca6a0eacc2fd7ab94fc164cab85.m4a","역사":"audio/7ec03d55816a68e3296c33f49adb21d0.m4a","한국 역사를 배워요.":"audio/e9895c669f7351f14a5643b0e989c4ca.m4a","독서":"audio/d518dce34f56f0c90db1ed8c822f709a.m4a","제 취미는 독서예요.":"audio/b7b708e4f985335bfb0e1d5e2cdb4011.m4a","저는 요리를 좋아해요.":"audio/c69e2f7f1ae29f5e566af37d181024f6.m4a","등산":"audio/6c54546e79248c9462739528cfa36db1.m4a","주말에 등산을 가요.":"audio/8f1f5b3f477bf9379ba18ad51f4e7c58.m4a","낚시":"audio/7264ab2bf85472e6baf489cb21a9405f.m4a","아빠와 낚시를 해요.":"audio/89157522aac529d34ec56e24d3a0ae49.m4a","캠핑":"audio/d4cf79a34cdfbe21b1ba2e834cd7da64.m4a","가족과 캠핑을 가요.":"audio/0b409a488fad7bfbb98b73852cbea899.m4a","게임":"audio/2dd47d26a9c1bcfb18974bb9152d4809.m4a","친구와 게임을 해요.":"audio/bc964048bcc565affe564e3bf9ce4c3b.m4a","종이접기":"audio/3a11118e0776c4aaa63d130867370ade.m4a","저는 종이접기를 잘해요.":"audio/16509768a485446668588400ae1a7300.m4a","영화 보기":"audio/79d3eabc7d57275a46611f126588f531.m4a","제 취미는 영화 보기예요.":"audio/388da6048604eeff0702aacf9befea94.m4a","탈":"audio/7296f7efb7624ac642f8a881e35fafbf.m4a","고리":"audio/03dd0eb30562df4ea9a9df547dfae667.m4a","앉아요":"audio/321ed942f2e709d0447db3f0e71c0685.m4a","의자에 앉아요.":"audio/7d85ceb60f75f1a8f2e7d6d71bcf5de7.m4a","넓어요":"audio/ff686bcef56bbfdef14b4bc186155982.m4a","운동장이 넓어요.":"audio/09059ffade0c3922e251614d5dd6b606.m4a","짧아요":"audio/7b38e53dd53cc0baa3190749120ecfa4.m4a","연필이 짧아요.":"audio/543de40a0633db004cb45d17a6491aaf.m4a","웃어요":"audio/488a0dcc9c27dd716aff9f70bf650db8.m4a","친구가 웃어요.":"audio/f8267d4a77f7bc0aedcc52f1473b8e4d.m4a","씻어요":"audio/2cf51f4391dff990da99c952f1f09619.m4a","한국어를 배워요.":"audio/79f42491ddcd1507026f470e0b251172.m4a","음악을 들어요.":"audio/019604a2a17f98bed492f162a84bf8ec.m4a","우리 학교":"audio/5f77db8505ef3ba408d24a320dc14a0c.m4a","우리 학교는 커요.":"audio/4baef6c0de1c3542c1f27a68f7c9af31.m4a","우리 가족":"audio/d250df9b044c8791c77e8fb9e5861321.m4a","우리 가족을 사랑해요.":"audio/b4b729ff214ed5948df16c012538e824.m4a","한국 음식":"audio/05580c89ebe0da7e13404fbdea89a584.m4a","한국 음식을 먹어요.":"audio/7dfaa6ef0b99566ecc3f714ec0594d60.m4a","재미있는 책":"audio/c93c0b323664701755bd4efe7b34dafa.m4a","재미있는 책을 읽어요.":"audio/4a0c3b5a4e2a7193fbcd452d3b5f176b.m4a","맛있는 빵":"audio/c3f7f56624ccbfe2cc0a3b6dc29fd9a3.m4a","맛있는 빵을 사요.":"audio/fe2fb11b52be5d94c0855f29ed2ad5b8.m4a","빨간 사과":"audio/6683c403a9f48c3c509e1dfd023064d9.m4a","빨간 사과가 있어요.":"audio/5ebd2ad9da6137ce2227adfa12c039d9.m4a","큰 나무":"audio/014e70d771ea21463b075114b158d6f9.m4a","큰 나무를 그려요.":"audio/7e495a7f0db868c00d8f2adcf27e7166.m4a","작은 새":"audio/96860009a845395309988e79e220f4a9.m4a","작은 새가 노래해요.":"audio/520c2c7997b1a588bd111377f3f68c81.m4a","잘 먹겠습니다":"audio/f0b1a7dd0ef0f658866a5ce2463216dc.m4a","잘 먹었습니다":"audio/1161aec53fa76e20aa7fa9dcc44f556b.m4a","어서 오세요":"audio/0df13d362d109d87738e932064dd5875.m4a","얼마예요?":"audio/78956a151f2a012a7688ee2d8331d91b.m4a","모르겠어요":"audio/c5279a26de30b202b6dbd5ab0070fdfc.m4a","다시 말해 주세요":"audio/95ed03f236efb1ff7f32d3a96a530b82.m4a","안녕히 주무세요":"audio/bc4c8ce8c007c3e7d61f686729ff68bd.m4a","생신 축하드려요":"audio/46c952bf66757153e417d4e5f26f5183.m4a","저는 바다에 가고 싶어요.":"audio/51130fa6b5c6a2c758601ffa96dc583e.m4a","저는 산에 가고 싶어요.":"audio/76b65f0c44b5927474375177a8f0f735.m4a","섬":"audio/522efe8072906d4ed0b72e9e77bbaafe.m4a","저는 섬에 가고 싶어요.":"audio/c39a71d90c5521193a00d74ff9f39b71.m4a","동물원":"audio/728f25b4fe50e66076e611572cba012b.m4a","저는 동물원에 가고 싶어요.":"audio/f21eb833e2e3a57c7736bfc70f4cfb7f.m4a","미술관":"audio/d84bdaa74b80fea525d3ab79fddecaee.m4a","저는 미술관에 가고 싶어요.":"audio/b4f2cb156eee25c44c21345af612b28c.m4a","시장":"audio/13ac0b0954dbdabea0f2267f664281d0.m4a","저는 시장에 가고 싶어요.":"audio/4f286befb381bf9fe5dc9540a95aa5dd.m4a","경복궁":"audio/1c699293d6588900de63a0f223d248b0.m4a","저는 경복궁에 가고 싶어요.":"audio/40cd42882f1bf0c1852aebfad126b6e0.m4a","놀이공원":"audio/5b0dbe6fbc9754b68ffbebde7e1ffef7.m4a","저는 놀이공원에 가고 싶어요.":"audio/6839a3dfde9bc4b1171ae79ce4f32b1c.m4a","먹었어요":"audio/43d7b52ce406f825e9d23c5dc670b5f6.m4a","저는 어제 김밥을 먹었어요.":"audio/1d3c009ace6a928f51bfbcd00b3b99da.m4a","그렸어요":"audio/7c951de0e00aff006c5d60fa7195929c.m4a","저는 어제 그림을 그렸어요.":"audio/19732c4b8db6a7080b99cee21c9fc881.m4a","만들었어요":"audio/1e7304734ee4c1f4d45d0a2e52911940.m4a","저는 어제 눈사람을 만들었어요.":"audio/0ca5eb2e4e529ab7e63d9d9ee7786f0d.m4a","저는 지금 김밥을 먹어요.":"audio/95dab58b5384a4a2dcdb73e1ab27ccdd.m4a","저는 지금 그림을 그려요.":"audio/06f142218637bd191f606316aec77991.m4a","만들어요":"audio/f5bfb4a7aecffce1f07b5c7407dfe8b5.m4a","저는 지금 눈사람을 만들어요.":"audio/02e9d187d5f7414eb7c57c15b481c338.m4a","먹을 거예요":"audio/fe57f38432a9a69862abaf05e888f89a.m4a","저는 내일 김밥을 먹을 거예요.":"audio/5a21ef391568295a870313705794d505.m4a","그릴 거예요":"audio/ff1859f4e2c284a261ef71661a1fc3ef.m4a","저는 내일 그림을 그릴 거예요.":"audio/0b460501c6cfb9c144566d8a7ca49ee7.m4a","만들 거예요":"audio/38f7f69a603f92d235e50fd86593764e.m4a","저는 내일 눈사람을 만들 거예요.":"audio/14b7c2e28f2be21c65cd40cbf93093df.m4a","태극기":"audio/4d3c067478ca5cc9cd1b0b58ad824fa9.m4a","저는 태극기를 그리고 싶어요.":"audio/7a7a26dd2dae7f7926e985ca63106397.m4a","한글":"audio/a34fc15804722a6c131f7f446445af49.m4a","저는 한글을 배우고 싶어요.":"audio/5585c8cbfac087968c20c6dd9cb0b90b.m4a","케이팝":"audio/2b65c05c3a33a750fdc63011bd32997f.m4a","저는 케이팝을 듣고 싶어요.":"audio/f3daa8047dd490c99fc0c67f05736c51.m4a","탈춤":"audio/9d947f32fd2f401d7e67794f393f7a4d.m4a","저는 탈춤을 추고 싶어요.":"audio/e6f4d19f9d03b2148580dbf6d055ddc6.m4a","부채춤":"audio/78c4dad79375ef25023be4b5d33563a0.m4a","저는 부채춤을 추고 싶어요.":"audio/e9505b2080c8307d19d8e0a0b088cd2a.m4a","장구":"audio/c980fb119c929458a4d71dbe3bc25be1.m4a","저는 장구를 치고 싶어요.":"audio/a2f0e6df7abe89ba994838a038f158ff.m4a","윷놀이":"audio/74c0ff8e07d095213535c507b39d1cf5.m4a","저는 윷놀이를 하고 싶어요.":"audio/17eaf431ad99d79273785cb99906ca98.m4a","저는 씨름을 하고 싶어요.":"audio/f2d1af2e0299a0f520518cab138a41b5.m4a","노래":"audio/d80396eb72624a87916ed1b3ced56df7.m4a","지수는 노래를 배우고 싶어 해요.":"audio/ee3425edbc87706a4f96ec0b59e44f52.m4a","춤":"audio/66265bf34502cf013d6b206c775cec05.m4a","지수는 춤을 배우고 싶어 해요.":"audio/40e0f7b5a8bf440648171de16ffd0a49.m4a","그림":"audio/220e5ee04ea430b84a5638badf902df8.m4a","지수는 그림을 배우고 싶어 해요.":"audio/fbfdb3a689e665584e1db185405aa2b7.m4a","사진":"audio/c9ace5e9cc64c53c47134364fe632420.m4a","지수는 사진을 배우고 싶어 해요.":"audio/edb4924ac37654935a7cb02b1e232e37.m4a","기타":"audio/8bf34de5c8327d7a8032705ffb25bd1a.m4a","지수는 기타를 배우고 싶어 해요.":"audio/1dfc09e1cdac12324430284dfce6b8ec.m4a","드럼":"audio/2d3d0026399e7c7c9733e57b78b2473a.m4a","지수는 드럼을 배우고 싶어 해요.":"audio/c03728cb369ed4ca10dc7b63d880da62.m4a","지수는 바이올린을 배우고 싶어 해요.":"audio/9bbfda2a5fdb253620d53b74267a6593.m4a","연극":"audio/618ea1f2e845333b8b8125deead3c6d5.m4a","지수는 연극을 배우고 싶어 해요.":"audio/3ee11a56ade39b986977a66166476abd.m4a","지구 온난화":"audio/08a75fda38a23ca7142aaa2320a069df.m4a","지구 온난화를 막아요.":"audio/2423dadea95045e21f3a90d0b8eff5ba.m4a","환경 보호":"audio/f88d72f1898842571d0a8a89a295410d.m4a","환경 보호는 중요해요.":"audio/aaa86eeeed951ef8c12f771ad5263aa4.m4a","재활용":"audio/55b8075bfa8ed2114c64cf47b13c2302.m4a","종이를 재활용해요.":"audio/0473a39059979cc3c8672dc3604e553b.m4a","역사적 인물":"audio/06b778003672903e199f66ae47e1aa1a.m4a","세종대왕은 역사적 인물이에요.":"audio/aa110341d6ead031c699b67e8ff87d8b.m4a","한국 문화":"audio/2d0a08f8c914a519287804d07260c596.m4a","한국 문화를 배워요.":"audio/f84fd24f9320f7b560d26f52d21248a9.m4a","전통 음식":"audio/feb68efeab4a8dd4bb1c8e86aa90a6e6.m4a","전통 음식을 먹어요.":"audio/0f93a77cb435180f451397d119008168.m4a","과학 실험":"audio/98ae9f2db3ea39752a9ae521f11fecfe.m4a","꽃을 심어요.":"audio/1c2c5b2563cd2d3e3784657d940546e3.m4a","밭에 가요.":"audio/beddb3a35c69505f963d144e53fba83b.m4a","부엌에서 요리해요.":"audio/a6123a81fd91977bd73d449be9ed5881.m4a","숲에 나무가 많아요.":"audio/e571dda611fad84ac8f3750993554f3e.m4a","흙을 만져요.":"audio/e231c5650940bdb92bdaa4f5849e0b20.m4a","닭이 울어요.":"audio/622644f57cc046425d2d8cde63a72d47.m4a","값이 비싸요.":"audio/ef5c35159113b59f9bfd067d0a9433c9.m4a","무릎":"audio/6760033af22991cb4b693ae34750b824.m4a","무릎이 아파요.":"audio/8ff220573cd33cc4d688f67f17344f2b.m4a","국밥":"audio/0e7dbeb8d9b3d6d5494121ab010c055f.m4a","입구":"audio/a84141411746f907b246304fb1843a74.m4a","좋다":"audio/1e355651ac5a6182465ac2361246da75.m4a","놓고":"audio/1dc2e601c98a6095af09f273f813bf76.m4a","국물":"audio/e7fce9593b56b8af77e763451ab7f6a8.m4a","앞문":"audio/a6a3dc0cf149b4997287c240a429987e.m4a","한국말":"audio/ee185a7e3d36f89c3b6fc72b1e37d006.m4a","꽃나무":"audio/4dc111d28788648656e19d4c069f1f6e.m4a","난로":"audio/1004cfb73123113572f67c24c53b40c7.m4a","물놀이":"audio/e0db259c12cf0398545ac7bd8288a143.m4a","달나라":"audio/43044d1988f1ae7e84dcd99163bcf9a1.m4a","한라산":"audio/121d9f721c3ec34353b8bbccc45b3396.m4a","음료수":"audio/5ae45ac8bf7744208797efbb892d03d2.m4a","정류장":"audio/8b2f5430b6929cd7943a07453a73bc3c.m4a","대통령":"audio/e0be26944bd89f9fa95fa37565126dce.m4a","종로":"audio/b18781c6a931d08cc691d37e60fbc58a.m4a","해돋이":"audio/8a766a3b168812bbd5883e4475a9146d.m4a","같이":"audio/7cdbee39bf24b63568b971bf6737a0ea.m4a","붙이다":"audio/32c3889cb5c9c80c85e60d58f7e240fb.m4a","미닫이":"audio/451f06e188331d62a19cac5eee1aa180.m4a","희망":"audio/583031e56e54f52b8258908d2aed23a3.m4a","좋아요":"audio/ddd74a309486968d68b4af224ae37f0b.m4a","많아요":"audio/3072cb9775dbcd34c1c54d46a21cc09e.m4a","싫어요":"audio/43de3344388169c70488f7f61ae65934.m4a","쌓아요":"audio/034f1d9e6c7b66ab045f2f396d0ed91a.m4a","입학":"audio/4a15eb4160f49902fcdfa803fb122e06.m4a","넓고":"audio/9deb64bcdeafffe88350ce9ca13c4e0d.m4a","앉자":"audio/25e305851dd1ca16d001f9823dbc7ad4.m4a","흰색":"audio/74d7c28981b4387aec0e3f8985294aea.m4a","숙제":"audio/8ac21e6b6a04cde8b859fa4a088f1f9a.m4a","맞히다":"audio/42972a90b445b86fc69eb7d86e978971.m4a","있다":"audio/ac93055313dae87b34f46274b4811de5.m4a","넓습니다":"audio/c9803ad93c84a7222163405d199efe68.m4a","딸":"audio/dd93554bd35ac12c305d906d6290399d.m4a","사요":"audio/aaf6eb61721f4b782584b3ae89a32fd6.m4a","싸요":"audio/2f8470c0c9b8e3d60f9a6dbfe7359940.m4a","자":"audio/6a421da5ccc993d6dde3e2ad315ce453.m4a","차":"audio/9e57f691eaca33779fee19e3d4949ea8.m4a","가":"audio/9100bb93311d32f8f7f49e89bae54afa.m4a","거":"audio/c642e2a3407eb199a130846d6e5167b7.m4a","까":"audio/2cbc49d0ed5611ecff946d6450fab14c.m4a","카":"audio/a9b40b1b5065474bafaaec260d627d51.m4a","노":"audio/e9cf775f7312d06b60666a2d9ab6cefc.m4a","다":"audio/c27e43e47313cd8b51211330f46603ac.m4a","따":"audio/a228b7c2c817ba5a4ae5745ea4c8682b.m4a","타":"audio/8892853b8cb155cc5aea3df248df25be.m4a","라":"audio/8db617e28521ea61ece190ffb3bc55df.m4a","마":"audio/792f0c1df8e22807d10a86d15bce1c74.m4a","무":"audio/346518922c2182d274a9e3d54d3d921a.m4a","바":"audio/bf88bc73283ac511fcfadb6555e5f458.m4a","빠":"audio/2c5d55d77263dbcdf49489869f1f9793.m4a","싸":"audio/07ac5d78612ab83ea4e3e5e21ddccd41.m4a","아":"audio/af5fa4fafda2efe1ae7edc953f8371f2.m4a","어":"audio/54e2bd272403aaff95807c8f6451cc4f.m4a","우":"audio/711ca6867b019cea07c475322d71dcbf.m4a","으":"audio/78a2f9bd5a1624ae7590583650f825fe.m4a","야":"audio/3ae284c6951bba54ccdef6e4b4e970cd.m4a","여":"audio/92d93c15f6bc82c8d8e5a17f7a237d4b.m4a","요":"audio/711097962b4acd62acf94f445281e178.m4a","유":"audio/3acbc1ee65491255f389eb5ccb5e4a5e.m4a","애":"audio/96830381ca5d64cd61393a4bdf031f22.m4a","에":"audio/b302f9186d274211bbb37d453c5a21fe.m4a","얘":"audio/0c7618660952d593e24a053b34d8cf31.m4a","예":"audio/a1e354fbd2ccf7ef310801d86f003b8d.m4a","와":"audio/7027584cfece89ae7ed2e0ab069b4c5c.m4a","워":"audio/0c8fce148fd5e5a733d59d400e1efee2.m4a","위":"audio/c80863682b4261e9171cde69bd06690e.m4a","의":"audio/fcd556f6ecd23b4e09bfa1bb79dbdbb4.m4a","외":"audio/cd22c72b57cadc0701f193ce6ff84155.m4a","왜":"audio/35479c352ba9c1861e863801b7ee6214.m4a","웨":"audio/fcb81cf79f6feca1d3d17ec7b20320dc.m4a","짜":"audio/47621ee07efcc0687ccb629aba3fa856.m4a","하":"audio/75ce4c5be0d5d2e594105386ba5c5d0b.m4a","간":"audio/568a615241ac74d52f9cd115ca52387d.m4a","갈":"audio/b48735ce975602b8fa283e7a638e037e.m4a"}</script>
-<script type="application/json" id="art">{"themes/admiral-friend-small":"dacb0ac9","themes/admiral-friend":"669093e9","themes/admiral-sad":"c6d5da83","themes/admiral":"f714a087","themes/basketball-friend-small":"66546f9c","themes/basketball-friend":"6c8bcb20","themes/basketball-sad":"f5713f3e","themes/basketball":"31877d2a","themes/cat-friend-small":"aea3b4e8","themes/cat-friend":"41e684cb","themes/cat-sad":"5cebd6cb","themes/cat":"593bb63b","themes/fairy-friend-small":"cb12463a","themes/fairy-friend":"c7b3d236","themes/fairy-sad":"ccecc6ab","themes/fairy":"22227b65","themes/hanok-friend-small":"fd802880","themes/hanok-friend":"b838ca9c","themes/hanok-sad":"3c0a3aec","themes/hanok":"59cd658f","themes/jeju-friend-small":"1895128b","themes/jeju-friend":"8ec3326c","themes/jeju-sad":"189baa73","themes/jeju":"4bd98bcc","themes/jungle-friend-small":"d5080e2f","themes/jungle-friend":"8b5c9791","themes/jungle-sad":"57446dc6","themes/jungle":"5d055080","themes/library-friend-small":"37b480a0","themes/library-friend":"8d09627b","themes/library-sad":"7349177d","themes/library":"b4e93705","themes/moon-friend-small":"f73285d8","themes/moon-friend":"6c9408e1","themes/moon-sad":"cd0cb074","themes/moon":"342e57c0","themes/night-friend-small":"9b5bc49f","themes/night-friend":"87714cdc","themes/night-sad":"c704788d","themes/night":"2717cdc5","themes/palace-friend-small":"edcd0cc5","themes/palace-friend":"70aed963","themes/palace-sad":"5ba06170","themes/palace":"25877887","themes/puppy-friend-small":"dce3287a","themes/puppy-friend":"1c527f2c","themes/puppy-sad":"c4b860d3","themes/puppy":"63978347","themes/race-friend-small":"858263e4","themes/race-friend":"96986b0b","themes/race-sad":"1d80db8d","themes/race":"b00c3cba","themes/river-friend-small":"8ef2e549","themes/river-friend":"6e5af055","themes/river-sad":"ef0e6031","themes/river":"6b3151fa","themes/sejong-friend-small":"f696bac2","themes/sejong-friend":"3a5bd9a9","themes/sejong-sad":"9b10ba69","themes/sejong":"44014bcc","themes/soccer-friend-small":"b79b16a2","themes/soccer-friend":"d5ac7d07","themes/soccer-sad":"2d9fcef3","themes/soccer":"34a28cc8","maps/admiral-1":"c8393e32","maps/admiral-2":"2cfc39ec","maps/admiral-3":"9a08b2bd","maps/admiral-4":"61357cf3","maps/basketball-1":"c3d7f850","maps/basketball-2":"f019d337","maps/basketball-3":"2ed525b5","maps/basketball-4":"de9a57e8","maps/cat-1":"6b02fbc1","maps/cat-2":"4ae003d0","maps/cat-3":"d3c279ac","maps/cat-4":"1fb3bd4b","maps/fairy-1":"81963dfc","maps/fairy-2":"8abcf36c","maps/fairy-3":"c7c56db9","maps/fairy-4":"1491b4dd","maps/hanok-1":"43637be7","maps/hanok-2":"f1ec1fa1","maps/hanok-3":"92689a07","maps/hanok-4":"139079a6","maps/jeju-1":"da905936","maps/jeju-2":"d5bc9f5e","maps/jeju-3":"4d328141","maps/jeju-4":"fefe3661","maps/jungle-1":"e4455a26","maps/jungle-2":"87639c63","maps/jungle-3":"e8df3f4c","maps/jungle-4":"2d971434","maps/library-1":"fe05aeab","maps/library-2":"966ce0ce","maps/library-3":"295a66bf","maps/library-4":"ea6db778","maps/moon-1":"e615cdda","maps/moon-2":"a42450db","maps/moon-3":"5bb04cc7","maps/moon-4":"6c378c99","maps/night-1":"801f79c2","maps/night-2":"ec353070","maps/night-3":"4b3ef972","maps/night-4":"5e4dea5e","maps/palace-1":"77821c5f","maps/palace-2":"86b6d6ee","maps/palace-3":"f1ccaaac","maps/palace-4":"8b98339f","maps/puppy-1":"e0fe5277","maps/puppy-2":"49079f03","maps/puppy-3":"795385d4","maps/puppy-4":"7f6af0f5","maps/race-1":"48c11162","maps/race-2":"bf1f3bfa","maps/race-3":"9b33601e","maps/race-4":"ad4a04ed","maps/river-1":"9117a1f0","maps/river-2":"74298dc6","maps/river-3":"9c8139f5","maps/river-4":"6548d64c","maps/sejong-1":"edbda127","maps/sejong-2":"b0a3692b","maps/sejong-3":"3407a294","maps/sejong-4":"2ddfc960","maps/soccer-1":"e689954a","maps/soccer-2":"a0cc2fb9","maps/soccer-3":"a1d91c08","maps/soccer-4":"ca8a2e3a","scenery/azalea":"ae1892bb","scenery/ball":"9a53d996","scenery/basketball":"5fddda99","scenery/bicycle":"ee9b5b6d","scenery/blossom-tree":"01e443f7","scenery/books":"9bf680fa","scenery/brush":"0caa97cf","scenery/canola":"72dbbf1a","scenery/cloud":"094209ed","scenery/crater":"61cb9120","scenery/daisies":"96725663","scenery/drum":"5434e1b0","scenery/flag":"7699eac8","scenery/flowers":"1899929e","scenery/gimbap":"289169c1","scenery/ginkgo":"db004174","scenery/hallabong":"2b4b13c1","scenery/hangul-blocks":"50bbfee3","scenery/lantern":"c5717e62","scenery/leaves":"95f328ca","scenery/light-stick":"374313e9","scenery/lotus":"439d8f07","scenery/mushrooms":"b930a47d","scenery/onggi":"36568b4d","scenery/pampas":"7759ed5f","scenery/park-bush":"68f84182","scenery/pine":"9bcd8009","scenery/planet":"0faede74","scenery/purple-bush":"5b7a3a4d","scenery/rock":"e455c714","scenery/seashell":"0fb3760b","scenery/signal-kite":"fd747c93","scenery/star":"097dafd4","scenery/street-lamp":"940aa4a6","scenery/tree":"83a3fc03","scenery/tteokbokki":"07ae50e9","scenery/tulip":"8a825c63","scenery/tyres":"8d5470c9","games/alien":"388e014c","games/bucket":"66d0ca34","games/cake-1":"980fdc4c","games/cake-2":"97506a85","games/cake-3":"35d8e124","games/cake-4":"ea313c73","games/cake-5":"1eb2a191","games/countryside":"47493fe0","games/fish-1":"d54a0c26","games/fish-2":"0f2a021f","games/fish-3":"7623f4d6","games/fish-4":"b43d8162","games/fish-5":"248e4c2d","games/fish-6":"bb5033b6","games/float":"52394ef4","games/football":"b1dcfecc","games/ghost":"0331547a","games/gift":"55fd8d44","games/hammer":"e397bf76","games/mole":"3d5374d9","games/mound":"aa8bbd8d","games/plane":"240c14ec","games/plate":"daa112d8","games/rocket":"082cb3d7","games/station":"6f7623a2","games/table":"81276ee8","games/train-car":"8ba7c892","games/train-front":"90c02d24","games/weed":"1c844e34","icons/alien":"2efc1b3a","icons/anagram":"31731642","icons/balloon":"d113c441","icons/box":"c210314c","icons/complete":"16bce249","icons/find":"8f820c55","icons/fishing":"971c2726","icons/flash":"969eb522","icons/label":"ea91d990","icons/list":"695d4bee","icons/listen":"65f7c2d0","icons/match":"7105c2cb","icons/maze":"7d47d0ce","icons/miner":"6eb43b40","icons/mole":"b882945c","icons/ninja":"6eafbd37","icons/pairs":"4d7e02d1","icons/plane":"a4bf527f","icons/quiz":"9c12762a","icons/race":"fd2614dc","icons/remember":"449f57e0","icons/shootout":"713f287c","icons/sort":"a40c2377","icons/spell":"c6cb2807","icons/stacker":"2d558f07","icons/stall":"8ed85347","icons/syllables":"ef226a46","icons/train":"a2e20ade","icons/unjumble":"f4601924","icons/wheel":"2bf0bd04","icons/write":"e83759d3"}</script>
+<script type="application/json" id="art">{"themes/admiral-friend-small":"dacb0ac9","themes/admiral-friend":"669093e9","themes/admiral-sad":"c6d5da83","themes/admiral":"f714a087","themes/basketball-friend-small":"66546f9c","themes/basketball-friend":"6c8bcb20","themes/basketball-sad":"f5713f3e","themes/basketball":"31877d2a","themes/cat-friend-small":"aea3b4e8","themes/cat-friend":"41e684cb","themes/cat-sad":"5cebd6cb","themes/cat":"593bb63b","themes/fairy-friend-small":"cb12463a","themes/fairy-friend":"c7b3d236","themes/fairy-sad":"ccecc6ab","themes/fairy":"22227b65","themes/hanok-friend-small":"fd802880","themes/hanok-friend":"b838ca9c","themes/hanok-sad":"3c0a3aec","themes/hanok":"59cd658f","themes/jeju-friend-small":"1895128b","themes/jeju-friend":"8ec3326c","themes/jeju-sad":"189baa73","themes/jeju":"4bd98bcc","themes/jungle-friend-small":"d5080e2f","themes/jungle-friend":"8b5c9791","themes/jungle-sad":"57446dc6","themes/jungle":"5d055080","themes/library-friend-small":"37b480a0","themes/library-friend":"8d09627b","themes/library-sad":"7349177d","themes/library":"b4e93705","themes/moon-friend-small":"f73285d8","themes/moon-friend":"6c9408e1","themes/moon-sad":"cd0cb074","themes/moon":"342e57c0","themes/night-friend-small":"9b5bc49f","themes/night-friend":"87714cdc","themes/night-sad":"c704788d","themes/night":"2717cdc5","themes/palace-friend-small":"edcd0cc5","themes/palace-friend":"70aed963","themes/palace-sad":"5ba06170","themes/palace":"25877887","themes/puppy-friend-small":"dce3287a","themes/puppy-friend":"1c527f2c","themes/puppy-sad":"c4b860d3","themes/puppy":"63978347","themes/race-friend-small":"858263e4","themes/race-friend":"96986b0b","themes/race-sad":"1d80db8d","themes/race":"b00c3cba","themes/river-friend-small":"8ef2e549","themes/river-friend":"6e5af055","themes/river-sad":"ef0e6031","themes/river":"6b3151fa","themes/sejong-friend-small":"f696bac2","themes/sejong-friend":"3a5bd9a9","themes/sejong-sad":"9b10ba69","themes/sejong":"44014bcc","themes/soccer-friend-small":"b79b16a2","themes/soccer-friend":"d5ac7d07","themes/soccer-sad":"2d9fcef3","themes/soccer":"34a28cc8","maps/admiral-1":"c8393e32","maps/admiral-2":"2cfc39ec","maps/admiral-3":"9a08b2bd","maps/admiral-4":"61357cf3","maps/basketball-1":"c3d7f850","maps/basketball-2":"f019d337","maps/basketball-3":"2ed525b5","maps/basketball-4":"de9a57e8","maps/cat-1":"6b02fbc1","maps/cat-2":"4ae003d0","maps/cat-3":"d3c279ac","maps/cat-4":"1fb3bd4b","maps/fairy-1":"81963dfc","maps/fairy-2":"8abcf36c","maps/fairy-3":"c7c56db9","maps/fairy-4":"1491b4dd","maps/hanok-1":"43637be7","maps/hanok-2":"f1ec1fa1","maps/hanok-3":"92689a07","maps/hanok-4":"139079a6","maps/jeju-1":"da905936","maps/jeju-2":"d5bc9f5e","maps/jeju-3":"4d328141","maps/jeju-4":"fefe3661","maps/jungle-1":"e4455a26","maps/jungle-2":"87639c63","maps/jungle-3":"e8df3f4c","maps/jungle-4":"2d971434","maps/library-1":"fe05aeab","maps/library-2":"966ce0ce","maps/library-3":"295a66bf","maps/library-4":"ea6db778","maps/moon-1":"e615cdda","maps/moon-2":"a42450db","maps/moon-3":"5bb04cc7","maps/moon-4":"6c378c99","maps/night-1":"801f79c2","maps/night-2":"ec353070","maps/night-3":"4b3ef972","maps/night-4":"5e4dea5e","maps/palace-1":"77821c5f","maps/palace-2":"86b6d6ee","maps/palace-3":"f1ccaaac","maps/palace-4":"8b98339f","maps/puppy-1":"e0fe5277","maps/puppy-2":"49079f03","maps/puppy-3":"795385d4","maps/puppy-4":"7f6af0f5","maps/race-1":"48c11162","maps/race-2":"bf1f3bfa","maps/race-3":"9b33601e","maps/race-4":"ad4a04ed","maps/river-1":"9117a1f0","maps/river-2":"74298dc6","maps/river-3":"9c8139f5","maps/river-4":"6548d64c","maps/sejong-1":"edbda127","maps/sejong-2":"b0a3692b","maps/sejong-3":"3407a294","maps/sejong-4":"2ddfc960","maps/soccer-1":"e689954a","maps/soccer-2":"a0cc2fb9","maps/soccer-3":"a1d91c08","maps/soccer-4":"ca8a2e3a","scenery/azalea":"ae1892bb","scenery/ball":"9a53d996","scenery/basketball":"5fddda99","scenery/bicycle":"ee9b5b6d","scenery/blossom-tree":"01e443f7","scenery/books":"9bf680fa","scenery/brush":"0caa97cf","scenery/canola":"72dbbf1a","scenery/cloud":"094209ed","scenery/crater":"61cb9120","scenery/daisies":"96725663","scenery/drum":"5434e1b0","scenery/flag":"7699eac8","scenery/flowers":"1899929e","scenery/gimbap":"289169c1","scenery/ginkgo":"db004174","scenery/hallabong":"2b4b13c1","scenery/hangul-blocks":"50bbfee3","scenery/lantern":"c5717e62","scenery/leaves":"95f328ca","scenery/light-stick":"374313e9","scenery/lotus":"439d8f07","scenery/mushrooms":"b930a47d","scenery/onggi":"36568b4d","scenery/pampas":"7759ed5f","scenery/park-bush":"68f84182","scenery/pine":"9bcd8009","scenery/planet":"0faede74","scenery/purple-bush":"5b7a3a4d","scenery/rock":"e455c714","scenery/seashell":"0fb3760b","scenery/signal-kite":"fd747c93","scenery/star":"097dafd4","scenery/street-lamp":"940aa4a6","scenery/tree":"83a3fc03","scenery/tteokbokki":"07ae50e9","scenery/tulip":"8a825c63","scenery/tyres":"8d5470c9","games/alien":"388e014c","games/bucket":"66d0ca34","games/cake-1":"980fdc4c","games/cake-2":"97506a85","games/cake-3":"35d8e124","games/cake-4":"ea313c73","games/cake-5":"1eb2a191","games/countryside":"47493fe0","games/fish-1":"d54a0c26","games/fish-2":"0f2a021f","games/fish-3":"7623f4d6","games/fish-4":"b43d8162","games/fish-5":"248e4c2d","games/fish-6":"bb5033b6","games/float":"52394ef4","games/football":"b1dcfecc","games/ghost":"0331547a","games/hammer":"e397bf76","games/mole":"3d5374d9","games/mound":"aa8bbd8d","games/plane":"240c14ec","games/plate":"daa112d8","games/rocket":"082cb3d7","games/station":"6f7623a2","games/table":"81276ee8","games/train-car":"8ba7c892","games/train-front":"90c02d24","games/weed":"1c844e34","icons/alien":"2efc1b3a","icons/anagram":"31731642","icons/balloon":"d113c441","icons/complete":"16bce249","icons/fishing":"971c2726","icons/flash":"969eb522","icons/label":"ea91d990","icons/list":"695d4bee","icons/listen":"65f7c2d0","icons/match":"7105c2cb","icons/maze":"7d47d0ce","icons/miner":"6eb43b40","icons/mole":"b882945c","icons/ninja":"6eafbd37","icons/pairs":"4d7e02d1","icons/plane":"a4bf527f","icons/quiz":"9c12762a","icons/race":"fd2614dc","icons/remember":"449f57e0","icons/shootout":"713f287c","icons/sort":"a40c2377","icons/spell":"303dbb28","icons/stacker":"2d558f07","icons/stall":"8ed85347","icons/syllables":"ef226a46","icons/train":"a2e20ade","icons/unjumble":"f4601924","icons/wheel":"2bf0bd04","icons/write":"e83759d3"}</script>
 <script id="code">
 "use strict";
 /* ---------- helpers ---------- */
@@ -7947,8 +7875,8 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "528dd4c50cb1",
-  RELEASED = "2026-12-27T09:17:00Z", // when this version was made
+const VERSION = "1af37c4a5b24",
+  RELEASED = "2026-12-27T09:34:00Z", // when this version was made
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -8118,15 +8046,6 @@ const GAMES = {
     min: 1,
     start: g => flashStart(g),
   },
-  box: {
-    group: "Learn the words",
-    name: "Open the box",
-    how: "Open a box and say the word.",
-    cards: true,
-    min: 1,
-    size: 16,
-    start: g => boxGame(g),
-  },
   wheel: {
     group: "Learn the words",
     name: "Random wheel",
@@ -8147,12 +8066,6 @@ const GAMES = {
     name: "Match up",
     how: "Drag each word to its picture.",
     start: g => matchRound(g),
-  },
-  find: {
-    group: "Match and choose",
-    name: "Find the match",
-    how: "Tap the word that matches the picture.",
-    start: g => findStart(g),
   },
   quiz: {
     group: "Match and choose",
@@ -10380,15 +10293,14 @@ function writeGame(g) {
     };
   });
 }
-/* ---------- Random wheel and Open the box ---------- */
-function reveal(g, p, wordFirst, next) {
+/* ---------- Random wheel ---------- */
+function reveal(g, p, next) {
   const word = el("b", {}, p.word),
     said = pronunciation(p),
-    a = el("div", {}, ...(wordFirst ? [word, said] : [pic(p)])),
-    b = el("div", { class: wordFirst ? "both" : "" }, ...(wordFirst ? [pic(p)] : [word, said]), meaning(p)),
+    a = el("div", {}, word, said),
+    b = el("div", { class: "both" }, pic(p), meaning(p)),
     card = flipCard(a, b),
-    hint = "Tap to check",
-    behind = g.layout; // for the boxes
+    hint = "Tap to check";
   card.setAttribute("aria-label", hint);
   card.onclick = () => {
     if (g.paused) return;
@@ -10400,13 +10312,7 @@ function reveal(g, p, wordFirst, next) {
     "div",
     { class: "reveal" },
     card,
-    el(
-      "p",
-      {},
-      wordFirst
-        ? "Read the word aloud, then tap the card to check."
-        : "Say the word aloud, then tap the card to check.",
-    ),
+    el("p", {}, "Read the word aloud, then tap the card to check."),
     el(
       "button",
       {
@@ -10414,7 +10320,7 @@ function reveal(g, p, wordFirst, next) {
         onclick: () => {
           if (g.paused) return;
           r.remove();
-          g.layout = behind;
+          g.layout = null;
           next();
         },
       },
@@ -10422,44 +10328,8 @@ function reveal(g, p, wordFirst, next) {
     ),
   );
   g.stage.append(r);
-  g.layout = () => {
-    behind?.();
-    fitCard(g, card, word);
-  };
+  g.layout = () => fitCard(g, card, word);
   g.layout();
-}
-function boxGame(g) {
-  let left = g.rounds[g.round].length;
-  g.timeEl.style.visibility = "hidden";
-  roundText(g);
-  g.layout = () => {
-    const n = g.rounds[g.round]?.length || 1;
-    g.stage.style.gridTemplateColumns = `repeat(${Math.max(1, Math.min(n, Math.round(Math.sqrt((n * innerWidth) / innerHeight))))},minmax(0,1fr))`;
-  };
-  g.layout();
-  g.stage.className = "boxes zoom";
-  g.stage.replaceChildren(
-    ...g.rounds[g.round].map((p, i) => {
-      const b = el(
-        "button",
-        {
-          "aria-label": "Box " + (i + 1),
-          onclick: () => {
-            if (g.paused) return;
-            snd.ok();
-            reveal(g, p, false, () => {
-              b.classList.add("gone");
-              if (!--left) nextRound(g, boxGame);
-            });
-          },
-        },
-        gamePicture("gift"),
-        el("span", {}, String(i + 1)),
-      );
-      b.style.setProperty("--c", COLORS[i % 8]);
-      return b;
-    }),
-  );
 }
 function wheelGame(g) {
   let left = [...g.rounds[g.round]],
@@ -10522,7 +10392,7 @@ function wheelGame(g) {
     const p = left[spin.k];
     snd.ok();
     g.after(500, () =>
-      reveal(g, p, true, () => {
+      reveal(g, p, () => {
         left = left.filter(q => q !== p);
         rot %= 360;
         spin = null;
@@ -12900,116 +12770,6 @@ function diagramGame(g) {
   };
   img.onload = () => G === g && g.layout();
   img.src = g.set.diagram.img;
-}
-/* ---------- Find the match ---------- */
-const CROSSING = { slow: 16, medium: 10, fast: 6 }; // seconds a picture takes to cross the screen
-function findStart(g) {
-  g.lives = HEARTS;
-  findRound(g);
-  ["3", "2", "1", "GO!"].forEach((t, i) =>
-    g.after(i * 900 + 300, () => {
-      g.msg.textContent = t;
-      tone(i < 3 ? 440 : 880);
-    }),
-  );
-  g.after(3900, () => {
-    g.clock = true;
-    g.next();
-  });
-}
-function findRound(g) {
-  const pairs = g.rounds[g.round];
-  let queue = shuffle(pairs),
-    cur = null,
-    fly = null,
-    flyWide = 0,
-    pos = 0,
-    moving = false;
-  setScore(g);
-  const tilesEl = el("div", { class: "tiles" });
-  const tiles = shuffle([...pairs, ...roundExtras(g)]).map((p, i) => {
-    const t = el("button", { class: "tile", onclick: () => tap(t) }, p.word);
-    t.style.setProperty("--c", COLORS[(i * 3 + 4) % 8]);
-    t.word = p.word;
-    return t;
-  });
-  tilesEl.append(...tiles);
-  g.stage.className = "find wait zoom";
-  g.stage.replaceChildren(tilesEl);
-  g.layout = () => {
-    const n = tiles.length;
-    const c = innerWidth < innerHeight ? 2 : n <= 4 ? n : Math.ceil(n / 2);
-    tilesEl.style.gridTemplateColumns = `repeat(${c},1fr)`;
-    tilesEl.style.gridAutoRows = "1fr";
-    const w = tiles.find(t => t.offsetWidth)?.offsetWidth || 200,
-      h = tilesEl.clientHeight / Math.ceil(n / c);
-    tiles.forEach(t => (t.style.fontSize = textSize(t.word, w * 0.7, Math.min(h * 0.4, 76)) + "px"));
-    if (fly) flyWide = fly.offsetWidth;
-  };
-  g.layout();
-  g.next = () => {
-    cur = queue.shift();
-    pos = 0;
-    moving = true;
-    fly = pic(cur);
-    fly.classList.add("fly");
-    g.stage.append(fly);
-    flyWide = fly.offsetWidth;
-    place();
-    g.stage.classList.remove("wait");
-    g.msg.textContent = "Tap the match";
-  };
-  const place = () => {
-    const w = flyWide || 200,
-      a = innerWidth * 0.04,
-      b = innerWidth;
-    fly.style.transform = `translateX(${a + (b - a) * pos}px) scale(${Math.min(1, 0.3 + pos * 9)})`;
-    fly.style.left = 0;
-    fly.style.opacity = Math.min(1, pos * 12, (((1 - pos) * b) / w) * 2 + 0.1);
-  };
-  g.step = dt => {
-    if (!moving) return;
-    pos += dt / (CROSSING[g.set.speed] || 16);
-    place();
-    if (pos >= 1) {
-      moving = false;
-      fly.remove();
-      queue.push(cur);
-      g.after(300, g.next);
-    } // missed: it comes round again
-  };
-  function tap(t) {
-    if (!moving || g.paused) return;
-    speak(t.word);
-    if (t.word !== cur.word) {
-      g.msg.textContent = "Try again!";
-      shake(t);
-      g.left = [cur, ...queue, ...g.rounds.slice(g.round + 1).flat()];
-      if (miss(g, cur)) {
-        moving = false;
-        g.stage.classList.add("wait");
-      }
-      return;
-    }
-    moving = false;
-    hit(g, cur);
-    g.msg.textContent = "Correct!";
-    t.classList.add("hit");
-    t.append(mark(true));
-    g.stage.classList.add("wait");
-    const f = fly;
-    g.after(1100, () => {
-      f.remove();
-      t.classList.remove("hit");
-      t.classList.add("gone");
-      if (queue.length) g.after(250, g.next);
-      else if (++g.round < g.rounds.length) {
-        findRound(g);
-        g.msg.textContent = `Round ${g.round + 1}`;
-        g.after(1300, () => g.next());
-      } else finish(g);
-    });
-  }
 }
 /* ---------- what the lessons teach ---------- */
 // Each lesson has four parts: hear it, watch it, try it and answer questions. Its words come from the word sets, or from

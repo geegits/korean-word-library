@@ -22,15 +22,6 @@ const GAMES = {
     min: 1,
     start: g => flashStart(g),
   },
-  box: {
-    group: "Learn the words",
-    name: "Open the box",
-    how: "Open a box and say the word.",
-    cards: true,
-    min: 1,
-    size: 16,
-    start: g => boxGame(g),
-  },
   wheel: {
     group: "Learn the words",
     name: "Random wheel",
@@ -51,12 +42,6 @@ const GAMES = {
     name: "Match up",
     how: "Drag each word to its picture.",
     start: g => matchRound(g),
-  },
-  find: {
-    group: "Match and choose",
-    name: "Find the match",
-    how: "Tap the word that matches the picture.",
-    start: g => findStart(g),
   },
   quiz: {
     group: "Match and choose",

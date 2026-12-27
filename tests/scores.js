@@ -41,23 +41,6 @@ await until(() => document.querySelector(".panel"));
 const end = document.querySelector(".panel").innerText;
 if (!end.includes(`${G.total - 2}/${G.total}`) || end.includes("Well done")) problems.push(`Penalty shootout ends with “${end}”`);
 
-// Find the match keeps its own list of words.
-await start(sets.find(s => gamesFor(s).includes("find")), "find");
-const flying = () => document.querySelector("#stage:not(.wait) .fly img");
-const tapMatch = right => {
-  const { word } = G.all.find(p => p.img === flying().getAttribute("src"));
-  all(".tile:not(.gone)").find(t => (t.word === word) === right).click();
-};
-await until(flying);
-tapMatch(false);
-await wait(2400);
-tapMatch(true);
-expect("Find the match, second try", 0);
-await until(() => !flying());
-await until(flying);
-tapMatch(true);
-expect("Find the match, first try", 1);
-
 // A round that asks for every word that belongs: a wrong one costs the point for the next one found.
 const round = sets.find(s => questionsFor(s, "balloon").length);
 await start(round, "balloon");

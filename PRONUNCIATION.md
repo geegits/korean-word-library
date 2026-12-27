@@ -1,6 +1,6 @@
 # How the website works out pronunciation
 
-Many Korean words aren't said exactly the way they're spelt. In the four games for learning words, students can turn on **Pronunciation** in the **Help** menu to see how a word is said, in Hangul and in brackets under it, as Korean dictionaries write it: 국물 [궁물].
+Many Korean words aren't said exactly the way they're spelt. In the three games for learning words, students can turn on **Pronunciation** in the **Help** menu to see how a word is said, in Hangul and in brackets under it, as Korean dictionaries write it: 국물 [궁물].
 
 A word that's said the way it's spelt, such as 바나나, has nothing under it.
 

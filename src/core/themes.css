@@ -332,13 +332,6 @@
 [data-theme] .tile.right {
   outline: 6px solid var(--gold);
 }
-[data-theme] .find.wait .tile {
-  opacity: 1;
-  filter: brightness(0.72);
-}
-[data-theme] .find.wait .tile.hit {
-  filter: none;
-}
 [data-theme] .slot {
   background: #ffffffb8;
   box-shadow: none;
@@ -411,11 +404,6 @@
 [data-theme] .blank {
   color: var(--accent);
   border-color: var(--accent);
-}
-[data-theme] .boxes > button {
-  border: 4px solid #111;
-  border-radius: 18px;
-  box-shadow: inset 0 12px 0 #ffffff40;
 }
 [data-theme] .reveal {
   color: #fff;

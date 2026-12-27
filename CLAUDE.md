@@ -21,7 +21,7 @@ Korean word games for primary school children: https://www.missleesgames.com/. T
 **Already decided by the owner.** Don't undo these unless asked:
 
 - `Classroom instructions` stays in General.
-- English meanings and pronunciations show only in the four games for learning words, apart from the pronunciations that lessons in **Learn** teach. Each has a switch in the **Help** menu. Each time the app opens, English is on and pronunciation is off, so don't save them. The word pages in `docs/words/`, made by `pages.py`, have neither.
+- English meanings and pronunciations show only in the three games for learning words, apart from the pronunciations that lessons in **Learn** teach. Each has a switch in the **Help** menu. Each time the app opens, English is on and pronunciation is off, so don't save them. The word pages in `docs/words/`, made by `pages.py`, have neither.
 - Pronunciation is written in Hangul, in brackets, and only for words that aren't said the way they're spelt. It replaced romanisation, which the owner decided doesn't help enough. `src/core/pronounce.js` works it out from rules alone. A word that breaks them has its own `pronunciation` in `sets/sets.json`, which the owner can change in the word editor. Don't put exceptions in the code. `PRONUNCIATION.md` has the rules in plain words, so keep it up to date.
 - In Word list, the cards scroll to the edges of the screen, never cut off beside the buttons, and the buttons float over them. The label at the top scrolls away with the cards.
 - The first page has two doors of the same size, as learning and playing are equally important: **Learn sounds** on the left, or on top on an upright phone, then **Play with words**, which leads to the levels. The names say what each is about, as the games teach too. The rest of this file calls the first one Learn. Both fit on the screen with nothing to scroll in the home screen app. Above them is a banner with the style's picture, which asks "What do you want to do?". Each style has its own `y` in `src/core/themes.js`, so that the character's face is never cut off. After changing a picture or the banner's height, look at every style.
@@ -40,6 +40,7 @@ Start with "Changing the code" in `README.md`, which also has the checks to run 
 
 **Decided by the owner.** Don't undo these unless asked:
 
+- **Find the match and Open the box** were removed, as they were too much like Quiz and Random wheel.
 - **Losing a heart**, in every game with hearts: the game stops for a moment, the student's character looks sad and a big heart breaks. Lost hearts stay at the top as empty ones. A new game gets this by setting `g.lives = HEARTS` and using `miss` or `loseHeart`.
 - **Scores:** in every game, a word scores only if it was right first time, so a full score means nothing was wrong. A heart lost without choosing a wrong word, such as being caught in the maze, doesn't cost a point.
 - **Fishing pond:** holding anywhere on the screen drops the hook at a steady speed, and letting go brings it up. It takes the first fish it touches, going down or up. There are two rows at most, and only the caught fish is replaced, so that one word runs into the next.

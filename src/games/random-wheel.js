@@ -1,12 +1,11 @@
-/* ---------- Random wheel and Open the box ---------- */
-function reveal(g, p, wordFirst, next) {
+/* ---------- Random wheel ---------- */
+function reveal(g, p, next) {
   const word = el("b", {}, p.word),
     said = pronunciation(p),
-    a = el("div", {}, ...(wordFirst ? [word, said] : [pic(p)])),
-    b = el("div", { class: wordFirst ? "both" : "" }, ...(wordFirst ? [pic(p)] : [word, said]), meaning(p)),
+    a = el("div", {}, word, said),
+    b = el("div", { class: "both" }, pic(p), meaning(p)),
     card = flipCard(a, b),
-    hint = "Tap to check",
-    behind = g.layout; // for the boxes
+    hint = "Tap to check";
   card.setAttribute("aria-label", hint);
   card.onclick = () => {
     if (g.paused) return;
@@ -18,13 +17,7 @@ function reveal(g, p, wordFirst, next) {
     "div",
     { class: "reveal" },
     card,
-    el(
-      "p",
-      {},
-      wordFirst
-        ? "Read the word aloud, then tap the card to check."
-        : "Say the word aloud, then tap the card to check.",
-    ),
+    el("p", {}, "Read the word aloud, then tap the card to check."),
     el(
       "button",
       {
@@ -32,7 +25,7 @@ function reveal(g, p, wordFirst, next) {
         onclick: () => {
           if (g.paused) return;
           r.remove();
-          g.layout = behind;
+          g.layout = null;
           next();
         },
       },
@@ -40,44 +33,8 @@ function reveal(g, p, wordFirst, next) {
     ),
   );
   g.stage.append(r);
-  g.layout = () => {
-    behind?.();
-    fitCard(g, card, word);
-  };
+  g.layout = () => fitCard(g, card, word);
   g.layout();
-}
-function boxGame(g) {
-  let left = g.rounds[g.round].length;
-  g.timeEl.style.visibility = "hidden";
-  roundText(g);
-  g.layout = () => {
-    const n = g.rounds[g.round]?.length || 1;
-    g.stage.style.gridTemplateColumns = `repeat(${Math.max(1, Math.min(n, Math.round(Math.sqrt((n * innerWidth) / innerHeight))))},minmax(0,1fr))`;
-  };
-  g.layout();
-  g.stage.className = "boxes zoom";
-  g.stage.replaceChildren(
-    ...g.rounds[g.round].map((p, i) => {
-      const b = el(
-        "button",
-        {
-          "aria-label": "Box " + (i + 1),
-          onclick: () => {
-            if (g.paused) return;
-            snd.ok();
-            reveal(g, p, false, () => {
-              b.classList.add("gone");
-              if (!--left) nextRound(g, boxGame);
-            });
-          },
-        },
-        gamePicture("gift"),
-        el("span", {}, String(i + 1)),
-      );
-      b.style.setProperty("--c", COLORS[i % 8]);
-      return b;
-    }),
-  );
 }
 function wheelGame(g) {
   let left = [...g.rounds[g.round]],
@@ -140,7 +97,7 @@ function wheelGame(g) {
     const p = left[spin.k];
     snd.ok();
     g.after(500, () =>
-      reveal(g, p, true, () => {
+      reveal(g, p, () => {
         left = left.filter(q => q !== p);
         rot %= 360;
         spin = null;
