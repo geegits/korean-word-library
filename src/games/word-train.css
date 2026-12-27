@@ -34,9 +34,6 @@
 .word-train .clue-word {
   height: clamp(54px, 11%, 84px);
 }
-.word-train .clue-word em {
-  font-family: var(--ui), var(--kr);
-}
 .train {
   position: absolute;
   left: 0;

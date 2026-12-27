@@ -32,7 +32,7 @@ function trainGame(g) {
     locked = true, // until all the words have been heard once
     leaving = false,
     playing = null; // the newest time the words were said, as only that one goes on
-  const ask = (text, lang = null) => clue.replaceChildren(el("em", { lang }, text));
+  const ask = text => clue.replaceChildren(el("em", {}, text));
   const quietly = () => {
     playing = null;
     cars.forEach(c => c.classList.remove("saying"));
@@ -42,7 +42,7 @@ function trainGame(g) {
     if (muted) g.sound.click();
     quietly();
     const mine = (playing = {});
-    ask(locked ? "잘 들어 보세요!" : "🔊 Listen again", locked ? "ko" : null);
+    ask(locked ? "Listen carefully!" : "🔊 Listen again");
     let at = 0;
     riders.forEach((p, i) => {
       g.after(at, () => {
@@ -88,7 +88,7 @@ function trainGame(g) {
     choices.replaceChildren(...cards);
     g.layout();
     ride("translateX(100vw)", "none", 1100, "cubic-bezier(.2,.7,.3,1)");
-    ask(muted ? "🔊 Turn on the sound" : "잘 들어 보세요!", muted ? null : "ko");
+    ask(muted ? "🔊 Turn on the sound" : "Listen carefully!");
     if (!muted) g.after(1300, () => playing || say());
   };
   function tap(card) {
@@ -128,7 +128,7 @@ function trainGame(g) {
   function depart() {
     leaving = true;
     choices.classList.add("wait");
-    ask("출발!", "ko");
+    ask("All aboard!");
     let at = 750;
     riders.forEach((p, i) => {
       g.after(at, () => {

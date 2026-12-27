@@ -2515,9 +2515,6 @@ dialog.guide {
 .word-train .clue-word {
   height: clamp(54px, 11%, 84px);
 }
-.word-train .clue-word em {
-  font-family: var(--ui), var(--kr);
-}
 .train {
   position: absolute;
   left: 0;
@@ -7950,8 +7947,8 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "5fe533a1c910",
-  RELEASED = "2026-12-27T09:11:00Z", // when this version was made
+const VERSION = "528dd4c50cb1",
+  RELEASED = "2026-12-27T09:17:00Z", // when this version was made
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -9842,7 +9839,7 @@ function trainGame(g) {
     locked = true, // until all the words have been heard once
     leaving = false,
     playing = null; // the newest time the words were said, as only that one goes on
-  const ask = (text, lang = null) => clue.replaceChildren(el("em", { lang }, text));
+  const ask = text => clue.replaceChildren(el("em", {}, text));
   const quietly = () => {
     playing = null;
     cars.forEach(c => c.classList.remove("saying"));
@@ -9852,7 +9849,7 @@ function trainGame(g) {
     if (muted) g.sound.click();
     quietly();
     const mine = (playing = {});
-    ask(locked ? "잘 들어 보세요!" : "🔊 Listen again", locked ? "ko" : null);
+    ask(locked ? "Listen carefully!" : "🔊 Listen again");
     let at = 0;
     riders.forEach((p, i) => {
       g.after(at, () => {
@@ -9898,7 +9895,7 @@ function trainGame(g) {
     choices.replaceChildren(...cards);
     g.layout();
     ride("translateX(100vw)", "none", 1100, "cubic-bezier(.2,.7,.3,1)");
-    ask(muted ? "🔊 Turn on the sound" : "잘 들어 보세요!", muted ? null : "ko");
+    ask(muted ? "🔊 Turn on the sound" : "Listen carefully!");
     if (!muted) g.after(1300, () => playing || say());
   };
   function tap(card) {
@@ -9938,7 +9935,7 @@ function trainGame(g) {
   function depart() {
     leaving = true;
     choices.classList.add("wait");
-    ask("출발!", "ko");
+    ask("All aboard!");
     let at = 750;
     riders.forEach((p, i) => {
       g.after(at, () => {
