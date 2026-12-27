@@ -81,6 +81,10 @@ const doors = [...document.querySelectorAll(".doorway")].map(e => e.getBoundingC
 if (doors.length !== 2 || Math.abs(doors[0].width - doors[1].width) > 1 || Math.abs(doors[0].height - doors[1].height) > 1) problems.push("Learn and Play aren't the same size");
 if (!document.querySelector(".doorway").matches(".learn")) problems.push("Learn isn't first");
 if (document.documentElement.scrollHeight > innerHeight) problems.push(`Learn and Play don't fit on the screen, by ${document.documentElement.scrollHeight - innerHeight}`);
+scrollTo(0, 0);
+const above = document.querySelector(".welcome").getBoundingClientRect().top - document.querySelector(".top-bar").getBoundingClientRect().bottom,
+  below = innerHeight - document.querySelector(".doorways").getBoundingClientRect().bottom;
+if (Math.abs(above - below) > 24) problems.push(`Learn and Play aren't in the middle: ${round(above)} above and ${round(below)} below`);
 document.querySelector(".doorway.play").click();
 await checkPage("Choosing a level");
 for (const level of [...new Set(sets.map(s => s.level))]) {

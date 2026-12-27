@@ -484,6 +484,20 @@ dialog {
 }
 /* The first page: two doors of the same size. They're side by side, or one above the other on an upright phone, and as tall
    as the screen allows, so that both can be seen without scrolling. --art is the size of the drawings on them. */
+#app:has(.doorways) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+/* In the middle of the space under the bar, as an upright iPad has some to spare. */
+.page:has(.doorways) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+}
 .welcome {
   display: flex;
   align-items: center;
@@ -7083,7 +7097,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "b5328c99aa46",
+const VERSION = "bbe89ccdae47",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
