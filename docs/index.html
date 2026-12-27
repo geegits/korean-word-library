@@ -513,13 +513,13 @@ dialog {
 }
 .doorways {
   --art: clamp(56px, min(14vh, 14vw), 120px);
-  --tall: calc(100vh - 330px);
+  --tall: calc(100vh - 370px);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
 }
 .ipad-app .doorways {
-  --tall: calc(100vh - 250px);
+  --tall: calc(100vh - 290px);
 }
 .doorway {
   display: flex;
@@ -610,16 +610,82 @@ dialog {
     height: clamp(52px, 9vh, 76px);
   }
   .doorways {
-    --tall: calc(50vh - 122px);
+    --tall: calc(50vh - 142px);
     grid-template-columns: 1fr;
     gap: 14px;
   }
 }
 @media (max-height: 500px) and (min-width: 601px) {
   .doorways {
-    --tall: calc(100vh - 190px);
+    --tall: calc(100vh - 230px);
     --art: clamp(40px, 6vw, 60px);
   }
+}
+/* The version, under the doors, and the panel it opens. */
+.version-line {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-top: 4px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.version-sign {
+  display: grid;
+  flex: none;
+  width: 1.3em;
+}
+.version-sign svg {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.version-sign circle {
+  fill: #5c5870;
+  stroke: none;
+}
+.version-sign.latest circle {
+  fill: #1c7a38;
+}
+.version-sign.waiting circle {
+  fill: #b85200;
+}
+.version-panel {
+  width: min(480px, 90vw);
+  max-width: none;
+}
+.version-panel .version-now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 14px;
+  font-size: 21px;
+  font-weight: 700;
+}
+.version-panel dl {
+  margin: 0 0 16px;
+}
+.version-panel dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 2px solid #dcd8e4;
+}
+.version-panel dd {
+  margin: 0;
+  font-weight: 700;
+}
+.version-panel .btn {
+  flex: 1;
 }
 .levels {
   display: grid;
@@ -4265,7 +4331,7 @@ dialog.guide {
 /* On the shortest phones, such as the iPhone SE, so that every step fits with nothing to scroll. */
 @media (max-height: 660px) {
   .lesson-screen {
-    padding: 4px 0;
+    padding: 2px 0;
   }
 }
 .lesson-screen h1 {
@@ -4870,18 +4936,40 @@ dialog.guide {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0 18px;
+  gap: 4px 8px;
 }
 .small .rule-sum {
   gap: 5px;
-  font-size: clamp(18px, 2.8vh, 24px);
+  padding: 0 9px;
+  border: 2px solid #111;
+  border-radius: 9px;
+  background: #fff;
+  font-size: clamp(18px, 2.7vh, 24px);
+  line-height: 1.08;
 }
-.small .rule-sums.many {
-  gap: 0 12px;
+.rule-lines {
+  display: grid;
+  gap: 4px;
 }
-.small .many .rule-sum {
-  gap: 3px;
-  font-size: clamp(16px, 2.5vh, 24px);
+.rule-lines .rule-sums {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+}
+@media (max-width: 480px) {
+  .rule-card.small:has(.rule-lines) {
+    padding: 5px 8px;
+  }
+  .rule-lines {
+    gap: 4px;
+  }
+  .rule-lines .rule-sums {
+    gap: 5px;
+  }
+  .rule-lines .rule-sum {
+    gap: 3px;
+    padding: 0 5px;
+    font-size: min(18px, 4.7vw);
+  }
 }
 /* With the rule in sight, everything else gives it some room. */
 .lesson-screen:has(.rule-card.small, .rule-line) {
@@ -6552,6 +6640,7 @@ function home() {
           ["quiz", "race", "balloon", "fishing"].map(gameIcon),
         ),
       ),
+      versionLine(),
       addToHome(),
       isApp()
         ? null
@@ -7138,10 +7227,17 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "71ceaaa8c22c",
+const VERSION = "733d975cc5bc",
+  RELEASED = "2026-12-27T03:27:00Z", // when this version was made
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
+// What the last look found: "checking", "latest", "waiting" or "offline". released: the newest version's date, if it's known.
+const found = { state: "checking", released: "", at: 0 };
+function report(state, released = "") {
+  Object.assign(found, { state, released, at: state === "offline" ? found.at : Date.now() });
+  drawVersion();
+}
 function lastUpdate() {
   try {
     return JSON.parse(sessionStorage.getItem(UPDATE)) || {};
@@ -7160,21 +7256,94 @@ function update(y) {
   location.reload();
   return true;
 }
-async function lookForUpdate() {
+// now: the student or teacher asked for the update, so it doesn't wait for a dialog to close.
+async function lookForUpdate(now) {
   if (document.hidden) return;
+  if (now === true) {
+    found.state = "checking"; // so that a tap on the button is seen to do something
+    drawVersion();
+  }
   try {
     const res = await fetch("version.txt?" + Date.now(), { cache: "no-store" }),
       latest = res.ok ? (await res.text()).trim() : "";
-    if (!/^[0-9a-f]{12}$/.test(latest) || latest === VERSION) return;
+    if (!/^[0-9a-f]{12}$/.test(latest)) return report("offline");
+    if (latest === VERSION) return report("latest", RELEASED);
     const { tried, at } = lastUpdate();
-    if (latest === tried && Date.now() - at < RETRY) return;
+    if (now !== true && latest === tried && Date.now() - at < RETRY) return report("waiting", found.released);
     // Fetches the page itself too, as it can arrive a little later. The reload then uses this copy.
     const page = await (await fetch(location.href, { cache: "reload" })).text();
-    if (page.includes(`"${latest}"`)) newer = latest;
+    const ready = page.includes(`"${latest}"`);
+    if (ready) newer = latest;
+    report("waiting", ready ? /RELEASED = "([^"]+)"/.exec(page)?.[1] : "");
+    if (!ready) return;
   } catch {
-    return; // offline
+    return report("offline");
   }
+  if (now === true) return update(scrollY);
   if (!G && !$(".lesson, dialog[open]")) update(scrollY);
+}
+// The version on the first page, so that a teacher can see at a glance whether every iPad has the latest one. A tap shows more.
+const SIGNS = {
+  checking: ["Checking…", "M6 12h.01M12 12h.01M18 12h.01"],
+  latest: ["Up to date", "M6 12.5l4 4 8-9"],
+  waiting: ["Update waiting", "M12 6v7M12 17.5v.01"],
+  offline: ["Can't check", "M9 9.5a3 3 0 1 1 3.5 3v1.5M12.5 17.8v.01"],
+};
+const clock = d => `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${d.getHours() < 12 ? "am" : "pm"}`;
+function versionName(released) {
+  const d = new Date(released);
+  if (isNaN(d)) return "Not known";
+  return `${d.getDate()} ${"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[d.getMonth()]}, ${clock(d)}`;
+}
+const versionSign = () => svgEl(`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12"/><path d="${SIGNS[found.state][1]}"/></svg>`, `version-sign ${found.state}`);
+function versionLine() {
+  if (!found.at) lookForUpdate();
+  const b = el("button", { class: "version-line", onclick: showVersion });
+  fillVersionLine(b);
+  return b;
+}
+const fillVersionLine = b => b.replaceChildren(versionSign(), `Version ${versionName(RELEASED)} · ${SIGNS[found.state][0]}`);
+function showVersion() {
+  const d = el("dialog", { class: "light version-panel" });
+  d.addEventListener("click", e => e.target === d && d.close());
+  d.addEventListener("close", () => d.remove());
+  fillVersionPanel(d);
+  document.body.append(d);
+  d.showModal();
+  lookForUpdate();
+}
+function fillVersionPanel(d) {
+  const { state, released, at } = found,
+    rows = {
+      "This device": versionName(RELEASED),
+      Latest: state === "offline" ? "Not known" : state === "checking" ? "Checking…" : versionName(released),
+      "Last checked": !at ? "Not yet" : Date.now() - at < 60000 ? "Just now" : clock(new Date(at)),
+      "Opened as": isApp() ? "Home Screen app" : "Website",
+      Screen: `${innerWidth} × ${innerHeight}`,
+    },
+    note = {
+      offline: "Check that this device is connected to the internet.",
+      // The new page can take a few minutes to arrive everywhere.
+      waiting: released ? "" : "It's nearly ready. Try again in a few minutes.",
+    }[state];
+  d.replaceChildren(
+    el("h2", {}, "About this app"),
+    el("p", { class: "version-now" }, versionSign(), SIGNS[state][0]),
+    note ? el("p", {}, note) : "",
+    el("dl", {}, ...Object.entries(rows).map(([name, value]) => el("div", {}, el("dt", {}, name), el("dd", {}, value)))),
+    el(
+      "div",
+      { class: "row" },
+      el("button", { class: "btn main", onclick: () => lookForUpdate(true) }, state === "waiting" ? "Update now" : "Check again"),
+      el("button", { class: "btn", onclick: () => d.close() }, "Close"),
+    ),
+  );
+}
+function drawVersion() {
+  const line = $(".version-line"),
+    panel = $(".version-panel");
+  if (line) fillVersionLine(line);
+  if (panel) fillVersionPanel(panel);
 }
 // Opens the page that was showing before an update, or the one in the address. A set's page in words/ can ask for its worksheets.
 function openFirst() {
@@ -13280,10 +13449,16 @@ function ruleScreen(box, { title, text, note, rows }) {
     ...[note && el("p", { class: "lesson-text lesson-ask" }, note)].filter(Boolean),
   );
 }
-// The rule again, small, to look back at.
+// The rule again, small, to look back at. Each part has a box of its own. A long one has a line for each letter it starts with,
+// so that students can go straight to the one they need: ㅗ, then ㅜ, then ㅡ.
+function smallRule(rows) {
+  if (rows.length < 5) return ruleSums(rows);
+  const starts = [...new Set(rows.map(([start]) => start))];
+  return el("div", { class: "rule-lines" }, ...starts.map(start => ruleSums(rows.filter(r => r[0] === start))));
+}
 const ruleReminder = lesson =>
   lesson.rule
-    ? el("div", { class: "rule-card small" }, ruleSums(lesson.rule.rows))
+    ? el("div", { class: "rule-card small" }, smallRule(lesson.rule.rows))
     : lesson.try.formula
       ? ruleLine(lesson)
       : null;

@@ -83,8 +83,14 @@ if (!document.querySelector(".doorway").matches(".learn")) problems.push("Learn 
 if (document.documentElement.scrollHeight > innerHeight) problems.push(`Learn and Play don't fit on the screen, by ${document.documentElement.scrollHeight - innerHeight}`);
 scrollTo(0, 0);
 const above = document.querySelector(".welcome").getBoundingClientRect().top - document.querySelector(".top-bar").getBoundingClientRect().bottom,
-  below = innerHeight - document.querySelector(".doorways").getBoundingClientRect().bottom;
+  below = innerHeight - document.querySelector(".version-line").getBoundingClientRect().bottom; // the version is part of what's centred
 if (Math.abs(above - below) > 24) problems.push(`Learn and Play aren't in the middle: ${round(above)} above and ${round(below)} below`);
+document.querySelector(".version-line").click();
+await wait(250);
+checkCorners("The version", [document.querySelector(".version-panel"), ...boxes(document.querySelector(".version-panel"))]);
+const panel = document.querySelector(".version-panel");
+if (panel.scrollHeight > panel.clientHeight + 1 || panel.scrollWidth > panel.clientWidth) problems.push("The version's panel has to be scrolled");
+panel.close();
 document.querySelector(".doorway.play").click();
 await checkPage("Choosing a level");
 for (const level of [...new Set(sets.map(s => s.level))]) {
@@ -139,6 +145,9 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
   const next = () => app.querySelector(".lesson-foot .main"),
     checkLesson = async what => {
       await checkPage(`${name}, ${what}`, 30);
+      // A long formula keeps each letter's sums on one line, without spilling out of its box.
+      for (const e of app.querySelectorAll(".rule-lines .rule-sums, .rule-card.small"))
+        if (e.scrollWidth > e.clientWidth + 1) problems.push(`${name}, ${what}: the formula is too wide`);
       if (document.documentElement.scrollHeight > innerHeight) problems.push(`${name}, ${what}: taller than the screen by ${document.documentElement.scrollHeight - innerHeight}`);
     };
   await checkLesson("hear it");

@@ -48,6 +48,7 @@ function home() {
           ["quiz", "race", "balloon", "fishing"].map(gameIcon),
         ),
       ),
+      versionLine(),
       addToHome(),
       isApp()
         ? null

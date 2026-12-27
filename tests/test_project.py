@@ -229,9 +229,15 @@ class BuildTest(ProjectCopy):
             return found
 
         first = version()
+        index = self.root / "docs" / "index.html"
+        date = re.compile(r'RELEASED = "([^"]*)"')
+        self.assertRegex(date.search(self.page())[1], r"^20\d\d-\d\d-\d\dT\d\d:\d\d:00Z$")
+        index.write_text(date.sub('RELEASED = "2020-01-02T03:04:00Z"', self.page()), encoding="utf-8")
         self.assertEqual(version(), first)
+        self.assertEqual(date.search(self.page())[1], "2020-01-02T03:04:00Z", "the same version keeps its date")
         self.write_sets([word_set(word(1, "사과"), word(2, "딸기"))])
         self.assertNotEqual(version(), first)
+        self.assertNotEqual(date.search(self.page())[1], "2020-01-02T03:04:00Z")
 
     def test_two_pages_do_not_style_the_same_name(self):
         # All the styling is joined together, so a name used by both a lesson and the map changes both.

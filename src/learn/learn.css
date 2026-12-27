@@ -139,7 +139,7 @@
 /* On the shortest phones, such as the iPhone SE, so that every step fits with nothing to scroll. */
 @media (max-height: 660px) {
   .lesson-screen {
-    padding: 4px 0;
+    padding: 2px 0;
   }
 }
 .lesson-screen h1 {
@@ -744,18 +744,40 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0 18px;
+  gap: 4px 8px;
 }
 .small .rule-sum {
   gap: 5px;
-  font-size: clamp(18px, 2.8vh, 24px);
+  padding: 0 9px;
+  border: 2px solid #111;
+  border-radius: 9px;
+  background: #fff;
+  font-size: clamp(18px, 2.7vh, 24px);
+  line-height: 1.08;
 }
-.small .rule-sums.many {
-  gap: 0 12px;
+.rule-lines {
+  display: grid;
+  gap: 4px;
 }
-.small .many .rule-sum {
-  gap: 3px;
-  font-size: clamp(16px, 2.5vh, 24px);
+.rule-lines .rule-sums {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+}
+@media (max-width: 480px) {
+  .rule-card.small:has(.rule-lines) {
+    padding: 5px 8px;
+  }
+  .rule-lines {
+    gap: 4px;
+  }
+  .rule-lines .rule-sums {
+    gap: 5px;
+  }
+  .rule-lines .rule-sum {
+    gap: 3px;
+    padding: 0 5px;
+    font-size: min(18px, 4.7vw);
+  }
 }
 /* With the rule in sight, everything else gives it some room. */
 .lesson-screen:has(.rule-card.small, .rule-line) {

@@ -587,10 +587,16 @@ function ruleScreen(box, { title, text, note, rows }) {
     ...[note && el("p", { class: "lesson-text lesson-ask" }, note)].filter(Boolean),
   );
 }
-// The rule again, small, to look back at.
+// The rule again, small, to look back at. Each part has a box of its own. A long one has a line for each letter it starts with,
+// so that students can go straight to the one they need: ㅗ, then ㅜ, then ㅡ.
+function smallRule(rows) {
+  if (rows.length < 5) return ruleSums(rows);
+  const starts = [...new Set(rows.map(([start]) => start))];
+  return el("div", { class: "rule-lines" }, ...starts.map(start => ruleSums(rows.filter(r => r[0] === start))));
+}
 const ruleReminder = lesson =>
   lesson.rule
-    ? el("div", { class: "rule-card small" }, ruleSums(lesson.rule.rows))
+    ? el("div", { class: "rule-card small" }, smallRule(lesson.rule.rows))
     : lesson.try.formula
       ? ruleLine(lesson)
       : null;

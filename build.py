@@ -13,6 +13,7 @@ import pathlib
 import re
 import subprocess
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import pages
@@ -264,9 +265,19 @@ def build(root=ROOT):
     sync_folder(docs / "audio", {names[text]: data for text, data in sounds.items()})
     # Open pages compare their own version with this file, to know when to update.
     version = hashlib.sha256(page.encode()).hexdigest()[:12]
-    (docs / "index.html").write_text(page.replace("{{version}}", version), encoding="utf-8")
+    page = page.replace("{{version}}", version).replace("{{released}}", release_date(docs / "index.html", version))
+    (docs / "index.html").write_text(page, encoding="utf-8")
     (docs / "version.txt").write_text(version + "\n", encoding="utf-8")
     return len(sets)
+
+
+def release_date(index, version):
+    """When this version was made, shown on the first page. Building the same version again keeps its date."""
+    before = index.read_text(encoding="utf-8") if index.exists() else ""
+    found = re.search(r'RELEASED = "([^"]+)"', before)
+    if found and f'VERSION = "{version}"' in before:
+        return found[1]
+    return time.strftime("%Y-%m-%dT%H:%M:00Z", time.gmtime())
 
 
 if __name__ == "__main__":
