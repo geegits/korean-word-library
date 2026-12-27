@@ -44,7 +44,7 @@ async function lookForUpdate(now) {
     if (latest === VERSION) return report("latest", RELEASED);
     const { tried, at } = lastUpdate();
     if (now !== true && latest === tried && Date.now() - at < RETRY) return report("waiting", found.released);
-    // Fetches the page itself too, as it can arrive a little later. The reload then uses this copy.
+    // Fetches the page itself too, as it can arrive a little later. The reload then uses this copy, which src/sw.js keeps as well.
     const page = await (await fetch(location.href, { cache: "reload" })).text();
     const ready = page.includes(`"${latest}"`);
     if (ready) newer = latest;

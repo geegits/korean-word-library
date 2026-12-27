@@ -32,6 +32,7 @@ TITLE = "Korean Word Library"
 LIGHT = 60  # the quality of the lighter copies of the pictures. They are made only once, so to change it, delete the .avif files in docs/ too, and give them a new name.
 COVER = 192  # pixels: the size of the small copies in the list of sets, sharp enough for any screen
 MAX_LEVELS = 12  # so that each can have its own colour
+KEEP_PAGE = True  # devices keep a copy of the page, for when the internet is slow or missing. False publishes the reset, which deletes it: see README.md.
 
 
 class BuildError(Exception):
@@ -175,7 +176,7 @@ def assemble(root, sets, lessons, clips, levels, title, art):
         return text.rstrip("\n")
 
     page = re.sub(r"\{\{([^{}]+)\}\}", fill, (src / "page.html").read_text(encoding="utf-8"))
-    unused = {f.relative_to(src).as_posix() for f in src.rglob("*") if f.suffix in (".js", ".css")} - used - {"sw.js"}
+    unused = {f.relative_to(src).as_posix() for f in src.rglob("*") if f.suffix in (".js", ".css")} - used - {"sw.js", "sw-reset.js"}
     if unused:
         raise BuildError("Add these to src/page.html: " + ", ".join(sorted(unused)))
     return page
@@ -261,7 +262,7 @@ def build(root=ROOT):
         sync_folder(docs / "art" / kind, files)
     sync_folder(docs / "pictures", pictures)
     sync_folder(docs / "small", small)
-    (docs / "sw.js").write_bytes((root / "src" / "sw.js").read_bytes())
+    (docs / "sw.js").write_bytes((root / "src" / ("sw.js" if KEEP_PAGE else "sw-reset.js")).read_bytes())
     sync_folder(docs / "audio", {names[text]: data for text, data in sounds.items()})
     # Open pages compare their own version with this file, to know when to update.
     version = hashlib.sha256(page.encode()).hexdigest()[:12]

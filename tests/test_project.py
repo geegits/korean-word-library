@@ -239,6 +239,12 @@ class BuildTest(ProjectCopy):
         self.assertNotEqual(version(), first)
         self.assertNotEqual(date.search(self.page())[1], "2020-01-02T03:04:00Z")
 
+    def test_the_reset_can_take_the_place_of_the_file_that_keeps_the_page(self):
+        for keep, name in ((True, "sw.js"), (False, "sw-reset.js")):
+            with unittest.mock.patch.object(builder, "KEEP_PAGE", keep):
+                builder.build(self.root)
+            self.assertEqual((self.root / "docs" / "sw.js").read_bytes(), (self.root / "src" / name).read_bytes())
+
     def test_two_pages_do_not_style_the_same_name(self):
         # All the styling is joined together, so a name used by both a lesson and the map changes both.
         owner, clashes = {}, []

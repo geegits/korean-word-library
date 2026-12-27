@@ -27,7 +27,7 @@ There are 28 games, including a word list, flash cards, matching pairs, quizzes,
 - `pages.py`: used by `build.py` to make a page for each word set in `docs/words/`, a list of them all, and `docs/sitemap.xml`, so that search engines can find each set. It also makes `docs/404.html`, which GitHub Pages shows for a mistyped address.
 - `speech.py`: makes the audio clips with Google Cloud Text-to-Speech. The voice and speed are set at the top.
 - `art/`: the drawings. `themes/` has the picture for each visual style, its character on its own (`<name>-friend.webp`), the character looking sad for when a heart is lost (`<name>-sad.webp`), and a small copy of the character for choosing between them (`<name>-friend-small.webp`). `maps/` has each style's four places on the map of games, numbered in the order of `GROUPS` in `src/core/map.js`, and `scenery/` has what goes between them. `games/` has the pictures used by single games, such as the alien, listed under `GAME_PICTURES` in `src/core/themes.js`. `icons/` has each game's icon for the menu, 192 by 192 on a transparent background, named after the game's id in `src/core/game-list.js`.
-- `tests/`: automatic checks for the build, the word editor, the worksheets, the games, the back button in lessons and the space around the edges of the screen. The rules that every worksheet keeps are in `worksheets.js`, and those for the edges are in `screens.js`. `strokes.js` writes every syllable in the sets, for Write the word.
+- `tests/`: automatic checks for the build, the word editor, the worksheets, the games, the back button in lessons, opening without the internet and the space around the edges of the screen. The rules that every worksheet keeps are in `worksheets.js`, and those for the edges are in `screens.js`. `strokes.js` writes every syllable in the sets, for Write the word.
 - `CLAUDE.md`: what Claude needs to know when it works on this project. Its guides to making word sets and artwork are in `.claude/skills/`.
 
 ## Changing the words
@@ -65,6 +65,14 @@ Making audio needs a Google Cloud key in the Mac's Keychain, as explained in `sp
 The website and the word editor pick up changes by themselves. An open page compares itself with `docs/version.txt` when it comes back on screen and every five minutes, then reloads, but never during a game. In the home screen app, the first page shows the date of its version and whether it's the latest. `Miss Lee's Word Studio` does the same when the word sets or its own code were changed elsewhere, once nothing is being typed. Only a change to `editor/app/` needs the app to be rebuilt and opened again.
 
 Pictures and audio are kept on each device after they first load, by `src/sw.js`, so they show at once on later visits. A changed picture, clip or drawing gets a new name, so it's always fetched again. Cloudflare keeps them for a year too, from a cache rule for `/pictures/`, `/small/`, `/audio/` and `/art/`.
+
+Each device also keeps a copy of the page itself, for when the internet is slow or missing. The page always comes from the internet when it can, so a new version arrives as usual. The kept copy opens only if that fails or takes more than 5 seconds, and it's replaced whenever a newer page arrives. Without the internet, any set whose pictures and audio were loaded before works in full. The word lists in `docs/words/` aren't kept.
+
+**If devices get stuck on an old or broken page**, try these in order:
+
+1. Publish a fix. Then open the app on a device with the internet on, wait a few seconds, close it fully and open it again.
+2. If that isn't enough, publish the reset: set `KEEP_PAGE` to `False` in `build.py`, run `python3 build.py`, then commit and push. This puts `src/sw-reset.js` in place of `src/sw.js`. Each device picks it up by itself the next time the website is opened, then deletes its copy of the page and keeps no more. Allow 10 minutes for Cloudflare to pass it on, then open the app twice as in step 1. Leave it for a few weeks, so that every device gets it, before setting `KEEP_PAGE` back to `True`.
+3. For one device, delete the app from the home screen and add it again, or clear the website's data in the browser's settings. This loses the character and best results saved on it.
 
 The website's address is managed in the owner's Cloudflare account. `www.missleesgames.com` must stay **Proxied** there, or that cache rule stops working. `missleesgames.com` is **DNS only**, and GitHub sends visitors on to the `www` address. GitHub Pages must be set to serve `docs/` on `main`.
 

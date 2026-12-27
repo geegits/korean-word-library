@@ -6,12 +6,15 @@ import functools
 import http.server
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
+import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
 PROJECT = pathlib.Path(__file__).resolve().parent.parent
@@ -35,6 +38,48 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class Unreliable(Quiet):
+    """A website whose page, saving file and connection can be changed while it's open, by asking for /pretend?{"…": "…"}. offline.js does that."""
+
+    def do_GET(self):
+        path, _, asked = self.path.partition("?")
+        now = self.server.now
+        if path == "/pretend":
+            now.update(json.loads(urllib.parse.unquote(asked)))
+            return self.answer(b"{}", "application/json")
+        if now["internet"] == "off":
+            return self.connection.close()  # without an answer
+        if path == "/sw.js":
+            return self.answer(self.server.workers[now["worker"]], "text/javascript")
+        if path == "/version.txt":
+            return self.answer(now["version"].encode(), "text/plain")
+        if path != "/":
+            return super().do_GET()
+        page = (pathlib.Path(self.directory) / "index.html").read_text(encoding="utf-8")
+        page = re.sub(r'(VERSION = )"\w+"', rf'\1"{now["version"]}"', page, count=1)
+        if now["page"] == "broken":
+            page = page.replace("choosePictures().then(openFirst)", "const broken = ;")
+        elif now["page"] == "sign in":
+            page = "<html><body>Sign in to the school's wifi</body></html>"
+        if now["internet"] == "slow":
+            time.sleep(8)
+        self.answer(page.encode(), "text/html; charset=utf-8", 500 if now["page"] == "error" else 200, now["internet"] == "stalled")
+
+    def answer(self, data, kind, code=200, stalled=False):
+        self.send_response(code)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        try:
+            self.wfile.write(data[: len(data) // 2])
+            if stalled:
+                time.sleep(8)
+            self.wfile.write(data[len(data) // 2 :])
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # the page stopped waiting
+
+
 @unittest.skipUnless(sys.platform == "darwin" and shutil.which("swiftc"), "needs a Mac with Apple's command line tools")
 class ScreenTest(unittest.TestCase):
     maxDiff = None
@@ -48,14 +93,18 @@ class ScreenTest(unittest.TestCase):
         for name in ("src", "art", "sets", "docs"):
             subprocess.run(["cp", "-Rc", PROJECT / name, self.root / name], check=True)
         builder.build(self.root)
-        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(self.root / "docs")))
+        self.serve(Quiet)
+
+        self.opener = self.root / "screens"
+        subprocess.run(["swiftc", "-swift-version", "5", PROJECT / "tests" / "screens.swift", "-o", self.opener], check=True)
+
+    def serve(self, handler):
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(handler, directory=str(self.root / "docs")))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         self.address = f"http://127.0.0.1:{server.server_port}/"
-
-        self.opener = self.root / "screens"
-        subprocess.run(["swiftc", "-swift-version", "5", PROJECT / "tests" / "screens.swift", "-o", self.opener], check=True)
+        return server
 
     def run_on(self, device, script, address=""):
         return subprocess.run(
@@ -77,6 +126,18 @@ class ScreenTest(unittest.TestCase):
                 result = self.run_on({"name": "device", "app": app, "width": 820, "height": 1180, "clock": 0, "corner": 0}, "version.js")
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(json.loads(result.stdout)["device"], {"problems": []})
+
+    def test_the_page_opens_without_the_internet(self):
+        """And always changes to the newest version when there is any, even if a version, or the file that keeps the page, was broken."""
+        server = self.serve(Unreliable)
+        server.now = {"internet": "on", "page": "right", "version": "a" * 12, "worker": "usual"}
+        server.workers = {"usual": (PROJECT / "src" / "sw.js").read_bytes(), "reset": (PROJECT / "src" / "sw-reset.js").read_bytes()}
+        # A mistake in the file itself, so that no page opens, with or without the internet.
+        server.workers["faulty"] = server.workers["usual"].replace(b"e.respondWith(openPage(e))", b"e.respondWith(Promise.reject())")
+        self.assertNotEqual(server.workers["faulty"], server.workers["usual"])
+        result = self.run_on({"name": "browser", "app": False, "width": 1000, "height": 700, "clock": 0, "corner": 0}, "offline.js")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout)["browser"]["problems"], [])
 
     def test_only_words_right_first_time_score(self):
         result = self.run_on({"name": "browser", "app": False, "width": 1000, "height": 700, "clock": 0, "corner": 0}, "scores.js")

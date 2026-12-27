@@ -1,4 +1,4 @@
-/* ---------- pictures and audio kept on the device ---------- */
+/* ---------- pictures, audio and the page, kept on the device ---------- */
 // src/sw.js does the keeping. The pages in words/ start it too, from pages.py. It's left out of the word editor's preview, which always shows the newest files.
 if (location.pathname === "/" && navigator.serviceWorker) {
   navigator.serviceWorker.register("sw.js").catch(() => {}); // the site works without it
