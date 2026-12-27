@@ -25,18 +25,15 @@ function play(set, mode, only) {
   if (!asked.length) only = "";
   setAddress({ set: set.id, game: mode, only });
   app.hidden = true; // after the address, which notes how far down the map was
-  // Group sort makes its own groups from the questions. The other games ask them one by one.
-  const rounds = GAMES[mode].pairs
-    ? []
-    : (only ? asked : questions).map(q => ({
-        ...q,
-        right: shuffle(q.right)
-          .slice(0, perRound)
-          .map(p => ({ ...p, id: q.id + p.id })),
-      }));
+  const rounds = (only ? asked : questions).map(q => ({
+    ...q,
+    right: shuffle(q.right)
+      .slice(0, perRound)
+      .map(p => ({ ...p, id: q.id + p.id })),
+  }));
   const pairs = rounds.length
     ? rounds.flatMap(r => r.right)
-    : shuffle(wordsIn(set, mode, only)).map(p => ({ ...p, word: clean(p.word), sentence: clean(p.sentence) }));
+    : shuffle(wordsIn(set, mode)).map(p => ({ ...p, word: clean(p.word), sentence: clean(p.sentence) }));
   const iconBtn = (i, label, fn) => {
     const b = el("button", { class: "icon", "aria-label": label, title: label, onclick: () => fn(b) });
     b.innerHTML = I[i];

@@ -282,7 +282,7 @@ class BuildTest(ProjectCopy):
 
     def test_every_game_has_an_icon(self):
         code = (PROJECT / "src" / "core" / "game-list.js").read_text(encoding="utf-8")
-        games = re.findall(r"^  (\w+): \{$", code, re.M)
+        games = re.findall(r"^  (\w+): \{$", code.split("const GAMES = {")[1], re.M)
         self.assertGreater(len(games), 20)
         self.assertEqual(sorted(games), sorted(file.stem for file in (PROJECT / "art" / "icons").glob("*.webp")))
 

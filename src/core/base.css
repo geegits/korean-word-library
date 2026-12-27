@@ -242,8 +242,9 @@ dialog p {
 dialog .row {
   justify-content: flex-end;
 }
+/* A long one stops 12 pixels from the top, and --foot from the bottom. */
 dialog {
-  bottom: 0;
-  max-height: calc(100% - 24px);
+  bottom: calc(var(--foot) - 12px);
+  max-height: calc(100% - var(--foot) - 12px);
   overflow: auto;
 }

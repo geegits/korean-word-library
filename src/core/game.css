@@ -506,7 +506,6 @@
   inset: auto;
   z-index: 3;
 }
-.bucket.over,
 .dot.over {
   filter: brightness(1.35);
 }

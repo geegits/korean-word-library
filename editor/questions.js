@@ -15,7 +15,7 @@ function questions(s) {
     el(
       "p",
       { class: "hint" },
-      "Picture ninja, Whack-a-mole, Balloon pop and Group sort ask these. Tick the words that belong to each clue. Every other word counts as wrong, so check the ticks when you add words. The other games match words and pictures as usual.",
+      "Picture ninja, Whack-a-mole and Balloon pop ask these. Tick the words that belong to each clue. Every other word counts as wrong, so check the ticks when you add words. The other games match words and pictures as usual.",
     ),
     ...boxes.map(b => b.box),
     el(

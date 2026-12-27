@@ -40,7 +40,8 @@ Start with "Changing the code" in `README.md`, which also has the checks to run 
 
 **Decided by the owner.** Don't undo these unless asked:
 
-- **Find the match and Open the box** were removed, as they were too much like Quiz and Random wheel.
+- **Find the match and Open the box** were removed, as they were too much like Quiz and Random wheel. So was **Group sort**: the letter to look for shows in the word, so it was too easy.
+- **Skill labels:** on the map, each game shows what it helps students practise (listening, reading, writing or speaking) as a coloured label with a symbol. The owner chose this over grouping the map by skill, so the four places stay as they are.
 - **Losing a heart**, in every game with hearts: the game stops for a moment, the student's character looks sad and a big heart breaks. Lost hearts stay at the top as empty ones. A new game gets this by setting `g.lives = HEARTS` and using `miss` or `loseHeart`.
 - **Scores:** in every game, a word scores only if it was right first time, so a full score means nothing was wrong. A heart lost without choosing a wrong word, such as being caught in the maze, doesn't cost a point.
 - **Fishing pond:** holding anywhere on the screen drops the hook at a steady speed, and letting go brings it up. It takes the first fish it touches, going down or up. There are two rows at most, and only the caught fish is replaced, so that one word runs into the next.
