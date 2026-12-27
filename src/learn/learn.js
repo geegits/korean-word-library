@@ -124,7 +124,7 @@ function openLesson(id) {
   prev.innerHTML = I.prev;
   function go(to) {
     hush();
-    if (to >= screens.length) return finishLesson(id, stage, dots, foot, asks.filter(q => first[q.word]).length);
+    if (to >= screens.length) return finishLesson(id, stage, dots, foot, asks.filter(q => first[q.word]).length / asks.length);
     at = to;
     const { part, make, of } = screens[at];
     [...dots.children].forEach((d, i) => d.classList.toggle("on", i <= part));
@@ -979,7 +979,7 @@ function compareScreen(box, { text, sides, pairs }) {
     ...lessonTitle("Hear the difference", text),
     el(
       "div",
-      { class: "compare" },
+      { class: "compare" + (pairs.length > 3 ? " many" : "") },
       ...sides.map(side => el("span", {}, side)),
       ...pairs.flatMap(pair => pairTiles(pair, (b, word) => (speak(word), replay(b, "bounce")))),
     ),
@@ -1078,9 +1078,10 @@ function askScreen(box, { word, wrong }, { first, wait, done }) {
     el("div", { class: "ways-said" }, ...buttons),
   );
 }
-// A star for each question that was right the first time, and always at least one for getting to the end.
+// right: how many questions were right the first time, from 0 to 1. All of them is three stars, and most is two. There's always at
+// least one for getting to the end.
 function finishLesson(id, stage, dots, foot, right) {
-  const stars = Math.min(3, Math.max(1, right));
+  const stars = right === 1 ? 3 : right > 0.6 ? 2 : 1;
   prefs.set("learn-" + id, Math.max(stars, starsFor(id)));
   dots.style.visibility = "hidden";
   snd.win();

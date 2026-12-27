@@ -13,6 +13,8 @@
 //   compare: words that differ only in that letter, side by side to tap. The one students know is always first.
 //   try.words has only the other letter in choices, as the question names both. Some answers are the letter students know.
 //   ask: a pair. Which one is played changes each time.
+// Every letter a lesson teaches is practised: in the basics, each one is in ask, and in compare if there is one. In the sound rules, each
+// one in the formula is in try or ask.
 //
 // Sound rules show how a word is said when that's not how it's spelt. at is the syllable where it happens, counted from 0.
 //   hop: the syllable whose last letter moves to the empty seat after it
@@ -70,6 +72,9 @@ const LESSONS = {
       { word: "이", wrong: ["아", "우"] },
       { word: "오", wrong: ["이", "아"] },
       { word: "어", wrong: ["으", "이"] },
+      { word: "우", wrong: ["오", "으"] },
+      { word: "아", wrong: ["어", "오"] },
+      { word: "으", wrong: ["우", "이"] },
     ],
   },
   "first-letters": {
@@ -101,6 +106,8 @@ const LESSONS = {
       { word: "마", wrong: ["가", "다"] },
       { word: "가", wrong: ["나", "라"] },
       { word: "라", wrong: ["마", "가"] },
+      { word: "나", wrong: ["다", "마"] },
+      { word: "다", wrong: ["라", "나"] },
     ],
   },
   blocks: {
@@ -140,6 +147,7 @@ const LESSONS = {
       { word: "노", wrong: ["나", "니"] },
       { word: "거", wrong: ["고", "기"] },
       { word: "무", wrong: ["마", "미"] },
+      { word: "나", wrong: ["노", "누"] },
     ],
   },
   "more-letters": {
@@ -171,6 +179,8 @@ const LESSONS = {
       { word: "하", wrong: ["사", "바"] },
       { word: "바", wrong: ["아", "자"] },
       { word: "자", wrong: ["하", "아"] },
+      { word: "사", wrong: ["자", "하"] },
+      { word: "아", wrong: ["바", "사"] },
     ],
   },
   "y-vowels": {
@@ -205,6 +215,7 @@ const LESSONS = {
       sides: ["No y", "With a y"],
       pairs: [
         ["거울", "겨울"],
+        ["아", "야"],
         ["오", "요"],
         ["우", "유"],
       ],
@@ -216,7 +227,12 @@ const LESSONS = {
         { word: "여우", at: 0, missing: "vowel", choices: ["ㅓ"] },
       ],
     },
-    ask: [{ pair: ["어", "여"] }, { pair: ["오", "요"] }, { pair: ["거울", "겨울"] }],
+    ask: [
+      { pair: ["어", "여"] },
+      { pair: ["오", "요"] },
+      { pair: ["아", "야"] },
+      { pair: ["우", "유"] },
+    ],
   },
   "bottom-letters": {
     name: "A letter underneath",
@@ -256,6 +272,7 @@ const LESSONS = {
       { word: "감", wrong: ["갈", "강"] },
       { word: "달", wrong: ["단", "담"] },
       { word: "공", wrong: ["곤", "골"] },
+      { word: "간", wrong: ["감", "강"] },
     ],
   },
   puffs: {
@@ -290,9 +307,10 @@ const LESSONS = {
       text: "The only difference is the puff of air. Tap one, then the other.",
       sides: ["Small puff", "Big puff"],
       pairs: [
-        ["발", "팔"],
-        ["달", "탈"],
         ["공", "콩"],
+        ["달", "탈"],
+        ["발", "팔"],
+        ["자", "차"],
       ],
     },
     try: {
@@ -302,7 +320,12 @@ const LESSONS = {
         { word: "치마", at: 0, missing: "first", choices: ["ㅈ"] },
       ],
     },
-    ask: [{ pair: ["바", "파"] }, { pair: ["가", "카"] }, { pair: ["공", "콩"] }],
+    ask: [
+      { pair: ["바", "파"] },
+      { pair: ["가", "카"] },
+      { pair: ["자", "차"] },
+      { pair: ["다", "타"] },
+    ],
   },
   doubles: {
     name: "Double letters",
@@ -336,8 +359,10 @@ const LESSONS = {
       text: "The only difference is how tight the sound is. Tap one, then the other.",
       sides: ["Relaxed", "Tight"],
       pairs: [
-        ["방", "빵"],
         ["고리", "꼬리"],
+        ["다", "따"],
+        ["방", "빵"],
+        ["사", "싸"],
         ["자요", "짜요"],
       ],
     },
@@ -348,7 +373,13 @@ const LESSONS = {
         { word: "바나나", at: 0, missing: "first", choices: ["ㅃ"] },
       ],
     },
-    ask: [{ pair: ["바", "빠"] }, { pair: ["가", "까"] }, { pair: ["방", "빵"] }],
+    ask: [
+      { pair: ["바", "빠"] },
+      { pair: ["가", "까"] },
+      { pair: ["사", "싸"] },
+      { pair: ["다", "따"] },
+      { pair: ["자", "짜"] },
+    ],
   },
   twins: {
     name: "Sound twins",
@@ -383,8 +414,9 @@ const LESSONS = {
       sides: ["Without ㅣ", "With ㅣ"],
       pairs: [
         ["사", "새"],
-        ["아", "애"],
         ["어", "에"],
+        ["야", "얘"],
+        ["여", "예"],
       ],
     },
     try: {
@@ -394,7 +426,12 @@ const LESSONS = {
         { word: "시계", at: 1, missing: "vowel", choices: ["ㅕ"] },
       ],
     },
-    ask: [{ pair: ["아", "애"] }, { pair: ["어", "에"] }, { pair: ["사", "새"] }],
+    ask: [
+      { pair: ["아", "애"] },
+      { pair: ["어", "에"] },
+      { pair: ["야", "얘"] },
+      { pair: ["여", "예"] },
+    ],
   },
   "mixed-vowels": {
     name: "Vowels that mix",
@@ -442,6 +479,10 @@ const LESSONS = {
       { word: "와", wrong: ["워", "위"] },
       { word: "위", wrong: ["와", "외"] },
       { word: "워", wrong: ["의", "와"] },
+      { word: "의", wrong: ["위", "와"] },
+      { word: "외", wrong: ["와", "위"] },
+      { word: "왜", wrong: ["와", "워"] },
+      { word: "웨", wrong: ["워", "의"] },
     ],
   },
   "empty-seat": {
@@ -486,7 +527,7 @@ const LESSONS = {
       text: "At the end, these letters share three sounds.",
       rows: [
         ["ㄱ ㅋ ㄲ", "ㄱ"],
-        ["ㄷ ㅌ ㅅ ㅆ ㅈ ㅊ ㅎ", "ㄷ"],
+        ["ㄷ ㅌ ㅅ ㅆ ㅈ ㅊ", "ㄷ"],
         ["ㅂ ㅍ", "ㅂ"],
       ],
       note: "ㄴ, ㄹ, ㅁ and ㅇ stay as they are. That makes seven!",
@@ -499,12 +540,15 @@ const LESSONS = {
         { word: "숲", at: 0 },
         { word: "옷", at: 0 },
         { word: "밖", at: 0 },
+        { word: "낮", at: 0 },
+        { word: "꽃", at: 0 },
       ],
     },
     ask: [
       { word: "무릎", wrong: ["무륵", "무른"] },
       { word: "밭", wrong: ["박", "밥"] },
-      { word: "버섯", wrong: ["버석", "버섭"] },
+      { word: "부엌", wrong: ["부얻", "부업"] },
+      { word: "있다", wrong: ["익따", "입따"] },
     ],
   },
   "power-up": {
@@ -547,7 +591,8 @@ const LESSONS = {
     ask: [
       { word: "축구", wrong: ["축구", "충구"] },
       { word: "책상", wrong: ["책상", "챙상"] },
-      { word: "복숭아", wrong: ["복숭아", "봉숭아"] },
+      { word: "국밥", wrong: ["국밥", "궁밥"] },
+      { word: "숙제", wrong: ["숙제", "숭제"] },
     ],
   },
   "nose-sounds": {
@@ -628,12 +673,16 @@ const LESSONS = {
         { word: "값", at: 0, choices: ["ㅂ", "ㅅ"] },
         { word: "흙", at: 0, choices: ["ㄹ", "ㄱ"] },
         { word: "여덟", at: 1, choices: ["ㄹ", "ㅂ"] },
+        { word: "몫", at: 0, choices: ["ㄱ", "ㅅ"] },
+        { word: "삶다", at: 0, choices: ["ㄹ", "ㅁ"] },
       ],
     },
     ask: [
-      { word: "없다", wrong: ["얻따", "언따"] },
-      { word: "읽다", wrong: ["일따", "잇따"] },
-      { word: "넓다", wrong: ["넙따", "넌따"] },
+      { word: "앉다", wrong: ["앋따", "알따"] },
+      { word: "많다", wrong: ["맏타", "말타"] },
+      { word: "핥다", wrong: ["핟따", "한따"] },
+      { word: "끓다", wrong: ["끋타", "끈타"] },
+      { word: "읊다", wrong: ["을따", "읃따"] },
     ],
   },
   "power-up-again": {
@@ -670,6 +719,7 @@ const LESSONS = {
       { word: "짧다", wrong: ["짤다", "짭다"] },
       { word: "핥다", wrong: ["할다", "한따"] },
       { word: "삶다", wrong: ["삼다", "살다"] },
+      { word: "넓습니다", wrong: ["널습니다", "넙씀니다"] },
     ],
   },
   "silent-h": {
@@ -747,6 +797,7 @@ const LESSONS = {
         { word: "약해요", at: 0 },
         { word: "많다", at: 0 },
         { word: "입학", at: 0 },
+        { word: "맞히다", at: 0, choices: ["ㅊ", "ㅌ", "ㅋ"] },
       ],
     },
     ask: [

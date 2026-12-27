@@ -104,6 +104,23 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
     const letter = [...one].map((c, i) => letters(c).filter((l, j) => l !== letters([...other][i])[j]).length);
     if (one.length !== other.length || letter.reduce((a, b) => a + b) !== 1) problems.push(`${name}: ${one} and ${other} don't differ by one letter`);
   }
+  // Every letter that's taught has to be practised too.
+  const asked = lesson.ask.flatMap(q => q.pair || [q.word]),
+    practised = [...lesson.try.words.map(w => w.word), ...asked],
+    has = (words, letter) => words.some(w => [...w].some(c => letters(c).includes(letter)));
+  for (const [letter] of lesson.hear.letters || []) {
+    const taught = letters(letter).pop();
+    if (!has(asked, taught)) problems.push(`${name}: no question about ${taught}`);
+    if (lesson.compare && !has(lesson.compare.pairs.flat(), taught)) problems.push(`${name}: ${taught} isn't compared`);
+  }
+  if (!lesson.hear.letters) {
+    const ends = practised.flatMap(w => [...w].map(c => letters(c)[2])),
+      said = practised.map(pronounce);
+    for (const [row, sound] of lesson.changes === "self" ? lesson.rule.rows : [])
+      for (const l of row.split(" ")) if (l !== sound && !ends.includes(l)) problems.push(`${name}: ${l} isn't practised`);
+    for (const l of [...(lesson.when?.turns || []).map(t => t[1]), ...(id === "h-puffs" ? lesson.rule.rows.map(r => r[2]) : [])])
+      if (!has(said, l)) problems.push(`${name}: ${l} isn't practised`);
+  }
   for (const { word, wrong } of lesson.ask) if (wrong?.includes(lesson.watch.build ? word : pronounce(word))) problems.push(`${name}: a wrong answer for ${word} is right`);
   document.querySelector(`.lesson-card[aria-label^="${name}"]`).click();
   const next = () => app.querySelector(".lesson-foot .main"),
@@ -250,7 +267,8 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
     await checkLesson(word);
   }
   next().click();
-  if (starsFor(id) !== Math.max(1, 3 - missed)) problems.push(`${name}: getting ${missed ? missed + " wrong" : "everything right"} gives ${starsFor(id)} stars`);
+  const score = 1 - missed / lesson.ask.length;
+  if (starsFor(id) !== (missed ? (score > 0.6 ? 2 : 1) : 3)) problems.push(`${name}: getting ${missed ? missed + " wrong" : "everything right"} gives ${starsFor(id)} stars`);
   await checkLesson("the end");
   next().click();
   if (!app.querySelector(".lesson-card")) problems.push(`${name}: Finish doesn't go back to Learn`);

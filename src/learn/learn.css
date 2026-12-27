@@ -727,6 +727,13 @@
   width: clamp(56px, min(10vh, 17vw), 110px);
   aspect-ratio: 1;
 }
+.many .twin {
+  min-height: clamp(52px, 8vh, 104px);
+  padding: 3px;
+}
+.many .twin .pic {
+  width: clamp(38px, min(6vh, 17vw), 90px);
+}
 .twin.bounce {
   animation: seat-pop 0.3s;
 }
