@@ -90,6 +90,9 @@ await checkPage("Choosing a level");
 for (const level of [...new Set(sets.map(s => s.level))]) {
   setList(level);
   await checkPage(`The sets in ${level}`);
+  // Letters at the end of a title all go on the line below it.
+  for (const b of document.querySelectorAll(".set-open b"))
+    if (/\s[ㄱ-ㅣ]$/.test(b.textContent)) problems.push(`The letters in a title are split up: ${b.parentNode.textContent}`);
 }
 // Held sideways, an iPad shows every level with nothing to scroll.
 levelsPage();

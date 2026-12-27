@@ -158,16 +158,23 @@ function setList(level, last) {
 // The small copy of a set's first picture, if build.py made one.
 const coverOf = s => (s.cover ? { img: s.cover } : s.pairs[0]);
 const loadCovers = level => loadEarly(setsAt(level).map(s => coverOf(s).img));
+// A set's tile looks like a lesson's on the Learn page. Tapping it opens the set, apart from its Print button. Letters at the end of
+// a title, such as "First sounds ㄷ ㅁ ㅂ", go on the line below.
 function card(s) {
-  const print = el("button", { class: "btn print", "aria-label": "Print worksheets", onclick: () => chooseSheet(s) });
+  const [, name, sounds] = s.title.match(/^(.+?)\s+([ㄱ-ㅣ](?:\s*[ㄱ-ㅣ])*)$/) || [, s.title],
+    count = `${s.pairs.length} words`;
+  const print = el("button", { class: "btn print", "aria-label": `Print worksheets for ${s.title}`, onclick: () => chooseSheet(s) });
   print.innerHTML = PRINTER;
   print.append("Print");
   return el(
     "section",
     { class: "set light" },
-    pic(coverOf(s)),
-    el("div", {}, el("h3", {}, s.title), el("p", {}, `${s.pairs.length} words`)),
-    el("button", { class: "btn main", "data-set": s.id, onclick: () => menu(s) }, "Play"),
+    el(
+      "button",
+      { class: "set-open", "data-set": s.id, "aria-label": `${s.title}, ${count}`, onclick: () => menu(s) },
+      pic(coverOf(s)),
+      el("span", {}, el("b", {}, name), el("small", {}, ...(sounds ? [el("span", { lang: "ko" }, sounds), " · "] : []), count)),
+    ),
     print,
   );
 }

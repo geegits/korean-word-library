@@ -162,7 +162,7 @@ h2 {
 .sets {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
 }
 .pic {
   position: relative;
