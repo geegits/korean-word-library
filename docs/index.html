@@ -7292,8 +7292,8 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "047cfba6da5b",
-  RELEASED = "2026-12-27T03:51:00Z", // when this version was made
+const VERSION = "e6e3bb21b259",
+  RELEASED = "2026-12-27T05:25:00Z", // when this version was made
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -11942,6 +11942,7 @@ function findRound(g) {
 // Each lesson has four parts: hear it, watch it, try it and answer questions. Its words come from the word sets, or from
 // sets/lessons.json if no set has them, so they have a picture and a recording. How a word is said comes from pronounce.js, so only
 // the wrong answers are written here. The page lists the lessons in this order, under their groups.
+// It's the order to learn them in, so a lesson only needs what the ones before it teach, or what it explains itself.
 //
 // The basics build syllables out of letters.
 //   hear.letters: each letter or syllable to tap, the sound it plays, and a hint, with the part that matters between stars
@@ -12587,82 +12588,6 @@ const LESSONS = {
       { word: "한국말", wrong: ["한국말", "한굼말"] },
     ],
   },
-  "two-letters": {
-    name: "Two letters, one sound",
-    letter: "ㄺ",
-    colour: "#8fd0ff",
-    group: "Sound rules",
-    changes: "self",
-    hear: {
-      text: "Two letters can share the bottom, but only one is said.",
-      words: ["닭", "몫", "삶다"],
-      ask: "Which bottom letter do you hear?",
-    },
-    rule: {
-      title: "Which one is said?",
-      text: "It's usually the first. Three pairs say the second.",
-      rows: [
-        ["ㄳ ㄵ ㄶ ㄼ ㄾ ㅀ ㅄ", "first"],
-        ["ㄺ ㄻ ㄿ", "second"],
-      ],
-      note: "Just remember ㄺ, ㄻ and ㄿ. All the others say the first.",
-    },
-    watch: { text: "ㄺ says the second letter, ㄱ.", word: "닭", at: 0 },
-    try: {
-      text: "Which of the two pink letters is said?",
-      words: [
-        { word: "값", at: 0, choices: ["ㅂ", "ㅅ"] },
-        { word: "흙", at: 0, choices: ["ㄹ", "ㄱ"] },
-        { word: "여덟", at: 1, choices: ["ㄹ", "ㅂ"] },
-        { word: "몫", at: 0, choices: ["ㄱ", "ㅅ"] },
-        { word: "삶다", at: 0, choices: ["ㄹ", "ㅁ"] },
-      ],
-    },
-    ask: [
-      { word: "앉다", wrong: ["앋따", "알따"] },
-      { word: "많다", wrong: ["맏타", "말타"] },
-      { word: "핥다", wrong: ["핟따", "한따"] },
-      { word: "끓다", wrong: ["끋타", "끈타"] },
-      { word: "읊다", wrong: ["을따", "읃따"] },
-    ],
-  },
-  "power-up-again": {
-    name: "Power up again!",
-    letter: "ㄸ",
-    colour: "#ffbd6b",
-    group: "Sound rules",
-    changes: "next",
-    hear: {
-      text: "Some pairs of bottom letters power up the next letter too.",
-      words: ["앉다", "젊다", "넓다"],
-      ask: "Do you hear ㄷ, or a strong ㄸ?",
-    },
-    when: {
-      first: { name: "First syllable", text: "ends with", letters: "ㄵㄻㄼㄾ" },
-      next: { name: "Next syllable", text: "starts with", letters: "ㄱㄷㅅㅈ" },
-      text: "Then the pink letter powers up!",
-      result: "It powers up!",
-      turns: ["ㄱㄲ", "ㄷㄸ", "ㅅㅆ", "ㅈㅉ"],
-      note: "This is for doing and describing words, like 앉다.",
-    },
-    watch: { text: "The blue letters bump ㄷ and make it stronger.", word: "앉다", at: 0 },
-    try: {
-      text: "Drag the strong letter onto the pink one.",
-      formula: true,
-      choices: ["ㄲ", "ㄸ", "ㅉ"],
-      words: [
-        { word: "닮다", at: 0 },
-        { word: "넓고", at: 0 },
-        { word: "앉자", at: 0 },
-      ],
-    },
-    ask: [
-      { word: "짧다", wrong: ["짤다", "짭다"] },
-      { word: "핥다", wrong: ["할다", "한따"] },
-      { word: "삶다", wrong: ["삼다", "살다"] },
-      { word: "넓습니다", wrong: ["널습니다", "넙씀니다"] },
-    ],
-  },
   "silent-h": {
     name: "Silent ㅎ",
     letter: "ㅎ",
@@ -12745,6 +12670,82 @@ const LESSONS = {
       { word: "놓고", wrong: ["노고", "논고"] },
       { word: "끓다", wrong: ["끌다", "끈다"] },
       { word: "목욕해요", wrong: ["모교해요", "모굥해요"] },
+    ],
+  },
+  "two-letters": {
+    name: "Two letters, one sound",
+    letter: "ㄺ",
+    colour: "#8fd0ff",
+    group: "Sound rules",
+    changes: "self",
+    hear: {
+      text: "Two letters can share the bottom, but only one is said.",
+      words: ["닭", "몫", "삶다"],
+      ask: "Which bottom letter do you hear?",
+    },
+    rule: {
+      title: "Which one is said?",
+      text: "It's usually the first. Three pairs say the second.",
+      rows: [
+        ["ㄳ ㄵ ㄶ ㄼ ㄾ ㅀ ㅄ", "first"],
+        ["ㄺ ㄻ ㄿ", "second"],
+      ],
+      note: "Just remember ㄺ, ㄻ and ㄿ. All the others say the first.",
+    },
+    watch: { text: "ㄺ says the second letter, ㄱ.", word: "닭", at: 0 },
+    try: {
+      text: "Which of the two pink letters is said?",
+      words: [
+        { word: "값", at: 0, choices: ["ㅂ", "ㅅ"] },
+        { word: "흙", at: 0, choices: ["ㄹ", "ㄱ"] },
+        { word: "여덟", at: 1, choices: ["ㄹ", "ㅂ"] },
+        { word: "몫", at: 0, choices: ["ㄱ", "ㅅ"] },
+        { word: "삶다", at: 0, choices: ["ㄹ", "ㅁ"] },
+      ],
+    },
+    ask: [
+      { word: "앉다", wrong: ["앋따", "알따"] },
+      { word: "많다", wrong: ["맏타", "말타"] },
+      { word: "핥다", wrong: ["핟따", "한따"] },
+      { word: "끓다", wrong: ["끋타", "끈타"] },
+      { word: "읊다", wrong: ["을따", "읃따"] },
+    ],
+  },
+  "power-up-again": {
+    name: "Power up again!",
+    letter: "ㄸ",
+    colour: "#ffbd6b",
+    group: "Sound rules",
+    changes: "next",
+    hear: {
+      text: "Some pairs of bottom letters power up the next letter too.",
+      words: ["앉다", "젊다", "넓다"],
+      ask: "Do you hear ㄷ, or a strong ㄸ?",
+    },
+    when: {
+      first: { name: "First syllable", text: "ends with", letters: "ㄵㄻㄼㄾ" },
+      next: { name: "Next syllable", text: "starts with", letters: "ㄱㄷㅅㅈ" },
+      text: "Then the pink letter powers up!",
+      result: "It powers up!",
+      turns: ["ㄱㄲ", "ㄷㄸ", "ㅅㅆ", "ㅈㅉ"],
+      note: "This is for doing and describing words, like 앉다.",
+    },
+    watch: { text: "The blue letters bump ㄷ and make it stronger.", word: "앉다", at: 0 },
+    try: {
+      text: "Drag the strong letter onto the pink one.",
+      formula: true,
+      choices: ["ㄲ", "ㄸ", "ㅉ"],
+      words: [
+        { word: "닮다", at: 0 },
+        { word: "넓고", at: 0 },
+        { word: "앉자", at: 0 },
+      ],
+    },
+    ask: [
+      { word: "짧다", wrong: ["짤다", "짭다"] },
+      { word: "핥다", wrong: ["할다", "한따"] },
+      { word: "삶다", wrong: ["삼다", "살다"] },
+      { word: "넓습니다", wrong: ["널습니다", "넙씀니다"] },
     ],
   },
   "double-l": {
