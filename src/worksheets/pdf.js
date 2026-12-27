@@ -52,17 +52,13 @@ async function makePdf(pages) {
   );
   return new Blob(parts, { type: "application/pdf" });
 }
-async function worksheet(set, kind, status) {
+// Makes a PDF and saves it. pages gets the pictures ready, then returns a function for each page.
+async function savePdf(title, kind, status, pages) {
   status.textContent = "Making worksheet…";
   try {
     bunny ??= await loadPic({ img: drawing("games/bunny") }).catch(() => null);
-    const sheet = SHEETS[kind],
-      rows = await Promise.all(
-        set.pairs.filter(ready).map(async p => ({ word: clean(p.word), emoji: p.emoji, im: await loadPic(p) })),
-      );
-    const title = clean(set.title) || "Korean words",
-      data = await makePdf(sheet.make(title, rows, setLink(set)));
-    const filename = `${title.replace(/[^\p{L}\p{N} -]/gu, "").trim() || "Korean words"} ${sheet.name.toLowerCase()}.pdf`;
+    const data = await makePdf(await pages());
+    const filename = `${title.replace(/[^\p{L}\p{N} -]/gu, "").trim() || "Korean words"} ${kind}.pdf`;
     status.textContent = "";
     const a = el("a", { href: URL.createObjectURL(data), download: filename });
     a.click();
@@ -72,6 +68,26 @@ async function worksheet(set, kind, status) {
     status.textContent = "The worksheet couldn't be made. Check your connection, then reload the page and try again.";
   }
 }
+function worksheet(set, kind, status) {
+  const sheet = SHEETS[kind],
+    title = clean(set.title) || "Korean words";
+  return savePdf(title, sheet.name.toLowerCase(), status, async () => {
+    const rows = await Promise.all(
+      set.pairs.filter(ready).map(async p => ({ word: clean(p.word), emoji: p.emoji, im: await loadPic(p) })),
+    );
+    return sheet.make(title, rows, setLink(set));
+  });
+}
+const homework = (id, status) =>
+  savePdf(LESSONS[id].name, "homework", status, async () => {
+    const words = await Promise.all(
+      homeworkWords(HOMEWORK[id]).map(async word => {
+        const p = lessonWord(word);
+        return [word, { ...p, word, im: await loadPic(p) }];
+      }),
+    );
+    return homeworkPages(id, Object.fromEntries(words));
+  });
 function chooseSheet(set) {
   const words = set.pairs.filter(ready).map(p => clean(p.word)),
     sheets = sheetsFor(words),
@@ -100,6 +116,51 @@ function chooseSheet(set) {
     status,
     el("div", { class: "row" }, el("button", { class: "btn main", onclick: () => d.close() }, "Close")),
   );
+  d.addEventListener("close", () => d.remove());
+  document.body.append(d);
+  d.showModal();
+}
+// The lessons' homework, with a tab for each group, as one list of them all was too long.
+function chooseHomework() {
+  const groups = [...new Set(Object.values(LESSONS).map(l => l.group))],
+    status = el("p", { role: "status" }),
+    list = el("div", { class: "homework", role: "tabpanel" });
+  const sheet = id => {
+    const { name, letter, colour } = LESSONS[id],
+      tile = letterTile(letter);
+    tile.style.setProperty("--c", colour);
+    return el(
+      "button",
+      {
+        class: "btn",
+        onclick: async () => {
+          const buttons = [...d.querySelectorAll("button")];
+          buttons.forEach(b => (b.disabled = true));
+          await homework(id, status);
+          buttons.forEach(b => (b.disabled = false));
+        },
+      },
+      tile,
+      el("span", {}, name),
+    );
+  };
+  const tabs = groups.map(group => el("button", { class: "btn", role: "tab", onclick: () => show(group) }, group));
+  const show = group => {
+    tabs.forEach(tab => tab.setAttribute("aria-selected", tab.textContent === group));
+    list.setAttribute("aria-label", group);
+    status.textContent = "";
+    list.replaceChildren(...Object.keys(HOMEWORK).filter(id => LESSONS[id].group === group).map(sheet));
+  };
+  const d = el(
+    "dialog",
+    { class: "light homework-list" },
+    el("h2", {}, "Homework to print"),
+    el("div", { class: "tabs", role: "tablist" }, ...tabs),
+    list,
+    status,
+    el("div", { class: "row" }, el("button", { class: "btn main", onclick: () => d.close() }, "Close")),
+  );
+  show(groups[0]);
   d.addEventListener("close", () => d.remove());
   document.body.append(d);
   d.showModal();

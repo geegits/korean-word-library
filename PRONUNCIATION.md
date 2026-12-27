@@ -14,13 +14,14 @@ The website works this out from the spelling. It follows the [Standard Pronuncia
 | With two final letters, only one is said | 닭 [닥], 여덟 [여덜] |
 | A final letter moves to an empty ㅇ | 한국어 [한구거], 읽어요 [일거요] |
 | ㅎ before an empty ㅇ is silent | 괜찮아요 [괜차나요] |
-| ㅎ joins ㄱ, ㄷ, ㅂ or ㅈ | 좋다 [조타], 축하 [추카] |
+| ㅎ joins ㄱ, ㄷ, ㅂ or ㅈ, whether it comes before or after it | 좋다 [조타], 축하 [추카] |
 | ㄱ, ㄷ, ㅂ, ㅅ and ㅈ get stronger after a final ㄱ, ㄷ or ㅂ sound | 학교 [학꾜], 떡볶이 [떡뽀끼] |
 | They also get stronger after ㄵ, ㄻ, ㄼ and ㄾ | 앉다 [안따], 넓다 [널따] |
 | Final ㄱ, ㄷ and ㅂ sounds become ㅇ, ㄴ and ㅁ before ㄴ or ㅁ | 국물 [궁물], 앞문 [암문] |
 | ㄴ and ㄹ together become ㄹㄹ | 설날 [설랄] |
-| ㄹ becomes ㄴ after ㅁ or ㅇ | 종로 [종노] |
-| ㄷ and ㅌ become ㅈ and ㅊ before 이 | 같이 [가치] |
+| ㄹ becomes ㄴ after ㅁ or ㅇ, and after a ㄱ or ㅂ sound, which then becomes ㅇ or ㅁ | 종로 [종노], 독립 [동닙] |
+| ㄷ and ㅌ become ㅈ and ㅊ before 이 or 여, and ㄷ becomes ㅊ before 히 | 같이 [가치], 붙여요 [부처요], 닫히다 [다치다] |
+| ㅎ before ㅅ is silent, and the ㅅ gets stronger | 좋습니다 [조씀니다] |
 | ㅢ after a consonant is said ㅣ | 무늬 [무니] |
 
 **Words with a space between them** are treated as if they're said separately, apart from two kinds that run together:

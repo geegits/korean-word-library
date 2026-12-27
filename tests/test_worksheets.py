@@ -57,24 +57,26 @@ def length(word):
 class WorksheetTest(unittest.TestCase):
     maxDiff = None
 
-    def make(self, sets, times):
-        """Makes each sheet for these sets and checks the rules. Returns the sheets that each set is offered."""
+    def run_rules(self, files, call, given):
+        """Runs worksheets.js with the website's own code, and fails with anything that breaks a rule."""
         page = (PROJECT / "src" / "page.html").read_text(encoding="utf-8")
-        files = re.findall(r"\{\{(core/(?:helpers|hangul)\.js|worksheets/[\w-]+\.js)\}\}", page)
-        code = "\n".join((PROJECT / "src" / file).read_text(encoding="utf-8") for file in files)
-        run = f"{code}\nprint(JSON.stringify(checkSheets(JSON.parse(readline()), {times})))"
+        code = "\n".join((PROJECT / "src" / file).read_text(encoding="utf-8") for file in re.findall(r"\{\{(" + files + r")\}\}", page))
+        run = f"{code}\nprint(JSON.stringify({call}))"
         result = subprocess.run(
-            [JSC, PROJECT / "tests" / "worksheets.js", "-e", run],
-            input=json.dumps([{"title": title, "words": words} for title, words in sets]),
-            capture_output=True,
-            encoding="utf-8",
-            timeout=60,
+            [JSC, PROJECT / "tests" / "worksheets.js", "-e", run], input=json.dumps(given), capture_output=True, encoding="utf-8", timeout=60
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         report = json.loads(result.stdout)
         problems = ["\n    ".join([f"\n{rule}. Not true for:", *where[:5]]) for rule, *where in report["broken"]]
         if problems:
             self.fail("\n".join(problems))
+        return report
+
+    def make(self, sets, times):
+        """Makes each sheet for these sets and checks the rules. Returns the sheets that each set is offered."""
+        files = r"core/(?:helpers|hangul)\.js|worksheets/[\w-]+\.js"
+        given = [{"title": title, "words": words} for title, words in sets]
+        report = self.run_rules(files, f"checkSheets(JSON.parse(readline()), {times})", given)
         self.assertGreaterEqual(report["made"], times * len(sets))
         return report["offered"]
 
@@ -98,6 +100,13 @@ class WorksheetTest(unittest.TestCase):
         read = subprocess.run(["swift", reader], input=codes.stdout, capture_output=True, encoding="utf-8", timeout=120)
         self.assertEqual(read.returncode, 0, read.stderr)
         self.assertEqual(json.loads(read.stdout), [f"https://www.missleesgames.com/?set={id}" for id in ids])
+
+    def test_the_homework_for_every_lesson(self):
+        sets = builder.finished(json.loads((PROJECT / "sets" / "sets.json").read_text(encoding="utf-8")))
+        extra = json.loads((PROJECT / "sets" / "lessons.json").read_text(encoding="utf-8"))["words"]
+        words = [{"word": p["word"].strip(), "pronunciation": p.get("pronunciation")} for p in [*(p for s in sets for p in s["pairs"]), *extra] if p.get("asset")]
+        files = r"core/(?:helpers|hangul|pronounce|strokes)\.js|learn/lessons\.js|worksheets/[\w-]+\.js"
+        self.run_rules(files, "checkHomework(JSON.parse(readline()))", words)
 
     def test_awkward_sets(self):
         self.make([(title, split(words)) for title, words in AWKWARD.items()], 10)

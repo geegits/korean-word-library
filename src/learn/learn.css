@@ -778,6 +778,21 @@
     padding: 0 5px;
     font-size: min(18px, 4.7vw);
   }
+  .rule-side .rule-sums {
+    gap: 4px;
+  }
+  .rule-side .rule-sum {
+    gap: 2px;
+    padding: 0 3px;
+    font-size: min(17px, 4.5vw);
+  }
+}
+/* A rule with two sides has a name above each. */
+.rule-side {
+  display: grid;
+  justify-items: center;
+  font-size: 14px;
+  line-height: 1.25;
 }
 /* With the rule in sight, everything else gives it some room. */
 .lesson-screen:has(.rule-card.small, .rule-line) {
@@ -787,10 +802,10 @@
 .lesson-screen:has(.rule-card.small) .build-help .pic {
   width: min(150px, 13vh);
 }
-.lesson-screen:has(.rule-line):has(.sound-boxes) > .pic {
+.lesson-screen:has(.rule-line, .rule-side):has(.sound-boxes) > .pic {
   width: min(150px, 10vh);
 }
-.lesson-screen:has(.rule-line):has(.sound-boxes) > .pic ~ .sound-boxes {
+.lesson-screen:has(.rule-line, .rule-side):has(.sound-boxes) > .pic ~ .sound-boxes {
   --s: min(150px, 14vh, (min(100vw, 760px) - 32px - (var(--n) - 1) * 10px) / var(--n));
 }
 .hear-letters ~ .lesson-friend img {
@@ -922,4 +937,65 @@
   .carry:not(.lifted) canvas {
     animation: none;
   }
+}
+div.group-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.group-title h2 {
+  margin: 0;
+  font-size: inherit;
+}
+.print-homework {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.print-homework svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+/* The homework to print, with a tab for each group. The list is as tall as the longer one, so that the tabs don't move. */
+dialog.homework-list {
+  width: min(520px, 94vw);
+  max-width: none;
+  padding: 20px 16px;
+}
+.homework-list .tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0;
+}
+dialog.homework-list .btn[aria-selected="true"],
+dialog.homework-list .btn[aria-selected="true"]:hover {
+  background: #222;
+  color: #fff;
+}
+.homework {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(6, 60px);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.homework .btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  font-size: 15px;
+  line-height: 1.15;
+  text-align: left;
+  text-wrap: balance;
+}
+.homework .jamo {
+  font-size: 24px;
 }

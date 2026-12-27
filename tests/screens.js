@@ -161,11 +161,14 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
     if (lesson.compare && !has(lesson.compare.pairs.flat(), taught)) problems.push(`${name}: ${taught} isn't compared`);
   }
   if (!lesson.hear.letters) {
+    // Students have to see when a rule happens, and words where it doesn't.
+    if (!lesson.rule && !lesson.when) problems.push(`${name}: nothing says when it happens`);
+    if (!lesson.sort?.words.some(w => w.yes) || lesson.sort.words.every(w => w.yes)) problems.push(`${name}: no words to sort`);
     const ends = practised.flatMap(w => [...w].map(c => letters(c)[2])),
       said = practised.map(pronounce);
     for (const [row, sound] of lesson.changes === "self" ? lesson.rule.rows : [])
       for (const l of row.split(" ")) if (l !== sound && !ends.includes(l)) problems.push(`${name}: ${l} isn't practised`);
-    for (const l of [...(lesson.when?.turns || []).map(t => t[1]), ...(id === "h-puffs" ? lesson.rule.rows.map(r => r[2]) : [])])
+    for (const l of [...(lesson.when?.turns || []).map(t => t[1]), ...(id === "h-puffs" ? lesson.rule.flatMap(r => r.rows).map(r => r[2]) : [])])
       if (!has(said, l)) problems.push(`${name}: ${l} isn't practised`);
   }
   for (const { word, wrong } of lesson.ask) if (wrong?.includes(lesson.watch.build ? word : pronounce(word))) problems.push(`${name}: a wrong answer for ${word} is right`);
@@ -187,15 +190,19 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
     next().click();
     await checkLesson("when it happens");
   }
-  if (lesson.rule) {
+  const watches = [lesson.watch].flat();
+  if (lesson.rule && [lesson.rule].flat().length !== watches.length) problems.push(`${name}: each side of the rule needs a word to watch`);
+  for (const _ of watches) {
+    if (lesson.rule) {
+      next().click();
+      await checkLesson("the rule");
+    }
     next().click();
-    await checkLesson("the rule");
+    for (let i = 0; i < 50 && !app.querySelector(".sat"); i++) await wait(100);
+    await wait(100);
+    if (!app.querySelector(".sat")) problems.push(`${name}: the letter doesn't hop by itself`);
+    await checkLesson("watch it");
   }
-  next().click();
-  for (let i = 0; i < 50 && !app.querySelector(".sat"); i++) await wait(100);
-  await wait(100);
-  if (!app.querySelector(".sat")) problems.push(`${name}: the letter doesn't hop by itself`);
-  await checkLesson("watch it");
   if (lesson.compare) {
     next().click();
     if (app.querySelectorAll(".twin").length !== lesson.compare.pairs.length * 2) problems.push(`${name}: there's nothing to compare`);
@@ -344,6 +351,25 @@ for (const group of GROUPS) {
   for (const b of games) {
     if (b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight) problems.push(`${group}: ${describe(b)} doesn't fit its button`);
   }
+  list.close();
+}
+
+// The homework to print, on each of its tabs.
+learnPage();
+document.querySelector(".print-homework").click();
+{
+  const list = document.querySelector("dialog[open]");
+  let shownThere = 0;
+  for (const tab of list.querySelectorAll("[role=tab]")) {
+    tab.click();
+    checkCorners(`Homework, ${tab.textContent}`, [list]);
+    const buttons = [...list.querySelectorAll(".homework .btn")];
+    shownThere += buttons.length;
+    for (const b of [...buttons, tab]) {
+      if (b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight) problems.push(`Homework: ${describe(b)} doesn't fit its button`);
+    }
+  }
+  if (shownThere !== Object.keys(LESSONS).length) problems.push(`Homework: shows ${shownThere} lessons`);
   list.close();
 }
 

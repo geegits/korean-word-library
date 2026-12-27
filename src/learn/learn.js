@@ -17,15 +17,18 @@ function learnPage() {
   dress();
   const friend = readyArt(friendPicture(), "beside"),
     ids = Object.keys(LESSONS),
-    groups = [...new Set(ids.map(id => LESSONS[id].group))];
+    groups = [...new Set(ids.map(id => LESSONS[id].group))],
+    printHomework = el("button", { class: "btn print-homework", onclick: chooseHomework });
+  printHomework.innerHTML = PRINTER;
+  printHomework.append("Print homework");
   app.replaceChildren(
     el("nav", { class: "top-bar" }, el("div", {}, backButton("Home", home), styleButton(learnPage))),
     el(
       "div",
       { class: "page" },
       holdPlace(el("div", { class: "head" }, friend, el("h1", {}, "Learn sounds")), scenePicture(theme), friend),
-      ...groups.flatMap(name => [
-        el("h2", { class: "group-title" }, name),
+      ...groups.flatMap((name, i) => [
+        el("div", { class: "group-title" }, el("h2", {}, name), i ? "" : printHomework),
         el("div", { class: "lessons" }, ...ids.filter(id => LESSONS[id].group === name).map(lessonCard)),
       ]),
     ),
@@ -34,6 +37,7 @@ function learnPage() {
 }
 function lessonCard(id) {
   const { name, letter, colour, watch, about } = LESSONS[id],
+    example = [watch].flat()[0].word,
     stars = starsFor(id),
     tile = letterTile(letter);
   tile.style.setProperty("--c", colour);
@@ -45,7 +49,7 @@ function lessonCard(id) {
       "span",
       {},
       el("b", {}, name),
-      el("small", { lang: "ko" }, about || `${watch.word} → [${pronounce(watch.word)}]`),
+      el("small", { lang: "ko" }, about || `${example} → [${pronounce(example)}]`),
     ),
     starRow(stars),
   );
@@ -63,7 +67,7 @@ const lessonPicture = word => {
 const wordsOf = ({ hear, watch, compare, sort, try: tries, ask }) => [
   ...(hear.words || hear.letters.map(([, sound]) => sound)),
   ...(compare?.pairs.flat() || []),
-  ...[watch, ...(sort?.words || []), ...tries.words, ...ask].flatMap(q => q.pair || q.word || q.build),
+  ...[...[watch].flat(), ...(sort?.words || []), ...tries.words, ...ask].flatMap(q => q.pair || q.word || q.build),
 ];
 // Picks which one of each pair to play. Both sides come up at least once, so the answers can't be guessed from the lesson's name.
 const pickAsks = ask => {
@@ -87,8 +91,11 @@ function openLesson(id) {
       { part: 0, make: hearScreen, of: lesson.hear },
       ...(lesson.partners ? [{ part: 1, make: partnerScreen, of: lesson.partners }] : []),
       ...(lesson.when ? [{ part: 1, make: whenScreen, of: lesson.when }] : []),
-      ...(lesson.rule ? [{ part: 1, make: ruleScreen, of: lesson.rule }] : []),
-      { part: 1, make: lesson.watch.build ? watchBuild : watchScreen, of: lesson.watch },
+      // A rule with two sides shows each one, then a word that follows it.
+      ...[lesson.watch].flat().flatMap((watch, i) => [
+        ...(lesson.rule ? [{ part: 1, make: ruleScreen, of: [lesson.rule].flat()[i] }] : []),
+        { part: 1, make: watch.build ? watchBuild : watchScreen, of: watch },
+      ]),
       ...(lesson.compare ? [{ part: 1, make: compareScreen, of: lesson.compare }] : []),
       ...(lesson.sort ? [{ part: 2, make: sortScreen, of: lesson.sort }] : []),
       ...lesson.try.words.map(w => ({
@@ -194,7 +201,7 @@ function hearScreen(box, { text, words, letters, ask }, { lesson }) {
 }
 
 /* 2 and 3. A word in syllables, whose letter can hop to the empty seat after it. */
-// Draws a syllable with one part in a colour: its last letter (true), its first (false), only the ㅎ of ㄶ or ㅀ ("h"), or the whole
+// Draws a syllable with one part in a colour: its last letter (true), its first (false), only the second of two last letters ("second"), or the whole
 // syllable ("all"). With a letter, just where it's written. Separate strokes are told apart by the
 // space between them. If the letter touches the rest, as in 국 or 구, it's cut off where a thin stroke meets a wide one.
 // Gives the coloured letter and the rest, and where the letter is in the box: left, top, width and height, from 0 to 1.
@@ -202,7 +209,7 @@ const PINK_INK = [224, 24, 128],
   BLUE_INK = [23, 87, 184];
 const BOX = 450; // sharp enough for the biggest box on any screen
 function inColour(syllable, which, rgb = PINK_INK) {
-  const isLast = which === true || which === "h";
+  const isLast = which === true || which === "second";
   const paper = () => {
       const c = el("canvas", { width: BOX, height: BOX });
       return [c, c.getContext("2d", { willReadFrequently: true })];
@@ -260,10 +267,10 @@ function inColour(syllable, which, rgb = PINK_INK) {
   let chosen;
   if (which === "all") chosen = () => true;
   else if (PAIRS[bottom]) {
-    // Two letters side by side. ㅎ is on the right.
+    // Two letters side by side.
     const under = parts.filter(q => q.top > BOX * 0.42),
       middle = (Math.min(...under.map(q => q.left)) + Math.max(...under.map(q => q.right))) / 2,
-      ids = under.filter(q => which !== "h" || (q.left + q.right) / 2 > middle).map(q => q.id);
+      ids = under.filter(q => which !== "second" || (q.left + q.right) / 2 > middle).map(q => q.id);
     if (isLast) chosen = i => ids.includes(part[i]);
   }
   if (chosen) {
@@ -325,8 +332,9 @@ function seatRow(word, hop) {
   const parts = [...word],
     [first, vowel, last] = letters(parts[hop]),
     [, ...others] = letters(parts[hop + 1]),
-    after = compose([last, ...others]),
-    start = inColour(parts[hop], true),
+    [stay, move] = PAIRS[last] || ["", last], // of two letters, only the second one hops
+    after = compose([move, ...others]),
+    start = inColour(parts[hop], stay ? "second" : true),
     end = inColour(after, false),
     tile = movable(start),
     from = el("div", { class: "sound-box leaving" }, el("b", {}, parts[hop]), start.rest, tile),
@@ -336,10 +344,10 @@ function seatRow(word, hop) {
     ),
     row = el("div", { class: "sound-boxes", lang: "ko" }, ...boxes);
   row.style.setProperty("--n", parts.length);
-  tile.dataset.letter = last;
+  tile.dataset.letter = move;
   const sit = () => {
     row.classList.add("sat");
-    $("b", from).textContent = compose([first, vowel]);
+    $("b", from).textContent = compose([first, vowel, stay].filter(Boolean));
     $("b", seat).textContent = after;
     seat.append(end.rest, end.letter);
     tile.style.visibility = "hidden";
@@ -386,7 +394,7 @@ function changeRow(word, at, changes) {
     // 이 changes ㅌ as a whole, and a vowel is hard to pick out.
     start = inColour(parts[to], changes === "vowel" || (joins && letters(parts[to])[0] === "ㅇ") ? "all" : isLast),
     end = inColour(after, changes === "vowel" ? "all" : isLast),
-    push = by < 0 ? null : inColour(parts[by], isLast ? false : joins && "ㄶㅀ".includes(letters(parts[by])[2]) ? "h" : true, BLUE_INK),
+    push = by < 0 ? null : inColour(parts[by], isLast ? false : joins && "ㄶㅀ".includes(letters(parts[by])[2]) ? "second" : true, BLUE_INK),
     pusher = push && movable(push),
     // A last letter such as ㅍ is said as ㅂ, before anything else happens to it.
     plain = changes === "last" ? pronounce(parts[to]) : parts[to];
@@ -461,7 +469,7 @@ function silentRow(word, at) {
     [first, vowel, last] = letters(parts[at]),
     [stay] = PAIRS[last] || [""],
     without = compose([first, vowel, stay].filter(Boolean)),
-    drawn = inColour(parts[at], stay ? "h" : true),
+    drawn = inColour(parts[at], stay ? "second" : true),
     tile = movable(drawn),
     from = el("div", { class: "sound-box leaving" }, el("b", {}, parts[at]), drawn.rest, tile),
     row = el(
@@ -589,14 +597,21 @@ function ruleScreen(box, { title, text, note, rows }) {
 }
 // The rule again, small, to look back at. Each part has a box of its own. A long one has a line for each letter it starts with,
 // so that students can go straight to the one they need: ㅗ, then ㅜ, then ㅡ.
-function smallRule(rows) {
+function smallRule(rule) {
+  if (Array.isArray(rule))
+    return el(
+      "div",
+      { class: "rule-lines" },
+      ...rule.map(({ name, rows }) => el("div", { class: "rule-side" }, el("span", {}, name), ruleSums(rows))),
+    );
+  const { rows } = rule;
   if (rows.length < 5) return ruleSums(rows);
   const starts = [...new Set(rows.map(([start]) => start))];
   return el("div", { class: "rule-lines" }, ...starts.map(start => ruleSums(rows.filter(r => r[0] === start))));
 }
 const ruleReminder = lesson =>
   lesson.rule
-    ? el("div", { class: "rule-card small" }, smallRule(lesson.rule.rows))
+    ? el("div", { class: "rule-card small" }, smallRule(lesson.rule))
     : lesson.try.formula
       ? ruleLine(lesson)
       : null;
@@ -612,6 +627,7 @@ function lightUp(b, { word, yes, at = 0 }, lesson) {
         drawn[i].append(rest, letter);
       };
     if (changes === "vowel") light(at, "all");
+    else if (!changes || changes === "self" || changes === "silent") light(at, !changes && PAIRS[letters([...word][at])[2]] ? "second" : true);
     else {
       light(at, true, BLUE_INK);
       light(at + 1, letters([...word][at + 1])[0] === "ㅇ" ? "all" : false);
@@ -628,7 +644,7 @@ function lightUp(b, { word, yes, at = 0 }, lesson) {
     },
     fits = (rule, letter) => !!letter && rule.letters.includes(letter);
   b.replaceChildren(
-    drawn(one, fits(first, letters(pronounce(one))[2]) && inColour(one, true, ends)),
+    drawn(one, (fits(first, letters(pronounce(one))[2]) || fits(first, letters(one)[2])) && inColour(one, true, ends)),
     drawn(two, fits(next, letters(two)[0]) && inColour(two, false, starts)),
     [...word].slice(2).join(""),
   );
@@ -711,7 +727,7 @@ const isOver = (e, x, y) => {
   const r = e.getBoundingClientRect();
   return x > r.left - 16 && x < r.right + 30 && y > r.top - 40 && y < r.bottom + 40;
 };
-function tryScreen(box, { text, word, hop }, { wait, done }) {
+function tryScreen(box, { text, word, hop }, { lesson, wait, done }) {
   const { row, tile, seat, sit, jump } = seatRow(word, hop),
     line = saidLine(word),
     picture = lessonPicture(word),
@@ -740,7 +756,7 @@ function tryScreen(box, { text, word, hop }, { wait, done }) {
     tap: send,
   });
   tile.addEventListener("keydown", e => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), send()));
-  box.append(...lessonTitle("Your turn!", text), ...[picture, row, line].filter(Boolean));
+  box.append(...lessonTitle("Your turn!", text), ...[picture, ruleReminder(lesson), row, line].filter(Boolean));
 }
 
 // Sending ㅎ away.

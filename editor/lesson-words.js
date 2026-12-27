@@ -24,7 +24,7 @@ const lessonUses = ({ hear, watch, compare, sort, try: tries, ask }) => [
   ...new Set([
     ...(hear.words || hear.letters.map(([, sound]) => sound)),
     ...(compare?.pairs.flat() || []),
-    ...[watch, ...(sort?.words || []), ...tries.words, ...ask].flatMap(q => q.pair || q.word || q.build),
+    ...[...[watch].flat(), ...(sort?.words || []), ...tries.words, ...ask].flatMap(q => q.pair || q.word || q.build),
   ]),
 ];
 const lessonGroups = () => [...new Set(Object.values(LESSONS).map(l => l.group))];

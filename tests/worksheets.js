@@ -28,11 +28,12 @@ const document = {
         if (text) add("texts", text, left, b - UP * size(), width, (UP + DOWN) * size(), { size: size() });
       },
       drawImage: (im, ...place) => im === bunny ? add("bunnies", "the bunny", ...place) : add("pics", im.word, ...place, { id: im.id }),
+      // The strokes of a letter, which have round ends, aren't kept either.
       // A QR code starts with the white square behind it. Its dots and the page itself aren't kept.
       fillRect: (a, b, width, height) => width > 10 && width < 100 && add("codes", "a QR code", a, b, width, height),
       strokeRect: (...place) => add("boxes", "a box", ...place),
       moveTo: (a, b) => (from = [a, b]),
-      lineTo: (a, b) => add("lines", "a line", from[0], from[1], a - from[0], b - from[1]),
+      lineTo: (a, b) => x.lineCap !== "round" && add("lines", "a line", from[0], from[1], a - from[0], b - from[1]),
       ...Object.fromEntries(unused.map(name => [name, () => {}])),
     };
     return { append() {}, getContext: () => x };
@@ -66,7 +67,7 @@ const inOrder = list =>
   [...list].sort((p, q) => (Math.abs(middle(p) - middle(q)) > 2 ? middle(p) - middle(q) : p.left - q.left));
 const names = list => list.map(t => t.name);
 // How many squares a word needs. A space between words is half a square.
-const lengthOf = word => [...word].reduce((sum, ch) => sum + (/\s/.test(ch) ? 0.5 : 1), 0);
+const boxLength = word => [...word].reduce((sum, ch) => sum + (/\s/.test(ch) ? 0.5 : 1), 0);
 const same = (a, b) => [...a].sort().join("|") === [...b].sort().join("|");
 // The lines of squares to write in, as text. An empty square is □, a gap is a space, and a wide gap is three.
 function squareLines({ boxes, texts }) {
@@ -116,11 +117,11 @@ function checkPage({ texts, pics, boxes, lines, codes, bunnies }, words) {
         fail("Nothing is across a line to cut, fold or write on", t.name);
   // Long phrases have to be smaller to fit.
   for (const t of texts)
-    if (t.size < (!words.includes(t.name) ? 3 : lengthOf(t.name) <= 9 ? 4 : lengthOf(t.name) <= 13 ? 2.7 : 0))
+    if (t.size < (/^\d$/.test(t.name) ? 2.3 : !words.includes(t.name) ? 3 : boxLength(t.name) <= 9 ? 4 : boxLength(t.name) <= 13 ? 2.7 : 0))
       fail("Text is big enough to read", t.name);
   for (const p of pics) if (wide(p) < 10) fail("Pictures are big enough to see", p.name);
 }
-const longest = page => Math.max(...page.pics.map(p => lengthOf(p.name)));
+const longest = page => Math.max(...page.pics.map(p => boxLength(p.name)));
 function checkSquares(page) {
   if (longest(page) <= 13 && page.boxes.some(b => isSquare(b) && wide(b) < 10))
     fail("Squares are big enough to write in", longest(page));
@@ -301,4 +302,57 @@ function checkSheets(sets, times) {
     if (!/^[가-힣]{1,3}$/.test(w) || NEVER.indexOf(w) !== i) fail("Words to avoid are whole syllables, listed once", w);
   });
   return { broken: Object.entries(broken).map(([rule, list]) => [rule, ...list]), offered, made };
+}
+
+// Makes the homework for every lesson. words: each word that has a picture, as { word, pronunciation }.
+function checkHomework(words) {
+  bunny = { naturalWidth: 280, naturalHeight: 320 };
+  const pictured = Object.fromEntries(words.map(p => [p.word, { ...p, im: { naturalWidth: 640, naturalHeight: 640, word: p.word } }]));
+  where = "HOMEWORK, in homework.js";
+  if (Object.keys(HOMEWORK).join() !== Object.keys(LESSONS).join()) fail("Every lesson has homework, in the same order", Object.keys(HOMEWORK));
+  for (const [id, work] of Object.entries(HOMEWORK)) {
+    where = LESSONS[id].name;
+    const needed = homeworkWords(work),
+      without = needed.filter(w => !pictured[w]);
+    if (without.length) {
+      fail("Every word in the homework has a picture", without);
+      continue;
+    }
+    const pages = homeworkPages(id, pictured).map(draw => draw().drawn);
+    for (const page of pages) {
+      checkPage(page, needed);
+      if (page.codes.length !== 1) fail("Every page of homework has a QR code", page.codes.length);
+      if (page.boxes.some(b => isSquare(b) && wide(b) < 10)) fail("Squares are big enough to write in", id);
+    }
+    if (needed.some(w => !pages.some(page => page.pics.some(p => p.name === w)))) fail("Every word in the homework is on a page", needed);
+    const changes = w => saidAs(pictured[w]) !== "";
+    for (const row of work.hunt || []) {
+      const [letter, ...list] = row.split(" "),
+        // Letters with this one inside them, such as ㄲ for ㄱ, would make the number to find look wrong.
+        holds = [...Object.entries(DOUBLES), ...Object.entries(MIXED)].filter(([, parts]) => parts.includes(letter)).map(([l]) => l);
+      if (list.length !== 4 || new Set(list).size !== 4) fail("A letter hunt has four different words", row);
+      if (!list.some(w => timesIn(letter, w)) || list.every(w => timesIn(letter, w))) fail("A letter hunt has words with the letter, and one without", row);
+      if (list.some(w => [...w].flatMap(letters).some(l => holds.includes(l)))) fail("A letter hunt has no letter with the right one inside it", row);
+    }
+    const taught = work.trace ? LESSONS[id].hear.letters.map(([l]) => l) : [];
+    if (work.hunt && work.hunt.map(row => row[0]).join() !== taught.join()) fail("There's a letter hunt for each letter in the lesson", taught);
+    if (LESSONS[id].group === "Sound rules") {
+      const has = text => pages[0].texts.some(t => t.name.includes(text));
+      if (pages.length !== 2) fail("A sound rule has a page to explain it, and one of questions", pages.length);
+      if (!["not how you spell it", "When does it happen?", "You write", "You say"].every(has)) fail("A sound rule says when the sound changes, and that the spelling doesn't", id);
+      for (const [w] of work.examples || []) if (!changes(w)) fail("The examples of a sound rule aren't said the way they're spelt", w);
+      if (!work.but?.[1]) fail("A sound rule shows a word where it doesn't happen", id);
+      if (!changes(work.say[0])) fail("The example of a sound rule isn't said the way it's spelt", work.say[0]);
+    }
+    if (work.match) {
+      const [yes, no] = work.match.map(list => list.split(" "));
+      if (yes.length + no.length !== 8) fail("There are eight words to choose from", [...yes, ...no]);
+      if (!yes.every(changes)) fail("Words that match a rule aren't said the way they're spelt", yes.filter(w => !changes(w)));
+      if (yes.some(w => no.includes(w))) fail("No word both matches the rule and doesn't", yes);
+    }
+    for (const w of work.ends || []) if (!"ㄱㄷㅂ".includes(lastSound(letters(w.at(-1))[2]) || "-")) fail("Every word ends with ㄱ, ㄷ or ㅂ", w);
+    const same = (work.say || []).filter(w => !changes(w));
+    if (same.length !== (/sounds the same/.test(work.hint) ? 1 : 0)) fail("Words to write aren't said the way they're spelt, unless the hint says so", same);
+  }
+  return { broken: Object.entries(broken).map(([rule, list]) => [rule, ...list]) };
 }

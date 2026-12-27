@@ -19,7 +19,7 @@
 // one in the formula is in try or ask.
 //
 // Sound rules show how a word is said when that's not how it's spelt. at is the syllable where it happens, counted from 0.
-//   hop: the syllable whose last letter moves to the empty seat after it
+//   hop: the syllable whose last letter moves to the empty seat after it. If it has two, only the second moves.
 //   changes, for the lesson or for one word: which letter changes
 //     "next": the first letter of the next syllable, because of the letter before it
 //     "last": the last letter, because of the letter after it
@@ -34,6 +34,7 @@
 //
 // rule is a formula, for either kind. It gets a screen of its own. In the sound rules it stays in sight while students try it. In the
 // basics it only does with keep, for when it helps them find the answer. Each row is [from, to] or [one, other, result].
+// A rule that works in two ways can be a list of two, each with a name, and watch a list too. Each is shown, then watched, before the next.
 const LESSONS = {
   vowels: {
     name: "Six vowels",
@@ -54,7 +55,7 @@ const LESSONS = {
     },
     rule: {
       title: "A vowel needs a friend",
-      text: "A vowel is never written alone. Silent ㅇ keeps it company.",
+      text: "A vowel is never written alone. If no other letter comes first, silent ㅇ keeps it company.",
       rows: [
         ["ㅇ", "ㅏ", "아"],
         ["ㅇ", "ㅗ", "오"],
@@ -129,12 +130,12 @@ const LESSONS = {
     rule: {
       title: "Where does the vowel go?",
       keep: true,
-      text: "Look at its long line.",
+      text: "Look at the vowel's long line. Does it stand up, or lie flat?",
       rows: [
         ["ㅏ ㅓ ㅣ", "beside"],
         ["ㅗ ㅜ ㅡ", "under"],
       ],
-      note: "Tall vowels stand beside. Flat vowels lie under.",
+      note: "Vowels that stand up go beside the first letter. Flat ones go under it.",
     },
     watch: { text: "ㅗ is flat, so it lies under ㄴ.", build: "노" },
     try: {
@@ -159,7 +160,7 @@ const LESSONS = {
     group: "The basics",
     about: "ㅂ ㅅ ㅇ ㅈ ㅎ",
     hear: {
-      text: "Five more consonants. Listen for the silent one!",
+      text: "Five more consonants. ㅇ is silent at the start of a block. ㅅ sounds like sh before ㅣ, as in 시.",
       letters: [
         ["ㅂ", "바", "between b and p"],
         ["ㅅ", "사", "s"],
@@ -211,7 +212,7 @@ const LESSONS = {
         ["ㅜ", "ㅠ"],
       ],
     },
-    watch: { text: "It goes in the same place as before.", build: "야" },
+    watch: { text: "ㅑ stands beside the first letter, just like ㅏ.", build: "야" },
     compare: {
       text: "The only difference is the y sound. Tap one, then the other.",
       sides: ["No y", "With a y"],
@@ -261,7 +262,7 @@ const LESSONS = {
       ],
       note: "At the bottom, it's the ng in “sing”.",
     },
-    watch: { text: "Start at the top and finish at the bottom.", build: "강" },
+    watch: { text: "The bottom letter goes under everything else, so it's written last.", build: "강" },
     try: {
       text: "Listen, then drag in the bottom letter.",
       words: [
@@ -294,15 +295,15 @@ const LESSONS = {
       ask: "Hold up your hand. Can you feel the air?",
     },
     rule: {
-      title: "One more line",
-      text: "Each one is a letter you know, with a bit more.",
+      title: "A little extra",
+      text: "Each one is a letter you know, with a little bit added.",
       rows: [
         ["ㄱ", "ㅋ"],
         ["ㄷ", "ㅌ"],
         ["ㅂ", "ㅍ"],
         ["ㅈ", "ㅊ"],
       ],
-      note: "The extra line adds the puff.",
+      note: "The extra bit adds the puff.",
     },
     watch: { text: "ㅋ goes first, just like ㄱ.", build: "카" },
     compare: {
@@ -408,7 +409,7 @@ const LESSONS = {
         ["ㅑ", "ㅣ", "ㅒ"],
         ["ㅕ", "ㅣ", "ㅖ"],
       ],
-      note: "They sound alike, so remember which one each word uses.",
+      note: "ㅐ and ㅔ sound alike, and so do ㅒ and ㅖ, so remember which one each word uses. After a letter like ㄱ, many people say ㅖ like ㅔ: 시계 can sound like 시게.",
     },
     watch: { text: "Tall vowels stand beside the first letter.", build: "애" },
     compare: {
@@ -442,7 +443,7 @@ const LESSONS = {
     group: "The basics",
     about: "ㅘ ㅝ ㅟ ㅢ ㅚ ㅙ ㅞ",
     hear: {
-      text: "Two vowels can slide together. Most of them start like w.",
+      text: "Two vowels can slide together. All of these start like w, except ㅢ.",
       letters: [
         ["ㅘ", "와", "*wa*sabi"],
         ["ㅝ", "워", "*wa*nt"],
@@ -456,7 +457,7 @@ const LESSONS = {
     rule: {
       title: "Vowel sums",
       keep: true,
-      text: "Say the two vowels faster and faster.",
+      text: "Say the first vowel, then slide into the second.",
       rows: [
         ["ㅗ", "ㅏ", "ㅘ"],
         ["ㅜ", "ㅓ", "ㅝ"],
@@ -466,7 +467,7 @@ const LESSONS = {
         ["ㅗ", "ㅐ", "ㅙ"],
         ["ㅜ", "ㅔ", "ㅞ"],
       ],
-      note: "ㅚ, ㅙ and ㅞ all sound the same.",
+      note: "ㅚ is the odd one out. You write ㅗ and ㅣ, but it sounds the same as ㅙ and ㅞ.",
     },
     watch: { text: "The flat one lies under, and the tall one stands beside.", build: "와" },
     try: {
@@ -497,14 +498,51 @@ const LESSONS = {
       words: ["아기", "오이", "우유"],
       ask: "Can you hear the ㅇ?",
     },
+    rule: [
+      {
+        name: "One letter",
+        title: "One letter at the bottom",
+        text: "When a letter is at the bottom and ㅇ comes next, you say that letter in the place of ㅇ.",
+        rows: [
+          ["ㄱ", "ㅇ", "ㄱ"],
+          ["ㄴ", "ㅇ", "ㄴ"],
+          ["ㅅ", "ㅇ", "ㅅ"],
+        ],
+        note: "Other letters do this too, but ㅇ says ng and never moves, and ㅎ is silent. ㄷ and ㅌ change before 이, as “The 이 trick” shows.",
+      },
+      {
+        name: "Two letters",
+        title: "Two letters at the bottom",
+        text: "When two letters are at the bottom and ㅇ comes next, you say both. The first stays, and the second takes the place of ㅇ.",
+        rows: [
+          ["ㄵ", "ㅇ", "ㄴ ㅈ"],
+          ["ㄺ", "ㅇ", "ㄹ ㄱ"],
+          ["ㄼ", "ㅇ", "ㄹ ㅂ"],
+        ],
+        note: "ㄲ and ㅆ each count as one letter, so the whole letter moves. In ㅄ and ㄳ, ㅅ gets stronger as it moves: 없어요 is 업써요.",
+      },
+    ],
     // hop: the syllable whose last letter moves to the next one, counted from 0
-    watch: { text: "The letter before it hops over and sits down.", word: "한국어", hop: 1 },
+    watch: [
+      { text: "ㄱ is at the bottom and ㅇ comes next, so ㄱ hops over and sits down.", word: "한국어", hop: 1 },
+      { text: "ㄴ and ㅈ are at the bottom and ㅇ comes next. ㄴ stays, and ㅈ hops over.", word: "앉아요", hop: 0 },
+    ],
+    sort: {
+      text: "Find the two words where a letter hops.",
+      words: [
+        { word: "음악", yes: true, why: "Yes! ㅁ is at the bottom and ㅇ comes next." },
+        { word: "강아지", why: "The letter at the bottom of 강 is ㅇ. It says ng, and it never moves." },
+        { word: "학교", why: "ㄱ is at the bottom, but ㄱ comes next. It has to be ㅇ." },
+        { word: "신어요", yes: true, why: "Yes! ㄴ is at the bottom and ㅇ comes next." },
+      ],
+    },
     try: {
       text: "Drag the letter to the empty seat.",
       words: [
         { word: "음악", hop: 0 },
         { word: "먹어요", hop: 0 },
         { word: "만들어요", hop: 1 },
+        { word: "넓어요", hop: 0, text: "Two letters are at the bottom. Drag the second one to the empty seat." },
       ],
     },
     ask: [
@@ -526,28 +564,37 @@ const LESSONS = {
     },
     rule: {
       title: "Which sound is it?",
-      text: "At the end, these letters share three sounds.",
+      text: "At the end of a word, or when a letter that isn't ㅇ comes next, these letters share three sounds.",
       rows: [
         ["ㄱ ㅋ ㄲ", "ㄱ"],
         ["ㄷ ㅌ ㅅ ㅆ ㅈ ㅊ", "ㄷ"],
         ["ㅂ ㅍ", "ㅂ"],
       ],
-      note: "ㄴ, ㄹ, ㅁ and ㅇ stay as they are. That makes seven!",
+      note: "ㄴ, ㄹ, ㅁ and ㅇ stay as they are. That makes seven! If silent ㅇ comes next, the letter hops over and keeps its own sound.",
     },
     watch: { text: "ㅋ is at the end, so it's said like ㄱ.", word: "부엌", at: 1 },
+    sort: {
+      text: "Find the two words where the bottom letter changes its sound.",
+      words: [
+        { word: "웃어요", why: "Silent ㅇ comes next, so ㅅ hops over and keeps its own sound." },
+        { word: "꽃", yes: true, why: "Yes! ㅊ is at the end of the word, so it sounds like ㄷ." },
+        { word: "곰", why: "ㅁ is at the end, but ㅁ always keeps its own sound." },
+        { word: "숲", yes: true, why: "Yes! ㅍ is at the end of the word, so it sounds like ㅂ." },
+      ],
+    },
     try: {
       text: "How does the pink letter sound at the end?",
       choices: ["ㄱ", "ㄷ", "ㅂ"],
       words: [
-        { word: "숲", at: 0 },
-        { word: "옷", at: 0 },
+        { word: "빗", at: 0 },
+        { word: "무릎", at: 1 },
         { word: "밖", at: 0 },
         { word: "낮", at: 0 },
         { word: "꽃", at: 0 },
       ],
     },
     ask: [
-      { word: "무릎", wrong: ["무륵", "무른"] },
+      { word: "숲", wrong: ["숙", "숟"] },
       { word: "밭", wrong: ["박", "밥"] },
       { word: "부엌", wrong: ["부얻", "부업"] },
       { word: "있다", wrong: ["익따", "입따"] },
@@ -570,6 +617,7 @@ const LESSONS = {
       text: "Then the pink letter powers up!",
       result: "It powers up!",
       turns: ["ㄱㄲ", "ㄷㄸ", "ㅂㅃ", "ㅅㅆ", "ㅈㅉ"],
+      note: "It's the sound that counts, not the spelling. ㄲ at the end sounds like ㄱ, ㅍ like ㅂ, and ㅅ, ㅈ and ㅊ like ㄷ.",
     },
     watch: { text: "The blue letter bumps the next one and makes it stronger.", word: "학교", at: 0 },
     sort: {
@@ -586,8 +634,8 @@ const LESSONS = {
       choices: ["ㄲ", "ㄸ", "ㅆ"],
       words: [
         { word: "입구", at: 0 },
-        { word: "식당", at: 0 },
-        { word: "택시", at: 0 },
+        { word: "닫다", at: 0 },
+        { word: "낚시", at: 0, text: "At the end, ㄲ sounds like ㄱ. Drag the strong letter onto the pink one." },
       ],
     },
     ask: [
@@ -622,7 +670,7 @@ const LESSONS = {
       next: { name: "Next syllable", text: "starts with", letters: "ㄴㅁ" },
       text: "Then the pink letter turns into its nose partner.",
       result: "It changes!",
-      note: "ㅇ at the start is silent, so it doesn't count.",
+      note: "It's the sound that counts, not the spelling. ㅍ at the end sounds like ㅂ, and ㅅ, ㅆ, ㅌ and ㅊ sound like ㄷ.",
     },
     watch: { text: "ㄱ is at the end and ㅁ comes next, so ㄱ turns into its nose partner, ㅇ.", word: "국물", at: 0 },
     sort: {
@@ -661,15 +709,24 @@ const LESSONS = {
     },
     rule: {
       title: "When is ㅎ silent?",
-      text: "When it's at the end, and ㅇ comes next.",
+      text: "When it's at the bottom, and silent ㅇ comes next.",
       rows: [
         ["ㅎ", "ㅇ", "no sound"],
         ["ㄶ", "ㅇ", "ㄴ"],
         ["ㅀ", "ㅇ", "ㄹ"],
       ],
-      note: "If ㅎ has a friend, the friend hops to the empty seat.",
+      note: "In ㄶ and ㅀ, the letter beside ㅎ hops to the empty seat. ㅎ at the start, as in 하마, is still said.",
     },
     watch: { text: "ㅇ comes next, so ㅎ floats away.", word: "좋아요", at: 0 },
+    sort: {
+      text: "Find the two words where ㅎ is silent.",
+      words: [
+        { word: "하마", why: "ㅎ is at the start of 하, not at the bottom, so you say it." },
+        { word: "쌓아요", yes: true, why: "Yes! ㅎ is at the bottom and silent ㅇ comes next." },
+        { word: "좋다", why: "ㅎ is at the bottom, but ㄷ comes next. It has to be ㅇ. The next lesson shows what happens here." },
+        { word: "많아요", yes: true, why: "Yes! ㄶ ends with ㅎ, and silent ㅇ comes next." },
+      ],
+    },
     try: {
       text: "Drag the ㅎ out of the box.",
       words: [
@@ -695,41 +752,57 @@ const LESSONS = {
       words: ["좋다", "약해요"],
       ask: "Where did the ㅎ go?",
     },
-    rule: {
-      title: "ㅎ sums",
-      text: "ㅎ and these letters join into one.",
-      rows: [
-        ["ㄱ", "ㅎ", "ㅋ"],
-        ["ㄷ", "ㅎ", "ㅌ"],
-        ["ㅂ", "ㅎ", "ㅍ"],
-        ["ㅈ", "ㅎ", "ㅊ"],
-      ],
-      note: "It works whichever one comes first.",
-    },
-    watch: { text: "ㅎ joins ㄷ, and together they make ㅌ.", word: "좋다", at: 0 },
+    rule: [
+      {
+        name: "ㅎ comes first",
+        title: "When ㅎ comes first",
+        text: "ㅎ is at the bottom, and ㄱ, ㄷ or ㅈ comes next. You say the two letters as one sound.",
+        rows: [
+          ["ㅎ", "ㄱ", "ㅋ"],
+          ["ㅎ", "ㄷ", "ㅌ"],
+          ["ㅎ", "ㅈ", "ㅊ"],
+        ],
+        note: "ㄶ and ㅀ end with ㅎ, so they work the same way. If ㅅ comes next, there's no puff. ㅎ goes, and ㅅ gets stronger: 좋습니다 is 조씀니다.",
+      },
+      {
+        name: "ㅎ comes second",
+        title: "When ㅎ comes second",
+        text: "ㄱ, ㄷ, ㅂ or ㅈ is at the bottom, and ㅎ comes next. You still say the two letters as one sound.",
+        rows: [
+          ["ㄱ", "ㅎ", "ㅋ"],
+          ["ㄷ", "ㅎ", "ㅌ"],
+          ["ㅂ", "ㅎ", "ㅍ"],
+          ["ㅈ", "ㅎ", "ㅊ"],
+        ],
+        note: "ㅅ at the bottom sounds like ㄷ, so it works too: 못해요 is 모태요. You always write both letters. Only the sound changes.",
+      },
+    ],
+    watch: [
+      { text: "ㅎ comes first, then ㄷ. They join, and you say ㅌ.", word: "좋다", at: 0 },
+      { text: "ㄱ comes first, then ㅎ. They join too, and you say ㅋ.", word: "약해요", at: 0 },
+    ],
     sort: {
-      text: "Find the two words where ㅎ joins in.",
+      text: "Find the two words where ㅎ joins in. It can come first or second.",
       words: [
-        { word: "학교", why: "ㅎ is at the start, with no letter before it to join." },
-        { word: "놓고", yes: true, why: "Yes! ㅎ meets ㄱ, and they make ㅋ." },
-        { word: "입학", yes: true, why: "Yes! ㅂ meets ㅎ, and they make ㅍ." },
-        { word: "좋아요", why: "ㅇ comes next, so ㅎ is silent." },
+        { word: "전화", why: "ㄴ comes before ㅎ, but ㅎ can't join ㄴ, so nothing changes." },
+        { word: "놓고", yes: true, why: "Yes! ㅎ comes first, then ㄱ. Together they sound like ㅋ." },
+        { word: "입학", yes: true, why: "Yes! ㅂ comes first, then ㅎ. Together they sound like ㅍ." },
+        { word: "좋아요", why: "ㅇ comes after ㅎ, so ㅎ is silent. It needs ㄱ, ㄷ or ㅈ to join." },
       ],
     },
     try: {
-      text: "Drag the letter that the two make together.",
       choices: ["ㅋ", "ㅌ", "ㅍ"],
       words: [
-        { word: "약해요", at: 0 },
-        { word: "많다", at: 0 },
-        { word: "입학", at: 0 },
-        { word: "맞히다", at: 0, choices: ["ㅊ", "ㅌ", "ㅋ"] },
+        { word: "놓고", at: 0, text: "ㅎ comes first, then ㄱ. Drag the sound they make together." },
+        { word: "많다", at: 0, text: "ㄶ ends with ㅎ, then ㄷ comes next. Drag the sound ㅎ and ㄷ make together." },
+        { word: "입학", at: 0, text: "ㅂ comes first, then ㅎ. Drag the sound they make together." },
+        { word: "맞히다", at: 0, choices: ["ㅊ", "ㅌ", "ㅋ"], text: "ㅈ comes first, then ㅎ. Drag the sound they make together." },
       ],
     },
     ask: [
-      { word: "놓고", wrong: ["노고", "논고"] },
       { word: "끓다", wrong: ["끌다", "끈다"] },
       { word: "목욕해요", wrong: ["모교해요", "모굥해요"] },
+      { word: "약해요", wrong: ["야개요", "야해요"] },
     ],
   },
   "two-letters": {
@@ -745,14 +818,23 @@ const LESSONS = {
     },
     rule: {
       title: "Which one is said?",
-      text: "It's usually the first. Three pairs say the second.",
+      text: "At the end of a word, or when a letter that isn't ㅇ comes next, you say only one. It's usually the first.",
       rows: [
         ["ㄳ ㄵ ㄶ ㄼ ㄾ ㅀ ㅄ", "first"],
         ["ㄺ ㄻ ㄿ", "second"],
       ],
-      note: "Just remember ㄺ, ㄻ and ㄿ. All the others say the first.",
+      note: "Just remember ㄺ, ㄻ and ㄿ. If silent ㅇ comes next, you say both. Two surprises: ㄺ says ㄹ before ㄱ (읽고 is 일꼬), and 밟다 is 밥따.",
     },
     watch: { text: "ㄺ says the second letter, ㄱ.", word: "닭", at: 0 },
+    sort: {
+      text: "Find the two words where you say only one of the bottom letters.",
+      words: [
+        { word: "여덟", at: 1, yes: true, why: "Yes! ㄼ is at the end of the word, so you say only ㄹ." },
+        { word: "읽어요", why: "Silent ㅇ comes next, so you say both. ㄹ stays, and ㄱ hops over." },
+        { word: "없다", yes: true, why: "Yes! ㄷ comes next, not ㅇ, so you say only ㅂ." },
+        { word: "앉아요", why: "Silent ㅇ comes next, so you say both. ㄴ stays, and ㅈ hops over." },
+      ],
+    },
     try: {
       text: "Which of the two pink letters is said?",
       words: [
@@ -788,9 +870,18 @@ const LESSONS = {
       text: "Then the pink letter powers up!",
       result: "It powers up!",
       turns: ["ㄱㄲ", "ㄷㄸ", "ㅅㅆ", "ㅈㅉ"],
-      note: "This is for doing and describing words, like 앉다.",
+      note: "This is for doing and describing words, like 앉다. ㄺ, ㄳ and ㅄ have a ㄱ or ㅂ sound, so they power up the next letter in every word.",
     },
     watch: { text: "The blue letters bump ㄷ and make it stronger.", word: "앉다", at: 0 },
+    sort: {
+      text: "Find the two words that match the rule.",
+      words: [
+        { word: "많다", why: "ㄶ isn't one of these pairs. It ends with ㅎ, so ㅎ and ㄷ join and sound like ㅌ." },
+        { word: "젊다", yes: true, why: "Yes! ㄻ is at the end and ㄷ comes next." },
+        { word: "넓어요", why: "ㄼ is at the end, but silent ㅇ comes next. ㅂ just hops over." },
+        { word: "짧다", yes: true, why: "Yes! ㄼ is at the end and ㄷ comes next." },
+      ],
+    },
     try: {
       text: "Drag the strong letter onto the pink one.",
       formula: true,
@@ -820,11 +911,12 @@ const LESSONS = {
     },
     rule: {
       title: "ㄹ wins",
-      text: "ㄴ turns into ㄹ, whichever comes first.",
+      text: "When ㄴ and ㄹ are side by side, ㄴ turns into ㄹ. It doesn't matter which comes first.",
       rows: [
         ["ㄹ", "ㄴ", "ㄹㄹ"],
         ["ㄴ", "ㄹ", "ㄹㄹ"],
       ],
+      note: "You say ㄹ twice: once at the end of the first syllable, and once at the start of the next.",
     },
     watch: { text: "ㄹ bumps into ㄴ, and ㄴ turns into ㄹ.", word: "설날", at: 0, changes: "next" },
     sort: {
@@ -869,7 +961,7 @@ const LESSONS = {
         ["ㅁ", "ㄹ", "ㄴ"],
         ["ㅇ", "ㄹ", "ㄴ"],
       ],
-      note: "ㅁ and ㅇ don't change. Only ㄹ does.",
+      note: "ㅁ and ㅇ don't change. Only ㄹ does. After a ㄱ or ㅂ sound, ㄹ turns into ㄴ too, and then ㄱ or ㅂ turns into its nose partner: 독립 is 동닙.",
     },
     watch: { text: "ㅇ is at the end and ㄹ comes next, so ㄹ turns into ㄴ.", word: "종로", at: 0 },
     sort: {
@@ -903,18 +995,19 @@ const LESSONS = {
     group: "Sound rules",
     changes: "join",
     hear: {
-      text: "ㄷ and ㅌ change their sound when 이 comes next.",
+      text: "ㄷ and ㅌ at the bottom change their sound when 이 comes next.",
       words: ["같이", "해돋이"],
       ask: "Can you hear ㅊ and ㅈ?",
     },
     rule: {
-      title: "The 이 trick",
-      text: "The letter hops over to 이 and changes.",
+      title: "When does it happen?",
+      text: "When ㄷ or ㅌ is at the bottom and 이 comes next, the letter hops over and changes. With 히, ㄷ changes too.",
       rows: [
         ["ㄷ", "이", "지"],
         ["ㅌ", "이", "치"],
+        ["ㄷ", "히", "치"],
       ],
-      note: "It only happens with 이.",
+      note: "여 counts as 이, as it's short for 이어: 붙여요 is 부처요. With any other vowel, the letter just hops: 받아요 is 바다요.",
     },
     watch: { text: "이 comes next, so ㅌ hops over and turns into ㅊ.", word: "같이", at: 0 },
     sort: {
@@ -960,7 +1053,7 @@ const LESSONS = {
         ["ㄴ", "ㅢ", "ㅣ"],
         ["ㅎ", "ㅢ", "ㅣ"],
       ],
-      note: "With silent ㅇ, ㅢ keeps its own sound.",
+      note: "After any consonant you can hear, ㅢ says ㅣ. With silent ㅇ, it keeps its own sound at the start of a word. Later in a word, many people say 이: 회의 can sound like 회이.",
     },
     watch: { text: "ㄴ is in front, so ㅢ is said ㅣ.", word: "무늬", at: 1 },
     sort: {
