@@ -95,14 +95,14 @@ function makeSearch(list) {
   }
   throw Error("These words don't fit in a word search");
 }
-function searchSheet(title, rows) {
+function searchSheet(title, rows, link) {
   const list = rows.filter((r, i) => hides(r.word) && rows.findIndex(other => other.word === r.word) === i);
   return pagesOf(list, 10).map(list => () => {
     const { grid, size } = makeSearch(list.map(r => r.word)),
-      x = newPage(title, "Find each word. Look across and down."),
+      x = newPage(title, "Find each word. Look across and down.", link),
       cell = Math.min(182 / size, 21),
       left = 105 - (cell * size) / 2,
-      top = 34;
+      top = 37;
     grid.forEach((ch, q) => {
       const a = left + (q % size) * cell,
         b = top + ((q / size) | 0) * cell;

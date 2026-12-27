@@ -43,7 +43,8 @@ function squaresOf(word) {
   }
   return { squares, length: at };
 }
-function newPage(title, note, name = true) {
+// link is for the QR code in the top corner, if it has one.
+function newPage(title, note, link, name = true) {
   const c = el("canvas", { width: Math.round(210 * MM), height: Math.round(297 * MM) }),
     x = c.getContext("2d");
   x.scale(MM, MM);
@@ -107,12 +108,70 @@ function newPage(title, note, name = true) {
       x.drawImage(big, px, py, S, S);
     }
   };
-  x.put(title, 14, 21, 7, { weight: 700, width: name ? 95 : 180 });
+  // A QR code in the face of the Chuseok moon's bunny, with a caption: 20 mm wide and 30 mm high. A scanner still reads round dots, but it needs the
+  // clear space inside the frame, and dark colours.
+  x.qr = (link, right, top) => {
+    const dot = 4 / MM, // four of the canvas's own dots
+      S = DOTS * dot,
+      W = 20,
+      left = right - W,
+      face = top + 7,
+      a = Math.round((left + (W - S) / 2) * MM) / MM,
+      b = Math.round((face + (W - S) / 2) * MM) / MM;
+    const round = (px, py, size, r, color) => {
+      x.fillStyle = color;
+      x.beginPath();
+      x.roundRect(px, py, size, size, r);
+      x.fill();
+    };
+    x.fillStyle = "#fff";
+    x.fillRect(left, top, W, W + 7);
+    // Each ear leans out, and its bottom is hidden behind the face.
+    for (const [cx, lean] of [
+      [left + 5.6, -0.22],
+      [right - 5.6, 0.22],
+    ])
+      for (const [wide, tall, color] of [
+        [2.9, 6.6, "#111"],
+        [2.35, 6.05, "#fff"],
+        [1.2, 4.4, "#ffb3cf"],
+      ]) {
+        x.fillStyle = color;
+        x.beginPath();
+        x.ellipse(cx, top + 6.7, wide, tall, lean, 0, 7);
+        x.fill();
+      }
+    round(left, face, W, 4, "#111");
+    round(left + 0.6, face + 0.6, W - 1.2, 3.4, "#fff");
+    const dark = "#111",
+      last = DOTS - 7,
+      corners = [
+        [0, 0],
+        [0, last],
+        [last, 0],
+      ];
+    qrCode(link).forEach((row, r) =>
+      row.forEach((on, c) => {
+        if (on && !corners.some(([p, q]) => r >= p && r < p + 7 && c >= q && c < q + 7))
+          round(a + c * dot, b + r * dot, dot, dot / 2, dark);
+      }),
+    );
+    for (const [r, c] of corners)
+      for (const [inset, curve, color] of [
+        [0, 2.2, dark],
+        [1, 1.4, "#fff"],
+        [2, 1.1, dark],
+      ])
+        round(a + (c + inset) * dot, b + (r + inset) * dot, (7 - inset * 2) * dot, curve * dot, color);
+    x.put("More word games", left + W / 2, top + 30, 3, { color: "#555", align: "center" });
+  };
+  x.put(title, 14, 21, 7, { weight: 700, width: name ? 84 : 180 });
   if (name) {
-    x.put("이름 Name", 120, 21, 4, { color: "#555" });
-    x.line(143, 21.5, 196, 21.5);
+    x.put("이름 Name", 102, 21, 4, { color: "#555" });
+    x.line(122, 21.5, 171, 21.5);
   }
-  if (note) x.put(note, 14, 29, 4, { color: "#555" });
+  if (note) x.put(note, 14, 29, 4, { color: "#555", width: link ? 155 : 182 });
+  if (link) x.qr(link, 197, 5);
   x.canvasEl = c;
   return x;
 }

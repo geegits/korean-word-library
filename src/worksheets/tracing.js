@@ -1,9 +1,9 @@
-function traceSheet(title, rows) {
+function traceSheet(title, rows, link) {
   return pagesOf(rows, 5).map(list => () => {
-    const x = newPage(title);
+    const x = newPage(title, "", link);
     list.forEach((row, i) => {
       const { word } = row,
-        top = 29 + i * 51,
+        top = 37 + i * 51,
         S = 34;
       x.pic(row, 14, top, S);
       x.put(word, 14 + S / 2, top + 43, 6.5, { align: "center", weight: 600, width: S });

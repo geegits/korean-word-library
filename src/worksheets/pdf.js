@@ -60,7 +60,7 @@ async function worksheet(set, kind, status) {
         set.pairs.filter(ready).map(async p => ({ word: clean(p.word), emoji: p.emoji, im: await loadPic(p) })),
       );
     const title = clean(set.title) || "Korean words",
-      data = await makePdf(sheet.make(title, rows));
+      data = await makePdf(sheet.make(title, rows, setLink(set)));
     const filename = `${title.replace(/[^\p{L}\p{N} -]/gu, "").trim() || "Korean words"} ${sheet.name.toLowerCase()}.pdf`;
     status.textContent = "";
     const a = el("a", { href: URL.createObjectURL(data), download: filename });

@@ -9,11 +9,11 @@ Math.random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
 const document = {
   addEventListener() {},
   createElement() {
-    const drawn = { texts: [], pics: [], boxes: [], lines: [] },
+    const drawn = { texts: [], pics: [], boxes: [], lines: [], codes: [] },
       add = (kind, name, left, top, width, height, more) =>
         drawn[kind].push({ name, left, top, right: left + width, bottom: top + height, ...more });
     const size = () => parseFloat(x.font.split(" ")[1]);
-    const unused = ["scale", "setLineDash", "fillRect", "beginPath", "stroke", "arc", "fill"];
+    const unused = ["scale", "setLineDash", "beginPath", "stroke", "arc", "fill", "roundRect", "ellipse"];
     let from;
     const x = {
       drawn,
@@ -28,6 +28,8 @@ const document = {
         if (text) add("texts", text, left, b - UP * size(), width, (UP + DOWN) * size(), { size: size() });
       },
       drawImage: (im, ...place) => add("pics", im.word, ...place, { id: im.id }),
+      // A QR code starts with the white square behind it. Its dots and the page itself aren't kept.
+      fillRect: (a, b, width, height) => width > 10 && width < 100 && add("codes", "a QR code", a, b, width, height),
       strokeRect: (...place) => add("boxes", "a box", ...place),
       moveTo: (a, b) => (from = [a, b]),
       lineTo: (a, b) => add("lines", "a line", from[0], from[1], a - from[0], b - from[1]),
@@ -81,7 +83,13 @@ function squareLines({ boxes, texts }) {
 }
 
 /* ---------- rules for every sheet ---------- */
-function checkPage({ texts, pics, boxes, lines }, words) {
+function checkPage({ texts, pics, boxes, lines, codes }, words) {
+  for (const code of codes) {
+    if (!within(code, { left: 5, right: 205, top: 5, bottom: 290 }))
+      fail("Every QR code is on the page", `${code.left}, ${code.top}`);
+    for (const t of [...texts, ...pics, ...boxes, ...lines])
+      if (over(t, code)) fail("Every QR code has clear space around it, so that it scans", t.name);
+  }
   const things = [...texts, ...pics];
   for (const t of [...things, ...boxes])
     if (t.left < 5 || t.right > 205 || t.top < 5 || t.bottom > 290)
@@ -259,14 +267,17 @@ function checkSheets(sets, times) {
         let pages;
         try {
           // The quotes keep the title apart from a word that is the same.
-          pages = sheet.make(`“${set.title}”`, rows).map(make => make().drawn);
+          pages = sheet.make(`“${set.title}”`, rows, setLink({ id: "set-mxzrytf3ifua4" })).map(make => make().drawn);
         } catch (e) {
           fail("Every sheet can be made", e);
           break;
         }
         made++;
         versions.add(JSON.stringify(pages));
-        for (const page of pages) checkPage(page, words);
+        for (const page of pages) {
+          checkPage(page, words);
+          if (page.codes.length !== (kind === "bingo" ? 0 : 1)) fail("Every page has a QR code, except in bingo", page.codes.length);
+        }
         if (kind !== "bingo") {
           const counts = pages.map(page => page.pics.length);
           if (Math.max(...counts) - Math.min(...counts) > 1) fail("Words are shared evenly between the pages", counts);

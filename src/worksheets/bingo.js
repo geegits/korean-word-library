@@ -23,7 +23,7 @@ function bingoSheet(title, rows) {
   const cards = bingoCards(rows),
     size = cards[0].length;
   const pages = pagesOf(cards, 4).map(list => () => {
-    const x = newPage("", "", false),
+    const x = newPage("", "", null, false),
       S = 84,
       w = S / 2,
       h = Math.min(50, 216 / size);
@@ -53,6 +53,7 @@ function bingoSheet(title, rows) {
     const x = newPage(
       title + " bingo: caller's list",
       `Read the words out in this order and tick them off. The first to cover all ${size} pictures wins.`,
+      null,
       false,
     );
     list.forEach((r, i) => {

@@ -7,6 +7,7 @@ import json
 import pathlib
 import random
 import re
+import shutil
 import subprocess
 import sys
 import unittest
@@ -84,6 +85,19 @@ class WorksheetTest(unittest.TestCase):
 
     def test_every_set_in_the_project(self):
         self.make(self.sets, 10)
+
+    @unittest.skipUnless(shutil.which("swift"), "needs Apple's command line tools")
+    def test_every_qr_code_opens_its_set(self):
+        """Reads the code for every set with the Mac's own QR reader."""
+        ids = [s["id"] for s in builder.finished(json.loads((PROJECT / "sets" / "sets.json").read_text(encoding="utf-8")))]
+        code = (PROJECT / "src" / "worksheets" / "qr-code.js").read_text(encoding="utf-8")
+        run = f"{code}\nprint(JSON.stringify({json.dumps(ids)}.map(id => qrCode(setLink({{ id }})))))"
+        codes = subprocess.run([JSC, "-e", run], capture_output=True, encoding="utf-8", timeout=60)
+        self.assertEqual(codes.returncode, 0, codes.stdout + codes.stderr)
+        reader = PROJECT / "tests" / "read_codes.swift"
+        read = subprocess.run(["swift", reader], input=codes.stdout, capture_output=True, encoding="utf-8", timeout=120)
+        self.assertEqual(read.returncode, 0, read.stderr)
+        self.assertEqual(json.loads(read.stdout), [f"https://www.missleesgames.com/?set={id}" for id in ids])
 
     def test_awkward_sets(self):
         self.make([(title, split(words)) for title, words in AWKWARD.items()], 10)
