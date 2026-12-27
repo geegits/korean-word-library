@@ -11,12 +11,14 @@ function inGroups(list) {
 }
 // For parents, teachers and search engines, so it's left out of the home screen app.
 const wordLists = () => (isApp() ? null : el("a", { href: "words/" }, "See all the word lists"));
-// Students pick a level, then a word set. The first time on a device, they pick a character before that, which sets the style.
+// Students choose to learn sounds or play with words. The first time on a device, they pick a character before that, which sets the style.
 function home() {
   if (visit({})) return;
   stopGame();
   dress();
   if (!pickedStyle()) return pickFriend();
+  const friend = readyArt(friendPicture(), "beside"),
+    levels = LEVELS.filter(v => setsAt(v.id).length).length;
   app.replaceChildren(
     el(
       "nav",
@@ -26,14 +28,26 @@ function home() {
     el(
       "div",
       { class: "page" },
+      el("div", { class: "welcome" }, friend, el("h1", {}, "What do you want to do?")),
+      // The two are equally important, so they're the same size.
       el(
         "div",
-        { class: "welcome" },
-        holdPlace(el("div", { class: "head" }, el("h1", {}, TITLE)), scenePicture(theme)),
-        learnButton(),
+        { class: "doorways" },
+        door("learn", "Learn sounds", `${Object.keys(LESSONS).length} lessons, from letters to sound rules`, learnPage, [
+          letterTile("ㄱ", true),
+          el("b", {}, "+"),
+          letterTile("ㅏ", true),
+          el("b", {}, "="),
+          letterTile("가", true),
+        ]),
+        door(
+          "play",
+          "Play with words",
+          `${Object.keys(GAMES).length} games in ${levels} level${levels === 1 ? "" : "s"}`,
+          levelsPage,
+          ["quiz", "race", "balloon", "fishing"].map(gameIcon),
+        ),
       ),
-      el("h2", { class: "step-title" }, "Choose your level"),
-      el("div", { class: "levels" }, ...LEVELS.map((v, i) => levelTile(v.id, i))),
       addToHome(),
       isApp()
         ? null
@@ -43,6 +57,32 @@ function home() {
             "Miss Lee's Games: free Korean word games and printable worksheets for primary school children. ",
             wordLists(),
           ),
+    ),
+  );
+  startScroll();
+  loadEarly([drawing(`themes/${theme}`)]); // for the next page
+  loadMap();
+}
+const door = (kind, name, about, go, drawings) =>
+  el(
+    "button",
+    { class: `doorway ${kind}`, onclick: () => go() },
+    el("span", { class: "doorway-art", "aria-hidden": "true" }, ...drawings),
+    el("span", { class: "doorway-name" }, el("b", {}, name), el("small", {}, about)),
+  );
+// Behind Play with words: students pick a level, then a word set.
+function levelsPage() {
+  if (visit({ levels: true })) return;
+  stopGame();
+  dress();
+  app.replaceChildren(
+    el("nav", { class: "top-bar" }, el("div", {}, backButton("Home", home), styleButton(levelsPage))),
+    el(
+      "div",
+      { class: "page" },
+      holdPlace(el("div", { class: "head" }, el("h1", {}, TITLE)), scenePicture(theme)),
+      el("h2", { class: "step-title" }, "Choose your level"),
+      el("div", { class: "levels" }, ...LEVELS.map((v, i) => levelTile(v.id, i))),
     ),
   );
   startScroll();
@@ -91,7 +131,7 @@ function setList(level, last) {
       el(
         "div",
         {},
-        backButton("All levels", home),
+        backButton("All levels", levelsPage),
         styleButton(() => setList(level)),
       ),
     ),

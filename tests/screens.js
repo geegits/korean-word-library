@@ -76,13 +76,19 @@ document.head.append(el("style", {}, "::-webkit-scrollbar { display: none; }"));
 await wait(300);
 await checkPage("Choosing a character");
 document.querySelector(".friends button").click();
+await checkPage("Learn or play");
+const doors = [...document.querySelectorAll(".doorway")].map(e => e.getBoundingClientRect());
+if (doors.length !== 2 || Math.abs(doors[0].width - doors[1].width) > 1 || Math.abs(doors[0].height - doors[1].height) > 1) problems.push("Learn and Play aren't the same size");
+if (!document.querySelector(".doorway").matches(".learn")) problems.push("Learn isn't first");
+if (document.documentElement.scrollHeight > innerHeight) problems.push(`Learn and Play don't fit on the screen, by ${document.documentElement.scrollHeight - innerHeight}`);
+document.querySelector(".doorway.play").click();
 await checkPage("Choosing a level");
 for (const level of [...new Set(sets.map(s => s.level))]) {
   setList(level);
   await checkPage(`The sets in ${level}`);
 }
 // Held sideways, an iPad shows every level with nothing to scroll.
-home();
+levelsPage();
 await wait(100);
 if (DEVICE.width > 1000 && document.documentElement.scrollHeight > innerHeight) problems.push("The levels don't fit on the screen");
 

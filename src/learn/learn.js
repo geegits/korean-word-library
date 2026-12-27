@@ -10,14 +10,6 @@ const starRow = n =>
   );
 const letterTile = (letter, face) =>
   el("span", { class: "jamo" + (face ? " with-face" : ""), lang: "ko" }, el("b", {}, letter));
-const learnButton = () =>
-  el(
-    "button",
-    { class: "learn-button", onclick: () => learnPage() },
-    letterTile("ㄱ", true),
-    letterTile("ㅏ", true),
-    el("span", {}, el("b", {}, "Learn"), el("small", {}, "Letters and sound rules")),
-  );
 function learnPage() {
   if (visit({ learn: "lessons" })) return;
   stopGame();
@@ -27,11 +19,11 @@ function learnPage() {
     ids = Object.keys(LESSONS),
     groups = [...new Set(ids.map(id => LESSONS[id].group))];
   app.replaceChildren(
-    el("nav", { class: "top-bar" }, el("div", {}, backButton("All levels", home), styleButton(learnPage))),
+    el("nav", { class: "top-bar" }, el("div", {}, backButton("Home", home), styleButton(learnPage))),
     el(
       "div",
       { class: "page" },
-      holdPlace(el("div", { class: "head small" }, friend, el("h1", {}, "Learn")), scenePicture(theme), friend),
+      holdPlace(el("div", { class: "head small" }, friend, el("h1", {}, "Learn sounds")), scenePicture(theme), friend),
       ...groups.flatMap(name => [
         el("h2", { class: "group-title" }, name),
         el("div", { class: "lessons" }, ...ids.filter(id => LESSONS[id].group === name).map(lessonCard)),

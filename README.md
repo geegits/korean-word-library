@@ -4,9 +4,9 @@ Picture and word games that help primary school children learn Korean. Works on 
 
 **Play: https://www.missleesgames.com/**
 
-The first time on a device, students pick a character to play with, which sets the visual style. They can change it later with **Change character**. Then they choose a level and a word set. A link to a level or a set skips the character page.
+The first time on a device, students pick a character to play with, which sets the visual style. They can change it later with **Change character**. Then they choose **Learn sounds** or **Play with words**, which are given equal space. Play with words leads to the levels, then the word sets. A link to a level or a set skips the character page.
 
-**Learn**, on the first page, has short lessons about Korean letters and sounds. There are ten on the basics, from single letters to building syllables, and twelve on sound rules, one for each way that words are said differently from their spelling. Each lesson lets students hear the idea, watch it, try it and answer three questions, for up to three stars.
+**Learn sounds**, called Learn for short below, has short lessons about Korean letters and sounds. There are ten on the basics, from single letters to building syllables, and twelve on sound rules, one for each way that words are said differently from their spelling. Each lesson lets students hear the idea, watch it, try it and answer three questions, for up to three stars.
 
 There are 29 games, including a word list, flash cards, matching pairs, quizzes, a listening game, a car race, an alien chase, balloon pop, picture slicing, a gold mine, a maze, a fishing pond, a rice cake tower, a toy shop, a penalty shootout and spelling, and sixteen visual styles to choose from. Each set also has five or six printable worksheets: tracing, match up, write the word, word search, flash cards and bingo. Word search is only offered when at least five of the set's words, and more than half, are single words of two or more syllables. Words are read aloud from saved audio clips, so they sound the same on every device. The four games for learning words have an **English** switch, which shows what each word means. There are no accounts: style choices, the English switch and best results stay on the device. Visits to the real website are counted, without cookies, by Cloudflare Web Analytics (`src/core/visits.js`).
 
@@ -20,7 +20,7 @@ There are 29 games, including a word list, flash cards, matching pairs, quizzes,
 - `editor/`: the word editor, which runs only on your own computer. `editor/app/` makes it into a Mac app, `Miss Lee's Word Studio.app`, which isn't kept in Git.
 - `sets/sets.json`: the word sets, with any uploaded pictures in `sets/pictures/` and audio clips in `sets/audio/`. The editor saves here.
 - `sets/levels.json`: the levels, in the order students see them.
-- `sets/site.json`: the title on the website's first page.
+- `sets/site.json`: the title on the website's page of levels.
 - `sets/pages.json`: the address of each set's page, filled in when you publish. An address stays the same when a set's title changes, so links to it keep working.
 - `docs/`: the website, served by GitHub Pages, which can use only the whole project or a folder with this name. `icon.png` and the other sizes of the icon, `manifest.webmanifest` (the name and icons for the home screen app; if `icon.png` or `share.jpg` changes, raise the number after `?v=` in `src/` and `pages.py`, or devices keep showing the old one), `opening/` (what iPhones and iPads show while the home screen app opens, drawn by `art/opening.swift`), `CNAME` (the website's own address), `share.jpg` (the picture shown with shared links), `robots.txt` and `sitemap.xml` (for search engines) and `llms.txt` (a summary for AI assistants) are kept there. Everything else in it is generated, so don't edit it by hand.
 - `build.py`: joins `src/`, `art/` and the word sets into the website, with its pictures and audio as separate files so each loads only when needed. It also makes small copies of the pictures in the list of sets, and a much lighter AVIF copy of every picture, with `sips`, which comes with every Mac. Devices that can't show AVIF, such as iPads before iPadOS 16, get the original.
@@ -36,9 +36,9 @@ There are 29 games, including a word list, flash cards, matching pairs, quizzes,
 2. Choose a set, or press **+ New set** in a level, and make your changes. They save automatically to `sets/`.
 3. Each word and set is marked **New**, **Edited**, **Unfinished** or **Published**, compared with the version on GitHub. Press **Publish to students** to see everything that will change, then **Publish**. This makes audio for new words, rebuilds the website, commits `sets/` and `docs/`, and pushes to GitHub. It refuses while there are uncommitted changes to the code.
 
-Every page of the website has its own address, which changes as you move around. Copy it to send students straight to a level, a set or one game, such as https://www.missleesgames.com/?set=starter-fruit&game=quiz.
+Every page of the website has its own address, which changes as you move around. Copy it to send students straight to a level, a set or one game, such as https://www.missleesgames.com/?set=starter-fruit&game=quiz. The list of levels is https://www.missleesgames.com/?play=levels.
 
-To change the title on the website's first page, press **Change** beside **Website title** on the editor's first page. The name shown in browser tabs and search results is separate, in `src/page.html`. Once a set is open, its tab shows the set's own title instead, then the game's.
+To change the title on the website's page of levels, press **Change** beside **Website title** on the editor's first page. The name shown in browser tabs and search results is separate, in `src/page.html`. Once a set is open, its tab shows the set's own title instead, then the game's.
 
 Each set belongs to a **level**, saved as `level`. Press **Add level** to make another, up to 12, or **Rename** beside one. An empty level can be deleted, except General, which holds any set without a level. A level with no finished sets shows "Coming soon". Group sort only borrows words from sets in the same level, under the same heading.
 

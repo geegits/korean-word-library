@@ -349,8 +349,10 @@ dialog {
   border-bottom: var(--line);
   padding: calc(8px + var(--top)) 0 8px;
 }
-/* Less blank space under the levels, so that they fit on an iPad held sideways, with nothing to scroll. */
-.ipad-app .page:has(.levels) {
+/* Less blank space under the levels, so that they fit on an iPad held sideways, and under Learn and Play, so that they fit on
+   any screen, with nothing to scroll. */
+.ipad-app .page:has(.levels),
+.page:has(.doorways) {
   padding-bottom: var(--foot);
 }
 .top-bar > div {
@@ -479,6 +481,131 @@ dialog {
   margin: 28px 0 0;
   font-size: 15px;
   text-align: center;
+}
+/* The first page: two doors of the same size. They're side by side, or one above the other on an upright phone, and as tall
+   as the screen allows, so that both can be seen without scrolling. --art is the size of the drawings on them. */
+.welcome {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2vw, 20px);
+  margin-bottom: 16px;
+}
+.welcome img {
+  height: clamp(52px, 13vh, 112px);
+}
+.welcome h1 {
+  font-size: clamp(23px, 4.6vw, 42px);
+}
+.doorways {
+  --art: clamp(56px, min(14vh, 14vw), 120px);
+  --tall: calc(100vh - 330px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.ipad-app .doorways {
+  --tall: calc(100vh - 250px);
+}
+.doorway {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: clamp(170px, var(--tall), 530px);
+  padding: 0;
+  overflow: hidden;
+  border: 4px solid #111;
+  border-radius: 28px;
+  background: #ffd21f;
+  color: #1a1a1a;
+}
+.doorway.play {
+  background: #7b7bf7;
+}
+.doorway:hover {
+  filter: brightness(1.04);
+}
+.doorway-art {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: calc(var(--art) * 0.12);
+  width: 100%;
+  min-height: 0;
+}
+/* Two on each line: ㄱ + ㅏ, then = 가. */
+.learn .doorway-art {
+  max-width: calc(var(--art) * 2.4);
+  margin: 0 auto;
+}
+.play .doorway-art {
+  max-width: calc(var(--art) * 2.4);
+  margin: 0 auto;
+}
+.doorway-art img {
+  width: var(--art);
+  height: var(--art);
+  object-fit: contain;
+}
+.doorway-art > b {
+  font-size: calc(var(--art) * 0.36);
+  line-height: 1;
+}
+.doorway-art .jamo {
+  font-size: calc(var(--art) * 0.56);
+}
+.doorway-art .jamo:nth-of-type(2) {
+  --c: #8fd0ff;
+}
+.doorway-art .jamo:nth-of-type(3) {
+  --c: #a6e67a;
+}
+.doorway-name {
+  width: 100%;
+  padding: 12px 8px;
+  border-top: 4px solid #111;
+  background: var(--paper);
+  line-height: 1.2;
+}
+.doorway-name b {
+  display: block;
+  font-size: clamp(28px, 5vw, 46px);
+}
+.doorway-name small {
+  font-size: clamp(15px, 2.2vw, 20px);
+  font-weight: 600;
+}
+/* On phones there's only room for one line of drawings. */
+@media (max-width: 600px), (max-height: 500px) {
+  .doorways {
+    --art: 60px;
+  }
+  .doorway .doorway-art {
+    max-width: none;
+    flex-wrap: nowrap;
+  }
+  .doorway-name {
+    padding: 8px;
+  }
+}
+@media (max-width: 600px) {
+  .welcome img {
+    height: clamp(52px, 9vh, 76px);
+  }
+  .doorways {
+    --tall: calc(50vh - 122px);
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+@media (max-height: 500px) and (min-width: 601px) {
+  .doorways {
+    --tall: calc(100vh - 190px);
+    --art: clamp(40px, 6vw, 60px);
+  }
 }
 .levels {
   display: grid;
@@ -3981,60 +4108,6 @@ dialog.guide {
     line-height: 1;
   }
 }
-/* The way in, under the picture on the first page. */
-.learn-button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  margin: 0 0 20px;
-  padding: 9px 16px;
-  border: 4px solid #111;
-  border-radius: 20px;
-  background: #ffd21f;
-  color: #1a1a1a;
-  text-align: left;
-}
-.learn-button:hover,
-.lesson-card:hover {
-  filter: brightness(1.04);
-}
-.learn-button > span:last-child {
-  margin-left: 4px;
-  line-height: 1.2;
-}
-.learn-button > span:last-child > b {
-  display: block;
-  font-size: clamp(22px, 3vw, 28px);
-}
-.learn-button small {
-  font-size: 15px;
-  font-weight: 600;
-}
-.learn-button .jamo + .jamo {
-  --c: #8fd0ff;
-}
-.welcome {
-  position: relative;
-}
-.welcome .head {
-  margin-bottom: 14px;
-}
-/* Held sideways, it goes on the picture, under the title, so that all the levels still fit. */
-@media (orientation: landscape) and (min-width: 601px) {
-  .welcome .learn-button {
-    position: absolute;
-    right: 18px;
-    bottom: 18px;
-    width: 47%;
-    margin: 0;
-    justify-content: center;
-  }
-  .welcome .head {
-    margin-bottom: 24px;
-    padding-bottom: 96px;
-  }
-}
 /* A letter as a little character. */
 :root {
   --face: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 28'%3E%3Cellipse cx='7' cy='9' rx='6' ry='8' fill='%23111'/%3E%3Cellipse cx='57' cy='9' rx='6' ry='8' fill='%23111'/%3E%3Cpath d='M21 11h22a11 13 0 0 1-22 0z' fill='%23d0344f' stroke='%23111' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -6419,12 +6492,14 @@ function inGroups(list) {
 }
 // For parents, teachers and search engines, so it's left out of the home screen app.
 const wordLists = () => (isApp() ? null : el("a", { href: "words/" }, "See all the word lists"));
-// Students pick a level, then a word set. The first time on a device, they pick a character before that, which sets the style.
+// Students choose to learn sounds or play with words. The first time on a device, they pick a character before that, which sets the style.
 function home() {
   if (visit({})) return;
   stopGame();
   dress();
   if (!pickedStyle()) return pickFriend();
+  const friend = readyArt(friendPicture(), "beside"),
+    levels = LEVELS.filter(v => setsAt(v.id).length).length;
   app.replaceChildren(
     el(
       "nav",
@@ -6434,14 +6509,26 @@ function home() {
     el(
       "div",
       { class: "page" },
+      el("div", { class: "welcome" }, friend, el("h1", {}, "What do you want to do?")),
+      // The two are equally important, so they're the same size.
       el(
         "div",
-        { class: "welcome" },
-        holdPlace(el("div", { class: "head" }, el("h1", {}, TITLE)), scenePicture(theme)),
-        learnButton(),
+        { class: "doorways" },
+        door("learn", "Learn sounds", `${Object.keys(LESSONS).length} lessons, from letters to sound rules`, learnPage, [
+          letterTile("ㄱ", true),
+          el("b", {}, "+"),
+          letterTile("ㅏ", true),
+          el("b", {}, "="),
+          letterTile("가", true),
+        ]),
+        door(
+          "play",
+          "Play with words",
+          `${Object.keys(GAMES).length} games in ${levels} level${levels === 1 ? "" : "s"}`,
+          levelsPage,
+          ["quiz", "race", "balloon", "fishing"].map(gameIcon),
+        ),
       ),
-      el("h2", { class: "step-title" }, "Choose your level"),
-      el("div", { class: "levels" }, ...LEVELS.map((v, i) => levelTile(v.id, i))),
       addToHome(),
       isApp()
         ? null
@@ -6451,6 +6538,32 @@ function home() {
             "Miss Lee's Games: free Korean word games and printable worksheets for primary school children. ",
             wordLists(),
           ),
+    ),
+  );
+  startScroll();
+  loadEarly([drawing(`themes/${theme}`)]); // for the next page
+  loadMap();
+}
+const door = (kind, name, about, go, drawings) =>
+  el(
+    "button",
+    { class: `doorway ${kind}`, onclick: () => go() },
+    el("span", { class: "doorway-art", "aria-hidden": "true" }, ...drawings),
+    el("span", { class: "doorway-name" }, el("b", {}, name), el("small", {}, about)),
+  );
+// Behind Play with words: students pick a level, then a word set.
+function levelsPage() {
+  if (visit({ levels: true })) return;
+  stopGame();
+  dress();
+  app.replaceChildren(
+    el("nav", { class: "top-bar" }, el("div", {}, backButton("Home", home), styleButton(levelsPage))),
+    el(
+      "div",
+      { class: "page" },
+      holdPlace(el("div", { class: "head" }, el("h1", {}, TITLE)), scenePicture(theme)),
+      el("h2", { class: "step-title" }, "Choose your level"),
+      el("div", { class: "levels" }, ...LEVELS.map((v, i) => levelTile(v.id, i))),
     ),
   );
   startScroll();
@@ -6499,7 +6612,7 @@ function setList(level, last) {
       el(
         "div",
         {},
-        backButton("All levels", home),
+        backButton("All levels", levelsPage),
         styleButton(() => setList(level)),
       ),
     ),
@@ -6874,15 +6987,16 @@ function showGuide() {
 }
 /* ---------- addresses ---------- */
 // Each page has its own address, so the browser's back button works, refreshing stays put and any page can be shared:
-// ?level=1, ?learn=lessons, ?learn=<lesson>, ?set=<id> and ?set=<id>&game=quiz, with &question=<id> for one question of a set.
-// The same pages are described in the code as { level, last }, { learn }, { set } and { set, game, only }.
+// ?play=levels, ?level=1, ?learn=lessons, ?learn=<lesson>, ?set=<id> and ?set=<id>&game=quiz, with &question=<id> for one question of a set.
+// The same pages are described in the code as { levels }, { level, last }, { learn }, { set } and { set, game, only }.
 let here = {},
   opened = false;
-function addressOf({ level, learn, set, game, only }) {
+function addressOf({ levels, level, learn, set, game, only }) {
   const q = new URLSearchParams();
   if (set) q.set("set", set);
   else if (learn) q.set("learn", learn);
   else if (level) q.set("level", level);
+  else if (levels) q.set("play", "levels");
   if (game) q.set("game", game);
   if (only) q.set("question", only);
   return `${q}` && `?${q}`;
@@ -6893,14 +7007,14 @@ function placeAt(address) {
     ? { set: q.get("set"), game: q.get("game"), only: q.get("question") }
     : q.get("learn")
       ? { learn: q.get("learn") }
-      : { level: q.get("level") };
+      : { level: q.get("level"), levels: q.has("play") };
 }
-const depth = ({ level, learn, set, game }) =>
-  set ? (game ? 3 : 2) : learn ? (learn === "lessons" ? 1 : 2) : level ? 1 : 0;
+const depth = ({ levels, level, learn, set, game }) =>
+  set ? (game ? 4 : 3) : learn ? (learn === "lessons" ? 1 : 2) : level ? 2 : levels ? 1 : 0;
 // The browser tab says which set is open, then which game. The other pages keep the title in page.html.
 const TAB_TITLE = document.title;
 function nameTab({ learn, set, game }) {
-  const s = learn ? { title: LESSONS[learn]?.name || "Learn" } : sets.find(s => s.id === set);
+  const s = learn ? { title: LESSONS[learn]?.name || "Learn sounds" } : sets.find(s => s.id === set);
   document.title = s ? [s.title, GAMES[game]?.name, "Miss Lee's Games"].filter(Boolean).join(" | ") : TAB_TITLE;
 }
 // Each page calls this first, saying what it shows. True means the new version is loading instead.
@@ -6951,8 +7065,9 @@ function show(place) {
   } else if (s) menu(s);
   else if (LESSONS[place.learn]) openLesson(place.learn);
   else if (place.learn) learnPage();
-  else if (!setsAt(place.level).length) home();
-  else setList(place.level, find(place.last));
+  else if (setsAt(place.level).length) setList(place.level, find(place.last));
+  else if (place.levels) levelsPage();
+  else home();
 }
 addEventListener("popstate", () => {
   if (addressOf(here) === location.search) return; // already showing, as one of the page's own buttons went back
@@ -6962,7 +7077,7 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "e738702de759",
+const VERSION = "5aa3131ad34b",
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -12527,14 +12642,6 @@ const starRow = n =>
   );
 const letterTile = (letter, face) =>
   el("span", { class: "jamo" + (face ? " with-face" : ""), lang: "ko" }, el("b", {}, letter));
-const learnButton = () =>
-  el(
-    "button",
-    { class: "learn-button", onclick: () => learnPage() },
-    letterTile("ㄱ", true),
-    letterTile("ㅏ", true),
-    el("span", {}, el("b", {}, "Learn"), el("small", {}, "Letters and sound rules")),
-  );
 function learnPage() {
   if (visit({ learn: "lessons" })) return;
   stopGame();
@@ -12544,11 +12651,11 @@ function learnPage() {
     ids = Object.keys(LESSONS),
     groups = [...new Set(ids.map(id => LESSONS[id].group))];
   app.replaceChildren(
-    el("nav", { class: "top-bar" }, el("div", {}, backButton("All levels", home), styleButton(learnPage))),
+    el("nav", { class: "top-bar" }, el("div", {}, backButton("Home", home), styleButton(learnPage))),
     el(
       "div",
       { class: "page" },
-      holdPlace(el("div", { class: "head small" }, friend, el("h1", {}, "Learn")), scenePicture(theme), friend),
+      holdPlace(el("div", { class: "head small" }, friend, el("h1", {}, "Learn sounds")), scenePicture(theme), friend),
       ...groups.flatMap(name => [
         el("h2", { class: "group-title" }, name),
         el("div", { class: "lessons" }, ...ids.filter(id => LESSONS[id].group === name).map(lessonCard)),

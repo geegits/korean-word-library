@@ -20,7 +20,7 @@ const clean = s =>
 let levels = [],
   publishedLevels = [],
   maxLevels = 0;
-// The title on the first page of the students' website.
+// The title on the page of levels on the students' website.
 let siteTitle = "",
   publishedTitle = "",
   maxTitle = 0;
