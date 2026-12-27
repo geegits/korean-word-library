@@ -43,7 +43,6 @@ function menu(s, open) {
         styleButton(() => menu(s)),
       ),
     ),
-    addStrip() || "",
     el("div", { class: "page wide" }, el("h1", { class: "step-title" }, s.title), map),
   );
   startScroll();

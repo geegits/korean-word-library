@@ -120,7 +120,7 @@
     font-size: 13px;
   }
 }
-:is(.top-bar, .add-strip) + .page {
+.top-bar + .page {
   padding-top: 18px;
 }
 .head {

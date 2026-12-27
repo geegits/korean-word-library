@@ -6,7 +6,7 @@ if (isPhoneOrTablet()) {
     e.preventDefault(); // so it's shown by the button, not by itself
     installOffer = e;
   });
-  addEventListener("appinstalled", () => document.querySelectorAll(".add-home, .add-strip").forEach(e => e.remove()));
+  addEventListener("appinstalled", () => $(".add-home")?.remove());
 }
 const GUIDE_ICONS = {
   dots: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>',
@@ -15,32 +15,10 @@ const GUIDE_ICONS = {
   share: '<svg viewBox="0 0 24 24"><path d="M12 15V3M8 6.5L12 3l4 3.5M8 10H5.5v11h13V10H16"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
 };
-const canAddToHome = () => !isApp() && isPhoneOrTablet(); // not in the app already
-const deviceName = () => (/iPhone|iPod/.test(navigator.userAgent) ? "iPhone" : isApple() ? "iPad" : "device");
-// A strip under the bar at the top of the first page and each word set's, as worksheets' QR codes open those. Closing it hides it on
-// this device for good.
-function addStrip() {
-  if (!canAddToHome() || prefs.get("strip-closed")) return null;
-  const small = Math.min(screen.width, screen.height) < 600, // only room for a few words
-    close = el("button", { class: "strip-close", "aria-label": "Close" }, "✕"),
-    strip = el(
-      "section",
-      { class: "add-strip light" },
-      el("img", { src: "icon.png?v=2", alt: "" }),
-      el("b", {}, `${small ? "Add to" : "Put the games on"} your ${deviceName()}`),
-      el("button", { class: "btn main", onclick: install }, "Add"),
-      close,
-    );
-  close.onclick = () => {
-    prefs.set("strip-closed", 1);
-    strip.remove();
-  };
-  return strip;
-}
-// The box at the bottom of the first page. It's hidden while the strip is there.
+// The box under the levels, on phones and tablets that aren't using the app already.
 function addToHome() {
-  if (!canAddToHome()) return null;
-  const device = deviceName();
+  if (isApp() || !isPhoneOrTablet()) return null;
+  const device = /iPhone|iPod/.test(navigator.userAgent) ? "iPhone" : isApple() ? "iPad" : "device";
   return el(
     "section",
     { class: "add-home light" },
