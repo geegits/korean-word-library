@@ -280,6 +280,25 @@ class BuildTest(ProjectCopy):
         for name in names + [f"fish-{n}" for n in range(1, 7)] + [f"cake-{n}" for n in range(1, 6)]:
             self.assertTrue((PROJECT / "art" / "games" / f"{name}.webp").exists(), name)
 
+    def test_opening_pictures(self):
+        """Each is the exact size its device needs, or it isn't shown. Any that can be stretched sideways is plain."""
+        page = (PROJECT / "src" / "page.html").read_text(encoding="utf-8")
+        links = re.findall(
+            r'startup-image" media="\(device-width: (\d+)px\) and \(device-height: (\d+)px\) and \(-webkit-device-pixel-ratio: (\d)\)'
+            r' and \(orientation: (\w+)\)" href="opening/([^"]+)"', page)
+        self.assertEqual(len(links), page.count("apple-touch-startup-image"))
+        turns = {link[:3] for link in links if link[3] == "landscape"}
+        used = set()
+        for wide, tall, scale, way, name in links:
+            size = (tall, wide) if way == "landscape" else (wide, tall)
+            rabbit = f"{wide}x{tall}-{scale}.png"
+            self.assertEqual(name, f"plain-{size[0]}x{size[1]}-{scale}.png" if (wide, tall, scale) in turns else rabbit)
+            for file, (w, h) in ((name, size), (rabbit, (wide, tall))):
+                head = (PROJECT / "docs" / "opening" / file).read_bytes()[16:24]
+                self.assertEqual(head, b"".join((int(n) * int(scale)).to_bytes(4, "big") for n in (w, h)), file)
+            used |= {name, rabbit}
+        self.assertEqual({file.name for file in (PROJECT / "docs" / "opening").glob("*.png")}, used)
+
     def test_every_game_has_an_icon(self):
         code = (PROJECT / "src" / "core" / "game-list.js").read_text(encoding="utf-8")
         games = re.findall(r"^  (\w+): \{$", code, re.M)

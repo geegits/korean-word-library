@@ -15,6 +15,15 @@
   max-width: none;
   transform: translateX(-50%);
 }
+/* Over a plain picture, the rabbit fades in. */
+#opening.arrives img {
+  animation: opening-in 0.25s ease-out;
+}
+@keyframes opening-in {
+  from {
+    opacity: 0;
+  }
+}
 #opening.gone {
   opacity: 0;
   pointer-events: none;
