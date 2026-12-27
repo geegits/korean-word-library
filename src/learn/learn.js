@@ -821,8 +821,6 @@ function chooseScreen(box, { text, word, at, choices, changes }, { lesson, wait,
 }
 
 /* The basics: putting a syllable together. */
-// The two vowels in one like ㅘ, which goes both under and beside the first letter.
-const MIXED = { ㅘ: "ㅗㅏ", ㅙ: "ㅗㅐ", ㅚ: "ㅗㅣ", ㅝ: "ㅜㅓ", ㅞ: "ㅜㅔ", ㅟ: "ㅜㅣ", ㅢ: "ㅡㅣ" };
 const isFlat = vowel => "ㅗㅛㅜㅠㅡ".includes(vowel);
 // A word in boxes, with one of its syllables as separate places for its letters. shown: which parts are there already.
 function buildRow(word, at, missing, guess) {

@@ -184,6 +184,14 @@ const GAMES = {
     min: 1,
     start: g => spellGame(g),
   },
+  write: {
+    group: "Spell and build",
+    name: "Write the word",
+    how: "Start at the dot and follow the arrow to write each stroke.",
+    pairs: set => set.pairs.filter(p => ready(p) && syllables(clean(p.word)).length <= 5), // longer ones take too long to write
+    min: 1,
+    start: g => writeGame(g),
+  },
   syllables: {
     group: "Spell and build",
     name: "Remember the syllables",

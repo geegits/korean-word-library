@@ -1,0 +1,223 @@
+.write {
+  display: grid;
+  grid-template: minmax(0, 0.3fr) minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 10px;
+  padding: 6px 14px 8px;
+}
+.to-write {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  min-height: 0;
+}
+.to-write .pic {
+  flex: 0 1 auto;
+  height: 100%;
+  aspect-ratio: 1.15;
+  min-width: 0;
+  border-radius: 12px;
+}
+.syls {
+  display: flex;
+  gap: 8px;
+}
+/* A syllable is pale until it's written. */
+[data-theme] .write .syl {
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  color: #0005;
+}
+[data-theme] .write .syl.written {
+  color: var(--ink);
+}
+.paper {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: crosshair;
+}
+.paper svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1;
+  background: #fff;
+  border: 4px solid #111;
+  border-radius: 24px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.paper.good svg {
+  background: #d9f7e4;
+}
+.paper path {
+  stroke-width: 7;
+}
+.paper .thin path {
+  stroke-width: 5;
+}
+.paper .cross {
+  stroke: #d5d9e6;
+  stroke-width: 0.5;
+  stroke-dasharray: 2 2;
+}
+.paper .ghost {
+  stroke: #e3e3e8;
+}
+/* The colours that the lessons in Learn use for the first letter, the vowel and the bottom letter. */
+.paper .part-0 {
+  stroke: #1f6fd6;
+}
+.paper .part-1 {
+  stroke: #e0347f;
+}
+.paper .part-2 {
+  stroke: #e69a00;
+}
+.paper .now {
+  stroke: #ffd58a;
+}
+.paper .way {
+  stroke: #8a5a00;
+  stroke-width: 0.7;
+  stroke-dasharray: 1.6 1.9;
+}
+.paper .thin .way {
+  stroke-width: 0.7;
+}
+.paper .tip,
+.paper .thin .tip {
+  stroke: #8a5a00;
+  stroke-width: 1.1;
+}
+.paper .start {
+  fill: #111;
+}
+.paper text {
+  fill: #fff;
+  font: 800 6px var(--ui);
+  text-anchor: middle;
+}
+.paper .demo path {
+  stroke: #1d1b1a;
+  stroke-width: 4;
+  stroke-dasharray: 1 2;
+}
+.paper .trace {
+  stroke: #1d1b1a;
+  stroke-width: 5;
+}
+.write-help {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px; /* room for a hint on two lines, so that the square never changes size */
+}
+.write .tell {
+  margin: 0;
+  font-weight: 700;
+  font-size: 18px;
+  padding: 6px 14px;
+  background: #fff;
+  color: #1d1b1a;
+  border: 3px solid #111;
+  border-radius: 16px;
+}
+.write .tell:empty {
+  display: none;
+}
+.write .btn {
+  flex: none;
+}
+/* ㅈ: 2 or 3 strokes. A hint takes its place, as there isn't room for both on a phone. */
+.either {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 14px 3px 12px;
+  background: #fff;
+  color: #1d1b1a;
+  border: 3px solid #111;
+  border-radius: 16px;
+  font-weight: 700;
+  font-size: 16px;
+}
+.either[hidden],
+.either:has(+ .tell:not(:empty)) {
+  display: none;
+}
+.either b {
+  font-size: 22px;
+}
+.either button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 3px solid #111;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+}
+.either button[aria-pressed="true"] {
+  background: #ffd58a;
+}
+@media (max-width: 480px) {
+  .to-write {
+    gap: 10px;
+  }
+  .write .syls {
+    gap: 5px;
+  }
+  /* so that a long word leaves room for its picture */
+  [data-theme] .write .syls:has(:nth-child(4)) .syl {
+    min-width: 38px;
+    height: 44px;
+    padding: 0;
+    font-size: 24px;
+  }
+  .write .tell {
+    font-size: 15px;
+    line-height: 1.25;
+    padding: 5px 10px;
+  }
+  .write-help {
+    gap: 8px;
+  }
+  .either {
+    gap: 5px;
+    padding: 2px 8px;
+    font-size: 15px;
+  }
+}
+/* sideways: the picture and word go beside the square */
+@media (orientation: landscape) {
+  .write {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 0.7fr) minmax(0, 1fr);
+    column-gap: 20px;
+  }
+  .to-write {
+    flex-direction: column;
+  }
+  .to-write .pic {
+    height: auto;
+    flex: 0 1 300px;
+    max-width: 100%;
+  }
+  .write .paper {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .write-help {
+    flex-wrap: wrap;
+    text-align: center;
+  }
+}

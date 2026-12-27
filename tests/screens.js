@@ -76,6 +76,8 @@ document.head.append(el("style", {}, "::-webkit-scrollbar { display: none; }"));
 await wait(300);
 await checkPage("Choosing a character");
 document.querySelector(".friends button").click();
+// It waits for the character's pictures, which takes longer when the Mac is busy.
+for (let i = 0; i < 50 && !document.querySelector(".doorway"); i++) await wait(100);
 await checkPage("Learn or play");
 const doors = [...document.querySelectorAll(".doorway")].map(e => e.getBoundingClientRect());
 if (doors.length !== 2 || Math.abs(doors[0].width - doors[1].width) > 1 || Math.abs(doors[0].height - doors[1].height) > 1) problems.push("Learn and Play aren't the same size");

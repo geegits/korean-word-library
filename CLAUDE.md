@@ -47,6 +47,8 @@ Start with "Changing the code" in `README.md`, which also has the checks to run 
 - **Word miner:** the student's own character does the mining.
 - Instructions are one short sentence, with no button to read them aloud.
 
+**Write the word:** `src/core/strokes.js` has each letter's strokes, in order, and decides what a drawn stroke was. A stroke in the wrong order or direction costs the point, but untidy writing doesn't. There's no official stroke order, so it follows the chart linked there, from a Korean teachers' college: ㅈ is two strokes and ㅊ three. Sources disagree about which way school textbooks write ㅈ, and the website's font has the three-stroke shape. Writing the bar of ㅈ or ㅊ on its own is right too, and the owner wanted students to see that: a choice (ㅈ 2 or 3 strokes) is under the square while either way is still possible. Tapping it changes the arrows, with no animation. `tests/strokes.js` writes every syllable in the sets, so run it after changing any stroke.
+
 **Keeping movement smooth** on iPhones and iPads:
 
 - Use a finished picture (WebP) for a big moving background. Safari is slow to draw a complicated SVG again.
