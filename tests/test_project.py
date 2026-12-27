@@ -405,6 +405,16 @@ class BuildTest(ProjectCopy):
         (self.root / "art" / "games" / "mole.webp").write_bytes(b"another drawing")
         self.assertNotEqual(address(), first)
 
+    def test_the_size_of_everything_is_about_right(self):
+        """The button that saves everything for offline says how big it is. If this fails, change ALL_FILES in src/core/saved-files.js."""
+        docs = PROJECT / "docs"
+        page = (docs / "index.html").read_text(encoding="utf-8")
+        size = sum(file.stat().st_size for file in (docs / "art").rglob("*.webp"))
+        for name, light in dict(re.findall(r'"((?:pictures|small|audio)/[\w.]+\.\w+)"(?:,"(light\w*)":1)?', page)).items():
+            size += (docs / name).with_suffix(".avif" if light else pathlib.Path(name).suffix).stat().st_size
+        says = int(re.search(r"ALL_FILES = (\d+)", page)[1])
+        self.assertLess(abs(size / 1e6 - says), 8)
+
     def test_old_files_are_cleared_from_docs(self):
         folder = self.root / "docs" / "pictures"
         (folder / "a folder").mkdir(parents=True)

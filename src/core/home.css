@@ -353,6 +353,43 @@
 .version-panel .btn {
   flex: 1;
 }
+/* The button that saves everything for offline, or how far that's got. */
+.offline {
+  margin: 0 0 16px;
+  padding-top: 14px;
+  border-top: 2px solid #dcd8e4;
+}
+.offline .btn {
+  width: 100%;
+}
+.offline p {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+.offline .offline-ready {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+.offline progress {
+  display: block;
+  width: 100%;
+  height: 18px;
+  overflow: hidden;
+  appearance: none;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  background: #fff;
+}
+.offline progress::-webkit-progress-bar {
+  background: #fff;
+}
+.offline progress::-webkit-progress-value {
+  background: #1c7a38;
+}
 /* Tiles like the lessons' on the Learn page. --c is the level's colour. */
 .levels {
   display: grid;

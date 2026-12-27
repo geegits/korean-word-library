@@ -68,6 +68,8 @@ Pictures and audio are kept on each device after they first load, by `src/sw.js`
 
 Each device also keeps a copy of the page itself, for when the internet is slow or missing. The page always comes from the internet when it can, so a new version arrives as usual. The kept copy opens only if that fails or takes more than 5 seconds, and it's replaced whenever a newer page arrives. Without the internet, any set whose pictures and audio were loaded before works in full. The word lists in `docs/words/` aren't kept.
 
+In the home screen app, **Make available offline** saves every picture and recording on the device, about 28 MB on most and up to 50 MB on older ones. It's in the panel that opens from the version on the first page. When there's a new version with more files, the panel says how big they are, and saves them only after another tap. Without this, a device has only the sets and lessons it has opened. A second green sign beside the version on the first page means that everything is saved.
+
 **If devices get stuck on an old or broken page**, try these in order:
 
 1. Publish a fix. Then open the app on a device with the internet on, wait a few seconds, close it fully and open it again.

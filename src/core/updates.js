@@ -72,11 +72,20 @@ function versionName(released) {
 const versionSign = () => svgEl(`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12"/><path d="${SIGNS[found.state][1]}"/></svg>`, `version-sign ${found.state}`);
 function versionLine() {
   if (!found.at) lookForUpdate();
+  checkOffline();
   const b = el("button", { class: "version-line", onclick: showVersion });
   fillVersionLine(b);
   return b;
 }
-const fillVersionLine = b => b.replaceChildren(versionSign(), `Version ${versionName(RELEASED)} · ${SIGNS[found.state][0]}`);
+// Once everything is saved for offline, there's a second sign after the words.
+function fillVersionLine(b) {
+  b.replaceChildren(versionSign(), `Version ${versionName(RELEASED)} · ${SIGNS[found.state][0]}`);
+  if (offline.state !== "saved") return;
+  const sign = offlineSign();
+  sign.setAttribute("role", "img");
+  sign.ariaLabel = "Ready to use offline";
+  b.append(sign);
+}
 function showVersion() {
   const d = el("dialog", { class: "light version-panel" });
   d.addEventListener("click", e => e.target === d && d.close());
@@ -85,6 +94,7 @@ function showVersion() {
   document.body.append(d);
   d.showModal();
   lookForUpdate();
+  checkOffline(); // games save files too as they're played
 }
 function fillVersionPanel(d) {
   const { state, released, at } = found,
@@ -99,11 +109,14 @@ function fillVersionPanel(d) {
       // The new page can take a few minutes to arrive everywhere.
       waiting: released ? "" : "It's nearly ready. Try again in a few minutes.",
     }[state];
+  const saving = el("div", { class: "offline" });
+  fillOffline(saving);
   d.replaceChildren(
     el("h2", {}, "About this app"),
     el("p", { class: "version-now" }, versionSign(), SIGNS[state][0]),
     note ? el("p", {}, note) : "",
     el("dl", {}, ...Object.entries(rows).map(([name, value]) => el("div", {}, el("dt", {}, name), el("dd", {}, value)))),
+    saving,
     el(
       "div",
       { class: "row" },

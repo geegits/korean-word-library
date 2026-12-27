@@ -60,6 +60,47 @@ await pretend({ internet: "on" });
 dispatchEvent(new Event("online"));
 expect("The picture comes back", await until(() => picture.src === address && picture.naturalWidth > 0), true);
 unseen.remove();
+
+// Saving everything in advance, with fewer files than usual so that it's quick.
+const all = [...everyFile()],
+  savedFiles = async () => new Set((await (await caches.open("files")).keys()).map(r => r.url)),
+  some = new Set([...all.filter((_, i) => i % 12 === 0), ...LESSON_WORDS.map(p => new URL(p.img, location.href).href)]);
+let kept = await savedFiles();
+expect("Lesson pictures are on the list", LESSON_WORDS.length > 0 && LESSON_WORDS.every(p => all.includes(new URL(p.img, location.href).href)), true);
+const list = everyFile;
+everyFile = () => some;
+await checkOffline();
+expect("Before saving", offline.state, "no");
+await pretend({ internet: "off" }).catch(() => {});
+await saveEverything();
+expect("Without internet, saving stops", offline.state, "stopped");
+await pretend({ internet: "on" });
+prefs.set("offline", "started");
+const before = (await savedFiles()).size;
+dispatchEvent(new Event("online"));
+document.dispatchEvent(new Event("visibilitychange"));
+await checkOffline();
+await wait(500);
+expect("Files fetched without a tap", (await savedFiles()).size - before, 0);
+expect("Before a second tap", offline.state, "stopped");
+await saveEverything();
+expect("After it", offline.state, "saved");
+kept = await savedFiles();
+expect("Files that weren't saved", [...some].filter(url => !kept.has(url)).length, 0);
+await dropOldFiles();
+kept = await savedFiles();
+expect("Files the clean-up deleted by mistake", [...some].filter(url => !kept.has(url)).length, 0);
+// A new version with another picture is noticed and measured, but not fetched until it's asked for.
+const extra = all.find(url => !some.has(url) && !kept.has(url));
+some.add(extra);
+await checkOffline();
+expect("With a new file", offline.state, "new");
+expect("Its size", offline.size, (await (await fetch(extra + "?size")).blob()).size);
+expect("It's fetched without a tap", (await savedFiles()).has(extra), false);
+await saveEverything();
+expect("After another tap", offline.state, "saved");
+prefs.set("offline", "");
+everyFile = list;
 await pretend({ version: version("b") });
 went = await visit();
 expect("A new version opens at once", went.seen, "b");
