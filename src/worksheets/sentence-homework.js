@@ -496,7 +496,7 @@ const SENTENCE_HOMEWORK = {
       ["집", "Do what there?", "Nothing yet. I go there.", "집[에] 가요."],
       ["침대", "Do what there?", "Nothing. It's just there.", "방[에] 있어요."],
     ],
-    except: "Times always have 에: 두 시에.",
+    except: "Clock times have 에: 두 시에. But 어제, 오늘, 지금 and 내일 don't.",
     which: "Look at the action. The bottom letter doesn't matter.",
     cards: [
       ["병원", "Go, be, or a time", "병원[에] 가요"],

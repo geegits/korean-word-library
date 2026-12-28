@@ -1316,7 +1316,7 @@ const SENTENCE_LESSONS = {
         rows: [
           { asks: "Do what there?", answer: "Nothing yet. You're going there.", sentence: { say: "지수는 집[에] 가요." }, means: "Jisu goes home." },
           { asks: "Do what there?", answer: "Nothing. It's just there.", sentence: { say: "방[에] 거울이 있어요." }, means: "There's a mirror in the room." },
-          { asks: "Is it a time?", answer: "Times always have 에.", sentence: { say: "두 시[에] 책을 읽어요." }, means: "I read a book at two o'clock." },
+          { asks: "Is it a time?", answer: "Clock times have 에. 어제, 오늘, 지금 and 내일 don't.", sentence: { say: "두 시[에] 책을 읽어요." }, means: "I read a book at two o'clock." },
         ],
       },
       {

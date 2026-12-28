@@ -1286,6 +1286,9 @@ dialog.takes {
   background: #dff3e4;
   border-color: var(--ok);
 }
+.to-record .waiting {
+  border: 2px dashed var(--ink);
+}
 .to-record [aria-current="true"] {
   outline: 3px solid var(--blue);
 }

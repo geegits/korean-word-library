@@ -76,7 +76,7 @@ function chooseTake(...texts) {
   d.showModal();
 }
 async function keepTake(text, id) {
-  await save();
+  if (!(await save())) throw new Error("Not saved yet, as your other changes couldn't be saved first. Try again in a moment.");
   const state = await api("take", JSON.stringify({ text, id }));
   noteEdited(current ? [current] : []);
   took(state);
@@ -139,6 +139,7 @@ function takesFor(text, now) {
 
 /* ---------- recording your own voice ---------- */
 const LONGEST = 20; // seconds
+const LISTEN = "Listen, then use it or record again.";
 // What the microphone heard, as a WAV that Python can read.
 async function asWav(blob) {
   const reader = new AudioContext(),
@@ -202,6 +203,7 @@ async function openMic() {
 // Each of items is { text, letter }: what to say, and the letter students tap to hear it, if there is one. Keeping one moves on to the next.
 function recordVoice(items) {
   const done = new Set(),
+    waiting = new Map(), // the take of each one that hasn't been used yet
     big = el("p", { class: "to-say", lang: "ko" }),
     note = el("p", { class: "hint" }),
     message = el("p", { class: "hint", role: "status" }),
@@ -215,13 +217,13 @@ function recordVoice(items) {
       ...items.map(({ text }, i) => el("button", { lang: "ko", onclick: () => show(i) }, text)),
     );
   let at = 0,
-    take = null,
     mic = null,
     recorder = null,
     limit = 0,
     busy = false,
     closed = false;
   function buttons() {
+    const take = waiting.get(at);
     start.textContent = recorder ? "Stop" : take ? "Record again" : "Record";
     start.classList.toggle("on", !!recorder);
     start.disabled = busy;
@@ -230,26 +232,26 @@ function recordVoice(items) {
     old.disabled = busy || !!recorder;
     [...list.children].forEach((b, i) => {
       b.disabled = busy || !!recorder;
-      b.classList.toggle("done", done.has(i));
+      b.classList.toggle("done", done.has(i) && !waiting.has(i));
+      b.classList.toggle("waiting", waiting.has(i));
       b.setAttribute("aria-current", String(i === at));
-      b.setAttribute("aria-label", items[i].text + (done.has(i) ? ", recorded" : ""));
+      b.setAttribute("aria-label", items[i].text + (waiting.has(i) ? ", recorded but not used yet" : done.has(i) ? ", recorded" : ""));
     });
   }
   function show(i, words = "") {
     at = i;
-    take = null;
     voice.pause();
     const { text, letter } = items[at];
     big.textContent = text;
     note.textContent = letter ? `Students hear this when they tap ${letter}.` : "";
     note.hidden = !letter;
-    message.textContent = words;
+    message.textContent = words || (waiting.has(at) ? LISTEN : "");
     buttons();
   }
   function play() {
     showPlaying(null);
     voice.onended = null;
-    voice.src = "data:audio/mp4;base64," + take.audio;
+    voice.src = "data:audio/mp4;base64," + waiting.get(at).audio;
     voice.play().catch(() => {});
   }
   // Done when the window opens, so that the first take is like the rest, and again if the microphone was off or has been unplugged.
@@ -278,7 +280,10 @@ function recordVoice(items) {
       const parts = [],
         r = new MediaRecorder(mic);
       r.ondataavailable = e => parts.push(e.data);
+      // It also stops by itself, such as when the microphone is unplugged.
       r.onstop = () => heard(new Blob(parts, { type: r.mimeType }));
+      r.onerror = stop;
+      mic.getTracks().forEach(t => (t.onended = () => recorder === r && stop()));
       r.start();
       recorder = r;
       limit = setTimeout(stop, LONGEST * 1000);
@@ -289,22 +294,23 @@ function recordVoice(items) {
     buttons();
   }
   function stop() {
+    if (recorder?.state === "recording") recorder.stop();
+  }
+  async function heard(blob) {
     clearTimeout(limit);
-    const r = recorder;
     recorder = null;
+    if (closed) return;
+    const lost = mic.active ? "" : "The microphone stopped by itself. Check that it's plugged in. ";
     busy = true;
     message.textContent = "One moment…";
     buttons();
-    r.stop();
-  }
-  async function heard(blob) {
-    if (closed) return;
     try {
-      take = await api("voice", JSON.stringify({ text: items[at].text, audio: inBase64(await asWav(blob)) }));
-      message.textContent = "Listen, then use it or record again.";
+      if (!blob.size) throw new Error(lost || "Nothing was recorded. Try again.");
+      const take = await api("voice", JSON.stringify({ text: items[at].text, audio: inBase64(await asWav(blob)) }));
+      waiting.set(at, take);
+      message.textContent = lost + LISTEN;
       if (!closed) play();
     } catch (e) {
-      take = null;
       message.textContent = e.message;
     }
     busy = false;
@@ -314,7 +320,8 @@ function recordVoice(items) {
     busy = true;
     buttons();
     try {
-      await keepTake(items[at].text, take.id);
+      await keepTake(items[at].text, waiting.get(at).id);
+      waiting.delete(at);
       done.add(at);
       busy = false;
       const next = items.findIndex((_, i) => i > at && !done.has(i)),
@@ -339,8 +346,13 @@ function recordVoice(items) {
     el("div", { class: "record-buttons" }, start, hear, keep),
     message,
     el("p", { class: "hint" }, "Anyone can hear your recordings on the website, and they're kept on GitHub, which is public."),
-    el("div", { class: "end" }, el("button", { class: "btn", onclick: () => d.close() }, "Done")),
+    el("div", { class: "end" }, el("button", { class: "btn", onclick: finish }, "Done")),
   );
+  async function finish() {
+    const unused = [...waiting.keys()].map(i => items[i].text).join(", ");
+    if (!unused || (await ask(`You haven't pressed “Use this one” for ${unused}. Close without using it?`, "Close anyway", "Go back"))) d.close();
+  }
+  d.addEventListener("cancel", e => (e.preventDefault(), finish()));
   d.addEventListener("close", () => {
     closed = true;
     clearTimeout(limit);

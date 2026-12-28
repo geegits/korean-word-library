@@ -515,9 +515,18 @@ class SpeechTest(StandInForGoogle, ProjectCopy):
 
         with unittest.mock.patch.object(speech, "compress", lambda sound: sound):
             with wave.open(io.BytesIO(record(click + room(0.8) + word + room(0.8) + click))) as result:
-                self.assertAlmostEqual(result.getnframes() / 24000, 0.6 + 1 / 12 + 1 / 10, delta=0.03)
+                self.assertAlmostEqual(result.getnframes() / 24000, 0.6 + 1 / 8 + 1 / 7, delta=0.03)
                 samples = array.array("h", result.readframes(result.getnframes()))
             self.assertAlmostEqual(max(samples), 28000, delta=5)
+            length = lambda samples: wave.open(io.BytesIO(record(samples))).getnframes() / 24000
+            around = 1 / 8 + 1 / 7
+            for pause in (0.3, 0.5, 0.8):  # slow speech keeps its first and last words
+                sentence = click + room(0.4) + word + room(pause) + word + room(pause) + word + room(0.4) + click
+                self.assertAlmostEqual(length(sentence), 1.8 + 2 * pause + around, delta=0.04)
+            soft = [180, -180] * 2400  # 0.2 seconds at 2% of the word's loudness, as ㅎ can be
+            self.assertAlmostEqual(length(click + room(0.5) + soft + word + soft + room(0.5) + click), 1 + around, delta=0.04)
+            close = array.array("h", wave.open(io.BytesIO(record(room(0.5) + word + room(0.05) + click))).readframes(10**6))
+            self.assertEqual(max(close[: len(close) // 2]), 28000, "a click close to the word doesn't make it quieter")
             for nothing in (room(2), click + room(2), []):
                 with self.assertRaisesRegex(speech.SpeechError, "Nothing was heard"):
                     record(nothing)

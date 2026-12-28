@@ -59,7 +59,7 @@ If a word sounds odd, press **⋯** beside it, then **Try new takes**. The edito
 
 The **Learn lessons** tab on the editor's first page has the words, single sounds and sentences that the lessons in **Learn** use. Open a lesson, or press **All words and sentences**, to hear them, try new takes or change a word's picture. Most of the words come from a word set, so changing one changes the games too. The others are kept in `sets/lessons.json`. Which words and sentences a lesson uses can only be changed in `src/learn/lessons.js` and `sentences.js`, as each question's wrong answers are written to fit its word.
 
-To use your own voice instead, press **⋯** beside a word or sentence on the **Learn lessons** tab, then **Record my voice**. **Record the consonants**, at the top of that tab, goes through the sounds students hear when they tap a consonant, one after another. The editor cuts out the silence and the button's click, and evens out the volume. macOS asks to use the microphone the first time. Once published, a recording is public, on the website and on GitHub.
+To use your own voice instead, press **⋯** beside a word or sentence on the **Learn lessons** tab, then **Record my voice**. **Record the consonants**, at the top of that tab, goes through the sounds students hear when they tap a consonant, one after another. The editor leaves out the quiet before and after, and tries to leave out the button's click and even out the volume, so listen to each one before you press **Use this one**. macOS asks to use the microphone the first time. Once published, a recording is public, on the website and on GitHub.
 
 To do this without the editor, change `sets/sets.json`, run `python3 speech.py` and `python3 build.py`, then commit and push.
 

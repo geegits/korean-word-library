@@ -110,8 +110,8 @@ def read_wav(sound):
 
 
 def own_voice(sound):
-    """A clip from someone's own recording, a WAV. A room has some noise, and the button clicks, so this keeps only the speech: the loudest
-    part, and what's joined to it by less than a quarter of a second of quiet."""
+    """A clip from someone's own recording, a WAV. This keeps everything from the first sound to the last, with any pauses between words.
+    It leaves out the quiet before and after, and the clicks of the button: very short sounds, on their own, right at the start or end."""
     try:
         rate, samples = read_wav(sound)
     except (wave.Error, EOFError):
@@ -123,21 +123,29 @@ def own_voice(sound):
     if top < 150:
         raise SpeechError("Nothing was heard. Check the microphone, then try again.")
     noise = sorted(levels)[len(levels) // 10]
-    loud = [level > max(top * 0.03, min(noise * 2.5, top * 0.2)) for level in levels]
-    first = last = steady.index(top) + 2
-    for i in range(first, -1, -1):
-        if loud[i]:
-            first = i
-        elif first - i > 25:
-            break
-    for i in range(last, len(loud)):
-        if loud[i]:
-            last = i
-        elif i - last > 25:
-            break
-    part = samples[max(0, first * step - rate // 12) : (last + 1) * step + rate // 10]
-    peak = max(map(abs, part))
-    part = array.array("h", (round(s * 28000 / peak) for s in part))
+    sounds = []  # [first, last] of each sound with a tenth of a second of quiet around it, in hundredths of a second
+    for i, level in enumerate(levels):
+        if level > max(top * 0.03, min(noise * 2.5, top * 0.2)):
+            if sounds and i - sounds[-1][1] <= 10:
+                sounds[-1][1] = i
+            else:
+                sounds.append([i, i])
+    start, end = 0, len(levels)  # where the clicks are, so that nothing past them is kept
+    short = lambda sound: sound[1] - sound[0] < 8
+    while len(sounds) > 1 and short(sounds[0]) and sounds[0][0] < 40:
+        start = sounds.pop(0)[1] + 2
+    while len(sounds) > 1 and short(sounds[-1]) and sounds[-1][1] >= len(levels) - 40:
+        end = sounds.pop()[0] - 1
+    first, last = sounds[0][0], sounds[-1][1]
+    # A soft start or end, such as ㅎ, can be hardly louder than the room, so follow it for up to a third of a second.
+    soft = lambda i: start <= i < end and i < len(steady) + 2 and steady[max(0, i - 2)] > max(noise * 1.6, 15)
+    for _ in range(33):
+        first -= soft(first - 1)
+        last += soft(last + 1)
+    part = samples[max(start * step, first * step - rate // 8) : min(end * step, (last + 1) * step + rate // 7)]
+    # The volume goes by the speech, not by a click that's too close to it to leave out.
+    peak = max(max(map(abs, samples[a * step : (b + 1) * step])) for a, b in sounds if not short([a, b]) or len(sounds) == 1)
+    part = array.array("h", (max(-32767, min(32767, round(s * 28000 / peak))) for s in part))
     fade = rate // 50
     for i in range(min(fade, len(part) // 2)):  # so that the room's noise doesn't start and stop suddenly
         part[i] = part[i] * i // fade
