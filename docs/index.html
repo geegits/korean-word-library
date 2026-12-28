@@ -7947,8 +7947,8 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "4feced724503",
-  RELEASED = "2026-12-27T23:16:00Z", // when this version was made
+const VERSION = "f3e0fec6783a",
+  RELEASED = "2026-12-28T00:08:00Z", // when this version was made
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -15630,7 +15630,9 @@ function bingoSheet(title, rows) {
 //   ends: words for finding which of the seven sounds each ends with
 //   pick: words with two letters at the bottom, for circling the one that's said
 //   say: words to write the way they're said, which pronounce.js works out. The first is done as an example.
+//     If there aren't enough words for a rule, some can be said as they're spelt, but the hint has to say how many.
 //   hint: help for any word in say that needs something the examples don't show
+// No word is in two of the questions, as one would give away the answer to the other.
 // Every word needs a picture, from the word sets or sets/lessons.json. tests/worksheets.js checks these.
 const HOMEWORK = {
   vowels: {
@@ -15710,9 +15712,9 @@ const HOMEWORK = {
       ["꽃나무", "ㅊ at the bottom sounds like ㄷ, and ㄴ comes next. The nose partner of ㄷ is ㄴ, so 꽃 sounds like 꼰."],
     ],
     but: ["김밥", "ㅁ comes first here, and ㅂ comes after it. The ㅂ has to come first, so nothing changes."],
-    match: ["식물 앞문 한국말 꽃나무", "국밥 나무 학교 양말"],
-    say: ["국물", "식물", "앞문", "꽃나무", "한국말", "윷놀이"],
-    hint: "윷 ends with a ㄷ sound. 놀이 sounds like 노리.",
+    match: ["식물 앞문 꽃나무", "국밥 나무 학교 양말 침대"],
+    say: ["국물", "한국말", "윷놀이", "끝났어요"],
+    hint: "윷 and 끝 end with a ㄷ sound. 놀이 sounds like 노리, and 났어요 sounds like 나써요.",
   },
   "silent-h": {
     text: "When ㅎ is at the bottom and ㅇ comes next, you don't say the ㅎ at all. ㄶ and ㅀ have another letter beside the ㅎ. You say that one in the place of ㅇ.",
@@ -15722,9 +15724,9 @@ const HOMEWORK = {
       ["싫어요", "ㅀ is ㄹ and ㅎ. You don't say the ㅎ, and you say ㄹ in the place of ㅇ, so 어 sounds like 러."],
     ],
     but: ["하마", "ㅎ is at the start of 하, not at the bottom, so you say it."],
-    match: ["좋아요 많아요 싫어요 쌓아요", "전화 놓고 학교 좋다"],
-    say: ["좋아요", "쌓아요", "많아요", "싫어요", "괜찮아요"],
-    hint: "찮 has ㄶ at the bottom, like 많.",
+    match: ["많아요 싫어요", "놓고 학교 좋다 입학 호랑이 하나"],
+    say: ["좋아요", "쌓아요", "괜찮아요", "전화"],
+    hint: "찮 has ㄶ at the bottom. One of these words sounds the same as its spelling.",
   },
   "h-puffs": {
     text: "It works both ways. When ㅎ is just before or just after one of these letters, you say the two as one sound. ㅅ at the bottom sounds like ㄷ, so it works too: 못해요 sounds like 모태요.",
@@ -15735,8 +15737,8 @@ const HOMEWORK = {
       ["입학", "ㅂ comes first, then ㅎ. Together they sound like ㅍ."],
     ],
     but: ["전화", "ㄴ comes before ㅎ. ㅎ can't join ㄴ, so nothing changes."],
-    match: ["놓고 입학 맞히다 약해요", "학교 좋아요 하마 싫어요"],
-    say: ["좋다", "놓고", "끊다", "끓다", "맞히다", "목욕해요"],
+    match: ["놓고 입학 많다 약해요", "학교 좋아요 하마 싫어요"],
+    say: ["좋다", "끊다", "끓다", "맞히다", "목욕해요"],
     hint: "In 목욕해요, you say the first ㄱ in the place of ㅇ.",
   },
   "two-letters": {
@@ -15759,8 +15761,8 @@ const HOMEWORK = {
       ["핥다", "ㄾ is at the bottom, and ㄷ comes next. The ㄷ sounds like ㄸ. From ㄾ, you say only the ㄹ."],
     ],
     but: ["짧아요", "ㅇ comes next, and ㅇ can't sound tight. You just say ㅂ in the place of ㅇ."],
-    match: ["앉다 넓다 짧다 젊다", "많다 좋다 앉아요 넓어요"],
-    say: ["닮다", "삶다", "앉자", "넓다", "젊다", "짧다"],
+    match: ["앉다 넓다 핥다", "많다 좋다 앉아요 넓어요 끓다"],
+    say: ["닮다", "젊다", "삶다", "짧다"],
     hint: "ㄻ says its second letter. The others say their first.",
   },
   "double-l": {
@@ -15770,8 +15772,8 @@ const HOMEWORK = {
       ["난로", "ㄴ comes first, then ㄹ. The ㄴ still sounds like ㄹ, so 난 sounds like 날."],
     ],
     but: ["연필", "ㄴ is at the bottom, but ㅍ comes next. It has to be ㄹ, so nothing changes."],
-    match: ["설날 난로 한라산 달나라", "딸기 친구 나무 라디오"],
-    say: ["설날", "난로", "한라산", "달나라", "물놀이", "열넷"],
+    match: ["난로 달나라", "딸기 친구 나무 라디오 전화 호랑이"],
+    say: ["설날", "한라산", "물놀이", "열넷"],
     hint: "In 물놀이, you say the second ㄹ in the place of ㅇ. 넷 ends with a ㄷ sound.",
   },
   "l-to-n": {
@@ -15781,8 +15783,9 @@ const HOMEWORK = {
       ["음료수", "음 ends with ㅁ, and ㄹ comes next. The ㄹ sounds like ㄴ, so 료 sounds like 뇨."],
     ],
     but: ["양말", "양 ends with ㅇ, but ㅁ comes next. It has to be ㄹ, so nothing changes."],
-    match: ["음료수 종로 정류장 대통령", "냉면 라디오 호랑이 요리"],
-    say: ["종로", "음료수", "정류장", "대통령"],
+    match: ["음료수 정류장", "호랑이 요리 노래 침대 강아지 운동화"],
+    say: ["종로", "대통령", "냉면", "라디오"],
+    hint: "Two of these words sound the same as their spelling.",
   },
   "i-trick": {
     text: "When ㄷ or ㅌ is at the bottom and 이 comes next, you say ㄷ and 이 together as 지, and ㅌ and 이 together as 치. ㄷ and 히 together also sound like 치.",
@@ -15791,8 +15794,9 @@ const HOMEWORK = {
       ["해돋이", "ㄷ is at the bottom of 돋, and 이 comes next. You say them together as 지."],
     ],
     but: ["오이", "There's an 이, but no ㄷ or ㅌ just before it, so nothing changes."],
-    match: ["같이 해돋이 붙이다 미닫이", "걷다 호랑이 닫다 아이"],
-    say: ["같이", "해돋이", "붙이다", "미닫이"],
+    match: ["해돋이 붙이다", "걷다 닫다 고양이 신어요 음악 나비"],
+    say: ["같이", "미닫이", "호랑이", "아이"],
+    hint: "Two of these words sound the same as their spelling.",
   },
   "shy-ui": {
     text: "Look at the letter in front of ㅢ. If it's one you can hear, such as ㄴ or ㅎ, ㅢ just sounds like ㅣ. If it's silent ㅇ at the start of a word, ㅢ keeps its own sound.",
@@ -15801,8 +15805,8 @@ const HOMEWORK = {
       ["희망", "ㅎ is in front of ㅢ, and you can hear it. The ㅢ sounds like ㅣ, so 희 sounds like 히."],
     ],
     but: ["의자", "Silent ㅇ is in front of ㅢ, at the start of the word, so ㅢ keeps its own sound."],
-    match: ["희망 무늬 흰색", "아이 나무 의사 하마 그림"],
-    say: ["무늬", "희망", "의사", "흰색"],
+    match: ["무늬", "의자 아이 나무 하마 그림 바다 나비"],
+    say: ["희망", "의사", "흰색"],
     hint: "One of these words sounds the same as its spelling.",
   },
 };
@@ -16053,7 +16057,7 @@ function homeworkPages(id, pics) {
       match(y, [yes, no]) {
         const right = yes.split(" "),
           words = [...right, ...no.split(" ")];
-        heading(`Circle the ${NUMBERS[right.length]} words where the sound changes like this.`, y + 3.5);
+        heading(`Circle the ${NUMBERS[right.length]} ${right.length > 1 ? "words" : "word"} where the sound changes like this.`, y + 3.5);
         x.put("Look at how they’re spelt. Colour the letters that make the sound change.", 23.5, y + 11, 4, { color: "#555" });
         // The same order each time the page is printed, so that a class can check it together.
         const order = [3, 0, 5, 1, 6, 2, 4, 7].map(i => words[i]);

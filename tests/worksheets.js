@@ -352,7 +352,11 @@ function checkHomework(words) {
     }
     for (const w of work.ends || []) if (!"ㄱㄷㅂ".includes(lastSound(letters(w.at(-1))[2]) || "-")) fail("Every word ends with ㄱ, ㄷ or ㅂ", w);
     const same = (work.say || []).filter(w => !changes(w));
-    if (same.length !== (/sounds the same/.test(work.hint) ? 1 : 0)) fail("Words to write aren't said the way they're spelt, unless the hint says so", same);
+    // One of these words sounds the same…, or Two of these words sound the same…
+    if (same.length !== { One: 1, Two: 2 }[/(One|Two) of these words sounds? the same/.exec(work.hint)?.[1]] && (same.length || /the same/.test(work.hint))) fail("Words to write aren't said the way they're spelt, unless the hint says so", same);
+    const others = [...(work.match || []).flatMap(list => list.split(" ")), ...(work.ends || []), ...(work.pick || [])],
+      twice = (work.say || []).filter(w => others.includes(w));
+    if (twice.length) fail("No question gives away the answer to another, by using the same word", twice);
   }
   return { broken: Object.entries(broken).map(([rule, list]) => [rule, ...list]) };
 }
