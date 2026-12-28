@@ -115,9 +115,10 @@ function checkPage({ texts, pics, boxes, lines, codes, bunnies }, words) {
     for (const t of things)
       if (over(line, t) && !boxes.some(b => isSquare(b) && within(line, b) && within(t, b)))
         fail("Nothing is across a line to cut, fold or write on", t.name);
-  // Long phrases have to be smaller to fit.
+  // English is at least 4.3 mm, about 12 point, so that young children can read it. The web address is for parents, and the numbers
+  // beside strokes have little room. Long titles, which are in quotes here, and long phrases have to be smaller to fit.
   for (const t of texts)
-    if (t.size < (/^\d$/.test(t.name) ? 2.3 : !words.includes(t.name) ? 3 : boxLength(t.name) <= 9 ? 4 : boxLength(t.name) <= 13 ? 2.7 : 0))
+    if (t.size < (/^\d$/.test(t.name) ? 2.8 : /^“|www\.missleesgames\.com$/.test(t.name) ? 3 : /^[가-힣]$/.test(t.name) && !words.includes(t.name) ? 3 : !words.includes(t.name) ? 4.3 : boxLength(t.name) <= 9 ? 4 : boxLength(t.name) <= 13 ? 2.7 : 0))
       fail("Text is big enough to read", t.name);
   for (const p of pics) if (wide(p) < 10) fail("Pictures are big enough to see", p.name);
 }

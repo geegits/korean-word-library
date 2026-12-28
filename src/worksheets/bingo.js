@@ -33,7 +33,7 @@ function bingoSheet(title, rows) {
       const left = 11 + (i % 2) * 104,
         top = 28 + ((i / 2) | 0) * 143;
       x.put("빙고 Bingo", left, top - 11, 8, { weight: 700 });
-      x.put(title, left, top - 4, 4.5, { color: "#555", width: S });
+      x.put(title, left, top - 4, 5, { color: "#333", width: S });
       card.forEach((r, k) => {
         const a = left + (k % 2) * w,
           b = top + ((k / 2) | 0) * h,
@@ -42,11 +42,11 @@ function bingoSheet(title, rows) {
         x.pic(r, a + (w - s) / 2, b + 2, s);
         x.put(r.word, a + w / 2, b + h - 3, 5.5, { align: "center", weight: 600, width: w - 4 });
       });
-      x.put(`Cover all ${size} pictures to win!`, left + w, top + (h * size) / 2 + 5.5, 4, {
+      x.put(`Cover all ${size} pictures to win!`, left + w, top + (h * size) / 2 + 6, 5, {
         align: "center",
-        color: "#555",
+        color: "#333",
       });
-      x.credit("www.missleesgames.com", left + w, top + (h * size) / 2 + 7.5, 6.4, 3.2);
+      x.credit("www.missleesgames.com", left + w, top + (h * size) / 2 + 8.2, 6.4, 3.2);
     });
     return x;
   });

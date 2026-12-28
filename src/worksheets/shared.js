@@ -177,10 +177,10 @@ function newPage(title, note, link, name = true, credit = true) {
   };
   x.put(title, 14, 21, 7, { weight: 700, width: name ? 84 : 180 });
   if (name) {
-    x.put("이름 Name", 102, 21, 4, { color: "#555" });
-    x.line(122, 21.5, 196, 21.5);
+    x.put("이름 Name", 102, 21, 5, { color: "#333" });
+    x.line(128, 21.5, 196, 21.5);
   }
-  if (note) x.put(note, 14, 29, 4, { color: "#555", width: 182 });
+  if (note) x.put(note, 14, 29.5, 5, { color: "#333", width: 182 });
   if (link) x.qr(link, 197, 261);
   if (credit) x.credit("www.missleesgames.com", 105, 279.5, 8.4, 3.6);
   x.canvasEl = c;

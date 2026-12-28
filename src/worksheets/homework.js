@@ -59,7 +59,7 @@ const HOMEWORK = {
   },
   "mixed-vowels": { trace: true, sums: ["ㄱㅗㅏ", "ㄷㅜㅣ", "ㅎㅗㅣ", "ㅇㅜㅓ", "ㅇㅡㅣ", "ㄷㅗㅐ", "ㅎㅗㅏ", "ㅇㅜㅔ"] },
   "empty-seat": {
-    text: "ㅇ at the start of a syllable is silent, like an empty seat. When there's a letter at the bottom just before it, you say that letter in the place of ㅇ. ㅎ is silent instead. ㄷ and ㅌ change before 이, as “The 이 trick” shows.",
+    text: "ㅇ at the start of a syllable is silent, like an empty seat. When there's a letter at the bottom just before it, you say that letter in the place of ㅇ. ㅎ is different, as it goes silent. ㄷ and ㅌ change before 이. “The 이 trick” shows how.",
     examples: [
       ["한국어", "ㄱ is at the bottom of 국, and ㅇ comes next. You say ㄱ in the place of ㅇ, so 어 sounds like 거."],
       ["놀아요", "ㄹ is at the bottom of 놀, and ㅇ comes next. You say ㄹ in the place of ㅇ, so 아 sounds like 라."],
@@ -71,7 +71,7 @@ const HOMEWORK = {
     hint: "읽 has two letters at the bottom. You say the second one in the place of ㅇ.",
   },
   "end-sounds": {
-    text: "At the end of a word, or when a letter that isn't ㅇ comes next, all of these letters make only three sounds: ㄱ, ㄷ and ㅂ. If silent ㅇ comes next, the letter moves there and keeps its own sound.",
+    text: "This happens at the end of a word, or when the next letter isn't ㅇ. These letters then make only three sounds: ㄱ, ㄷ and ㅂ. If silent ㅇ comes next, the letter moves there and keeps its own sound.",
     examples: [
       ["빗", "ㅅ is at the end of the word, so it sounds like ㄷ."],
       ["부엌", "ㅋ is at the end of the word, so it sounds like ㄱ."],
@@ -82,7 +82,7 @@ const HOMEWORK = {
     say: ["빗", "버섯", "무릎", "밭", "로봇", "그릇"],
   },
   "power-up": {
-    text: "When a syllable ends with a ㄱ, ㄷ or ㅂ sound, and the next one starts with ㄱ, ㄷ, ㅂ, ㅅ or ㅈ, you say that next letter tighter and stronger.",
+    text: "First, a syllable ends with a ㄱ, ㄷ or ㅂ sound. Then the next one starts with ㄱ, ㄷ, ㅂ, ㅅ or ㅈ. You say that next letter tighter and stronger.",
     examples: [
       ["국밥", "국 ends with a ㄱ sound, and ㅂ comes next. The ㅂ sounds like ㅃ."],
       ["걷다", "걷 ends with a ㄷ sound, and ㄷ comes next. The second ㄷ sounds like ㄸ."],
@@ -93,7 +93,7 @@ const HOMEWORK = {
     say: ["국밥", "식당", "축구", "떡국", "숙제", "닫다"],
   },
   "nose-sounds": {
-    text: "When a syllable ends with a ㅂ, ㄷ or ㄱ sound, and the next one starts with ㄴ or ㅁ, that ending sound changes to its nose partner. That's the nose sound you make in the same part of your mouth.",
+    text: "First, a syllable ends with a ㅂ, ㄷ or ㄱ sound. Then the next one starts with ㄴ or ㅁ. The ending sound changes to its nose partner. That's the nose sound you make in the same part of your mouth.",
     examples: [
       ["국물", "국 ends with a ㄱ sound, and ㅁ comes next. The nose partner of ㄱ is ㅇ, so 국 sounds like 궁."],
       ["앞문", "ㅍ at the bottom sounds like ㅂ, and ㅁ comes next. The nose partner of ㅂ is ㅁ, so 앞 sounds like 암."],
@@ -130,7 +130,7 @@ const HOMEWORK = {
     hint: "In 목욕해요, you say the first ㄱ in the place of ㅇ.",
   },
   "two-letters": {
-    text: "When two letters are at the bottom, at the end of a word or before a letter that isn't ㅇ, you say only one. It's usually the first, but ㄺ, ㄻ and ㄿ say the second. ㄺ says ㄹ before ㄱ: 읽고 sounds like 일꼬.",
+    text: "Some syllables have two letters at the bottom. At the end of a word, or when the next letter isn't ㅇ, you say only one. It's usually the first. ㄺ, ㄻ and ㄿ say the second, but ㄺ says ㄹ before ㄱ: 읽고 sounds like 일꼬.",
     examples: [
       ["닭", "ㄺ is ㄹ and ㄱ. It's one of the three that say the second letter, so you say only the ㄱ."],
       ["값", "ㅄ is ㅂ and ㅅ. You say the first letter, so you say only the ㅂ."],
@@ -142,7 +142,7 @@ const HOMEWORK = {
     hint: "After a ㄱ or ㅂ sound, ㄷ sounds like ㄸ. ㅎ and ㄷ together sound like ㅌ.",
   },
   "power-up-again": {
-    text: "When a syllable ends with ㄵ, ㄻ, ㄼ or ㄾ, and the next one starts with ㄱ, ㄷ, ㅅ or ㅈ, you say that next letter tighter and stronger. This is for doing and describing words.",
+    text: "First, a syllable ends with ㄵ, ㄻ, ㄼ or ㄾ. Then the next one starts with ㄱ, ㄷ, ㅅ or ㅈ. You say that next letter tighter and stronger. This is only for doing and describing words.",
     examples: [
       ["닮다", "ㄻ is at the bottom, and ㄷ comes next. The ㄷ sounds like ㄸ. From ㄻ, you say only the ㅁ."],
       ["넓고", "ㄼ is at the bottom, and ㄱ comes next. The ㄱ sounds like ㄲ. From ㄼ, you say only the ㄹ."],
@@ -165,7 +165,7 @@ const HOMEWORK = {
     hint: "In 물놀이, you say the second ㄹ in the place of ㅇ. 넷 ends with a ㄷ sound.",
   },
   "l-to-n": {
-    text: "When a syllable ends with ㅁ or ㅇ, and the next one starts with ㄹ, you say the ㄹ as ㄴ. The ㅁ or ㅇ stays the same.",
+    text: "First, a syllable ends with ㅁ or ㅇ. Then the next one starts with ㄹ. You say the ㄹ as ㄴ. The ㅁ or ㅇ stays the same.",
     examples: [
       ["종로", "종 ends with ㅇ, and ㄹ comes next. The ㄹ sounds like ㄴ, so 로 sounds like 노."],
       ["음료수", "음 ends with ㅁ, and ㄹ comes next. The ㄹ sounds like ㄴ, so 료 sounds like 뇨."],
@@ -176,7 +176,7 @@ const HOMEWORK = {
     hint: "Two of these words sound the same as their spelling.",
   },
   "i-trick": {
-    text: "When ㄷ or ㅌ is at the bottom and 이 comes next, you say ㄷ and 이 together as 지, and ㅌ and 이 together as 치. ㄷ and 히 together also sound like 치.",
+    text: "First, ㄷ or ㅌ is at the bottom. Then 이 comes next. You say ㄷ and 이 together as 지. You say ㅌ and 이 together as 치. ㄷ and 히 together also sound like 치.",
     examples: [
       ["같이", "ㅌ is at the bottom of 같, and 이 comes next. You say them together as 치."],
       ["해돋이", "ㄷ is at the bottom of 돋, and 이 comes next. You say them together as 지."],
@@ -187,7 +187,7 @@ const HOMEWORK = {
     hint: "Two of these words sound the same as their spelling.",
   },
   "shy-ui": {
-    text: "Look at the letter in front of ㅢ. If it's one you can hear, such as ㄴ or ㅎ, ㅢ just sounds like ㅣ. If it's silent ㅇ at the start of a word, ㅢ keeps its own sound.",
+    text: "Look at the letter in front of ㅢ. If you can hear that letter, like ㄴ or ㅎ, then ㅢ just sounds like ㅣ. If it's silent ㅇ at the start of a word, ㅢ keeps its own sound.",
     examples: [
       ["무늬", "ㄴ is in front of ㅢ, and you can hear it. The ㅢ sounds like ㅣ, so 늬 sounds like 니."],
       ["희망", "ㅎ is in front of ㅢ, and you can hear it. The ㅢ sounds like ㅣ, so 희 sounds like 히."],
@@ -219,8 +219,7 @@ function homeworkPages(id, pics) {
   const lesson = LESSONS[id],
     work = HOMEWORK[id];
   const page = explains => () => {
-    const sounds = work.trace || work.table || work.sums,
-      note = !explains && work.examples ? "The first page explains the rule." : `Scan the bunny to hear the ${sounds ? "sounds" : "words"} first.`,
+    const note = !explains && work.examples ? "The first page explains the rule." : "",
       x = newPage(lesson.name, note, lessonLink(id), !explains);
     let parts = 0;
     // Everything is drawn from y down.
@@ -237,7 +236,7 @@ function homeworkPages(id, pics) {
     const tile = (text, left, top, w, h, dark) => {
       rounded(left, top, w, h, 2, dark ? "#222" : "#fff", "#222");
       const small = /[a-z]/.test(text);
-      x.mid(text, left + w / 2, top + h / 2, h * (small ? 0.42 : 0.66), { weight: 700, width: w - 2, color: dark ? "#fff" : "#222" });
+      x.mid(text, left + w / 2, top + h / 2, h * (small ? 0.48 : 0.66), { weight: 700, width: w - 2, color: dark ? "#fff" : "#222" });
     };
     // [ opens to the right, with way as 1, and ] to the left, as -1. h is the height of the squares inside.
     const bracket = (at, way, cy, h) => {
@@ -251,7 +250,7 @@ function homeworkPages(id, pics) {
       x.fillStyle = "#222";
       x.fill();
       x.mid(String(++parts), 17.5, y, 4.5, { color: "#fff", weight: 700 });
-      x.put(text, 23.5, y + 1.8, 5, { weight: 600 });
+      x.put(text, 23.5, y + 2, 5.6, { weight: 600, width: 172 });
     };
     const strokes = (list, left, top, S, color, width, inOrder) => {
       const at = ([a, b]) => [left + (a * S) / 100, top + (b * S) / 100],
@@ -272,7 +271,7 @@ function homeworkPages(id, pics) {
     // A white arrow inside each stroke, and its number just before it, or wherever else has room.
     const numberStrokes = (paths, S, go) => {
       const used = paths.flatMap(path => evenly(path, 24)),
-        away = S * 0.125;
+        away = S * 0.14;
       paths.forEach((path, i) => {
         const [a, b] = path,
           end = path.at(-1),
@@ -293,7 +292,7 @@ function homeworkPages(id, pics) {
         const room = p => Math.min(...used.map(q => Math.hypot(p[0] - q[0], p[1] - q[1]))),
           place = places.find(p => room(p) > away * 0.93) || places.sort((p, q) => room(q) - room(p))[0];
         used.push(place, [place[0], place[1] - 1], [place[0], place[1] + 1]);
-        x.mid(String(i + 1), ...place, S * 0.14, { weight: 700 });
+        x.mid(String(i + 1), ...place, S * 0.17, { weight: 700 });
       });
     };
     // A sound's hint, such as "f*a*ther", with the part between the stars in bold.
@@ -307,7 +306,7 @@ function homeworkPages(id, pics) {
           x.font = `${weight} ${size}px ${KR}`;
           return x.measureText(t).width;
         });
-      let size = 4.5,
+      let size = 5,
         wide = measure(size).reduce((a, b) => a + b);
       if (wide > width) [size, wide] = [(size * width) / wide, width];
       let left = cx - wide / 2;
@@ -334,7 +333,7 @@ function homeworkPages(id, pics) {
           rounded(14, y, S, S, 0.5, "#f0f0f0", "#222");
           strokes(spread(letter, alone), 14, y, S, "#222", S * 0.115, true);
           const said = hint.split(/(?<=,) /);
-          said.forEach((line, i) => hintText(line, (16 + S + 53) / 2, y + S / 2 + (i - (said.length - 1) / 2) * 5, 51 - 16 - S));
+          said.forEach((line, i) => hintText(line, (16 + S + 53) / 2, y + S / 2 + (i - (said.length - 1) / 2) * 5.5, 39 - S));
           for (let i = 0; i < times; i++)
             for (const [left, list, width] of [
               [55, alone, 0.085],
@@ -357,7 +356,7 @@ function homeworkPages(id, pics) {
           const [letter, ...words] = row.split(" "),
             cy = y + S / 2;
           tile(letter, 14, cy - 5.5, 11, 11, true);
-          x.mid(`Find ${words.reduce((n, w) => n + timesIn(letter, w), 0)}`, 34, cy, 4, { color: "#555" });
+          x.mid(`Find ${words.reduce((n, w) => n + timesIn(letter, w), 0)}`, 34.5, cy, 4.8, { color: "#333" });
           words.forEach((word, i) => {
             const a = 44 + i * 38.5;
             drawing(word, a, y, S);
@@ -432,8 +431,8 @@ function homeworkPages(id, pics) {
         return y + Math.ceil(list.length / 2) * (S + 4) + 4;
       },
       ng(y, list) {
-        heading("Circle every ㅇ that says “ng”. Leave the silent ones.", y + 3.5);
-        x.put(`Find ${list.join("").split("").filter(s => letters(s)[2] === "ㅇ").length}.`, 170, y + 5.3, 4.5, { color: "#555" });
+        heading("Circle each ㅇ that says “ng”. Some are silent.", y + 3.5);
+        x.put(`Find ${list.join("").split("").filter(s => letters(s)[2] === "ㅇ").length}.`, 196, y + 5.5, 5, { color: "#333", align: "right", width: 22 });
         list.forEach((word, i) => {
           const a = 14 + (i % 4) * 41,
             top = y + 9 + ((i / 4) | 0) * 16;
@@ -446,7 +445,7 @@ function homeworkPages(id, pics) {
         const right = yes.split(" "),
           words = [...right, ...no.split(" ")];
         heading(`Circle the ${NUMBERS[right.length]} ${right.length > 1 ? "words" : "word"} where the sound changes like this.`, y + 3.5);
-        x.put("Look at how they’re spelt. Colour the letters that make the sound change.", 23.5, y + 11, 4, { color: "#555" });
+        x.put("Look at the spelling. Colour the letters that change the sound.", 23.5, y + 11, 4.8, { color: "#333", width: 172 });
         // The same order each time the page is printed, so that a class can check it together.
         const order = [3, 0, 5, 1, 6, 2, 4, 7].map(i => words[i]);
         return wordGrid(y + 14, order, 34, (word, left, top) => x.mid(word, left, top + 26, 8, { weight: 600, width: 43 }));
@@ -463,14 +462,14 @@ function homeworkPages(id, pics) {
         return wordGrid(y + 10, list, 35, (word, left, top) => {
           const last = letters([...word].find(s => PAIRS[letters(s)[2]]))[2];
           x.mid(word, left - 9, top + 28, 8, { weight: 600, width: 21 });
-          [...PAIRS[last]].forEach((l, i) => x.mid(l, left + 8 + i * 9, top + 28, 7, { weight: 600, color: "#555" }));
+          [...PAIRS[last]].forEach((l, i) => x.mid(l, left + 8 + i * 9, top + 28, 7, { weight: 600, color: "#333" }));
         });
       },
       say(y, list) {
         heading("Write how each word sounds. The spelling stays the same.", y + 3.5);
         for (const a of [14, 107]) {
-          x.mid("You write", a + 28, y + 12, 3.8, { color: "#555" });
-          x.mid("You say", a + 53, y + 12, 3.8, { color: "#555" });
+          x.mid("You write", a + 28, y + 11.5, 4.6, { color: "#333" });
+          x.mid("You say", a + 53, y + 11.5, 4.6, { color: "#333" });
         }
         y += 15;
         const rows = Math.ceil(list.length / 2),
@@ -522,7 +521,7 @@ function homeworkPages(id, pics) {
       return length;
     };
     const widthOf = (text, H) => {
-      x.font = `700 ${H * (/[a-z]/.test(text) ? 0.42 : 0.66)}px ${KR}`;
+      x.font = `700 ${H * (/[a-z]/.test(text) ? 0.48 : 0.66)}px ${KR}`;
       return Math.max(H, x.measureText(text).width + 4.5);
     };
     // The lesson's formula, as lines of sums. A rule with two sides, such as ㅎ first or second, has a line for each. In a sum, the
@@ -561,27 +560,27 @@ function homeworkPages(id, pics) {
         ["You write", word],
         ["You say", saidAs(pics[word]) || word, true],
       ]) {
-        const w = Math.max(16, widthOf(text, H));
-        x.mid(label, left + w / 2, y + 3, 3.8, { color: "#555" });
+        const w = Math.max(20, widthOf(text, H));
+        x.mid(label, left + w / 2, y + 2.5, 4.6, { color: "#333" });
         tile(text, left, y + 6, w, H, dark);
         left += w + 8;
         if (!dark) x.mid("→", left - 4, y + 6 + H / 2, 4.5);
       }
       left = Math.max(left, 105);
-      paragraph(why, left, y + 12, 4.4, 196 - left, true);
+      paragraph(why, left, y + 12, 4.8, 196 - left, true);
       return y + (work.examples.length > 3 ? 23 : 27);
     };
     const title = (text, y) => x.put(text, 14, y + 5, 5.6, { weight: 700 });
 
     if (explains) {
-      rounded(14, 34, 182, 13, 4, "#f0f0f0");
-      x.mid("This rule changes how you say a word, not how you spell it.", 105, 40.5, 5.6, { weight: 700, width: 174 });
-      let y = 52;
+      rounded(14, 29, 182, 13, 4, "#f0f0f0");
+      x.mid("This rule changes how you say a word, not how you spell it.", 105, 35.5, 5.6, { weight: 700, width: 174 });
+      let y = 47;
       title("When does it happen?", y);
-      y += 11 + paragraph(work.text, 14, y + 12, 4.8, 182) * 7;
+      y += 11 + paragraph(work.text, 14, y + 12, 5.2, 182) * 7.54;
       if (sides.some(side => rowsOf(side).length)) {
-        x.put("White is what you write. Black is what you say.", 14, y + 2, 4, { color: "#555" });
-        y += 6;
+        x.put("White is what you write. Black is what you say.", 14, y + 2, 4.8, { color: "#333" });
+        y += 7;
       }
       for (const side of sides) {
         if (sides.length > 1) {
@@ -599,7 +598,7 @@ function homeworkPages(id, pics) {
       example(work.but, y + 9);
       return x;
     }
-    let y = 34;
+    let y = note ? 34 : 29;
     if (work.examples) {
       const top = y;
       y += 4;
@@ -610,7 +609,7 @@ function homeworkPages(id, pics) {
       y = top + 20 + lines.length * 13;
     }
     for (const [kind, draw] of Object.entries(DRAW)) if (work[kind]) y = draw(y, work[kind]);
-    if (work.hint) x.put(`Hint: ${work.hint}`, 14, Math.min(y + 2.8, 264), 4, { color: "#555", width: 158 });
+    if (work.hint) paragraph(`Hint: ${work.hint}`, 14, Math.min(y + 3.5, 262), 4.8, 158);
     return x;
   };
   return work.examples ? [page(true), page(false)] : [page(false)];
@@ -618,9 +617,9 @@ function homeworkPages(id, pics) {
 // A letter's strokes, with room around them for the numbers: a double letter is pulled apart, and a mixed vowel is a little smaller.
 const spread = (letter, strokes) =>
   DOUBLES[letter]
-    ? [...DOUBLES[letter]].flatMap((half, i) => letterStrokes(half, [17 + i * 42, 28, 25, 46]))
+    ? [...DOUBLES[letter]].flatMap((half, i) => letterStrokes(half, [22 + i * 37, 28, 22, 46]))
     : MIXED[letter]
-      ? strokes.map(s => ({ ...s, points: s.points.map(([x, y]) => [12 + x * 0.8, 12 + y * 0.8]) }))
+      ? strokes.map(s => ({ ...s, points: s.points.map(([x, y]) => [15 + x * 0.75, 14 + y * 0.77]) }))
       : strokes;
 // The vowel that two make together, such as ㅗ and ㅏ.
 const together = pair => Object.keys(MIXED).find(v => MIXED[v] === pair.join(""));
