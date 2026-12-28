@@ -2055,7 +2055,7 @@
     "perRound": 8,
     "speed": "slow",
     "pairs": [
-      {"id": "dkau1", "word": "한국", "asset": "65f9199dd86215b940dcbe5b10fc7836", "english": "South Korea", "sentence": "한국은 산이 많아요."},
+      {"id": "dkau1", "word": "한국", "asset": "cd0d1b7971ce500e7aa81ebe3e929827", "english": "South Korea", "sentence": "한국은 산이 많아요."},
       {"id": "dkau2", "word": "호주", "asset": "4614f0a7ea0c57c9365a90eeb19e5bec", "english": "Australia", "sentence": "호주는 아주 넓어요."},
       {"id": "dkau3", "word": "수도", "asset": "5faec990a3a28eec91ac4df45a8d9996", "english": "capital city", "sentence": "한국의 수도는 서울이에요."},
       {"id": "dkau4", "word": "서울", "asset": "794f68e17d4d4ccd12cd178a717ec6a4", "english": "Seoul", "sentence": "경복궁은 서울에 있어요."},
