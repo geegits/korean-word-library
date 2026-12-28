@@ -69,7 +69,7 @@
       <h2></h2>
       <p class="hint" id="learn-total"></p>
     </div>
-    <input type="search" id="learn-find" aria-label="Find a lesson or word" autocomplete="off">
+    <input type="search" id="learn-find" aria-label="Find a lesson, word or sentence" autocomplete="off">
     <button class="btn" id="all-words"></button>
   </div>
   <div id="learn-body"></div>
@@ -78,7 +78,7 @@
   <nav aria-label="Lessons">
     <div class="tools">
       <button class="btn" id="all-lessons">‹ All lessons</button>
-      <input type="search" id="lesson-find" placeholder="Find a lesson or word" aria-label="Find a lesson or word" autocomplete="off">
+      <input type="search" id="lesson-find" placeholder="Find a lesson" aria-label="Find a lesson, word or sentence" autocomplete="off">
     </div>
     <div id="lesson-list"></div>
   </nav>
@@ -95,6 +95,7 @@ if (location.protocol === "file:") {
 <script src="hangul.js"></script>
 <script src="pronounce.js"></script>
 <script src="lessons.js"></script>
+<script src="sentences.js"></script>
 <script src="saving.js"></script>
 <script src="pictures.js"></script>
 <script src="set-list.js"></script>

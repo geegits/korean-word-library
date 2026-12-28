@@ -63,19 +63,19 @@ const SENTENCE_HOMEWORK = {
   topic: {
     what: "은 or 는 shows who or what you're talking about.",
     pieces: [
-      { word: "봄", means: "spring" },
-      { label: "what it's like", written: "따뜻해요", means: "is warm" },
+      { word: "곰", means: "bears" },
+      { label: "what it's like", written: "커요", means: "are big" },
     ],
     said: [
-      "It's like saying “Let's talk about spring. It's warm.”",
+      "It's like saying “Let's talk about bears. They're big.”",
       "English has no word for this, but Korean uses it a lot.",
       "It's good for comparing two things: 여름은 더워요. 겨울은 추워요.",
       "That means “Summer is hot, but winter is cold”.",
     ],
     when: ["Ask “who or what am I talking about?”.", "That word needs 은 or 는, and it usually goes first."],
     examples: [
-      ["나", "About who?", "Me!", { word: "나", rest: "학생이에요." }],
-      ["햄스터", "About what?", "Hamsters!", { word: "햄스터", rest: "작아요." }],
+      ["나", "About who?", "Me!", { word: "나", rest: "배고파요." }],
+      ["나비", "About what?", "Butterflies!", { word: "나비", rest: "예뻐요." }],
       ["비", "Look, rain!", "New things use 이 or 가.", "비가 와요."],
     ],
     except: "What the action is done to usually has 을 or 를.",
@@ -84,10 +84,10 @@ const SENTENCE_HOMEWORK = {
     asks: {
       circle: "Circle the one we're talking about.",
       order: "Write the words in order. Start with who it's about.",
-      mine: "Who is kind in your family? 친절해요 means “is kind”.",
+      mine: "Who is cute in your family? 귀여워요 means “is cute”.",
     },
     circle: [
-      ["My older brother rides a bike.", "형", "자전거"],
+      ["My older brother rides a bus.", "형", "버스"],
       ["My younger brother drinks milk.", "우유", "남동생"],
       ["The baby likes bananas.", "아기", "바나나"],
       ["Grandma drinks coffee.", "커피", "할머니"],
@@ -97,14 +97,14 @@ const SENTENCE_HOMEWORK = {
       { word: "거북이", pic: "느려요", rest: "느려요.", means: "Turtles are slow." },
       { word: "토끼", rest: "귀여워요.", means: "Rabbits are cute." },
       { word: "돌", pic: "무거워요", rest: "무거워요.", means: "Rocks are heavy." },
-      { word: "학교", rest: "커요.", means: "The school is big." },
-      { word: "곰", rest: "커요.", means: "Bears are big." },
+      { word: "나무", rest: "커요.", means: "Trees are big." },
+      { word: "달", rest: "예뻐요.", means: "The moon is pretty." },
     ],
     order: [
-      { word: "오빠", rest: "축구를 해요.", means: "My older brother plays soccer.", mixed: [2, 0, 1] },
-      { word: "언니", rest: "책을 읽어요.", means: "My older sister reads a book.", mixed: [1, 2, 0] },
+      { word: "오빠", rest: "모자를 써요.", means: "My older brother wears a hat.", mixed: [2, 0, 1] },
+      { word: "언니", rest: "피아노를 쳐요.", means: "My older sister plays the piano.", mixed: [1, 2, 0] },
     ],
-    mine: { say: "우리 _ [] 친절해요.", words: ["엄마", "아빠", "할아버지", "강아지"] },
+    mine: { say: "우리 _ [] 귀여워요.", words: ["엄마", "할아버지", "강아지", "고양이"] },
   },
   last: {
     what: "In Korean, the action goes last.",

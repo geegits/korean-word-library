@@ -175,7 +175,7 @@ const SENTENCE_LESSONS = {
     letter: "은",
     colour: "#c9f2ab",
     group: "Stage 1",
-    about: "봄은 따뜻해요",
+    about: "곰은 커요",
     pair: ["은", "는"],
     tag: "Tap the one we're talking about.",
     steps: [
@@ -184,8 +184,8 @@ const SENTENCE_LESSONS = {
         kind: "hear",
         text: "Each one starts with what it's about. Then there's a little word.",
         sentences: [
-          { word: "봄", rest: "따뜻해요.", means: "Spring is warm." },
-          { word: "누나", rest: "책을 읽어요.", means: "My older sister reads a book." },
+          { word: "곰", rest: "커요.", means: "Bears are big." },
+          { word: "나비", rest: "예뻐요.", means: "Butterflies are pretty." },
         ],
         ask: "Can you hear 은 and 는?",
       },
@@ -194,16 +194,16 @@ const SENTENCE_LESSONS = {
         kind: "english",
         title: "What is it for?",
         text: "은 or 는 shows who or what you're talking about.",
-        sentence: { word: "봄", rest: "따뜻해요." },
+        sentence: { word: "곰", rest: "커요." },
         english: [
-          ["Spring", "thing"],
-          ["is warm", "action"],
+          ["Bears", "thing"],
+          ["are big", "action"],
         ],
         korean: [
-          ["봄은", "thing", "spring"],
-          ["따뜻해요", "action", "is warm"],
+          ["곰은", "thing", "bears"],
+          ["커요", "action", "are big"],
         ],
-        note: "It's like saying “Let's talk about spring. It's warm.” English has no word for this.",
+        note: "It's like saying “Let's talk about bears. They're big.” English has no word for this.",
       },
       {
         part: 1,
@@ -222,9 +222,9 @@ const SENTENCE_LESSONS = {
         title: "When do you need it?",
         text: "Ask “who or what am I talking about?”. That word gets 은 or 는, and it usually goes first.",
         rows: [
-          { asks: "About you?", answer: "Say 나는, or 저는 to be more polite.", sentence: { word: "나", rest: "학생이에요." }, means: "I'm a student." },
+          { asks: "About you?", answer: "Say 나는, or 저는 to be more polite.", sentence: { word: "나", pic: "배고파요", rest: "배고파요." }, means: "I'm hungry." },
           { asks: "About someone you know?", answer: "Say who it is first.", sentence: { before: "우리", word: "언니", rest: "키가 커요." }, means: "My older sister is tall." },
-          { asks: "About all of them?", answer: "Say what they're like.", sentence: { word: "햄스터", rest: "작아요." }, means: "Hamsters are small." },
+          { asks: "About all of them?", answer: "Say what they're like.", sentence: { word: "토끼", rest: "귀여워요." }, means: "Rabbits are cute." },
         ],
       },
       {
@@ -233,7 +233,7 @@ const SENTENCE_LESSONS = {
         title: "When don't you use it?",
         text: "These usually have a different little word.",
         rows: [
-          { asks: "What is the action done to?", answer: "That word has 을 or 를.", plain: "사과를 먹어요.", means: "I eat an apple." },
+          { asks: "What is the action done to?", answer: "That word has 을 or 를.", plain: "우유를 마셔요.", means: "I drink milk." },
           { asks: "Is it something new?", answer: "“Look, it's raining!” has 이 or 가.", plain: "비가 와요.", means: "It's raining." },
         ],
         note: "Sometimes 은 or 는 and 이 or 가 are both right, so you'll hear both. If everyone knows who you mean, you can leave the word out.",
@@ -241,43 +241,43 @@ const SENTENCE_LESSONS = {
       {
         part: 1,
         kind: "tag",
-        means: "My older brother rides a bike.",
+        means: "My older brother rides a bus.",
         word: "형",
-        rest: "자전거를 타요.",
-        other: "자전거",
-        wrong: "The bike is what he rides. Who are we talking about?",
+        rest: "버스를 타요.",
+        other: "버스",
+        wrong: "The bus is what he rides. Who are we talking about?",
         why: "We're talking about my older brother. So 형 gets 은.",
       },
       {
         part: 1,
         kind: "tag",
-        means: "My younger brother drinks milk.",
-        word: "남동생",
-        rest: "우유를 마셔요.",
-        other: "우유",
-        wrong: "The milk is what he drinks. Who are we talking about?",
-        why: "We're talking about my younger brother. So 남동생 gets 은.",
+        means: "Mum drinks coffee.",
+        word: "엄마",
+        rest: "커피를 마셔요.",
+        other: "커피",
+        wrong: "The coffee is what she drinks. Who are we talking about?",
+        why: "We're talking about Mum. So 엄마 gets 는.",
       },
       {
         part: 2,
         kind: "rule",
         title: "So is it 은 or 는?",
         text: "You know which word gets it. Now look at its last syllable. Does it have a bottom letter?",
-        examples: ["봄", "누나"],
+        examples: ["곰", "나비"],
         note: "They mean the same thing. Having two makes the words easier to say.",
       },
-      { part: 2, kind: "watch", word: "봄", rest: "따뜻해요.", means: "Spring is warm.", text: "봄 has a bottom letter, ㅁ. So it needs 은." },
-      { part: 2, kind: "watch", word: "누나", rest: "책을 읽어요.", means: "My older sister reads a book.", text: "The last syllable is 나. It has no bottom letter, so it needs 는." },
+      { part: 2, kind: "watch", word: "곰", rest: "커요.", means: "Bears are big.", text: "곰 has a bottom letter, ㅁ. So it needs 은." },
+      { part: 2, kind: "watch", word: "나비", rest: "예뻐요.", means: "Butterflies are pretty.", text: "The last syllable is 비. It has no bottom letter, so it needs 는." },
       {
         part: 2,
         kind: "sort",
         title: "Which ones need 은?",
         text: "Find the two words with a bottom letter at the end.",
         words: [
-          { word: "학교", why: "학 has a bottom letter, but it isn't the last syllable. 교 has none, so it's 학교는." },
-          { word: "가족", yes: true, why: "Yes! 족 has a bottom letter, ㄱ, so it's 가족은." },
+          { word: "강아지", why: "강 has a bottom letter, but it isn't the last syllable. 지 has none, so it's 강아지는." },
+          { word: "공", yes: true, why: "Yes! 공 has a bottom letter, ㅇ, so it's 공은." },
           { word: "아기", why: "기 has no bottom letter, so it's 아기는." },
-          { word: "선생님", yes: true, why: "Yes! 님 has a bottom letter, ㅁ, so it's 선생님은." },
+          { word: "달", yes: true, why: "Yes! 달 has a bottom letter, ㄹ, so it's 달은." },
         ],
       },
       { part: 2, kind: "join", word: "여름", rest: "더워요.", means: "Summer is hot." },
@@ -287,24 +287,24 @@ const SENTENCE_LESSONS = {
         part: 2,
         kind: "order",
         text: "Start with who it's about. The action goes last.",
-        word: "오빠",
-        rest: "축구를 해요.",
-        means: "My older brother plays soccer.",
+        word: "누나",
+        rest: "모자를 써요.",
+        means: "My older sister wears a hat.",
       },
       { part: 3, kind: "ask", word: "가을", rest: "시원해요.", means: "Autumn is cool." },
       { part: 3, kind: "ask", word: "거북이", pic: "느려요", rest: "느려요.", means: "Turtles are slow." },
-      { part: 3, kind: "ask", word: "토끼", rest: "귀가 길어요.", means: "Rabbits have long ears." },
+      { part: 3, kind: "ask", word: "토끼", rest: "귀여워요.", means: "Rabbits are cute." },
       { part: 3, kind: "ask", word: "돌", pic: "무거워요", rest: "무거워요.", means: "Rocks are heavy." },
       {
         part: 3,
         kind: "mine",
         title: "Now you!",
-        text: "Which season is it now? Tap it, then tell a friend what it's like.",
+        text: "Which animal do you like best? Tap it, then tell a friend what it's like.",
         words: [
-          { word: "봄", rest: "따뜻해요.", means: "Spring is warm." },
-          { word: "여름", rest: "더워요.", means: "Summer is hot." },
-          { word: "가을", rest: "시원해요.", means: "Autumn is cool." },
-          { word: "겨울", rest: "추워요.", means: "Winter is cold." },
+          { word: "곰", rest: "커요.", means: "Bears are big." },
+          { word: "나비", rest: "예뻐요.", means: "Butterflies are pretty." },
+          { word: "토끼", rest: "귀여워요.", means: "Rabbits are cute." },
+          { word: "거북이", pic: "느려요", rest: "느려요.", means: "Turtles are slow." },
         ],
       },
     ],
@@ -1632,6 +1632,23 @@ const sentencesIn = lesson =>
       ? mineOf(s).map(q => sentenceOf(lesson, q))
       : [...(s.sentences || []), ...(s.sentence ? [s.sentence] : []), ...(s.rows || []).flatMap(r => r.sentence || []), ...(s.word && s.kind !== "english" ? [s] : [])].map(q => sentenceOf(lesson, q)),
   );
+// The same sentence with its first two words swapped, for a swap step.
+const swappedOf = (lesson, { before, word, rest }) => `${word}${littleWord(lesson, word)} ${before} ${rest}`;
+// Every sentence a lesson can play, with its meaning, for the word editor. The plain and swapped ones play only if they have a recording.
+const playedIn = lesson => {
+  const means = new Map(),
+    add = (text, meaning) => means.set(text, means.get(text) || meaning || ""),
+    of = q => add(sentenceOf(lesson, q), q.means);
+  for (const s of lesson.steps) {
+    if (s.kind === "mine") mineOf(s).forEach(of);
+    else if (s.word && s.kind !== "english") of(s);
+    s.sentences?.forEach(of);
+    if (s.sentence) of(s.sentence);
+    if (s.kind === "swap") add(swappedOf(lesson, s.sentence));
+    for (const { sentence, plain, means: meaning } of s.rows || []) add(sentence ? sentenceOf(lesson, sentence) : noBrackets(plain), sentence?.means || meaning);
+  }
+  return [...means].map(([text, meaning]) => ({ text, means: meaning }));
+};
 const wordsShownIn = lesson => [
   ...new Set(
     lesson.steps
@@ -1736,7 +1753,7 @@ const speaker = () => svgEl(I.on, "speaker");
 function swapScreen(box, { title, text, english, englishNote, sentence, koreanNote }, { lesson }) {
   const little = littleWord(lesson, sentence.word),
     [thing, tag] = [sentence.word, el("span", { class: "little" }, little)],
-    swapped = `${thing}${little} ${sentence.before} ${sentence.rest}`,
+    swapped = swappedOf(lesson, sentence),
     card = (name, one, other, note) =>
       el("div", { class: "swap-card" }, el("span", {}, name), one, el("i", { "aria-label": "swapped" }, "⇅"), other, el("p", {}, note)),
     line = el(CLIPS[swapped] ? "button" : "p", { class: "swap-line", lang: "ko" }, thing, tag, ` ${sentence.before} ${sentence.rest}`),

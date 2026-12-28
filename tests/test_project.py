@@ -331,6 +331,27 @@ class BuildTest(ProjectCopy):
         self.assertIn('"english":"arm"', self.page())
 
     @unittest.skipUnless(JSC.exists(), "needs a Mac")
+    def test_the_word_editor_lists_every_sentence_in_the_lessons(self):
+        """So that each can have a new take. Its own code and the lessons' share one page, so no name can be used twice."""
+        page = (PROJECT / "editor" / "index.html").read_text(encoding="utf-8")
+        files = [f for name in re.findall(r'<script src="([\w-]+\.js)">', page) if not (PROJECT / "editor" / name).exists() for f in (PROJECT / "src").glob(f"*/{name}")]
+        self.assertIn("sentences.js", [f.name for f in files])
+        code = "const clean = s => String(s || '').trim();\n" + "".join(f.read_text(encoding="utf-8") for f in files)
+        file = self.root / "played.js"
+        file.write_text(code + "\nprint(JSON.stringify(Object.values(SENTENCE_LESSONS).map(l => [playedIn(l).map(s => s.text), sentencesIn(l)])));", encoding="utf-8")
+        result = subprocess.run([JSC, file], capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        listed = set()
+        for played, said in json.loads(result.stdout):
+            self.assertEqual(set(said) - set(played), set())
+            listed.update(played)
+        kept = json.loads((PROJECT / "sets" / "lessons.json").read_text(encoding="utf-8"))["sentences"]
+        self.assertEqual(set(kept) - listed, set())
+        names = re.compile(r"^(?:async )?(?:const|let|function) (\w+)", re.M)
+        own = {n for f in (PROJECT / "editor").glob("*.js") for n in names.findall(f.read_text(encoding="utf-8"))}
+        self.assertEqual(own & set(names.findall(code.split("\n", 1)[1])), set(), "names used by both")
+
+    @unittest.skipUnless(JSC.exists(), "needs a Mac")
     def test_words_are_written_as_they_are_said(self):
         code = "const clean = s => String(s || '').trim();\n"
         code += "".join((PROJECT / "src" / "core" / name).read_text(encoding="utf-8") for name in ("hangul.js", "pronounce.js"))
@@ -673,11 +694,13 @@ class EditorTest(PublishedCopy):
         self.assertFalse((self.root / "sets" / "pictures" / f"{asset}.jpg").exists(), "the old picture isn't used any more")
 
     def test_a_new_recording_of_a_lesson_word_shows_as_changed(self):
-        (self.root / "sets" / "lessons.json").write_text(json.dumps({"words": [], "sounds": "가"}), encoding="utf-8")
+        (self.root / "sets" / "lessons.json").write_text(json.dumps({"words": [], "sounds": "가", "sentences": ["곰은 커요."]}), encoding="utf-8")
         audio = self.root / "sets" / "audio"
         audio.mkdir(exist_ok=True)
         (audio / speech.clip_name("가")).write_bytes(b"sound")
         self.assertEqual(self.call("/api/state")[1]["newSounds"], ["가"])
+        (audio / speech.clip_name("곰은 커요.")).write_bytes(b"sentence")
+        self.assertEqual(self.call("/api/state")[1]["newSounds"], ["가", "곰은 커요."])
 
     def test_unfinished_code_is_not_published(self):
         with (self.root / "src" / "core" / "base.css").open("a") as code:

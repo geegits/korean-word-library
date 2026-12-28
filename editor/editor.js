@@ -100,7 +100,7 @@ function returnTo() {
   const { id = "", learn = null, y = 0 } = JSON.parse(sessionStorage.getItem(RETURN)) || {};
   sessionStorage.removeItem(RETURN);
   if (sets.some(s => s.id === id)) current = id;
-  else if (!learn || learn === "all" || LESSONS[learn]) learnAt = learn;
+  else if (!learn || learn === "all" || lessonAt(learn)) learnAt = learn;
   draw();
   scrollTo(0, y);
 }
@@ -109,6 +109,7 @@ if (location.protocol !== "file:")
     .then(async s => {
       ({ sets, levels, maxLevels, title: siteTitle = "", maxTitle } = s);
       lessonWords = s.lessons.words;
+      lessonSentences = s.lessons.sentences || [];
       lessonSounds = s.lessons.sounds.split(/\s+/).filter(Boolean);
       for (const q of sets) if (!levels.some(v => v.id === q.level)) q.level = "general";
       savedSets = setTexts(forSaving());

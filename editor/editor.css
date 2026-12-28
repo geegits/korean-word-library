@@ -768,6 +768,16 @@ select.chip {
 .lesson-rows.with-lessons > li {
   grid-template-columns: 60px 110px 120px minmax(0, 1.2fr) minmax(0, 1fr) 46px 36px;
 }
+.lesson-rows.sentence-rows > li {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 46px 36px;
+}
+.lesson-rows.sentence-rows.with-lessons > li {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) 46px 36px;
+}
+.sentence-rows small:not(.pill) {
+  display: block;
+  color: var(--soft);
+}
 .lesson-rows > li.drop {
   background: var(--sky);
 }
@@ -841,6 +851,19 @@ select.chip {
   }
   .lesson-rows .more {
     grid-area: 1 / 5;
+  }
+  .lesson-rows.sentence-rows > li,
+  .lesson-rows.sentence-rows.with-lessons > li {
+    grid-template-columns: minmax(0, 1fr) 46px 36px;
+  }
+  .sentence-rows .play {
+    grid-area: 1 / 2;
+  }
+  .sentence-rows .more {
+    grid-area: 1 / 3;
+  }
+  .lesson-rows.sentence-rows :is(.tags, .from) {
+    grid-column: 1 / -1;
   }
   .lesson-rows :is(.tags, .from) {
     grid-column: 2 / -1;

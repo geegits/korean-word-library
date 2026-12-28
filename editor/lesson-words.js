@@ -1,10 +1,12 @@
-/* ---------- the words that the lessons in Learn use ---------- */
-// The lessons are in src/learn/lessons.js, which this only reads. Most of their words come from the sets, with the set's picture and
+/* ---------- the words and sentences that the lessons in Learn use ---------- */
+// The lessons are in src/learn/lessons.js and sentences.js, which this only reads. Most of their words come from the sets, with the set's picture and
 // recording. The others, and single sounds such as 가, are kept in sets/lessons.json.
 let lessonWords = [], // the words no set has: {word, asset}
   lessonSounds = [],
-  publishedLessons = { words: [], sounds: "" },
+  lessonSentences = [], // the sentences no set has
+  publishedLessons = { words: [], sounds: "", sentences: [] },
   learnAt = null; // what the Learn lessons tab shows: "" for every lesson, "all" for every word, or a lesson's id. null is the sets.
+const allLessons = { ...LESSONS, ...SENTENCE_LESSONS };
 const lessonFilter = { chip: "all", lesson: "" };
 
 // The word a lesson shows. Students get the first set that has it with a picture, as in learn.js.
@@ -20,31 +22,51 @@ function lessonWord(word) {
     sound: !having.length && !own && lessonSounds.includes(word),
   };
 }
-const lessonUses = ({ hear, watch, compare, sort, try: tries, ask }) => [
+const lessonUses = lesson => (lesson.steps ? wordsShownIn(lesson) : soundLessonUses(lesson));
+const soundLessonUses = ({ hear, watch, compare, sort, try: tries, ask }) => [
   ...new Set([
     ...(hear.words || hear.letters.map(([, sound]) => sound)),
     ...(compare?.pairs.flat() || []),
     ...[...[watch].flat(), ...(sort?.words || []), ...tries.words, ...ask].flatMap(q => q.pair || q.word || q.build),
   ]),
 ];
-const lessonGroups = () => [...new Set(Object.values(LESSONS).map(l => l.group))];
-const lessonsIn = group => Object.keys(LESSONS).filter(id => LESSONS[id].group === group);
-const lessonsWith = word => Object.keys(LESSONS).filter(id => lessonUses(LESSONS[id]).includes(word));
-const allLessonWords = () => [...new Set(Object.values(LESSONS).flatMap(lessonUses))].map(lessonWord);
+const lessonGroups = () => [...new Set(Object.values(allLessons).map(l => l.group))];
+const lessonsIn = group => Object.keys(allLessons).filter(id => lessonAt(id).group === group);
+const lessonsWith = word => Object.keys(allLessons).filter(id => lessonUses(lessonAt(id)).includes(word));
+const allLessonWords = () => [...new Set(Object.values(allLessons).flatMap(lessonUses))].map(lessonWord);
+// The sentences a lesson plays, each with the words in sets that have it. One that has no recording is only shown, so it's left out.
+const played = new Map(Object.entries(SENTENCE_LESSONS).map(([id, lesson]) => [id, playedIn(lesson)]));
+const sentencesOf = id =>
+  (played.get(id) || []).flatMap(({ text, means }) => {
+    const having = sets.filter(s => s.pairs.some(p => clean(p.sentence) === text || clean(p.word) === text)),
+      own = lessonSentences.includes(text) || lessonWords.some(p => clean(p.word) === text);
+    return having.length || own ? [{ text, means, having }] : [];
+  });
+const allSentences = () => [...new Map([...played.keys()].flatMap(sentencesOf).map(s => [s.text, s])).values()];
+const lessonsSaying = text => [...played.keys()].filter(id => played.get(id).some(s => s.text === text));
 const lessonCount = (n, one) => (n ? [n === 1 ? "1 " + one : `${n} ${one}s`] : []);
 function lessonSize(id) {
-  const words = lessonUses(LESSONS[id]).map(lessonWord),
+  const words = lessonUses(lessonAt(id)).map(lessonWord),
     sounds = words.filter(w => w.sound).length;
-  return [...lessonCount(words.length - sounds, "word"), ...lessonCount(sounds, "sound")].join(", ");
+  return [
+    ...lessonCount(sentencesOf(id).length, "sentence"),
+    ...lessonCount(words.length - sounds, "word"),
+    ...lessonCount(sounds, "sound"),
+  ].join(", ");
 }
 
 /* ---------- what changed since publishing ---------- */
 function compareLessons() {
   const was = new Map(publishedLessons.words.map(p => [clean(p.word), p])),
-    known = new Set([...was.keys(), ...publishedLessons.sounds.split(/\s+/)]),
+    before = new Set(publishedLessons.sentences || []),
+    known = new Set([...was.keys(), ...before, ...publishedLessons.sounds.split(/\s+/)]),
     heard = text => (known.has(text) && newSounds.has(text) ? ["recording"] : []);
   return new Map(
     [
+      ...lessonSentences.map(word => {
+        const what = heard(word);
+        return { word, what, state: !before.has(word) ? "new" : what.length ? "edited" : "published" };
+      }),
       ...lessonWords.map(p => {
         const word = clean(p.word),
           old = was.get(word),
@@ -64,6 +86,15 @@ function showLessonChanges() {
       w?.state === "edited" ? "Changed: " + w.what.join(", ") : "",
     );
   }
+  const known = new Set(textsOf(published));
+  for (const li of document.querySelectorAll("[data-lesson-sentence]")) {
+    const text = li.dataset.lessonSentence,
+      state = changes.lessons.get(text)?.state || (known.has(text) ? (newSounds.has(text) ? "edited" : "published") : "new");
+    $(".state", li).replaceChildren(
+      ...(state !== "published" ? [pill(state)] : []),
+      state === "edited" ? "Changed: recording" : "",
+    );
+  }
 }
 
 /* ---------- opening it ---------- */
@@ -79,7 +110,7 @@ function openLearn(at = "") {
   scrollTo(0, 0);
 }
 function drawLearn() {
-  const lesson = LESSONS[learnAt];
+  const lesson = lessonAt(learnAt);
   $("#learn").hidden = learnAt === null || !!lesson;
   $("#lesson-cols").hidden = !lesson;
   if (!lesson) $("#lesson").replaceChildren();
@@ -93,44 +124,45 @@ function drawLessonHome() {
   const all = learnAt === "all",
     words = allLessonWords().filter(w => !w.sound),
     only = words.filter(w => !w.having.length).length;
-  $("#learn h2").textContent = all ? "All lesson words" : "Learn lessons";
+  $("#learn h2").textContent = all ? "All lesson words and sentences" : "Learn lessons";
   $("#learn-total").textContent = all
-    ? "Every word the lessons use, in one list. Press the speaker to hear it."
-    : `${Object.keys(LESSONS).length} lessons, ${words.length} words. ${only} are only in lessons.`;
-  $("#learn-find").placeholder = all ? "Find a word" : "Find a lesson or word";
-  $("#all-words").textContent = all ? "‹ All lessons" : "All words";
+    ? "Everything the lessons use, in one list. Press the speaker to hear it."
+    : `${Object.keys(allLessons).length} lessons, ${words.length} words and ${allSentences().length} sentences. ${only} of the words are only in lessons.`;
+  $("#learn-find").placeholder = all ? "Find a word or sentence" : "Find a lesson, word or sentence";
+  $("#all-words").textContent = all ? "‹ All lessons" : "All words and sentences";
   drawLessonList();
 }
 function drawLessonList() {
   const find = clean($("#learn-find").value).toLowerCase(),
     body = learnAt === "all" ? wordList(find) : lessonCards(find);
-  $("#learn-body").replaceChildren(...(body.length ? body : [el("p", { class: "hint" }, "No lessons or words match.")]));
+  $("#learn-body").replaceChildren(...(body.length ? body : [el("p", { class: "hint" }, "Nothing matches.")]));
 }
 const lessonLetter = ({ letter, colour }) => {
   const tile = el("span", { class: "letter", lang: "ko", "aria-hidden": "true" }, letter);
   tile.style.background = colour;
   return tile;
 };
-const foundIn = (id, find) => lessonUses(LESSONS[id]).filter(w => w.includes(find));
-const lessonFits = (id, find) => !find || LESSONS[id].name.toLowerCase().includes(find) || foundIn(id, find).length > 0;
+const foundIn = (id, find) => [...lessonUses(lessonAt(id)), ...sentencesOf(id).map(s => s.text)].filter(w => w.includes(find));
+const groupName = group => (Object.values(SENTENCE_LESSONS).some(l => l.group === group) ? "Sentences: " + group : group);
+const lessonFits = (id, find) => !find || lessonAt(id).name.toLowerCase().includes(find) || foundIn(id, find).length > 0;
 function lessonCards(find) {
   return lessonGroups().flatMap(group => {
     const ids = lessonsIn(group).filter(id => lessonFits(id, find));
     if (!ids.length) return [];
     return [
-      el("h3", {}, group, " ", el("small", {}, ids.length === 1 ? "1 lesson" : ids.length + " lessons")),
+      el("h3", {}, groupName(group), " ", el("small", {}, ids.length === 1 ? "1 lesson" : ids.length + " lessons")),
       cards(
         ids.map(id => {
           const found = find ? foundIn(id, find) : [];
           return el(
             "button",
             { class: "card", onclick: () => openLearn(id) },
-            lessonLetter(LESSONS[id]),
+            lessonLetter(lessonAt(id)),
             el(
               "span",
               { class: "about" },
-              el("b", {}, LESSONS[id].name),
-              LESSONS[id].about ? el("small", { lang: "ko" }, LESSONS[id].about) : null,
+              el("b", {}, lessonAt(id).name),
+              lessonAt(id).about ? el("small", { lang: "ko" }, lessonAt(id).about) : null,
               el("small", {}, found.length ? found.slice(0, 4).join(", ") : lessonSize(id)),
             ),
           );
@@ -142,13 +174,14 @@ function lessonCards(find) {
 function wordList(find) {
   const everything = allLessonWords(),
     words = everything.filter(w => !w.sound),
-    inGroup = group => words.filter(w => lessonsWith(w.word).some(id => LESSONS[id].group === group)),
+    inGroup = group => words.filter(w => lessonsWith(w.word).some(id => lessonAt(id).group === group)),
     kinds = [
-      ["all", "All", words],
+      ["all", "All words", words],
       ["only", "Only in lessons", words.filter(w => !w.having.length)],
       ["said", "Said differently", words.filter(w => pronounce(w.word) !== w.word)],
-      ...lessonGroups().map(group => [group, group, inGroup(group)]),
+      ...lessonGroups().filter(group => groupName(group) === group).map(group => [group, group, inGroup(group)]),
       ["sounds", "Single sounds", everything.filter(w => w.sound)],
+      ["sentences", "Whole sentences", allSentences()],
     ];
   const choose = (chip, lesson = "") => {
     Object.assign(lessonFilter, { chip, lesson });
@@ -163,15 +196,17 @@ function wordList(find) {
     ...lessonGroups().map(group =>
       el(
         "optgroup",
-        { label: group },
-        ...lessonsIn(group).map(id => el("option", { value: id, selected: id === lessonFilter.lesson }, LESSONS[id].name)),
+        { label: groupName(group) },
+        ...lessonsIn(group).map(id => el("option", { value: id, selected: id === lessonFilter.lesson }, lessonAt(id).name)),
       ),
     ),
   );
   const list = lessonFilter.lesson
-      ? lessonUses(LESSONS[lessonFilter.lesson]).map(lessonWord)
+      ? lessonUses(lessonAt(lessonFilter.lesson)).map(lessonWord)
       : kinds.find(([id]) => id === lessonFilter.chip)[2],
-    shown = list.filter(w => w.word.includes(find));
+    shown = list.filter(w => !w.text && w.word.includes(find)),
+    said = (lessonFilter.lesson ? sentencesOf(lessonFilter.lesson) : lessonFilter.chip === "sentences" ? list : lessonFilter.chip === "all" && find ? allSentences() : [])
+      .filter(s => s.text.includes(find));
   return [
     el(
       "div",
@@ -185,7 +220,9 @@ function wordList(find) {
       ),
       picker,
     ),
-    shown.length ? lessonRows(shown, true) : el("p", { class: "hint" }, "No words match."),
+    ...(said.length ? [sentenceRows(said, true)] : []),
+    ...(shown.length ? [lessonRows(shown, true)] : []),
+    ...(shown.length || said.length ? [] : [el("p", { class: "hint" }, "Nothing matches.")]),
   ];
 }
 
@@ -196,7 +233,7 @@ function drawLessonNav() {
       const ids = lessonsIn(group).filter(id => lessonFits(id, find));
       return ids.length
         ? [
-            el("h4", { class: "group" }, group),
+            el("h4", { class: "group" }, groupName(group)),
             el(
               "ul",
               {},
@@ -207,8 +244,8 @@ function drawLessonNav() {
                   el(
                     "button",
                     { "aria-current": String(id === learnAt), onclick: () => openLearn(id) },
-                    el("span", {}, LESSONS[id].name),
-                    el("small", { title: lessonSize(id) }, String(lessonUses(LESSONS[id]).length)),
+                    el("span", {}, lessonAt(id).name),
+                    el("small", { title: lessonSize(id) }, String(lessonUses(lessonAt(id)).length + sentencesOf(id).length)),
                   ),
                 ),
               ),
@@ -216,13 +253,16 @@ function drawLessonNav() {
           ]
         : [];
     });
-  $("#lesson-list").replaceChildren(...(groups.length ? groups : [el("p", { class: "hint" }, "No lessons or words match.")]));
+  $("#lesson-list").replaceChildren(...(groups.length ? groups : [el("p", { class: "hint" }, "Nothing matches.")]));
 }
 function drawLesson(id) {
-  const lesson = LESSONS[id],
+  const lesson = lessonAt(id),
     words = lessonUses(lesson).map(lessonWord),
+    sentences = sentencesOf(id),
     part = (title, hint, list) =>
-      list.length ? [el("h3", {}, title), el("p", { class: "hint" }, hint), lessonRows(list, false)] : [];
+      list.length
+        ? [el("h3", {}, title), el("p", { class: "hint" }, hint), list[0].text ? sentenceRows(list, false) : lessonRows(list, false)]
+        : [];
   drawLessonNav();
   $('#lesson-list [aria-current="true"]')?.scrollIntoView({ block: "nearest" });
   $("#lesson").replaceChildren(
@@ -230,22 +270,66 @@ function drawLesson(id) {
       "div",
       { class: "lesson-top" },
       lessonLetter(lesson),
-      el("div", {}, el("h2", {}, lesson.name), el("p", { class: "hint" }, lesson.group)),
+      el("div", {}, el("h2", {}, lesson.name), el("p", { class: "hint" }, groupName(lesson.group))),
       el("button", { class: "btn", onclick: () => openPreview("?learn=" + id) }, "Open the lesson"),
     ),
     ...part(
-      "Only in lessons",
+      "Sentences",
+      "Press the speaker to hear one, or ⋯ to try new takes. If a set has the same sentence, its recording changes there too.",
+      sentences,
+    ),
+    ...part(
+      lesson.steps ? "Words only in lessons" : "Only in lessons",
       "No word set has these, so changing one only changes the lessons.",
       words.filter(w => !w.sound && !w.having.length),
     ),
     ...part(
-      "From your word sets",
+      lesson.steps ? "Words from your word sets" : "From your word sets",
       "These share their picture and recording with a set, so changing one changes the games too.",
       words.filter(w => w.having.length),
     ),
     ...part("Single sounds", "Letters and syllables that students tap to hear.", words.filter(w => w.sound)),
   );
 }
+
+/* ---------- a sentence ---------- */
+// The sentence itself is changed in the set that has it, or in src/learn/sentences.js, so only its recording is changed here.
+const sentenceRows = (list, showLessons) =>
+  el("ul", { class: "lesson-rows sentence-rows" + (showLessons ? " with-lessons" : "") }, ...list.map(s => sentenceRow(s, showLessons)));
+function sentenceRow({ text, means, having }, showLessons) {
+  return el(
+    "li",
+    { "data-lesson-sentence": text },
+    el("div", {}, el("b", { lang: "ko" }, text), means ? el("small", {}, means) : null),
+    showLessons ? lessonTags(lessonsSaying(text)) : null,
+    el(
+      "span",
+      { class: "from" },
+      ...(having.length ? setLinks(having, showLessons) : showLessons ? [el("small", { class: "pill" }, "Only in lessons")] : []),
+      el("span", { class: "state" }),
+    ),
+    playButton(() => text, `Play ${text}`),
+    ...menu("More for " + text, () => [["Try new takes", () => chooseTake(text)]]),
+  );
+}
+const lessonTags = ids =>
+  el(
+    "span",
+    { class: "tags" },
+    ...ids.map(id => {
+      const tag = el("button", { title: "Open this lesson", onclick: () => openLearn(id) }, lessonAt(id).name);
+      tag.style.background = lessonAt(id).colour;
+      return tag;
+    }),
+  );
+const setLinks = (having, showLessons) =>
+  [
+    showLessons ? "Also in " : "In ",
+    el("button", { class: "link", onclick: () => openSet(having[0].id) }, clean(having[0].title) || "Untitled set"),
+    having.length > 1
+      ? el("span", { title: having.slice(1).map(s => clean(s.title)).join(", ") }, ` and ${having.length - 1} more`)
+      : null,
+  ].filter(Boolean);
 
 /* ---------- a word ---------- */
 async function setLessonPicture(word, file) {
@@ -281,32 +365,11 @@ function lessonRow({ word, having, pair, sound }, showLessons) {
         ),
     el("b", { lang: "ko" }, word),
     el("span", { class: "said", lang: "ko" }, said === word ? "" : `[${said}]`),
-    showLessons
-      ? el(
-          "span",
-          { class: "tags" },
-          ...lessonsWith(word).map(id => {
-            const tag = el("button", { title: "Open this lesson's words", onclick: () => openLearn(id) }, LESSONS[id].name);
-            tag.style.background = LESSONS[id].colour;
-            return tag;
-          }),
-        )
-      : null,
+    showLessons ? lessonTags(lessonsWith(word)) : null,
     el(
       "span",
       { class: "from" },
-      ...(having.length
-        ? [
-            showLessons ? "Also in " : "In ",
-            el("button", { class: "link", onclick: () => openSet(having[0].id) }, clean(having[0].title) || "Untitled set"),
-            having.length > 1
-              ? el("span", { title: having.slice(1).map(s => clean(s.title)).join(", ") }, ` and ${having.length - 1} more`)
-              : null,
-          ]
-        : showLessons && !sound
-          ? [el("small", { class: "pill" }, "Only in lessons")]
-          : []
-      ).filter(Boolean),
+      ...(having.length ? setLinks(having, showLessons) : showLessons && !sound ? [el("small", { class: "pill" }, "Only in lessons")] : []),
       el("span", { class: "state" }),
     ),
     playButton(() => word, `Play ${word}`),
