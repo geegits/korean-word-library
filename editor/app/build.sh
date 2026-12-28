@@ -34,6 +34,7 @@ cat > "$plist" <<'PLIST'
   <key>NSHighResolutionCapable</key><true/>
   <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
   <key>NSDocumentsFolderUsageDescription</key><string>Your word sets are kept in a folder there.</string>
+  <key>NSMicrophoneUsageDescription</key><string>So that you can record words and sounds in your own voice.</string>
   <key>NSDownloadsFolderUsageDescription</key><string>Worksheets you download are saved there.</string>
 </dict>
 </plist>

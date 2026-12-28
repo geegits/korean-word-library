@@ -99,6 +99,58 @@ def trim(sound):
     return result.getvalue()
 
 
+def read_wav(sound):
+    with wave.open(io.BytesIO(sound)) as source:
+        if source.getsampwidth() != 2 or source.getnchannels() != 1:
+            raise SpeechError("That recording can't be used.")
+        rate, samples = source.getframerate(), array.array("h", source.readframes(source.getnframes()))
+    if sys.byteorder == "big":
+        samples.byteswap()
+    return rate, samples
+
+
+def own_voice(sound):
+    """A clip from someone's own recording, a WAV. A room has some noise, and the button clicks, so this keeps only the speech: the loudest
+    part, and what's joined to it by less than a quarter of a second of quiet."""
+    try:
+        rate, samples = read_wav(sound)
+    except (wave.Error, EOFError):
+        raise SpeechError("That recording can't be used.")
+    step = rate // 100
+    levels = [(sum(s * s for s in samples[i : i + step]) / step) ** 0.5 for i in range(0, len(samples) - step + 1, step)]
+    steady = [sorted(levels[i : i + 5])[2] for i in range(len(levels) - 4)]  # the usual level over a twentieth of a second, which a click is too short to change
+    top = max(steady, default=0)
+    if top < 150:
+        raise SpeechError("Nothing was heard. Check the microphone, then try again.")
+    noise = sorted(levels)[len(levels) // 10]
+    loud = [level > max(top * 0.03, min(noise * 2.5, top * 0.2)) for level in levels]
+    first = last = steady.index(top) + 2
+    for i in range(first, -1, -1):
+        if loud[i]:
+            first = i
+        elif first - i > 25:
+            break
+    for i in range(last, len(loud)):
+        if loud[i]:
+            last = i
+        elif i - last > 25:
+            break
+    part = samples[max(0, first * step - rate // 12) : (last + 1) * step + rate // 10]
+    peak = max(map(abs, part))
+    part = array.array("h", (round(s * 28000 / peak) for s in part))
+    fade = rate // 50
+    for i in range(min(fade, len(part) // 2)):  # so that the room's noise doesn't start and stop suddenly
+        part[i] = part[i] * i // fade
+        part[-1 - i] = part[-1 - i] * i // fade
+    if sys.byteorder == "big":
+        part.byteswap()
+    result = io.BytesIO()
+    with wave.open(result, "wb") as target:
+        target.setparams((1, 2, rate, 0, "NONE", ""))
+        target.writeframes(part.tobytes())
+    return compress(result.getvalue())
+
+
 def compress(sound):
     """A WAV as a small M4A, made by the Mac's own converter."""
     with tempfile.TemporaryDirectory() as folder:

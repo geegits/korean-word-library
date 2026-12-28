@@ -87,13 +87,13 @@ const LESSONS = {
     group: "The basics",
     about: "ㄱ ㄴ ㄷ ㄹ ㅁ",
     hear: {
-      text: "These are consonants. Here, each one is said with ㅏ.",
+      text: "These are consonants. Here, each one is said with the vowel ㅡ, as in 그.",
       letters: [
-        ["ㄱ", "가", "between g and k"],
-        ["ㄴ", "나", "n"],
-        ["ㄷ", "다", "between d and t"],
-        ["ㄹ", "라", "between r and l"],
-        ["ㅁ", "마", "m"],
+        ["ㄱ", "그", "between g and k"],
+        ["ㄴ", "느", "n"],
+        ["ㄷ", "드", "between d and t"],
+        ["ㄹ", "르", "between r and l"],
+        ["ㅁ", "므", "m"],
       ],
     },
     watch: { text: "The consonant always goes first.", build: "나" },
@@ -162,11 +162,11 @@ const LESSONS = {
     hear: {
       text: "Five more consonants. ㅇ is silent at the start of a block. ㅅ sounds like sh before ㅣ, as in 시.",
       letters: [
-        ["ㅂ", "바", "between b and p"],
-        ["ㅅ", "사", "s"],
-        ["ㅇ", "아", "silent"],
-        ["ㅈ", "자", "j"],
-        ["ㅎ", "하", "h"],
+        ["ㅂ", "브", "between b and p"],
+        ["ㅅ", "스", "s"],
+        ["ㅇ", "으", "silent"],
+        ["ㅈ", "즈", "j"],
+        ["ㅎ", "흐", "h"],
       ],
     },
     watch: { text: "ㅅ goes first, then ㅏ stands beside it.", build: "사" },
@@ -287,10 +287,10 @@ const LESSONS = {
     hear: {
       text: "These letters come with a big puff of air.",
       letters: [
-        ["ㅋ", "카", "k"],
-        ["ㅌ", "타", "t"],
-        ["ㅍ", "파", "p"],
-        ["ㅊ", "차", "ch"],
+        ["ㅋ", "크", "k"],
+        ["ㅌ", "트", "t"],
+        ["ㅍ", "프", "p"],
+        ["ㅊ", "츠", "ch"],
       ],
       ask: "Hold up your hand. Can you feel the air?",
     },
@@ -339,11 +339,11 @@ const LESSONS = {
     hear: {
       text: "Squeeze your throat for these. They're tight, with no puff of air.",
       letters: [
-        ["ㄲ", "까", "tight ㄱ"],
-        ["ㄸ", "따", "tight ㄷ"],
-        ["ㅃ", "빠", "tight ㅂ"],
-        ["ㅆ", "싸", "tight ㅅ"],
-        ["ㅉ", "짜", "tight ㅈ"],
+        ["ㄲ", "끄", "tight ㄱ"],
+        ["ㄸ", "뜨", "tight ㄷ"],
+        ["ㅃ", "쁘", "tight ㅂ"],
+        ["ㅆ", "쓰", "tight ㅅ"],
+        ["ㅉ", "쯔", "tight ㅈ"],
       ],
     },
     rule: {

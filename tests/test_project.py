@@ -3,6 +3,7 @@
 Run from the project folder: python3 -m unittest discover tests
 """
 import array
+import base64
 import hashlib
 import importlib.util
 import io
@@ -498,6 +499,31 @@ class SpeechTest(StandInForGoogle, ProjectCopy):
         with self.assertRaises(speech.SpeechError):
             speech.trim(wav([0] * 100))
 
+    def test_your_own_voice_is_cut_out_of_the_recording(self):
+        """A click, quiet, the word with a soft start, then quiet and another click, all in a room with some noise."""
+        noise = [40, -40]
+        room = lambda seconds: noise * int(12000 * seconds)
+        click = [20000, -20000] * 60
+        word = [600, -600] * 1200 + [9000, -9000] * 6000
+
+        def record(samples):
+            file = io.BytesIO()
+            with wave.open(file, "wb") as w:
+                w.setparams((1, 2, 24000, 0, "NONE", ""))
+                w.writeframes(array.array("h", samples).tobytes())
+            return speech.own_voice(file.getvalue())
+
+        with unittest.mock.patch.object(speech, "compress", lambda sound: sound):
+            with wave.open(io.BytesIO(record(click + room(0.8) + word + room(0.8) + click))) as result:
+                self.assertAlmostEqual(result.getnframes() / 24000, 0.6 + 1 / 12 + 1 / 10, delta=0.03)
+                samples = array.array("h", result.readframes(result.getnframes()))
+            self.assertAlmostEqual(max(samples), 28000, delta=5)
+            for nothing in (room(2), click + room(2), []):
+                with self.assertRaisesRegex(speech.SpeechError, "Nothing was heard"):
+                    record(nothing)
+            with self.assertRaisesRegex(speech.SpeechError, "can't be used"):
+                speech.own_voice(b"not a recording")
+
     def test_a_new_voice_needs_new_clips(self):
         before = speech.clip_name("사과")
         with unittest.mock.patch.object(speech, "VOICE", "another"):
@@ -587,6 +613,18 @@ class TakesTest(StandInForGoogle, PublishedCopy):
         offer = self.server.offer_takes("사과")
         self.server.choose_take({"text": "사과", "id": offer["takes"][0]["id"]})
         self.assertFalse(self.server.choose_take({"text": "사과", "id": offer["current"]["id"]})["changed"])
+
+    def test_your_own_voice_is_a_take_like_any_other(self):
+        self.asked.clear()
+        with unittest.mock.patch.object(speech, "own_voice", lambda sound: b"mine: " + sound):
+            take = self.server.own_voice({"text": "사과", "audio": base64.b64encode(b"hello").decode()})
+        self.assertFalse(self.server.status()["changed"], "only choosing it is a change")
+        self.assertEqual(self.server.choose_take({"text": "사과", "id": take["id"]})["newSounds"], ["사과"])
+        self.server.publish()
+        self.assertEqual((self.root / "sets" / "audio" / speech.clip_name("사과")).read_bytes(), b"mine: hello")
+        self.assertEqual(self.asked, [], "Google isn't asked for anything")
+        with self.assertRaises(self.server.Problem):
+            self.server.own_voice({"text": "사과", "audio": ""})
 
     def test_a_take_for_another_word_is_refused(self):
         offer = self.server.offer_takes("사과")

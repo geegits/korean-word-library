@@ -44,6 +44,9 @@ const sentencesOf = id =>
   });
 const allSentences = () => [...new Map([...played.keys()].flatMap(sentencesOf).map(s => [s.text, s])).values()];
 const lessonsSaying = text => [...played.keys()].filter(id => played.get(id).some(s => s.text === text));
+// The consonants a lesson teaches, with what students hear when they tap each one: ㄱ says 그. Silent ㅇ is left out, as 으 is a vowel's sound.
+const consonantsIn = lesson =>
+  (lesson.hear?.letters || []).filter(([letter]) => /^[ㄱ-ㅎ]$/.test(letter) && letter !== "ㅇ").map(([letter, text]) => ({ letter, text }));
 const lessonCount = (n, one) => (n ? [n === 1 ? "1 " + one : `${n} ${one}s`] : []);
 function lessonSize(id) {
   const words = lessonUses(lessonAt(id)).map(lessonWord),
@@ -130,6 +133,7 @@ function drawLessonHome() {
     : `${Object.keys(allLessons).length} lessons, ${words.length} words and ${allSentences().length} sentences. ${only} of the words are only in lessons.`;
   $("#learn-find").placeholder = all ? "Find a word or sentence" : "Find a lesson, word or sentence";
   $("#all-words").textContent = all ? "‹ All lessons" : "All words and sentences";
+  $("#record-consonants").hidden = all;
   drawLessonList();
 }
 function drawLessonList() {
@@ -259,6 +263,7 @@ function drawLesson(id) {
   const lesson = lessonAt(id),
     words = lessonUses(lesson).map(lessonWord),
     sentences = sentencesOf(id),
+    consonants = consonantsIn(lesson),
     part = (title, hint, list) =>
       list.length
         ? [el("h3", {}, title), el("p", { class: "hint" }, hint), list[0].text ? sentenceRows(list, false) : lessonRows(list, false)]
@@ -289,6 +294,9 @@ function drawLesson(id) {
       words.filter(w => w.having.length),
     ),
     ...part("Single sounds", "Letters and syllables that students tap to hear.", words.filter(w => w.sound)),
+    consonants.length
+      ? el("button", { class: "btn", onclick: () => recordVoice(consonants) }, "Record the consonants in my voice")
+      : "",
   );
 }
 
@@ -309,7 +317,10 @@ function sentenceRow({ text, means, having }, showLessons) {
       el("span", { class: "state" }),
     ),
     playButton(() => text, `Play ${text}`),
-    ...menu("More for " + text, () => [["Try new takes", () => chooseTake(text)]]),
+    ...menu("More for " + text, () => [
+      ["Try new takes", () => chooseTake(text)],
+      ["Record my voice", () => recordVoice([{ text }])],
+    ]),
   );
 }
 const lessonTags = ids =>
@@ -375,6 +386,7 @@ function lessonRow({ word, having, pair, sound }, showLessons) {
     playButton(() => word, `Play ${word}`),
     ...menu("More for " + word, () => [
       ["Try new takes", () => chooseTake(word)],
+      ["Record my voice", () => recordVoice([{ text: word }])],
       ...(sound ? [] : [["Change picture", choose]]),
     ]),
   );
@@ -392,5 +404,6 @@ for (const box of [$("#learn-find"), $("#lesson-find")])
     e.target.oninput();
   };
 $("#all-words").onclick = () => openLearn(learnAt === "all" ? "" : "all");
+$("#record-consonants").onclick = () => recordVoice(Object.values(LESSONS).flatMap(consonantsIn));
 $("#all-lessons").onclick = () => openLearn();
 for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => (b.dataset.tab === "learn" ? openLearn() : goHome());

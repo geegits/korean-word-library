@@ -199,6 +199,11 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigation
         panel.beginSheetModal(for: window) { completionHandler($0 == .OK ? panel.urls : nil) }
     }
 
+    /// "Record my voice" uses the microphone. macOS asks the first time.
+    func webView(_ view: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping @MainActor (WKPermissionDecision) -> Void) {
+        decisionHandler(origin.host == address.host && view === editor && type == .microphone ? .grant : .deny)
+    }
+
     // Worksheets go to Downloads, as in a browser, and Finder shows them.
     var saved: [ObjectIdentifier: URL] = [:]
 

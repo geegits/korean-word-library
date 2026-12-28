@@ -75,6 +75,13 @@ function chooseTake(...texts) {
   document.body.append(d);
   d.showModal();
 }
+async function keepTake(text, id) {
+  await save();
+  const state = await api("take", JSON.stringify({ text, id }));
+  noteEdited(current ? [current] : []);
+  took(state);
+  say(changed ? "Saved. Not published yet" : "Saved");
+}
 // One word or sentence, with the clip in use and the takes made so far.
 function takesFor(text, now) {
   const list = el("ul"),
@@ -118,13 +125,9 @@ function takesFor(text, now) {
   }
   async function choose(id) {
     try {
-      await save();
-      const state = await api("take", JSON.stringify({ text, id }));
+      await keepTake(text, id);
       used = id;
       mark();
-      noteEdited(current ? [current] : []);
-      took(state);
-      say(changed ? "Saved. Not published yet" : "Saved");
       message.textContent = changed ? "Saved. Students will hear it once you publish." : "Saved.";
     } catch (e) {
       message.textContent = e.message;
@@ -132,4 +135,190 @@ function takesFor(text, now) {
   }
   if (now) make();
   return el("section", {}, el("h2", { lang: "ko" }, text), list, message, more);
+}
+
+/* ---------- recording your own voice ---------- */
+const LONGEST = 20; // seconds
+// What the microphone heard, as a WAV that Python can read.
+async function asWav(blob) {
+  const reader = new AudioContext(),
+    heard = await reader.decodeAudioData(await blob.arrayBuffer());
+  reader.close();
+  const rate = 24000,
+    mixer = new OfflineAudioContext(1, Math.ceil(heard.duration * rate), rate),
+    source = mixer.createBufferSource();
+  source.buffer = heard;
+  source.connect(mixer.destination);
+  source.start();
+  const samples = (await mixer.startRendering()).getChannelData(0),
+    file = new DataView(new ArrayBuffer(44 + samples.length * 2)),
+    word = (at, text) => [...text].forEach((c, i) => file.setUint8(at + i, c.charCodeAt()));
+  word(0, "RIFF");
+  file.setUint32(4, 36 + samples.length * 2, true);
+  word(8, "WAVEfmt ");
+  file.setUint32(16, 16, true);
+  file.setUint16(20, 1, true);
+  file.setUint16(22, 1, true);
+  file.setUint32(24, rate, true);
+  file.setUint32(28, rate * 2, true);
+  file.setUint16(32, 2, true);
+  file.setUint16(34, 16, true);
+  word(36, "data");
+  file.setUint32(40, samples.length * 2, true);
+  samples.forEach((s, i) => file.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 32767, true));
+  return new Uint8Array(file.buffer);
+}
+function inBase64(bytes) {
+  let text = "";
+  for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(text);
+}
+const micProblem = e =>
+  e.name === "NotAllowedError"
+    ? "The microphone is off for this app. In System Settings, open Privacy & Security, then Microphone, and turn it on for Miss Lee's Word Studio."
+    : e.name === "NotFoundError"
+      ? "This computer has no microphone."
+      : e.message;
+// Each of items is { text, letter }: what to say, and the letter students tap to hear it, if there is one. Keeping one moves on to the next.
+function recordVoice(items) {
+  const done = new Set(),
+    big = el("p", { class: "to-say", lang: "ko" }),
+    note = el("p", { class: "hint" }),
+    message = el("p", { class: "hint", role: "status" }),
+    start = el("button", { class: "btn record", onclick: () => (recorder ? stop() : record()) }),
+    hear = el("button", { class: "btn", onclick: play }, "Play mine"),
+    keep = el("button", { class: "btn main", onclick: use }, "Use this one"),
+    old = el("button", { class: "quiet", onclick: e => (voice.pause(), speak(items[at].text, e.currentTarget)) }, "Play"),
+    list = el(
+      "div",
+      { class: "to-record", role: "group", "aria-label": "What to record" },
+      ...items.map(({ text }, i) => el("button", { lang: "ko", onclick: () => show(i) }, text)),
+    );
+  let at = 0,
+    take = null,
+    mic = null,
+    recorder = null,
+    limit = 0,
+    busy = false,
+    closed = false;
+  function buttons() {
+    start.textContent = recorder ? "Stop" : take ? "Record again" : "Record";
+    start.classList.toggle("on", !!recorder);
+    start.disabled = busy;
+    hear.hidden = keep.hidden = !take || !!recorder;
+    keep.disabled = busy;
+    old.disabled = busy || !!recorder;
+    [...list.children].forEach((b, i) => {
+      b.disabled = busy || !!recorder;
+      b.classList.toggle("done", done.has(i));
+      b.setAttribute("aria-current", String(i === at));
+      b.setAttribute("aria-label", items[i].text + (done.has(i) ? ", recorded" : ""));
+    });
+  }
+  function show(i, words = "") {
+    at = i;
+    take = null;
+    voice.pause();
+    const { text, letter } = items[at];
+    big.textContent = text;
+    note.textContent = letter ? `Students hear this when they tap ${letter}.` : "";
+    note.hidden = !letter;
+    message.textContent = words;
+    buttons();
+  }
+  function play() {
+    showPlaying(null);
+    voice.onended = null;
+    voice.src = "data:audio/mp4;base64," + take.audio;
+    voice.play().catch(() => {});
+  }
+  async function record() {
+    voice.pause();
+    speechSynthesis.cancel();
+    busy = true;
+    buttons();
+    try {
+      if (!navigator.mediaDevices) throw new Error("Quit Word Studio and open it again to use the microphone.");
+      // As it sounds, without the changes made for phone calls, which can take out soft sounds such as ㅎ.
+      mic ??= await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      if (closed) return mic.getTracks().forEach(t => t.stop());
+      const parts = [],
+        r = new MediaRecorder(mic);
+      r.ondataavailable = e => parts.push(e.data);
+      r.onstop = () => heard(new Blob(parts, { type: r.mimeType }));
+      r.start();
+      recorder = r;
+      limit = setTimeout(stop, LONGEST * 1000);
+      message.textContent = "Recording. Say it once, then press Stop.";
+    } catch (e) {
+      message.textContent = micProblem(e);
+    }
+    busy = false;
+    buttons();
+  }
+  function stop() {
+    clearTimeout(limit);
+    const r = recorder;
+    recorder = null;
+    busy = true;
+    message.textContent = "One moment…";
+    buttons();
+    r.stop();
+  }
+  async function heard(blob) {
+    if (closed) return;
+    try {
+      take = await api("voice", JSON.stringify({ text: items[at].text, audio: inBase64(await asWav(blob)) }));
+      message.textContent = "Listen, then use it or record again.";
+      if (!closed) play();
+    } catch (e) {
+      take = null;
+      message.textContent = e.message;
+    }
+    busy = false;
+    buttons();
+  }
+  async function use() {
+    busy = true;
+    buttons();
+    try {
+      await keepTake(items[at].text, take.id);
+      done.add(at);
+      busy = false;
+      const next = items.findIndex((_, i) => i > at && !done.has(i)),
+        left = next < 0 ? items.findIndex((_, i) => !done.has(i)) : next;
+      if (left < 0) show(at, items.length > 1 ? "All done! Students will hear them once you publish." : "Saved. Students will hear it once you publish.");
+      else show(left, "Saved. Here's the next one.");
+      start.focus();
+    } catch (e) {
+      busy = false;
+      message.textContent = e.message;
+      buttons();
+    }
+  }
+  const d = el(
+    "dialog",
+    { class: "takes recording", "aria-label": "Record my voice" },
+    el("h2", {}, "Record my voice"),
+    items.length > 1 ? list : null,
+    big,
+    note,
+    el("p", { class: "now-heard" }, "What students hear now: ", old),
+    el("div", { class: "record-buttons" }, start, hear, keep),
+    message,
+    el("p", { class: "hint" }, "Anyone can hear your recordings on the website, and they're kept on GitHub, which is public."),
+    el("div", { class: "end" }, el("button", { class: "btn", onclick: () => d.close() }, "Done")),
+  );
+  d.addEventListener("close", () => {
+    closed = true;
+    clearTimeout(limit);
+    if (recorder) recorder.stop();
+    mic?.getTracks().forEach(t => t.stop());
+    voice.pause();
+    d.remove();
+  });
+  document.body.append(d);
+  show(0);
+  d.showModal();
+  start.focus();
 }

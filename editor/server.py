@@ -244,12 +244,22 @@ def offer_takes(text):
     except speech.SpeechError as e:
         raise Problem(str(e), 503)
 
-    def remember(data):
-        name = hashlib.sha256(data).hexdigest()[:16]
-        takes.setdefault(text, {})[name] = data
-        return {"id": name, "audio": base64.b64encode(data).decode()}
+    return {"current": remember(text, current), "takes": [{**remember(text, data), "slow": slow} for slow, data in new]}
 
-    return {"current": remember(current), "takes": [{**remember(data), "slow": slow} for slow, data in new]}
+
+def remember(text, data):
+    name = hashlib.sha256(data).hexdigest()[:16]
+    takes.setdefault(text, {})[name] = data
+    return {"id": name, "audio": base64.b64encode(data).decode()}
+
+
+def own_voice(body):
+    """A take in the owner's own voice, from the microphone. It's chosen like any other."""
+    text = sayable(body.get("text"))
+    try:
+        return remember(text, speech.own_voice(base64.b64decode(body.get("audio") or "")))
+    except speech.SpeechError as e:
+        raise Problem(str(e))
 
 
 def choose_take(body):
@@ -397,6 +407,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self.reply(clip(data.decode("utf-8", "replace")), "audio/mp4")
             elif path == "/api/takes":
                 self.reply(offer_takes(data.decode("utf-8", "replace")))
+            elif path == "/api/voice":
+                self.reply(own_voice(json.loads(data)))
             elif path == "/api/take":
                 self.reply(choose_take(json.loads(data)))
             elif path == "/api/restart":
