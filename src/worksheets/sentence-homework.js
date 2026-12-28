@@ -628,7 +628,7 @@ const SENTENCE_HOMEWORK = {
     },
     circle: [
       { means: "I'm hungry, so I eat bread.", word: "빵", of: ["배고파서", "배고파요"] },
-      { means: "Why do you like soccer?", word: "축구", of: ["재미있어서요", "매워서요"] },
+      { means: "Tell a teacher: Because it's fun.", word: "축구", of: ["재미있어서요", "재미있어서"] },
       { means: "I'm sleepy, so I sleep.", word: "졸려요", of: ["졸려요", "졸려서"] },
       { means: "It was hot, so I swam.", word: "수영해요", of: ["더워서", "더웠어서"] },
     ],
