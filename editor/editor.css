@@ -1307,6 +1307,30 @@ dialog.takes {
   justify-content: center;
   gap: 10px;
 }
+.mic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.mic select {
+  max-width: 60%;
+}
+.mic .level {
+  width: 130px;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--line);
+}
+.mic .level i {
+  display: block;
+  height: 100%;
+  background: var(--ok);
+  transform: scaleX(0);
+  transform-origin: left;
+}
 .recording .record {
   background: var(--red);
   border-color: var(--red);

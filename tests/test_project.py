@@ -527,6 +527,10 @@ class SpeechTest(StandInForGoogle, ProjectCopy):
             self.assertAlmostEqual(length(click + room(0.5) + soft + word + soft + room(0.5) + click), 1 + around, delta=0.04)
             close = array.array("h", wave.open(io.BytesIO(record(room(0.5) + word + room(0.05) + click))).readframes(10**6))
             self.assertEqual(max(close[: len(close) // 2]), 28000, "a click close to the word doesn't make it quieter")
+            puff = [3000, -3000] * 720  # 0.06 seconds, as 크 can be
+            self.assertAlmostEqual(length(click + room(0.15) + puff + room(0.15) + click + room(0.3)), 0.06 + around, delta=0.05)
+            quiet = [s // 100 for s in room(0.5) + word + room(0.5)]
+            self.assertAlmostEqual(length(quiet), 0.6 + around, delta=0.05)
             for nothing in (room(2), click + room(2), []):
                 with self.assertRaisesRegex(speech.SpeechError, "Nothing was heard"):
                     record(nothing)

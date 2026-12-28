@@ -140,16 +140,19 @@ function takesFor(text, now) {
 /* ---------- recording your own voice ---------- */
 const LONGEST = 20; // seconds
 const LISTEN = "Listen, then use it or record again.";
-// What the microphone heard, as a WAV that Python can read.
-async function asWav(blob) {
-  const reader = new AudioContext(),
-    heard = await reader.decodeAudioData(await blob.arrayBuffer());
-  reader.close();
+const MIC = "microphone chosen";
+// What the microphone heard, as a WAV that Python can read. It's made louder first, so that a quiet microphone loses nothing.
+async function asWav({ samples: heard, rate: from }) {
+  const loudest = heard.reduce((most, s) => Math.max(most, Math.abs(s)), 0);
+  if (loudest < 0.0005) throw new Error("The microphone is silent. Check that it's the right one, plugged in and turned up.");
   const rate = 24000,
-    mixer = new OfflineAudioContext(1, Math.ceil(heard.duration * rate), rate),
-    source = mixer.createBufferSource();
-  source.buffer = heard;
-  source.connect(mixer.destination);
+    mixer = new OfflineAudioContext(1, Math.ceil((heard.length / from) * rate), rate),
+    source = mixer.createBufferSource(),
+    louder = mixer.createGain();
+  source.buffer = mixer.createBuffer(1, heard.length, from);
+  source.buffer.copyToChannel(heard, 0);
+  louder.gain.value = 0.9 / loudest;
+  source.connect(louder).connect(mixer.destination);
   source.start();
   const samples = (await mixer.startRendering()).getChannelData(0),
     file = new DataView(new ArrayBuffer(44 + samples.length * 2)),
@@ -180,24 +183,88 @@ const micProblem = e =>
     : e.name === "NotFoundError"
       ? "This computer has no microphone."
       : e.message;
-// Opens the microphone. For its first moments it gives silence, then often a thump as it turns on, so this waits until both are over.
-async function openMic() {
+const pause = ms => new Promise(done => setTimeout(done, ms));
+// Listens the whole time the window is open, and remembers the last moment. So a take can include the sound just before Record and just
+// after Stop, and a short sound isn't missed. onLevel gets how loud it is, from 0 to 1.
+const EARS = `registerProcessor("ears", class extends AudioWorkletProcessor {
+  process([input]) {
+    if (input.length) this.port.postMessage(input.map(c => c.slice()));
+    return true;
+  }
+})`;
+async function openMic(deviceId, onLevel, onLost) {
   if (!navigator.mediaDevices) throw new Error("Quit Word Studio and open it again to use the microphone.");
   // As it sounds, without the changes made for phone calls, which can take out soft sounds such as ㅎ.
-  const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }),
+  const plain = { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    ask = more => navigator.mediaDevices.getUserMedia({ audio: { ...plain, ...more } }),
+    stream = await (deviceId ? ask({ deviceId: { exact: deviceId } }).catch(() => ask()) : ask()),
+    track = stream.getAudioTracks()[0],
     listener = new AudioContext(),
-    meter = listener.createAnalyser(),
-    silent = listener.createGain(),
-    samples = new Float32Array(meter.fftSize),
-    wait = ms => new Promise(done => setTimeout(done, ms));
-  silent.gain.value = 0;
-  listener.createMediaStreamSource(mic).connect(meter).connect(silent).connect(listener.destination);
-  for (let waited = 0; waited < 3000 && !samples.some(s => s); waited += 50) {
-    await wait(50);
-    meter.getFloatTimeDomainData(samples);
+    module = URL.createObjectURL(new Blob([EARS], { type: "text/javascript" }));
+  let parts = [], // [the sound from each input of the microphone], a few milliseconds long
+    length = 0,
+    recording = false,
+    heardAt = 0,
+    awake = false,
+    loudest = 0,
+    shownAt = 0;
+  const mic = {
+    id: track.getSettings().deviceId,
+    works: () => track.readyState === "live" && performance.now() - heardAt < 1000,
+    start(before) {
+      while (parts.length && length - parts[0][0].length > before * listener.sampleRate) length -= parts.shift()[0].length;
+      if (!before) [parts, length] = [[], 0];
+      recording = true;
+    },
+    stop() {
+      recording = false;
+      // A box with several inputs often has a microphone in only one, so use the loudest.
+      const inputs = (parts[0] || []).map((_, i) => {
+        const all = new Float32Array(length);
+        let at = 0;
+        for (const p of parts) {
+          all.set(p[i] || p[0], at);
+          at += p[0].length;
+        }
+        return all;
+      });
+      [parts, length] = [[], 0];
+      const power = all => all.reduce((sum, s) => sum + s * s, 0);
+      return { samples: inputs.sort((a, b) => power(b) - power(a))[0] || new Float32Array(), rate: listener.sampleRate };
+    },
+    close() {
+      track.onended = null;
+      track.stop();
+      if (listener.state !== "closed") listener.close();
+    },
+  };
+  try {
+    await listener.audioWorklet.addModule(module);
+    const ears = new AudioWorkletNode(listener, "ears"),
+      source = listener.createMediaStreamSource(stream);
+    ears.port.onmessage = ({ data }) => {
+      heardAt = performance.now();
+      for (const input of data) for (const s of input) loudest = Math.max(loudest, Math.abs(s));
+      awake ||= loudest > 0;
+      parts.push(data);
+      length += data[0].length;
+      while (!recording && length > listener.sampleRate / 2) length -= parts.shift()[0].length;
+      if (heardAt - shownAt > 60) {
+        onLevel(Math.max(0, Math.min(1, 1 + Math.log10(loudest || 1e-9) / 3))); // from -60 to 0 decibels
+        [loudest, shownAt] = [0, heardAt];
+      }
+    };
+    source.connect(ears).connect(listener.destination); // it plays nothing, but Safari needs somewhere for it to go
+    await listener.resume();
+    // For its first moments a microphone gives silence, then often a thump as it turns on, so wait until both are over.
+    for (let waited = 0; waited < 3000 && !awake; waited += 50) await pause(50);
+    await pause(600);
+    track.onended = onLost;
+  } catch (e) {
+    mic.close();
+    throw e;
   }
-  await wait(600);
-  listener.close();
+  URL.revokeObjectURL(module);
   return mic;
 }
 // Each of items is { text, letter }: what to say, and the letter students tap to hear it, if there is one. Keeping one moves on to the next.
@@ -207,10 +274,12 @@ function recordVoice(items) {
     big = el("p", { class: "to-say", lang: "ko" }),
     note = el("p", { class: "hint" }),
     message = el("p", { class: "hint", role: "status" }),
-    start = el("button", { class: "btn record", onclick: () => (recorder ? stop() : record()) }),
+    start = el("button", { class: "btn record", onclick: () => (recording ? stop() : record()) }),
     hear = el("button", { class: "btn", onclick: play }, "Play mine"),
     keep = el("button", { class: "btn main", onclick: use }, "Use this one"),
     old = el("button", { class: "quiet", onclick: e => (voice.pause(), speak(items[at].text, e.currentTarget)) }, "Play"),
+    level = el("i"),
+    which = el("select", { "aria-label": "Microphone", onchange: () => (window.keep(MIC, [which.value]), getReady()) }),
     list = el(
       "div",
       { class: "to-record", role: "group", "aria-label": "What to record" },
@@ -218,20 +287,20 @@ function recordVoice(items) {
     );
   let at = 0,
     mic = null,
-    recorder = null,
+    recording = false,
     limit = 0,
     busy = false,
     closed = false;
   function buttons() {
     const take = waiting.get(at);
-    start.textContent = recorder ? "Stop" : take ? "Record again" : "Record";
-    start.classList.toggle("on", !!recorder);
+    start.textContent = recording ? "Stop" : take ? "Record again" : "Record";
+    start.classList.toggle("on", recording);
     start.disabled = busy;
-    hear.hidden = keep.hidden = !take || !!recorder;
+    hear.hidden = keep.hidden = !take || recording;
     keep.disabled = busy;
-    old.disabled = busy || !!recorder;
+    old.disabled = which.disabled = busy || recording;
     [...list.children].forEach((b, i) => {
-      b.disabled = busy || !!recorder;
+      b.disabled = busy || recording;
       b.classList.toggle("done", done.has(i) && !waiting.has(i));
       b.classList.toggle("waiting", waiting.has(i));
       b.setAttribute("aria-current", String(i === at));
@@ -254,17 +323,26 @@ function recordVoice(items) {
     voice.src = "data:audio/mp4;base64," + waiting.get(at).audio;
     voice.play().catch(() => {});
   }
-  // Done when the window opens, so that the first take is like the rest, and again if the microphone was off or has been unplugged.
+  // Done when the window opens, and again if the microphone was off or has been unplugged.
   async function getReady() {
     busy = true;
     message.textContent = "Getting the microphone ready…";
     buttons();
+    mic?.close();
+    mic = null;
     try {
-      mic = await openMic();
-      if (closed) mic.getTracks().forEach(t => t.stop());
+      const opened = await openMic(
+        recall(MIC)[0],
+        loud => (level.style.transform = `scaleX(${loud})`),
+        () => recording && stop(),
+      );
+      if (closed) return opened.close();
+      mic = opened;
+      const all = (await navigator.mediaDevices.enumerateDevices()).filter(m => m.kind === "audioinput");
+      which.replaceChildren(...all.map(m => el("option", { value: m.deviceId }, m.label || "Microphone")));
+      which.value = mic.id;
       message.textContent = "Ready. Press Record.";
     } catch (e) {
-      mic = null;
       message.textContent = micProblem(e);
     }
     busy = false;
@@ -272,42 +350,30 @@ function recordVoice(items) {
     if (!closed) start.focus();
   }
   async function record() {
+    const quiet = voice.paused && !speechSynthesis.speaking;
     voice.pause();
     speechSynthesis.cancel();
-    if (!mic?.active) await getReady();
+    if (!mic?.works()) await getReady();
     if (!mic || closed) return;
-    try {
-      const parts = [],
-        r = new MediaRecorder(mic);
-      r.ondataavailable = e => parts.push(e.data);
-      // It also stops by itself, such as when the microphone is unplugged.
-      r.onstop = () => heard(new Blob(parts, { type: r.mimeType }));
-      r.onerror = stop;
-      mic.getTracks().forEach(t => (t.onended = () => recorder === r && stop()));
-      r.start();
-      recorder = r;
-      limit = setTimeout(stop, LONGEST * 1000);
-      message.textContent = "Recording. Say it once, then press Stop.";
-    } catch (e) {
-      message.textContent = micProblem(e);
-    }
+    mic.start(quiet ? 0.2 : 0);
+    recording = true;
+    limit = setTimeout(stop, LONGEST * 1000);
+    message.textContent = "Recording. Say it once, then press Stop.";
     buttons();
   }
-  function stop() {
-    if (recorder?.state === "recording") recorder.stop();
-  }
-  async function heard(blob) {
+  async function stop() {
     clearTimeout(limit);
-    recorder = null;
-    if (closed) return;
-    const lost = mic.active ? "" : "The microphone stopped by itself. Check that it's plugged in. ";
+    recording = false;
     busy = true;
     message.textContent = "One moment…";
     buttons();
+    await pause(300); // in case Stop was pressed before the sound had finished
+    if (closed) return;
+    const lost = mic.works() ? "" : "The microphone stopped by itself. Check that it's plugged in. ";
     try {
-      if (!blob.size) throw new Error(lost || "Nothing was recorded. Try again.");
-      const take = await api("voice", JSON.stringify({ text: items[at].text, audio: inBase64(await asWav(blob)) }));
-      waiting.set(at, take);
+      const sound = mic.stop();
+      if (!sound.samples.length) throw new Error(lost || "Nothing was recorded. Try again.");
+      waiting.set(at, await api("voice", JSON.stringify({ text: items[at].text, audio: inBase64(await asWav(sound)) })));
       message.textContent = lost + LISTEN;
       if (!closed) play();
     } catch (e) {
@@ -344,6 +410,7 @@ function recordVoice(items) {
     note,
     el("p", { class: "now-heard" }, "What students hear now: ", old),
     el("div", { class: "record-buttons" }, start, hear, keep),
+    el("div", { class: "mic" }, which, el("div", { class: "level", "aria-hidden": "true" }, level)),
     message,
     el("p", { class: "hint" }, "Anyone can hear your recordings on the website, and they're kept on GitHub, which is public."),
     el("div", { class: "end" }, el("button", { class: "btn", onclick: finish }, "Done")),
@@ -356,8 +423,7 @@ function recordVoice(items) {
   d.addEventListener("close", () => {
     closed = true;
     clearTimeout(limit);
-    if (recorder) recorder.stop();
-    mic?.getTracks().forEach(t => t.stop());
+    mic?.close();
     voice.pause();
     d.remove();
   });
