@@ -292,6 +292,24 @@
     ]
   },
   {
+    "id": "set-khel",
+    "title": "Hello and goodbye",
+    "level": "1",
+    "group": "Topics",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "khel1", "word": "안녕하세요", "asset": "c8ae6548093e618ecfbe1991dd4f297f", "english": "Hello (to a grown-up)"},
+      {"id": "khel2", "word": "안녕", "asset": "836b956c86a8797221505a5d90eeb4fd", "english": "Hi (to a friend)"},
+      {"id": "khel3", "word": "안녕히 가세요", "asset": "1a132d2f4c6abb8e291551d280f0a5e8", "english": "Goodbye (to someone leaving)"},
+      {"id": "khel4", "word": "안녕히 계세요", "asset": "2595540dada72175087ca1198415bc48", "english": "Goodbye (to someone staying)"},
+      {"id": "khel6", "word": "안녕히 주무세요", "asset": "af89e220aeb9367b489d6ee59dd1a184", "english": "Good night (to a grown-up)"},
+      {"id": "khel7", "word": "잘 자", "asset": "2e654fef48c6dc0caed28f2d76ab51d4", "english": "Good night (to a friend)"},
+      {"id": "khel5", "word": "안녕히 주무셨어요?", "asset": "7063bd22095e3e3d4f776e0ea742df43", "english": "Good morning (to a grown-up)"},
+      {"id": "khel8", "word": "잘 잤어?", "asset": "b9eabc8c6f0113d056adaf5a892715cb", "english": "Good morning (to a friend)"}
+    ]
+  },
+  {
     "id": "set-pvow",
     "title": "Vowels ㅏ ㅗ ㅜ ㅣ",
     "level": "1",
@@ -930,6 +948,26 @@
     ]
   },
   {
+    "id": "set-zppl",
+    "title": "Counting people and animals",
+    "level": "3",
+    "group": "Topics",
+    "perRound": 10,
+    "speed": "slow",
+    "pairs": [
+      {"id": "zppl1", "word": "아기 한 명", "asset": "5326910c7074577da633b07dbcbffc30", "english": "one baby", "sentence": "아기 한 명이 울어요."},
+      {"id": "zppl2", "word": "친구 두 명", "asset": "d5eb08549e20295dd71457b54f6130b1", "english": "two friends", "sentence": "친구 두 명이 와요."},
+      {"id": "zppl3", "word": "아이 세 명", "asset": "0fdfd864e18356036984ff7ac73878ce", "english": "three children", "sentence": "아이 세 명이 놀아요."},
+      {"id": "zppl4", "word": "학생 네 명", "asset": "89c5c0f1fd936293122dd82709d7e381", "english": "four students", "sentence": "학생 네 명이 책을 읽어요."},
+      {"id": "zppl5", "word": "고양이 한 마리", "asset": "331d2102c169251e2704303a4bf3dab3", "english": "one cat", "sentence": "고양이 한 마리가 자요."},
+      {"id": "zppl6", "word": "토끼 두 마리", "asset": "56993c36ff525bf965f62c872b0d0ad3", "english": "two rabbits", "sentence": "토끼 두 마리가 뛰어요."},
+      {"id": "zppl7", "word": "강아지 세 마리", "asset": "7860c14de0307e58b95fd5dbf9aa1ccd", "english": "three puppies", "sentence": "강아지 세 마리가 있어요."},
+      {"id": "zppl8", "word": "모자 한 개", "asset": "dc32b9cb2a34a12968b7b00e2a3b0d13", "english": "one hat", "sentence": "모자 한 개가 있어요."},
+      {"id": "zppl9", "word": "사탕 두 개", "asset": "cccb831fd69bc70dffc75b0b247b079b", "english": "two lollies", "sentence": "사탕 두 개를 먹어요."},
+      {"id": "zppl10", "word": "풍선 네 개", "asset": "3517a95acf0ca8935dbc3ff63b6b3f9b", "english": "four balloons", "sentence": "풍선 네 개가 있어요."}
+    ]
+  },
+  {
     "id": "set-y4-bcel",
     "title": "Celebrations",
     "level": "3",
@@ -1063,6 +1101,24 @@
       {"id": "zpos6", "word": "안에", "asset": "c5e1cbabfc740349e3043a992586f042", "english": "inside", "sentence": "쥐가 상자 안에 있어요."},
       {"id": "zpos7", "word": "멀리", "asset": "3f693f5fe16909128e13623bc365805e", "english": "far away", "sentence": "쥐가 멀리 있어요."},
       {"id": "zpos8", "word": "사이에", "asset": "eb1dda6bc0ddf7cd3bf7c560a58b15ac", "english": "between", "sentence": "쥐가 상자 사이에 있어요."}
+    ]
+  },
+  {
+    "id": "set-zcan",
+    "title": "I can't do it",
+    "level": "3",
+    "group": "Topics",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "zcan1", "word": "못 가요", "asset": "85a58705f1d7de9264d597d45386a2fd", "english": "can't go", "sentence": "오늘은 학교에 못 가요.", "pronunciation": "몯 까요"},
+      {"id": "zcan2", "word": "못 타요", "asset": "f2a695647d8ee6415a608dc716e31765", "english": "can't ride", "sentence": "동생은 자전거를 못 타요."},
+      {"id": "zcan3", "word": "못 먹어요", "asset": "500e08ce23a8acb87136031fbfff8d87", "english": "can't eat", "sentence": "저는 땅콩을 못 먹어요.", "pronunciation": "몬 머거요"},
+      {"id": "zcan4", "word": "못 열어요", "asset": "7a829d5a78bc964382dda8376fd2587b", "english": "can't open", "sentence": "문을 못 열어요.", "pronunciation": "몬 녀러요"},
+      {"id": "zcan5", "word": "못 자요", "asset": "179b150bd75daace5d7a7b1f12fa445a", "english": "can't sleep", "sentence": "아빠가 못 자요.", "pronunciation": "몯 짜요"},
+      {"id": "zcan6", "word": "못 찾아요", "asset": "d5f42b0062bf82c87b6241663bd095f3", "english": "can't find", "sentence": "신발을 못 찾아요."},
+      {"id": "zcan7", "word": "못 잡아요", "asset": "6e5508f25f97e3ee284e1965bfa92d1d", "english": "can't catch", "sentence": "공을 못 잡아요.", "pronunciation": "몯 짜바요"},
+      {"id": "zcan8", "word": "못 날아요", "asset": "f7d747c8995eb001545a426f2e33d826", "english": "can't fly", "sentence": "펭귄은 못 날아요.", "pronunciation": "몬 나라요"}
     ]
   },
   {
@@ -1335,6 +1391,24 @@
     ]
   },
   {
+    "id": "set-aask",
+    "title": "Asking for help",
+    "level": "4",
+    "group": "Topics",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "aask1", "word": "도와주세요", "asset": "e80c9447b4e8355940fc31bdffec393d", "english": "Please help me"},
+      {"id": "aask2", "word": "모르겠어요", "asset": "7b0ebac473646fc9475c8e4822407d38", "english": "I don't understand"},
+      {"id": "aask3", "word": "다시 말해 주세요", "asset": "7972fc18d82543cbe9d9b02c9eefb164", "english": "Please say it again"},
+      {"id": "aask4", "word": "빌려주세요", "asset": "a87d5b26bb635644f8c847dad6e0a044", "english": "Can I borrow this?"},
+      {"id": "aask5", "word": "질문이 있어요", "asset": "a50f35492db8f0a273e22c4789ef7197", "english": "I have a question"},
+      {"id": "aask6", "word": "이거 맞아요?", "asset": "01afffd59e1f8b6fd89d586fe0b1dc0d", "english": "Is this right?"},
+      {"id": "aask7", "word": "다 했어요", "asset": "023c3bfab763e306c8f3d28fa6f41977", "english": "I've finished"},
+      {"id": "aask8", "word": "화장실에 가도 돼요?", "asset": "9759d2acdeef99a25e4088e1fefa9c36", "english": "May I go to the toilet?"}
+    ]
+  },
+  {
     "id": "set-sfn1",
     "title": "Final sounds ㄱ ㄴ ㄷ ㄹ",
     "level": "4",
@@ -1490,7 +1564,7 @@
     "pairs": [
       {"id": "btri1", "word": "공항", "asset": "c02bdd8ec49b658912559e47350b4de6", "english": "airport", "sentence": "우리는 공항에 가요."},
       {"id": "btri2", "word": "여권", "asset": "af0217006b26fd386fa142ff179b4be4", "english": "passport", "pronunciation": "여꿘", "sentence": "여권은 가방 안에 있어요."},
-      {"id": "btri3", "word": "비행기표", "asset": "aded81b3bbe68c9f555ce3a3c5c47fc6", "english": "plane ticket", "sentence": "비행기표가 두 장 있어요."},
+      {"id": "btri3", "word": "비행기표", "asset": "4a066b6cc61101e61ff5dc9a09372545", "english": "plane ticket", "sentence": "비행기표가 두 장 있어요."},
       {"id": "btri4", "word": "지도", "asset": "cb9d0438d8316ee5bd75aa597e806a01", "english": "map", "sentence": "지도를 보고 길을 찾아요."},
       {"id": "btri5", "word": "여행 가방", "asset": "546e52ae60726b6e45134c3aa2de37e6", "english": "suitcase", "sentence": "여행 가방이 무거워요."},
       {"id": "btri6", "word": "호텔", "asset": "73478f22cdfd6de90f499eea7cce84cb", "english": "hotel", "sentence": "호텔에서 잠을 자요."},
@@ -1825,7 +1899,7 @@
     "speed": "slow",
     "pairs": [
       {"id": "crst1", "word": "메뉴판", "asset": "7f1e167eb9c4b275b77b45c6f34baae8", "english": "menu", "sentence": "메뉴판을 보여 주세요."},
-      {"id": "crst2", "word": "주문해요", "asset": "6cffb5dbf401bd0e344de5cf9c6faa54", "english": "order", "sentence": "저는 비빔밥을 주문해요."},
+      {"id": "crst2", "word": "주문해요", "asset": "7babf62293fc5500eb166e47b3cfadbd", "english": "order", "sentence": "저는 비빔밥을 주문해요."},
       {"id": "crst3", "word": "두 개 주세요", "asset": "cd9fdb074a1de4a102b20fb752fa7a7b", "english": "Two, please", "sentence": "만두 두 개 주세요."},
       {"id": "crst4", "word": "물 주세요", "asset": "a5d438b6638c1a251a6c1ced840732ca", "english": "Water, please"},
       {"id": "crst5", "word": "안 맵게 해 주세요", "asset": "6f457c9b6840c5e3cda2c908e7c4d82c", "english": "Not spicy, please", "sentence": "떡볶이는 안 맵게 해 주세요."},

@@ -66,11 +66,12 @@ These sets are for asking, answering and getting along, so they go with every th
 
 | Stage | Word sets | Lessons in Learn |
 |---|---|---|
-| Stage 1 | Polite words, Let's play together, Questions and answers | |
-| Stage 2 | Same word, different meaning | Polite or casual? |
-| Stage 3 | Can you help me?, Useful phrases | Saying why |
+| Early Stage 1 | Hello and goodbye | |
+| Stage 1 | Polite words, Let's play together, Questions and answers, I can't do it | |
+| Stage 2 | Asking for help, Same word, different meaning | Polite or casual? |
+| Stage 3 | Can you help me?, Useful phrases | 안 or 못, Saying why |
 | Any | Classroom instructions (in General) | |
 
 ## Extra sets
 
-These don't belong to one theme: numbers, How many?, Days of the week, Months of the year, Where is it?, Places I go, Animal sounds, Sound words, Opposites, Words from English, Science and history words, Environment and history, Yesterday, now, tomorrow, Travel plans, Korean culture, Korea and Australia, and the General sets. The letters and sounds sets follow the teacher's own order for phonics.
+These don't belong to one theme: numbers, Counting people and animals, How many?, Days of the week, Months of the year, Where is it?, Places I go, Animal sounds, Sound words, Opposites, Words from English, Science and history words, Environment and history, Yesterday, now, tomorrow, Travel plans, Korean culture, Korea and Australia, and the General sets. The letters and sounds sets follow the teacher's own order for phonics.
