@@ -27,7 +27,7 @@ const depth = ({ levels, level, learn, set, game }) =>
 // The browser tab says which set is open, then which game. The other pages keep the title in page.html.
 const TAB_TITLE = document.title;
 function nameTab({ learn, set, game }) {
-  const s = learn ? { title: lessonAt(learn)?.name || (learn === "sentences" ? "Learn sentences" : "Learn sounds") } : sets.find(s => s.id === set);
+  const s = learn ? { title: lessonAt(learn)?.name || (LEARN_TABS.find(([id]) => id === learn) || LEARN_TABS[0])[2] } : sets.find(s => s.id === set);
   document.title = s ? [s.title, GAMES[game]?.name, "Miss Lee's Games"].filter(Boolean).join(" | ") : TAB_TITLE;
 }
 // Each page calls this first, saying what it shows. True means the new version is loading instead.
@@ -99,7 +99,7 @@ function show(place) {
     play(s, place.game, place.only);
   } else if (s) menu(s);
   else if (lessonAt(place.learn)) openLesson(place.learn);
-  else if (place.learn) learnPage(place.learn === "sentences" ? "sentences" : "lessons");
+  else if (place.learn) learnPage(LEARN_TABS.some(([id]) => id === place.learn) ? place.learn : "lessons");
   else if (setsAt(place.level).length) setList(place.level, find(place.last));
   else if (place.levels) levelsPage();
   else home();

@@ -1,12 +1,12 @@
 /* ---------- the words and sentences that the lessons in Learn use ---------- */
-// The lessons are in src/learn/lessons.js and sentences.js, which this only reads. Most of their words come from the sets, with the set's picture and
+// The lessons are in src/learn/lessons.js, sentences.js and challenge.js, which this only reads. Most of their words come from the sets, with the set's picture and
 // recording. The others, and single sounds such as 가, are kept in sets/lessons.json.
 let lessonWords = [], // the words no set has: {word, asset}
   lessonSounds = [],
   lessonSentences = [], // the sentences no set has
   publishedLessons = { words: [], sounds: "", sentences: [] },
   learnAt = null; // what the Learn lessons tab shows: "" for every lesson, "all" for every word, or a lesson's id. null is the sets.
-const allLessons = { ...LESSONS, ...SENTENCE_LESSONS };
+const allLessons = { ...LESSONS, ...STEP_LESSONS };
 const lessonFilter = { chip: "all", lesson: "" };
 
 // The word a lesson shows. Students get the first set that has it with a picture, as in learn.js.
@@ -35,7 +35,7 @@ const lessonsIn = group => Object.keys(allLessons).filter(id => lessonAt(id).gro
 const lessonsWith = word => Object.keys(allLessons).filter(id => lessonUses(lessonAt(id)).includes(word));
 const allLessonWords = () => [...new Set(Object.values(allLessons).flatMap(lessonUses))].map(lessonWord);
 // The sentences a lesson plays, each with the words in sets that have it. One that has no recording is only shown, so it's left out.
-const played = new Map(Object.entries(SENTENCE_LESSONS).map(([id, lesson]) => [id, playedIn(lesson)]));
+const played = new Map(Object.entries(STEP_LESSONS).map(([id, lesson]) => [id, playedIn(lesson)]));
 const sentencesOf = id =>
   (played.get(id) || []).flatMap(({ text, means }) => {
     const having = sets.filter(s => s.pairs.some(p => clean(p.sentence) === text || clean(p.word) === text)),
@@ -147,7 +147,9 @@ const lessonLetter = ({ letter, colour }) => {
   return tile;
 };
 const foundIn = (id, find) => [...lessonUses(lessonAt(id)), ...sentencesOf(id).map(s => s.text)].filter(w => w.includes(find));
-const groupName = group => (Object.values(SENTENCE_LESSONS).some(l => l.group === group) ? "Sentences: " + group : group);
+const groupName = group =>
+  Object.values(CHALLENGE_LESSONS).some(l => l.group === group) ? "Challenge: " + group : sentenceGroup(group);
+const sentenceGroup = group => (Object.values(SENTENCE_LESSONS).some(l => l.group === group) ? "Sentences: " + group : group);
 const lessonFits = (id, find) => !find || lessonAt(id).name.toLowerCase().includes(find) || foundIn(id, find).length > 0;
 function lessonCards(find) {
   return lessonGroups().flatMap(group => {

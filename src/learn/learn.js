@@ -10,22 +10,23 @@ const starRow = n =>
   );
 const letterTile = (letter, face) =>
   el("span", { class: "jamo" + (face ? " with-face" : ""), lang: "ko" }, el("b", {}, letter));
-// tab: "lessons" is the ones on sounds. Both are part of the page's address.
+// tab: "lessons" is the ones on sounds. Each is part of the page's address. The last part is its homework, if it has any.
 const LEARN_TABS = [
-  ["lessons", "Sounds", "Learn sounds", LESSONS],
-  ["sentences", "Sentences", "Learn sentences", SENTENCE_LESSONS],
+  ["lessons", "Sounds", "Learn sounds", LESSONS, () => HOMEWORK],
+  ["sentences", "Sentences", "Learn sentences", SENTENCE_LESSONS, () => SENTENCE_HOMEWORK],
+  ["challenge", "Challenge", "Challenge", CHALLENGE_LESSONS],
 ];
-const tabOf = id => (SENTENCE_LESSONS[id] ? "sentences" : "lessons");
+const tabOf = id => LEARN_TABS.find(([, , , lessons]) => lessons[id])[0];
 function learnPage(tab = "lessons") {
   if (visit({ learn: tab })) return;
   stopGame();
   hush();
   dress();
   const friend = readyArt(friendPicture(), "beside"),
-    [, , title, lessons] = LEARN_TABS.find(([id]) => id === tab),
+    [, , title, lessons, work] = LEARN_TABS.find(([id]) => id === tab),
     ids = Object.keys(lessons),
     groups = [...new Set(ids.map(id => lessons[id].group))],
-    printHomework = el("button", { class: "btn print-homework", onclick: () => chooseHomework(tab === "sentences" ? SENTENCE_HOMEWORK : HOMEWORK) });
+    printHomework = el("button", { class: "btn print-homework", onclick: () => chooseHomework(work()) });
   printHomework.innerHTML = PRINTER;
   printHomework.append("Print homework");
   app.replaceChildren(
@@ -42,7 +43,7 @@ function learnPage(tab = "lessons") {
         ),
       ),
       ...groups.flatMap((name, i) => [
-        el("div", { class: "group-title" }, el("h2", {}, name), i ? "" : printHomework),
+        el("div", { class: "group-title" }, el("h2", {}, name), i || !work ? "" : printHomework),
         el("div", { class: "lessons" }, ...ids.filter(id => lessons[id].group === name).map(lessonCard)),
       ]),
     ),
@@ -98,13 +99,13 @@ function openLesson(id) {
   stopGame();
   dress();
   const lesson = lessonAt(id),
-    { steps } = lesson, // only in a lesson about sentences
+    { steps } = lesson, // only in a lesson on the Sentences or Challenge tab
     words = {
       pairs: steps ? [...wordsShownIn(lesson).map(lessonWord), ...sentencesIn(lesson).map(lessonWord)] : wordsOf(lesson).map(lessonWord),
     },
     asks = steps ? steps.filter(s => s.kind === "ask" || s.scored) : pickAsks(lesson.ask),
     // part: which of the four dots it's under
-    screens = steps ? steps.map(s => ({ part: s.part, make: SENTENCE_SCREENS[s.kind], of: s })) : [
+    screens = steps ? steps.map(s => ({ part: s.part, make: (isChallenge(lesson) ? CHALLENGE_SCREENS : SENTENCE_SCREENS)[s.kind], of: s })) : [
       { part: 0, make: hearScreen, of: lesson.hear },
       ...(lesson.partners ? [{ part: 1, make: partnerScreen, of: lesson.partners }] : []),
       ...(lesson.when ? [{ part: 1, make: whenScreen, of: lesson.when }] : []),

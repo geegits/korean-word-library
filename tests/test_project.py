@@ -339,7 +339,7 @@ class BuildTest(ProjectCopy):
         self.assertIn("sentences.js", [f.name for f in files])
         code = "const clean = s => String(s || '').trim();\n" + "".join(f.read_text(encoding="utf-8") for f in files)
         file = self.root / "played.js"
-        file.write_text(code + "\nprint(JSON.stringify(Object.values(SENTENCE_LESSONS).map(l => [playedIn(l).map(s => s.text), sentencesIn(l)])));", encoding="utf-8")
+        file.write_text(code + "\nprint(JSON.stringify(Object.values(STEP_LESSONS).map(l => [playedIn(l).map(s => s.text), sentencesIn(l)])));", encoding="utf-8")
         result = subprocess.run([JSC, file], capture_output=True, encoding="utf-8", timeout=30)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         listed = set()

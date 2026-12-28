@@ -1612,7 +1612,9 @@ const SENTENCE_LESSONS = {
     ],
   },
 };
-const lessonAt = id => LESSONS[id] || SENTENCE_LESSONS[id];
+// The lessons on the Challenge tab, in challenge.js, have screens of their own.
+const isChallenge = lesson => Object.values(CHALLENGE_LESSONS).includes(lesson);
+const lessonAt = id => LESSONS[id] || STEP_LESSONS[id];
 
 // Whether a word ends in a bottom letter, and so which form it needs.
 const bottomOf = word => letters([...word].pop())[2];
@@ -1627,7 +1629,7 @@ const sentenceOf = (lesson, q) => q.say ? noBrackets(q.say) : sentenceWith(q.who
 const mineOf = ({ words, means, ...q }) => words.map((w, i) => (w.means ? w : { ...q, word: w, means: means[i] }));
 // Everything a lesson says or shows: whole sentences, and words with a picture.
 const sentencesIn = lesson =>
-  lesson.steps.flatMap(s =>
+  isChallenge(lesson) ? challengeLines(lesson).map(line => line.text) : lesson.steps.flatMap(s =>
     s.kind === "mine"
       ? mineOf(s).map(q => sentenceOf(lesson, q))
       : [...(s.sentences || []), ...(s.sentence ? [s.sentence] : []), ...(s.rows || []).flatMap(r => r.sentence || []), ...(s.word && s.kind !== "english" ? [s] : [])].map(q => sentenceOf(lesson, q)),
@@ -1636,6 +1638,7 @@ const sentencesIn = lesson =>
 const swappedOf = (lesson, { before, word, rest }) => `${word}${littleWord(lesson, word)} ${before} ${rest}`;
 // Every sentence a lesson can play, with its meaning, for the word editor. The plain and swapped ones play only if they have a recording.
 const playedIn = lesson => {
+  if (isChallenge(lesson)) return challengeLines(lesson);
   const means = new Map(),
     add = (text, meaning) => means.set(text, means.get(text) || meaning || ""),
     of = q => add(sentenceOf(lesson, q), q.means);
@@ -1649,7 +1652,7 @@ const playedIn = lesson => {
   }
   return [...means].map(([text, meaning]) => ({ text, means: meaning }));
 };
-const wordsShownIn = lesson => [
+const wordsShownIn = lesson => isChallenge(lesson) ? challengeWords(lesson) : [
   ...new Set(
     lesson.steps
       .flatMap(s => [...(s.sentences || []), ...(s.kind === "mine" ? mineOf(s) : s.words || []), { word: s.who }, { word: s.other }, s])

@@ -6,7 +6,7 @@ await chooseCharacter();
 // They run at five times the speed, without the movement, so that they don't take minutes.
 const media = matchMedia,
   [share, shares] = DEVICE.share,
-  mine = all => Object.entries(all).filter(([id]) => Object.keys({ ...LESSONS, ...SENTENCE_LESSONS }).indexOf(id) % shares === share),
+  mine = all => Object.entries(all).filter(([id]) => Object.keys({ ...LESSONS, ...STEP_LESSONS }).indexOf(id) % shares === share),
   checked = [],
   others = []; // sentences that no word set has, and whether they have a recording
 window.setTimeout = (does, ms) => setTimer(does, ms / 5);
@@ -357,4 +357,118 @@ for (const [id, lesson] of mine(SENTENCE_LESSONS)) {
   if (!app.querySelector('.learn-tabs [aria-selected="true"]')?.textContent.includes("Sentences")) fail("Finish doesn't go back to the Sentences tab");
   checked.push(id);
 }
-return { pages, problems, checked, others, all: Object.keys({ ...LESSONS, ...SENTENCE_LESSONS }) };
+// The challenge lessons, on their own tab. Every question is answered wrong first, apart from the ones that give the stars.
+learnPage("challenge");
+await checkPage("Learn, Challenge");
+for (const [id, lesson] of mine(CHALLENGE_LESSONS)) {
+  const { name, steps, idioms, answers } = lesson,
+    fail = text => problems.push(`${name}: ${text}`),
+    next = () => app.querySelector(".lesson-foot .main"),
+    english = () => [...app.querySelectorAll(".english")].filter(shown).length,
+    find = (where, text) => [...app.querySelectorAll(where)].find(b => (b.querySelector("b[lang]") || b).textContent === text);
+  for (const word of challengeWords(lesson)) {
+    if (!lessonWord(word).img) fail(`${word} has no picture`);
+    if (!CLIPS[word]) fail(`${word} has no recording`);
+    if (!clean(lessonWord(word).english)) fail(`${word} has no English`);
+  }
+  for (const text of sentencesIn(lesson)) {
+    if (!CLIPS[text]) fail(`${text} has no recording`);
+    if (!sets.some(s => s.pairs.some(p => clean(p.sentence) === text || clean(p.word) === text))) others.push([text, !!CLIPS[text]]);
+  }
+  for (const { text, means } of playedIn(lesson)) if (!means) fail(`${text} has no English`);
+  // Every idiom is asked about once, and the questions aren't in the order they were taught.
+  const asked = steps.filter(s => s.scored).map(s => s.word);
+  if (new Set(asked).size < 4) fail("fewer than four questions give the stars");
+  if (idioms) {
+    if ([...asked].sort().join() !== idioms.map(q => q.word).sort().join()) fail("not every idiom is asked about");
+    if (asked.join() === idioms.map(q => q.word).join()) fail("the questions are in the order they were taught");
+    if (answers.length !== idioms.length || answers.some((a, i) => a.split(" ")[0] !== idioms[i].word.split(" ")[0])) fail("the answers don't match the idioms");
+  }
+  document.querySelector(`.lesson-card[aria-label^="${name}"]`).click();
+  for (const [i, s] of steps.entries()) {
+    const what = `${i + 1}, ${s.kind} ${s.word || ""}`,
+      checkStep = async when => {
+        await checkPage(`${name}, ${what}${when}`, 30);
+        const over = document.documentElement.scrollHeight - innerHeight;
+        if (over > 0) fail(`${what}${when}: taller than the screen by ${over}`);
+        for (const e of app.querySelectorAll(".lesson-screen *"))
+          if (shown(e) && !e.closest("svg, .pic") && e.scrollWidth > e.clientWidth + 1 && e.clientWidth) fail(`${what}${when}: ${describe(e)} doesn't fit`);
+      },
+      held = () => next().disabled || fail(`${what} can be skipped`);
+    if (i) next().click();
+    await checkStep("");
+    if (!english()) fail(`${what} has no English`);
+    app.querySelector(".help > .btn").click();
+    app.querySelector(".help .switch").click();
+    if (english()) fail(`${what}: Help doesn't hide the English`);
+    app.querySelector(".help .switch").click();
+    app.querySelector(".help .away").click();
+    if (s.kind === "guess") {
+      held();
+      for (const [wrong] of s.not) find(".meanings .btn", wrong).click(), held();
+      await checkStep(", wrong");
+      find(".meanings .btn", s.means[0]).click();
+    } else if (s.kind === "real") {
+      if (s.lines.filter(line => line.yes).length !== 1) fail(`${what}: one of them has to be the idiom`);
+      if (shown(app.querySelector(".real-lines .english"))) fail(`${what}: the English gives the answer away`);
+      for (const line of [...s.lines].sort((a, b) => !!a.yes - !!b.yes)) {
+        held();
+        find(".talk-line", noBrackets(line.say[0])).click();
+        await checkStep(`, ${line.yes ? "right" : "wrong"}`);
+      }
+    } else if (s.kind === "which") {
+      held();
+      find(".idiom-choices .btn", answers[idioms.findIndex(q => q.word === s.word)]).click();
+    } else if (s.kind === "gap" || s.kind === "finish") {
+      const right = inPieces(s.say)[1],
+        hidden = clean(s.because?.[0]).includes(noStop(noBrackets(s.say)));
+      if (s.choices.filter(c => c === right).length !== 1) fail(`${what}: one choice has to be right`);
+      if (hidden) fail(`${what}: the answer is on the screen`);
+      held();
+      if (!s.scored)
+        for (const wrong of s.choices.filter(c => c !== right)) {
+          find(".choices .choice", wrong).click();
+          held();
+          await checkStep(", wrong");
+        }
+      find(".choices .choice", right).click();
+      if (app.querySelector(".said-line b").textContent !== noBrackets(s.say)) fail(`${what}: the whole sentence doesn't show`);
+    } else if (s.kind === "sort") {
+      for (const q of [...s.words].sort((a, b) => !!a.yes - !!b.yes)) {
+        held();
+        find(".challenge-card", q.word).click();
+        if (!app.querySelector(".real-why").textContent.includes(q.why[0])) fail(`${what}: ${q.word} has no reason`);
+        await checkStep(`, ${q.word}`);
+      }
+    } else if (s.kind === "root" || s.kind === "word") {
+      if (s.kind === "word" && s.drawn && getComputedStyle(app.querySelector(".pic")).visibility !== "hidden") fail(`${what}: the picture gives the answer away`);
+      if (s.kind === "root")
+        for (const [wrong] of s.not) {
+          held();
+          find(".meanings .btn", wrong).click();
+        }
+      held();
+      find(".meanings .btn", s.means[0]).click();
+    } else if (s.kind === "people" || s.kind === "mine") {
+      held();
+      for (const b of app.querySelectorAll(".mine-words button")) {
+        b.click();
+        await checkStep(` ${b.ariaLabel}`);
+      }
+    }
+    if (next().disabled) fail(`${what} can't be finished`);
+    await checkStep(", done");
+  }
+  next().click();
+  if (starsFor(id) !== 3) fail(`getting everything right gives ${starsFor(id)} stars`);
+  await checkPage(`${name}, the end`);
+  next().click();
+  const onTab = () => app.querySelector('.learn-tabs [aria-selected="true"]')?.textContent === "Challenge";
+  for (let n = 0; n < 30 && !onTab(); n++) await wait(100);
+  if (!onTab()) {
+    fail("Finish doesn't go back to the Challenge tab");
+    learnPage("challenge");
+  }
+  checked.push(id);
+}
+return { pages, problems, checked, others, all: Object.keys({ ...LESSONS, ...STEP_LESSONS }) };
