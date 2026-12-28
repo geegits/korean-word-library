@@ -1,6 +1,6 @@
 /* ---------- addresses ---------- */
 // Each page has its own address, so the browser's back button works, refreshing stays put and any page can be shared:
-// ?play=levels, ?level=1, ?learn=lessons, ?learn=<lesson>, ?set=<id> and ?set=<id>&game=quiz, with &question=<id> for one question of a set.
+// ?play=levels, ?level=1, ?learn=lessons, ?learn=sentences, ?learn=<lesson>, ?set=<id> and ?set=<id>&game=quiz, with &question=<id> for one question of a set.
 // The same pages are described in the code as { levels }, { level, last }, { learn }, { set } and { set, game, only }.
 let here = {},
   opened = false;
@@ -23,11 +23,11 @@ function placeAt(address) {
       : { level: q.get("level"), levels: q.has("play") };
 }
 const depth = ({ levels, level, learn, set, game }) =>
-  set ? (game ? 4 : 3) : learn ? (learn === "lessons" ? 1 : 2) : level ? 2 : levels ? 1 : 0;
+  set ? (game ? 4 : 3) : learn ? (lessonAt(learn) ? 2 : 1) : level ? 2 : levels ? 1 : 0;
 // The browser tab says which set is open, then which game. The other pages keep the title in page.html.
 const TAB_TITLE = document.title;
 function nameTab({ learn, set, game }) {
-  const s = learn ? { title: LESSONS[learn]?.name || "Learn sounds" } : sets.find(s => s.id === set);
+  const s = learn ? { title: lessonAt(learn)?.name || (learn === "sentences" ? "Learn sentences" : "Learn sounds") } : sets.find(s => s.id === set);
   document.title = s ? [s.title, GAMES[game]?.name, "Miss Lee's Games"].filter(Boolean).join(" | ") : TAB_TITLE;
 }
 // Each page calls this first, saying what it shows. True means the new version is loading instead.
@@ -98,8 +98,8 @@ function show(place) {
     preload(s);
     play(s, place.game, place.only);
   } else if (s) menu(s);
-  else if (LESSONS[place.learn]) openLesson(place.learn);
-  else if (place.learn) learnPage();
+  else if (lessonAt(place.learn)) openLesson(place.learn);
+  else if (place.learn) learnPage(place.learn === "sentences" ? "sentences" : "lessons");
   else if (setsAt(place.level).length) setList(place.level, find(place.last));
   else if (place.levels) levelsPage();
   else home();
@@ -112,7 +112,7 @@ addEventListener("popstate", () => {
   }
   if (addressOf(here) === location.search) {
     // Another step of the same lesson, or already showing, as one of the page's own buttons went back.
-    if (LESSONS[here.learn]) showStep(history.state?.step || 0);
+    if (lessonAt(here.learn)) showStep(history.state?.step || 0);
     return;
   }
   for (const d of document.querySelectorAll("dialog[open]")) d.close();

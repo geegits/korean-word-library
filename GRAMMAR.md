@@ -1,0 +1,49 @@
+# Where the grammar lessons come from
+
+The **Sentences** tab in **Learn** teaches how Korean sentences are put together. This says where the order of the lessons and the way they teach come from, for anyone who asks or wants to check. The lessons are in `src/learn/sentences.js`.
+
+## The order
+
+Only **을 or 를** is built so far, as a trial. The rest is the plan.
+
+| | Lesson | Where it first appears |
+|---|---|---|
+| 1 | 이에요 or 예요 | Foundation to Year 2 |
+| 2 | 은 or 는 | Foundation to Year 2 |
+| 3 | The action goes last | Foundation to Year 2 |
+| 4 | 이 or 가 | Foundation to Year 2 |
+| 5 | **을 or 를** | Foundation to Year 2 |
+| 6 | 에, for where you're going | Years 3–4 |
+| 7 | Counting: 개, 마리, 명 | Years 3–4 |
+| 8 | Yesterday, now, tomorrow | Years 3–4 in Victoria, Years 5–6 in the Australian Curriculum |
+| 9 | 에서, for where you do something | Years 5–6 |
+| 10 | 안 or 못: don't or can't | Years 5–6 in Victoria |
+
+The years are from two curriculums that name the grammar for Korean:
+
+- [Australian Curriculum: Korean, version 8.1](https://docs.acara.edu.au/resources/Korean_-_Sequence_of_Achievement_-_F-10_Sequence.pdf)
+- [Victorian Curriculum: Korean, version 2.0](https://f10.vcaa.vic.edu.au/sites/default/files/2024-10/Korean%20%E2%80%93%20Curriculum.docx)
+
+In the first years, students mostly meet these as set phrases. Choosing the right form by a rule probably suits Year 3 and up, but that's our judgement, not theirs.
+
+The NSW syllabus, [Modern Languages K–10 (2022)](https://curriculum.nsw.edu.au/), covers every language, so it names no Korean grammar. It asks for modelled sentences, simple grammar patterns, comparing with English, and students talking about themselves. The lessons support ML2-UND-01 and ML2-CRT-01.
+
+Two studies of Korean learners fit this order. Only their summaries were read, and those don't give ages:
+
+- [Lee and others (2019)](https://koreascience.kr/article/JAKO201932547632080.page): beginners used 에, 은/는, 이/가 and 을/를 first, and 에서 later.
+- [Ahn (2015)](https://digital.lib.washington.edu/researchworks/handle/1773/34000): English speakers learnt 이/가 before 을/를.
+
+## How the lessons teach
+
+| What a lesson does | Why |
+|---|---|
+| Explains the rule briefly, then gives lots of practice, and always shows the right answer | [Kasprowicz and Marsden (2018)](https://eprints.whiterose.ac.uk/113302/): children aged 9 to 11 taught this way improved a lot, and kept most of it nine weeks later |
+| Starts with whole sentences | The NSW syllabus is built on modelled language |
+| Keeps the little word joined to its noun, as in 사과를 | Both curriculums teach them as one piece |
+| Compares with English | In the NSW syllabus from Stage 1 |
+| Ends with a sentence about themselves, said to a friend | In every stage of the NSW syllabus |
+
+## What isn't known
+
+- No study was found of primary school children learning these little words in Korean. The children in the 2018 study were learning German.
+- They had over four hours of lessons, so one short lesson isn't enough by itself.

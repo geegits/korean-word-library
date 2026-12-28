@@ -333,6 +333,94 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
   next().click();
   if (!app.querySelector(".lesson-card")) problems.push(`${name}: Finish doesn't go back to Learn`);
 }
+// The lessons about sentences, on their own tab. Every step is done wrong first, then right.
+learnPage("sentences");
+await checkPage("Learn, Sentences");
+for (const [id, lesson] of Object.entries(SENTENCE_LESSONS)) {
+  const { name, steps } = lesson,
+    fail = text => problems.push(`${name}: ${text}`),
+    next = () => app.querySelector(".lesson-foot .main"),
+    has = sets.flatMap(s => s.pairs.map(p => clean(p.sentence)));
+  for (const word of wordsShownIn(lesson)) if (!lessonWord(word).img) fail(`${word} has no picture`);
+  for (const text of sentencesIn(lesson)) {
+    if (!CLIPS[text]) fail(`${text} has no recording`);
+    if (!has.includes(text)) fail(`${text} isn't in a word set`);
+  }
+  // Both forms are practised, both are asked about, and no question has a word that was practised before it.
+  const wordsIn = kind => steps.filter(s => s.kind === kind).map(s => s.word);
+  for (const kind of ["join", "ask"])
+    if (new Set(wordsIn(kind).map(w => littleWord(lesson, w))).size < 2) fail(`only one form in ${kind}`);
+  for (const w of wordsIn("ask")) if (wordsIn("join").includes(w)) fail(`${w} is asked about after it's practised`);
+  document.querySelector(`.lesson-card[aria-label^="${name}"]`).click();
+  for (const [i, s] of steps.entries()) {
+    const what = `${i + 1}, ${s.kind} ${s.word || ""}`,
+      checkStep = async when => {
+        await checkPage(`${name}, ${what}${when}`, 30);
+        const over = document.documentElement.scrollHeight - innerHeight;
+        if (over > 0) fail(`${what}${when}: taller than the screen by ${over}`);
+        for (const e of app.querySelectorAll(".lesson-screen *"))
+          if (shown(e) && !e.closest("svg, .pic, .sound-box, .drawn") && !e.querySelector(".drawn") && e.scrollWidth > e.clientWidth + 1 && e.clientWidth) fail(`${what}${when}: ${describe(e)} doesn't fit`);
+      },
+      held = () => next().disabled || fail(`${what} can be skipped`),
+      find = (where, text) => [...app.querySelectorAll(where)].find(b => b.textContent === text);
+    if (i) next().click();
+    await checkStep("");
+    if (s.kind === "watch") {
+      for (let n = 0; n < 50 && !app.querySelector(".sat"); n++) await wait(100);
+      await wait(150);
+      if (app.querySelector(".empty-seat")?.textContent !== littleWord(lesson, s.word)) fail(`${what}: nothing joins on`);
+    } else if (s.kind === "sort") {
+      held();
+      for (const w of s.words) {
+        if (!!w.yes !== !!bottomOf(w.word)) fail(`${w.word} is on the wrong side`);
+        if (!w.why.includes(w.word + littleWord(lesson, w.word))) fail(`the reason for ${w.word} doesn't show it with its little word`);
+      }
+      for (const w of [...s.words].sort((a, b) => !!a.yes - !!b.yes)) {
+        held();
+        find(".sort-words button", w.word).click();
+        await checkStep(` ${w.word}`);
+      }
+    } else if (s.kind === "join" || s.kind === "ask") {
+      held();
+      const right = littleWord(lesson, s.word),
+        choice = l => (s.kind === "join" ? find(".choice", l) : find(".ways-said .btn", sentenceWith(s, l)));
+      if (s.kind === "join") {
+        // A tap is a press and a release in the same place.
+        const tap = b => {
+          const { left, top, width, height } = b.getBoundingClientRect(),
+            at = { pointerId: 7, buttons: 1, bubbles: true, clientX: left + width / 2, clientY: top + height / 2 };
+          b.dispatchEvent(new PointerEvent("pointerdown", at));
+          window.dispatchEvent(new PointerEvent("pointerup", at));
+        };
+        tap(choice(lesson.pair.find(l => l !== right)));
+        held();
+        await checkStep(", wrong");
+        tap(choice(right));
+      } else choice(right).click();
+    } else if (s.kind === "order") {
+      held();
+      const pieces = sentenceOf(lesson, s).replace(".", "").split(" ");
+      find(".order-piece", pieces.at(-1)).click();
+      if (app.querySelector(".order-place").textContent) fail("the action can go first");
+      await checkStep(", wrong");
+      for (const piece of pieces) find(".order-piece", piece).click();
+    } else if (s.kind === "mine") {
+      held();
+      for (const b of app.querySelectorAll(".mine-words button")) {
+        b.click();
+        await checkStep(` ${b.ariaLabel}`);
+      }
+    }
+    if (next().disabled) fail(`${what} can't be finished`);
+    await checkStep(", done");
+  }
+  next().click();
+  if (starsFor(id) !== 3) fail(`getting everything right gives ${starsFor(id)} stars`);
+  await checkPage(`${name}, the end`);
+  next().click();
+  await wait(100);
+  if (!app.querySelector('.learn-tabs [aria-selected="true"]')?.textContent.includes("Sentences")) fail("Finish doesn't go back to the Sentences tab");
+}
 window.setTimeout = setTimer;
 window.matchMedia = media;
 menu(sets[0]);

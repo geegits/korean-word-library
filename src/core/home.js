@@ -32,7 +32,7 @@ function home() {
       el(
         "div",
         { class: "doorways" },
-        door("learn", "Learn sounds", `${Object.keys(LESSONS).length} lessons, from letters to sound rules`, learnPage, [
+        door("learn", "Learn Korean", `${Object.keys({ ...LESSONS, ...SENTENCE_LESSONS }).length} lessons, from letters to sentences`, () => learnPage(), [
           letterTile("ㄱ", true),
           el("b", {}, "+"),
           letterTile("ㅏ", true),

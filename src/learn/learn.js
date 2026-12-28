@@ -1,5 +1,5 @@
 /* ---------- learn ---------- */
-// The Learn page lists the lessons in lessons.js. Each is a few short screens, and gives up to three stars.
+// The Learn page lists the lessons in lessons.js, and those in sentences.js on a tab of their own. Each is a few short screens, and gives up to three stars.
 const starsFor = id => +prefs.get("learn-" + id) || 0;
 const starRow = n =>
   svgEl(
@@ -10,34 +10,48 @@ const starRow = n =>
   );
 const letterTile = (letter, face) =>
   el("span", { class: "jamo" + (face ? " with-face" : ""), lang: "ko" }, el("b", {}, letter));
-function learnPage() {
-  if (visit({ learn: "lessons" })) return;
+// tab: "lessons" is the ones on sounds. Both are part of the page's address.
+const LEARN_TABS = [
+  ["lessons", "Sounds", "Learn sounds", LESSONS],
+  ["sentences", "Sentences", "Learn sentences", SENTENCE_LESSONS],
+];
+const tabOf = id => (SENTENCE_LESSONS[id] ? "sentences" : "lessons");
+function learnPage(tab = "lessons") {
+  if (visit({ learn: tab })) return;
   stopGame();
   hush();
   dress();
   const friend = readyArt(friendPicture(), "beside"),
-    ids = Object.keys(LESSONS),
-    groups = [...new Set(ids.map(id => LESSONS[id].group))],
+    [, , title, lessons] = LEARN_TABS.find(([id]) => id === tab),
+    ids = Object.keys(lessons),
+    groups = [...new Set(ids.map(id => lessons[id].group))],
     printHomework = el("button", { class: "btn print-homework", onclick: chooseHomework });
   printHomework.innerHTML = PRINTER;
   printHomework.append("Print homework");
   app.replaceChildren(
-    el("nav", { class: "top-bar" }, el("div", {}, backButton("Home", home), styleButton(learnPage))),
+    el("nav", { class: "top-bar" }, el("div", {}, backButton("Home", home), styleButton(() => learnPage(tab)))),
     el(
       "div",
       { class: "page" },
-      holdPlace(el("div", { class: "head" }, friend, el("h1", {}, "Learn sounds")), scenePicture(theme), friend),
+      holdPlace(el("div", { class: "head" }, friend, el("h1", {}, title)), scenePicture(theme), friend),
+      el(
+        "div",
+        { class: "learn-tabs", role: "tablist" },
+        ...LEARN_TABS.map(([id, name]) =>
+          el("button", { class: "btn", role: "tab", "aria-selected": id === tab, onclick: () => id !== tab && learnPage(id) }, name),
+        ),
+      ),
       ...groups.flatMap((name, i) => [
-        el("div", { class: "group-title" }, el("h2", {}, name), i ? "" : printHomework),
-        el("div", { class: "lessons" }, ...ids.filter(id => LESSONS[id].group === name).map(lessonCard)),
+        el("div", { class: "group-title" }, el("h2", {}, name), i || tab === "sentences" ? "" : printHomework),
+        el("div", { class: "lessons" }, ...ids.filter(id => lessons[id].group === name).map(lessonCard)),
       ]),
     ),
   );
   startScroll();
 }
 function lessonCard(id) {
-  const { name, letter, colour, watch, about } = LESSONS[id],
-    example = [watch].flat()[0].word,
+  const { name, letter, colour, watch, about } = lessonAt(id),
+    example = [watch].flat()[0]?.word,
     stars = starsFor(id),
     tile = letterTile(letter);
   tile.style.setProperty("--c", colour);
@@ -83,11 +97,14 @@ function openLesson(id) {
   if (stepsBack()) history.go(-stepsBack());
   stopGame();
   dress();
-  const lesson = LESSONS[id],
-    words = { pairs: wordsOf(lesson).map(lessonWord) },
-    asks = pickAsks(lesson.ask),
+  const lesson = lessonAt(id),
+    { steps } = lesson, // only in a lesson about sentences
+    words = {
+      pairs: steps ? [...wordsShownIn(lesson).map(lessonWord), ...sentencesIn(lesson).map(word => ({ word }))] : wordsOf(lesson).map(lessonWord),
+    },
+    asks = steps ? steps.filter(s => s.kind === "ask") : pickAsks(lesson.ask),
     // part: which of the four dots it's under
-    screens = [
+    screens = steps ? steps.map(s => ({ part: s.part, make: SENTENCE_SCREENS[s.kind], of: s })) : [
       { part: 0, make: hearScreen, of: lesson.hear },
       ...(lesson.partners ? [{ part: 1, make: partnerScreen, of: lesson.partners }] : []),
       ...(lesson.when ? [{ part: 1, make: whenScreen, of: lesson.when }] : []),
@@ -148,7 +165,7 @@ function openLesson(id) {
     el(
       "div",
       { class: "lesson" },
-      el("nav", { class: "top-bar" }, el("div", {}, backButton("Learn", learnPage), sound)),
+      el("nav", { class: "top-bar" }, el("div", {}, backButton("Learn", () => learnPage(tabOf(id))), sound)),
       el("div", { class: "lesson-body" }, dots, stage, foot),
     ),
   );
@@ -610,7 +627,9 @@ function smallRule(rule) {
   return el("div", { class: "rule-lines" }, ...starts.map(start => ruleSums(rows.filter(r => r[0] === start))));
 }
 const ruleReminder = lesson =>
-  lesson.rule
+  lesson.pair
+    ? littleRule(lesson)
+    : lesson.rule
     ? el("div", { class: "rule-card small" }, smallRule(lesson.rule))
     : lesson.try.formula
       ? ruleLine(lesson)
@@ -619,6 +638,7 @@ const ruleReminder = lesson =>
 function lightUp(b, { word, yes, at = 0 }, lesson) {
   if (!lesson.when) {
     if (!yes) return;
+    if (lesson.pair) at = word.length - 1;
     const { changes } = lesson,
       drawn = [...word].map(s => el("span", {}, s)),
       light = (i, ...how) => {
@@ -626,7 +646,8 @@ function lightUp(b, { word, yes, at = 0 }, lesson) {
         drawn[i].classList.add("drawn");
         drawn[i].append(rest, letter);
       };
-    if (changes === "vowel") light(at, "all");
+    if (lesson.pair) light(at, true, BLUE_INK);
+    else if (changes === "vowel") light(at, "all");
     else if (!changes || changes === "self" || changes === "silent") light(at, !changes && PAIRS[letters([...word][at])[2]] ? "second" : true);
     else {
       light(at, true, BLUE_INK);
@@ -650,12 +671,12 @@ function lightUp(b, { word, yes, at = 0 }, lesson) {
   );
 }
 // Finding the words that follow the rule. Each one says why it does or doesn't.
-function sortScreen(box, { text, words }, { lesson, wait, done }) {
+function sortScreen(box, { title = "Does it change?", text, words }, { lesson, wait, done }) {
   const reason = el("p", { class: "lesson-text sort-why", "aria-live": "polite" });
   let left = words.filter(w => w.yes).length;
   wait();
   box.append(
-    ...lessonTitle("Does it change?", text),
+    ...lessonTitle(title, text),
     lesson.when ? ruleLine(lesson) : ruleReminder(lesson),
     el(
       "div",
@@ -1119,7 +1140,7 @@ function finishLesson(id, stage, dots, foot, right) {
   );
   foot.replaceChildren(
     el("button", { class: "btn", onclick: () => openLesson(id) }, "Do it again"),
-    el("button", { class: "btn main", onclick: () => learnPage() }, "Finish"),
+    el("button", { class: "btn main", onclick: () => learnPage(tabOf(id)) }, "Finish"),
   );
   scrollTo(0, 0);
 }
