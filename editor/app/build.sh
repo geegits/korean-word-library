@@ -8,7 +8,7 @@ trap 'rm -rf "$new"' EXIT
 app="$new/Miss Lee's Word Studio.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$new/icon.iconset"
 
-swiftc -O -swift-version 5 editor/app/main.swift -o "$app/Contents/MacOS/WordStudio"
+swiftc -O -swift-version 5 editor/app/main.swift editor/app/microphone.swift -o "$app/Contents/MacOS/WordStudio"
 
 # Each size, and one twice as sharp for Retina screens.
 for size in 16 32 128 256; do

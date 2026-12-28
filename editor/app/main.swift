@@ -30,6 +30,10 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigation
         settings.mediaTypesRequiringUserActionForPlayback = []
         settings.preferences.isElementFullscreenEnabled = true
         settings.preferences.javaScriptCanOpenWindowsAutomatically = true
+        let microphone = Microphone { [weak self] message in
+            message.webView === self?.editor && message.frameInfo.isMainFrame && message.frameInfo.securityOrigin.host == address.host
+        }
+        settings.userContentController.addScriptMessageHandler(microphone, contentWorld: .page, name: "microphone")
         editor = makeWindow(settings, title: "Miss Lee's Word Studio", name: "editor", size: NSSize(width: 1180, height: 820))
         connect()
         NSApp.activate(ignoringOtherApps: true)
@@ -199,7 +203,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigation
         panel.beginSheetModal(for: window) { completionHandler($0 == .OK ? panel.urls : nil) }
     }
 
-    /// "Record my voice" uses the microphone. macOS asks the first time.
+    /// "Record my voice" uses microphone.swift, so this is only for an older page. macOS asks the first time.
     func webView(_ view: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping @MainActor (WKPermissionDecision) -> Void) {
         decisionHandler(origin.host == address.host && view === editor && type == .microphone ? .grant : .deny)
     }

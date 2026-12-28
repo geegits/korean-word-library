@@ -192,20 +192,62 @@ const EARS = `registerProcessor("ears", class extends AudioWorkletProcessor {
     return true;
   }
 })`;
+const asLevel = loudest => Math.max(0, Math.min(1, 1 + Math.log10(loudest || 1e-9) / 3)); // from -60 to 0 decibels
+const microphones = async () =>
+  (await navigator.mediaDevices.enumerateDevices()).filter(m => m.kind === "audioinput").map(m => ({ id: m.deviceId, name: m.label }));
+// The app has a recorder of its own, in editor/app/microphone.swift, as WebKit turns the microphone off and on again by itself.
+async function openAppMic(app, id, onLevel, onLost) {
+  const { id: used, all } = await app.postMessage({ do: "open", id: id || "" }).catch(e => {
+    throw Object.assign(new Error(e.message), { name: e.message });
+  });
+  let live = true,
+    cutOut = false;
+  window.micLevel = loudest => onLevel(asLevel(loudest));
+  window.micLost = () => {
+    live = false;
+    onLost();
+  };
+  return {
+    id: used,
+    all,
+    works: () => live,
+    cutOut: () => cutOut,
+    start: before => app.postMessage({ do: "start", before }),
+    async stop() {
+      const sound = await app.postMessage({ do: "stop" });
+      cutOut = sound.cutOut;
+      live &&= sound.works;
+      return { samples: new Float32Array(Uint8Array.from(atob(sound.samples), c => c.charCodeAt()).buffer), rate: sound.rate };
+    },
+    close() {
+      window.micLevel = window.micLost = null;
+      app.postMessage({ do: "close" }).catch(() => {});
+    },
+  };
+}
 async function openMic(deviceId, onLevel, onLost) {
+  const app = window.webkit?.messageHandlers?.microphone;
+  if (app) return openAppMic(app, deviceId, onLevel, onLost);
   if (!navigator.mediaDevices) throw new Error("Quit Word Studio and open it again to use the microphone.");
   // As it sounds, without the changes made for phone calls, which can take out soft sounds such as ㅎ.
   const plain = { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
     ask = more => navigator.mediaDevices.getUserMedia({ audio: { ...plain, ...more } }),
-    stream = await (deviceId ? ask({ deviceId: { exact: deviceId } }).catch(() => ask()) : ask()),
-    track = stream.getAudioTracks()[0],
+    // Made first, as starting it afterwards can make the Mac restart the microphone.
     listener = new AudioContext(),
+    stream = await (deviceId ? ask({ deviceId: { exact: deviceId } }).catch(() => ask()) : ask()).catch(e => {
+      listener.close();
+      throw e;
+    }),
+    track = stream.getAudioTracks()[0],
     module = URL.createObjectURL(new Blob([EARS], { type: "text/javascript" }));
   let parts = [], // [the sound from each input of the microphone], a few milliseconds long
     length = 0,
     recording = false,
     heardAt = 0,
-    awake = false,
+    soundAt = 0, // when there was last any sound at all, as even a quiet room has some
+    steadySince = Infinity,
+    steady = false,
+    cutOut = false,
     loudest = 0,
     shownAt = 0;
   const mic = {
@@ -215,7 +257,9 @@ async function openMic(deviceId, onLevel, onLost) {
       while (parts.length && length - parts[0][0].length > before * listener.sampleRate) length -= parts.shift()[0].length;
       if (!before) [parts, length] = [[], 0];
       recording = true;
+      cutOut = false;
     },
+    cutOut: () => cutOut,
     stop() {
       recording = false;
       // A box with several inputs often has a microphone in only one, so use the loudest.
@@ -243,28 +287,40 @@ async function openMic(deviceId, onLevel, onLost) {
     const ears = new AudioWorkletNode(listener, "ears"),
       source = listener.createMediaStreamSource(stream);
     ears.port.onmessage = ({ data }) => {
-      heardAt = performance.now();
+      const now = performance.now();
+      if (data.some(input => input.some(s => s))) {
+        if (now - soundAt > 100) {
+          steadySince = now; // it has just started, or started again
+          cutOut ||= steady && recording;
+        }
+        soundAt = now;
+      }
+      heardAt = now;
       for (const input of data) for (const s of input) loudest = Math.max(loudest, Math.abs(s));
-      awake ||= loudest > 0;
       parts.push(data);
       length += data[0].length;
       while (!recording && length > listener.sampleRate / 2) length -= parts.shift()[0].length;
       if (heardAt - shownAt > 60) {
-        onLevel(Math.max(0, Math.min(1, 1 + Math.log10(loudest || 1e-9) / 3))); // from -60 to 0 decibels
+        onLevel(asLevel(loudest));
         [loudest, shownAt] = [0, heardAt];
       }
     };
     source.connect(ears).connect(listener.destination); // it plays nothing, but Safari needs somewhere for it to go
     await listener.resume();
-    // For its first moments a microphone gives silence, then often a thump as it turns on, so wait until both are over.
-    for (let waited = 0; waited < 3000 && !awake; waited += 50) await pause(50);
-    await pause(600);
+    // A Mac can turn a microphone on, off and on again before it settles, with silence or a thump each time. So wait until it has been on for
+    // a second without a break, but not for ever, as some give no sound at all in a quiet room.
+    for (let waited = 0; waited < 5000 && !steady; waited += 50) {
+      await pause(50);
+      const now = performance.now();
+      steady = now - soundAt < 100 && now - steadySince > 1000;
+    }
     track.onended = onLost;
   } catch (e) {
     mic.close();
     throw e;
   }
   URL.revokeObjectURL(module);
+  mic.all = await microphones();
   return mic;
 }
 // Each of items is { text, letter }: what to say, and the letter students tap to hear it, if there is one. Keeping one moves on to the next.
@@ -338,8 +394,7 @@ function recordVoice(items) {
       );
       if (closed) return opened.close();
       mic = opened;
-      const all = (await navigator.mediaDevices.enumerateDevices()).filter(m => m.kind === "audioinput");
-      which.replaceChildren(...all.map(m => el("option", { value: m.deviceId }, m.label || "Microphone")));
+      which.replaceChildren(...mic.all.map(m => el("option", { value: m.id }, m.name || "Microphone")));
       which.value = mic.id;
       message.textContent = "Ready. Press Record.";
     } catch (e) {
@@ -355,8 +410,8 @@ function recordVoice(items) {
     speechSynthesis.cancel();
     if (!mic?.works()) await getReady();
     if (!mic || closed) return;
-    mic.start(quiet ? 0.2 : 0);
     recording = true;
+    mic.start(quiet ? 0.2 : 0);
     limit = setTimeout(stop, LONGEST * 1000);
     message.textContent = "Recording. Say it once, then press Stop.";
     buttons();
@@ -369,9 +424,10 @@ function recordVoice(items) {
     buttons();
     await pause(300); // in case Stop was pressed before the sound had finished
     if (closed) return;
-    const lost = mic.works() ? "" : "The microphone stopped by itself. Check that it's plugged in. ";
     try {
-      const sound = mic.stop();
+      const sound = await mic.stop(),
+        cut = mic.cutOut() ? "The microphone cut out for a moment, so part may be missing. " : "",
+        lost = mic.works() ? cut : "The microphone stopped by itself. Check that it's plugged in. ";
       if (!sound.samples.length) throw new Error(lost || "Nothing was recorded. Try again.");
       waiting.set(at, await api("voice", JSON.stringify({ text: items[at].text, audio: inBase64(await asWav(sound)) })));
       message.textContent = lost + LISTEN;

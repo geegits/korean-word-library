@@ -38,7 +38,7 @@ Korean word games for primary school children: https://www.missleesgames.com/. T
 - Worksheets have to suit K–6, so English on them is at least 4.3 mm high (12 point), dark, and in short sentences. A test checks the size. If something doesn't fit, use fewer words, not smaller ones.
 - Write the word replaced the crossword worksheet, as many sets' words never crossed. Word search is hidden where it doesn't suit.
 
-**The word editor.** The Learn lessons tab shows the words and sentences the lessons use, in `editor/lesson-words.js`. The owner chose a tab of its own, with a list of them all. After changing `editor/server.py`, restart any editor that's open, as it still has the old code. After changing `editor/app/main.swift`, run `editor/app/build.sh`; macOS then asks about the Documents folder again. The app starts its own hidden server and stops it on closing, but if one is already running on port 8799, it uses that and leaves it running.
+**The word editor.** The Learn lessons tab shows the words and sentences the lessons use, in `editor/lesson-words.js`. The owner chose a tab of its own, with a list of them all. After changing `editor/server.py`, restart any editor that's open, as it still has the old code. **Record my voice** uses the Mac's own recorder, in `editor/app/microphone.swift`, as WebKit turned the microphone off and on again while the owner was recording. In a browser it still uses the page's. After changing a file in `editor/app/`, run `editor/app/build.sh`; macOS then asks about the Documents folder again. The app starts its own hidden server and stops it on closing, but if one is already running on port 8799, it uses that and leaves it running.
 
 ## The games
 
