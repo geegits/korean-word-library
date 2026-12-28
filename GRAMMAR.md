@@ -35,6 +35,8 @@ Two studies of Korean learners fit this order. Only their summaries were read, a
 - [Lee and others (2019)](https://koreascience.kr/article/JAKO201932547632080.page): beginners used 에, 은/는, 이/가 and 을/를 first, and 에서 later.
 - [Ahn (2015)](https://digital.lib.washington.edu/researchworks/handle/1773/34000): English speakers learnt 이/가 before 을/를.
 
+The spacing of 못해요 and 못 해요 follows the [National Institute of Korean Language](https://www.korean.go.kr/front/onlineQna/onlineQnaView.do?mn_id=73&pageIndex=1&qna_seq=319415): one word for not knowing how, and a space when something else stops you. It also says that the choice often depends on what's meant, so the lesson explains the difference but never asks about it.
+
 ## How the lessons teach
 
 | What a lesson does | Why |

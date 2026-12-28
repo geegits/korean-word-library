@@ -3,7 +3,7 @@
 //   what: what it's for, in one sentence
 //   pieces: a sentence, a piece at a time, each with what it means. word is the one with the little word, which is added to it. The others
 //     are written in full, with a picture, a label or neither. Then said, a list of lines about it.
-//   when: how to tell if it's needed, then examples as [picture, question, answer, sentence], and except, for when it isn't used
+//   when: how to tell if it's needed, then examples as [picture, question, answer, sentence], and except, for when it isn't used (a line, or a list of them)
 //   which: how to choose the form, then a word for each form. If it isn't about the bottom letter, cards has [picture, label, words], or
 //     how has a few lines instead. titles has the three headings, if they aren't the usual ones.
 // The second has the questions, whose instructions are in asks, and a strip at the top to look things up in:
@@ -489,7 +489,11 @@ const SENTENCE_HOMEWORK = {
       ["저는 땅콩을 못 먹어요.", "Allergic?", "I can't eat them.", "땅콩을 [못] 먹어요."],
       ["커요", "What is it like?", "It can only be 안.", "[안] 커요."],
     ],
-    except: "안 goes just before 해요: 축구를 안 해요. “Can't do” is one word: 못해요.",
+    except: [
+      "안 goes just before 해요: 축구를 안 해요.",
+      "못 can do that too, if something stops you: 축구를 못 해요.",
+      "If you don't know how, it's one word: 축구를 못해요. They sound the same.",
+    ],
     how: [
       "Some words have an opposite of their own.",
       "있어요 (there is, have) → 없어요",
@@ -621,8 +625,9 @@ function sentenceHomeworkPages(id, pics) {
       else marks(sentence, 136, y + 7.5, 7, 60);
       y += 15.5;
     }
-    say(work.except, y + 4.5);
-    title(whichOne, (y += 15));
+    const notes = [work.except].flat();
+    for (const [i, line] of notes.entries()) say(line, y + 4.5 + i * 7.3);
+    title(whichOne, (y += 7.7 + notes.length * 7.3));
     for (const [i, line] of (work.how || [work.which]).entries()) say(line, y + 8 + i * 7.3);
     const across = 186 / work.cards?.length;
     work.cards?.forEach(([word, label, text], i) => {

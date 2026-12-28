@@ -72,9 +72,11 @@ async function saveEverything() {
       missing = await notKept(cache);
     drawOffline();
     const fetchSome = async () => {
-      while (missing.length && !problem) {
+      while (true) {
         while (G) await new Promise(r => setTimeout(r, 1000)); // so that a game stays smooth
-        const url = missing.pop();
+        // Only after the wait, as the others may have taken the last files, or stopped, in the meantime.
+        const url = !problem && missing.pop();
+        if (!url) return;
         try {
           const res = await fetch(url, { priority: "low" });
           if (res.status !== 200) throw new Error("file " + res.status);

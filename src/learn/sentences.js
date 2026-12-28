@@ -1295,7 +1295,7 @@ const SENTENCE_LESSONS = {
         title: "What else is 못 for?",
         text: "It's also for things you don't know how to do.",
         rows: [{ asks: "They don't know how?", answer: "못", sentence: { say: "아기는 책을 [못] 읽어요." }, means: "The baby can't read." }],
-        note: "못 is only for actions, so “not big” is always 안 커요. “Can't do” is one word: 못해요.",
+        note: "못 is only for actions, so “not big” is always 안 커요. With 해요, leave a space if something stops you: 못\u00a0해요. If you don't know how, it's one word: 못해요. They sound the same.",
       },
       {
         part: 1,

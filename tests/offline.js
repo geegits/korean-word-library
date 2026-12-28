@@ -103,6 +103,41 @@ if (DEVICE.part === "offline") {
   expect("It's fetched without a tap", (await savedFiles()).has(extra), false);
   await saveEverything();
   expect("After another tap", offline.state, "saved");
+
+  // Playing a game while the last few files are waiting. There are always fewer of them than the four that fetch.
+  const realFetch = fetch,
+    realCaches = caches.open.bind(caches);
+  let asked = [];
+  fetch = (url, ...more) => (asked.push(String(url)), realFetch(url, ...more));
+  const saveAfterGame = async count => {
+    const added = all.filter(url => !some.has(url)).slice(0, count);
+    added.forEach(url => some.add(url));
+    asked = [];
+    G = {};
+    const saving = saveEverything();
+    await wait(300);
+    expect("Files fetched during a game", asked.length, 0);
+    G = null;
+    await saving;
+    return added;
+  };
+  for (const count of [1, 3]) {
+    const added = await saveAfterGame(count);
+    expect(`After a game, with ${count} left`, offline.state, "saved");
+    expect("Each file is fetched once", asked.sort().join(" "), added.sort().join(" "));
+    expect("The count", offline.done, offline.total);
+  }
+  // A device with no space left.
+  caches.open = async name => {
+    const cache = await realCaches(name);
+    return { keys: () => cache.keys(), put: () => Promise.reject(new DOMException("", "QuotaExceededError")) };
+  };
+  await saveAfterGame(1);
+  expect("With no space left", offline.state, "full");
+  caches.open = realCaches;
+  await saveEverything();
+  expect("Once there's space", offline.state, "saved");
+  fetch = realFetch;
   prefs.set("offline", "");
   everyFile = list;
 }
