@@ -13,7 +13,7 @@ Levels follow school years: Level 1 is Kindergarten, Level 2 is Year 1, and so o
 
 The sources are the NSW syllabus (NESA, *Modern Languages K–6, Language-specific examples, Korean*) and the teacher's own phonics scope and sequence. Neither is in this project. Ask the owner to attach the one you need, and don't commit it. The syllabus covers years in pairs after Kindergarten (1–2, 3–4, 5–6), so put the simpler content in the lower year.
 
-Every theme in the syllabus has at least one set in its years, so check before you move or remove one. `My body` is in Level 1 for "All about me", and `Celebrations` in Level 3 for Years 1–2.
+Every theme in the syllabus has at least one set in its years. `CURRICULUM.md` lists them, so check it before you move or remove a set, and keep it up to date.
 
 - Usually 8 words in a set, and 8 to 10 is fine.
 - Start with the syllabus's own examples, then add common words that fit the theme. The owner is happy with added words that suit the topic. Say which ones you added.

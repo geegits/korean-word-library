@@ -389,8 +389,12 @@ function checkSentenceHomework(pictured) {
     if (!byBottom && !work.titles) fail("A lesson that isn't about the bottom letter has its own headings", id);
     if (byBottom ? !work.forms : !(work.cards || work.how) || !work.strip) fail("The page says how to choose, and so does the top of the questions", id);
     if (byBottom && work.forms.map(w => littleWord(lesson, w)).join() !== lesson.pair.join()) fail("There's an example of each form, in order", work.forms);
-    const answers = new Set(work.write.map(q => (q.say ? inPieces(q.say)[1] : littleWord(lesson, q.word))));
-    if (lesson.pair && !work.how?.some(line => line.includes("ㅆ") || line.includes("Finished")) && answers.size !== lesson.pair.length) fail("Every form is an answer", id);
+    // Either every form has to be written, or a word that's given in brackets has to be changed.
+    const answers = work.write.map(q => (q.say ? inPieces(q.say)[1] : littleWord(lesson, q.word))),
+      given = work.write.map(q => /\(([가-힣 ]+)\)$/.exec(q.means)?.[1]);
+    if (given.some(Boolean)) {
+      if (given.some((word, i) => !word || word === answers[i])) fail("Every word in brackets has to be changed", id);
+    } else if (lesson.pair && new Set(answers).size !== lesson.pair.length) fail("Every form is an answer", id);
     for (const q of work.order) {
       const { mixed } = q,
         inOrder = sentenceOf(lesson, q).split(" ").map((_, i) => i).join();

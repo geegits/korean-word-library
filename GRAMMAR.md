@@ -15,9 +15,11 @@ The lessons are grouped by the stages in the NSW syllabus. Stage 1 here includes
 | 5 | 을 or 를 | Stage 1 | Foundation to Year 2 |
 | 6 | 에, for where and when | Stage 2 | Years 3–4 |
 | 7 | 개, 마리 or 명 | Stage 2 | Years 3–4 |
-| 8 | Yesterday, now, tomorrow | Stage 3 | Years 3–4 in Victoria, Years 5–6 in the Australian Curriculum |
-| 9 | 에 or 에서 | Stage 3 | Years 5–6 |
-| 10 | 안 or 못 | Stage 3 | Years 5–6 in Victoria |
+| 8 | Polite or casual? | Stage 2 | Named in the NSW syllabus's Korean examples for Stage 2 |
+| 9 | Yesterday, now, tomorrow | Stage 3 | Years 3–4 in Victoria, Years 5–6 in the Australian Curriculum |
+| 10 | 에 or 에서 | Stage 3 | Years 5–6 |
+| 11 | 안 or 못 | Stage 3 | Years 5–6 in Victoria |
+| 12 | Saying why | Stage 3 | Years 7–8 in the Australian Curriculum. It's here as an extra, since the NSW syllabus's Korean examples for Stage 3 ask 왜요? |
 
 The NSW syllabus names no Korean grammar, so it doesn't say which stage a lesson belongs to. The stages are ours, worked out from the years in the other two curriculums. Where those disagree, the lesson is in the later stage.
 

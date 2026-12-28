@@ -360,6 +360,66 @@ const SENTENCE_HOMEWORK = {
     ],
     mine: { say: "우리 가족은 _ 명이에요.", words: [[, "2 두"], [, "3 세"], [, "4 네"], [, "5 다섯"], [, "6 여섯"]] },
   },
+  polite: {
+    what: "요 at the end makes a sentence polite.",
+    titles: ["What is it for?", "When do you use each one?", "How do you change it?"],
+    pieces: [
+      { picture: "사과", written: "사과를", means: "an apple" },
+      { label: "action", written: "먹어", means: "I'm eating" },
+      { written: "[요]", means: "polite" },
+    ],
+    said: [
+      "Korean changes with who you're talking to. The meaning stays the same.",
+      "Use 요 with a teacher, or a grown-up you don't know well.",
+      "Leave it out with a friend your age, or a younger child.",
+      "With your family, do what your family does. Not sure? Use 요.",
+    ],
+    when: ["Ask “who am I talking to?”."],
+    examples: [
+      ["선생님", "My teacher", "Polite", "학교에 가[요]."],
+      ["친구", "My friend", "Casual", "학교에 가."],
+      ["안녕히 주무세요", "Grandpa", "Respectful", "안녕히 주무세요."],
+    ],
+    except: [
+      "A few words change completely to show respect to someone much older:",
+      "Good night: 잘 자 → 잘 자요 → 안녕히 주무세요",
+      "Happy birthday: 생일 축하해 → 생일 축하해요 → 생신 축하드려요",
+    ],
+    how: [
+      "To be casual, take off 요.",
+      "먹어요 → 먹어       가요 → 가       있어요 → 있어",
+      "이에요 turns into 이야: 생일이에요 → 생일이야.",
+      "예요 turns into 야: 뭐예요? → 뭐야?",
+      "“I” changes too: 저는 is polite, and 나는 is casual.",
+    ],
+    strip: ["Polite → 먹어[요]", "Casual → 먹어"],
+    asks: {
+      circle: "Who are you talking to? Circle the right one.",
+      write: "You're talking to a friend. Make the words in brackets casual.",
+      order: "Write the words in order. You're talking to your teacher.",
+      mine: "Tell a friend something you like. Choose one, or write your own.",
+    },
+    circle: [
+      { means: "Your teacher: “I'm drinking milk.”", word: "우유", of: ["마셔", "마셔요"] },
+      { means: "A friend: “What is this?”", word: "이게 뭐야?", of: ["뭐예요?", "뭐야?"] },
+      { means: "Grandpa: “Good night.”", word: "할아버지", of: ["잘 자", "안녕히 주무세요"] },
+      { means: "A friend: “Happy birthday!”", word: "케이크", of: ["생일 축하해", "생신 축하드려요"] },
+    ],
+    room: 22,
+    write: [
+      { say: "사과를 [먹어].", word: "사과", means: "I'm eating an apple. (먹어요)" },
+      { say: "공원에 [가].", word: "공원", means: "I'm going to the park. (가요)" },
+      { say: "책을 [읽어].", word: "책", means: "I'm reading a book. (읽어요)" },
+      { say: "물이 [있어]?", word: "물", means: "Do you have water? (있어요)" },
+      { say: "오늘은 생일[이야].", word: "생일", means: "Today is my birthday. (이에요)" },
+      { say: "우리 엄마[야].", word: "엄마", means: "It's my mum. (예요)" },
+    ],
+    order: [
+      { say: "오늘은 학교에 가요.", word: "학교", means: "I'm going to school today.", mixed: [2, 0, 1] },
+      { say: "저는 딸기를 좋아해요.", word: "딸기", means: "I like strawberries.", mixed: [1, 2, 0] },
+    ],
+    mine: { say: "나는 _ 좋아[].", words: [["빵", "빵을"], ["수박", "수박을"], ["축구", "축구를"], ["고양이", "고양이를"]] },
+  },
   time: {
     what: "The end of the action shows when it happens.",
     titles: ["What is it for?", "When do you use each one?", "How do you change it?"],
@@ -528,6 +588,65 @@ const SENTENCE_HOMEWORK = {
     ],
     mine: { say: "저는 _ [] 먹어요.", words: [["버섯", "버섯을"], ["피자", "피자를"], ["치즈", "치즈를"], ["바나나", "바나나를"]] },
   },
+  why: {
+    what: "서 gives the reason. It's like “because” or “so”.",
+    titles: ["What is it for?", "When do you need it?", "How do you make it?"],
+    pieces: [
+      { picture: "추워요", written: "추워[서]", means: "it's cold, so" },
+      { picture: "코트", written: "코트를", means: "a coat" },
+      { label: "action", written: "입어요", means: "I wear" },
+    ],
+    said: [
+      "In a Korean sentence, the reason goes before the action.",
+      "If someone asks 왜요? (why?), you can say only the reason.",
+      "Then it ends the sentence, so it's 서요: 재미있어서요 (because it's fun).",
+    ],
+    when: ["Ask “why?”. The answer gets 서 or 서요."],
+    examples: [
+      ["아파요", "Why go to hospital?", "I'm sick.", "아파[서] 병원에 가요."],
+      ["더워요", "Why drink water?", "It's hot.", "더워[서] 물을 마셔요."],
+      ["고양이", "Why like cats?", "They're cute.", "귀여워[서요]."],
+    ],
+    except: [
+      "Don't use 서 to tell someone to do something, or for “let's”. Use 니까:",
+      "추우니까 코트를 입으세요. (It's cold, so put on a coat.)",
+    ],
+    how: [
+      "Take off 요, then add 서.",
+      "추워요 → 추워서       맛있어요 → 맛있어서       가요 → 가서",
+      "이에요 turns into 이라서: 생일이에요 → 생일이라서.",
+      "예요 turns into 라서: 친구예요 → 친구라서.",
+      "If it already happened, change only the last action:",
+      "어제 추워서 코트를 입었어요. (It was cold, so I wore a coat.)",
+    ],
+    strip: ["In the middle → 추워[서]", "At the end → 추워[서요]"],
+    asks: {
+      circle: "Circle the right one.",
+      write: "Turn the words in brackets into the reason.",
+      order: "Write the words in order. The reason goes first.",
+      mine: "What do you like, and why? Choose one, or write your own.",
+    },
+    circle: [
+      { means: "I'm hungry, so I eat bread.", word: "빵", of: ["배고파서", "배고파요"] },
+      { means: "Why do you like soccer?", word: "축구", of: ["재미있어서요", "매워서요"] },
+      { means: "I'm sleepy, so I sleep.", word: "졸려요", of: ["졸려요", "졸려서"] },
+      { means: "It was hot, so I swam.", word: "수영해요", of: ["더워서", "더웠어서"] },
+    ],
+    room: 28,
+    write: [
+      { say: "[추워서] 코트를 입어요.", word: "코트", means: "I wear a coat. (추워요)" },
+      { say: "[아파서] 병원에 가요.", word: "병원", means: "I'm going to hospital. (아파요)" },
+      { say: "[매워서] 물을 마셔요.", word: "물", means: "I'm drinking water. (매워요)" },
+      { say: "[맛있어서] 많이 먹어요.", word: "딸기", means: "I eat lots. (맛있어요)" },
+      { say: "[무서워서] 울어요.", word: "무서워요", means: "I'm crying. (무서워요)" },
+      { say: "[재미있어서] 웃어요.", word: "만화책", means: "I'm laughing. (재미있어요)" },
+    ],
+    order: [
+      { say: "눈이 와서 장갑을 껴요.", word: "장갑", means: "It's snowing, so I wear gloves.", mixed: [3, 1, 0, 2] },
+      { say: "친구가 와서 기뻐요.", word: "친구", means: "My friend came, so I'm happy.", mixed: [1, 2, 0] },
+    ],
+    mine: { say: "저는 _ 좋아해요. _ .", words: [["강아지", "강아지를, 귀여워서요"], ["케이크", "케이크를, 맛있어서요"]] },
+  },
 };
 const sentenceHomeworkWords = work => [
   ...new Set([
@@ -649,7 +768,7 @@ function sentenceHomeworkPages(id, pics) {
     return x;
   };
   const asks = () => {
-    const x = newPage(lesson.name, lesson.pair?.length === 2 ? `The first page explains ${lesson.pair.join(" and ")}.` : "The first page explains it.", lessonLink(id)),
+    const x = newPage(lesson.name, lesson.pair?.length === 2 && lesson.pair.every(form => /^[가-힣]+$/.test(form)) ? `The first page explains ${lesson.pair.join(" and ")}.` : "The first page explains it.", lessonLink(id)),
       { rounded, heading, marks, tag, widthOf, drawing } = tools(x);
     // Where the little word is written. A long one has no guides, as they'd show how many syllables it has.
     const room = work.room || (lesson.pair[0].length > 1 ? 31 : 12),

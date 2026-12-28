@@ -22,7 +22,7 @@ async function dropOldFiles() {
 /* ---------- making everything available offline ---------- */
 // A button in the version panel, in updates.js, saves every file in advance. Nothing is ever fetched without a tap, not even new files or the
 // rest after an interruption, as the device could be using someone's mobile data by then. The owner chose this.
-const ALL_FILES = 30; // about how many megabytes that is. A test says when it's out of date.
+const ALL_FILES = 38; // about how many megabytes that is. A test says when it's out of date.
 // state: "unknown", "no", "saving", "stopped" part of the way, "full" if the device has no space left, "saved", or
 // "new" if there are more files since then. size: how many bytes the new ones are, once that's known.
 const offline = { state: "unknown", done: 0, total: 1, size: 0 };
