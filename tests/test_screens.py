@@ -1,6 +1,6 @@
 """Opens the website at the sizes of real iPhones and iPads, and checks the space around the edges of the screen.
 
-The rules are in screens.js. Run from the project folder: python3 -m unittest discover tests
+The rules are in screen-rules.js. Run from the project folder: python3 tests/run.py
 """
 import functools
 import http.server
@@ -32,10 +32,19 @@ DEVICES = [
     {"name": "iPhone SE app", "app": True, "width": 375, "height": 667, "clock": 20, "corner": 0},
 ]
 
+# How many windows each device's lessons are shared between.
+SHARES = 3
+
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+    def copyfile(self, source, outputfile):
+        try:
+            super().copyfile(source, outputfile)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # the page moved on before a picture arrived
 
 
 class Unreliable(Quiet):
@@ -93,7 +102,7 @@ class ScreenTest(unittest.TestCase):
         for name in ("src", "art", "sets", "docs"):
             subprocess.run(["cp", "-Rc", PROJECT / name, self.root / name], check=True)
         builder.build(self.root)
-        self.serve(Quiet)
+        self.address = self.serve(Quiet).address
 
         self.opener = self.root / "screens"
         subprocess.run(["swiftc", "-swift-version", "5", PROJECT / "tests" / "screens.swift", "-o", self.opener], check=True)
@@ -103,19 +112,37 @@ class ScreenTest(unittest.TestCase):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
-        self.address = f"http://127.0.0.1:{server.server_port}/"
+        server.address = f"http://127.0.0.1:{server.server_port}/"
         return server
 
-    def run_on(self, device, script, address=""):
-        return subprocess.run(
-            [self.opener, self.address + address, PROJECT / "tests" / script, json.dumps([device])], capture_output=True, encoding="utf-8", timeout=90
-        )
+    def run_on(self, device, *scripts, address="", site=None):
+        """Runs these scripts in one window, as one."""
+        with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as code:
+            code.write("\n".join((PROJECT / "tests" / script).read_text(encoding="utf-8") for script in scripts))
+            code.flush()
+            return subprocess.run([self.opener, (site or self.address) + address, code.name, json.dumps([device])], capture_output=True, encoding="utf-8", timeout=90)
+
+    def run_parts(self, script, parts, sites=None):
+        """Runs each part of a script at the same time, in a window of its own."""
+
+        def look(part):
+            device = {"name": "browser", "app": False, "width": 1000, "height": 700, "clock": 0, "corner": 0, "part": part}
+            return self.run_on(device, script, site=sites and sites[part])
+
+        with ThreadPoolExecutor(len(parts)) as pool:
+            results = list(pool.map(look, parts))
+        for part, result in zip(parts, results):
+            with self.subTest(part=part):
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                report = json.loads(result.stdout)["browser"]
+                self.assertNotIn("error", report)
+                self.assertEqual(report["problems"], [])
 
     def test_back_goes_through_a_lesson(self):
         """In a browser, or an Android app, where the back button uses the history. Opened from the first page, then from a link."""
         for address in ("", "?learn=vowels"):
             with self.subTest(address=address):
-                result = self.run_on({"name": "browser", "app": False, "width": 400, "height": 800, "clock": 0, "corner": 0}, "back.js", address)
+                result = self.run_on({"name": "browser", "app": False, "width": 400, "height": 800, "clock": 0, "corner": 0}, "back.js", address=address)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(json.loads(result.stdout)["browser"], {"problems": []})
 
@@ -129,20 +156,20 @@ class ScreenTest(unittest.TestCase):
 
     def test_the_page_opens_without_the_internet(self):
         """And always changes to the newest version when there is any, even if a version, or the file that keeps the page, was broken."""
-        server = self.serve(Unreliable)
-        server.now = {"internet": "on", "page": "right", "version": "a" * 12, "worker": "usual"}
-        server.workers = {"usual": (PROJECT / "src" / "sw.js").read_bytes(), "reset": (PROJECT / "src" / "sw-reset.js").read_bytes()}
+        workers = {"usual": (PROJECT / "src" / "sw.js").read_bytes(), "reset": (PROJECT / "src" / "sw-reset.js").read_bytes()}
         # A mistake in the file itself, so that no page opens, with or without the internet.
-        server.workers["faulty"] = server.workers["usual"].replace(b"e.respondWith(openPage(e))", b"e.respondWith(Promise.reject())")
-        self.assertNotEqual(server.workers["faulty"], server.workers["usual"])
-        result = self.run_on({"name": "browser", "app": False, "width": 1000, "height": 700, "clock": 0, "corner": 0}, "offline.js")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(json.loads(result.stdout)["browser"]["problems"], [])
+        workers["faulty"] = workers["usual"].replace(b"e.respondWith(openPage(e))", b"e.respondWith(Promise.reject())")
+        self.assertNotEqual(workers["faulty"], workers["usual"])
+        sites = {}
+        for part in ("offline", "new versions", "reset"):
+            server = self.serve(Unreliable)
+            server.now = {"internet": "on", "page": "right", "version": "a" * 12, "worker": "usual"}
+            server.workers = workers
+            sites[part] = server.address
+        self.run_parts("offline.js", list(sites), sites)
 
     def test_only_words_right_first_time_score(self):
-        result = self.run_on({"name": "browser", "app": False, "width": 1000, "height": 700, "clock": 0, "corner": 0}, "scores.js")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(json.loads(result.stdout)["browser"], {"problems": []})
+        self.run_parts("scores.js", ["shootout", "balloon"])
 
     def test_word_train_can_be_finished(self):
         result = self.run_on({"name": "browser", "app": False, "width": 1000, "height": 700, "clock": 0, "corner": 0}, "train.js")
@@ -155,20 +182,29 @@ class ScreenTest(unittest.TestCase):
         self.assertEqual(json.loads(result.stdout)["browser"]["problems"], [])
 
     def test_nothing_is_too_close_to_the_edges(self):
-        def look(device):
-            return self.run_on(device, "screens.js")
+        """On every device at the same time, with the lessons shared out, as most of the time goes on waiting for pages to settle."""
 
-        # All at the same time, as each takes a while.
-        with ThreadPoolExecutor(len(DEVICES)) as pool:
-            results = list(pool.map(look, DEVICES))
-        found = {}
-        for result in results:
+        def look(job):
+            device, share = job
+            if share is None:
+                return self.run_on(device, "screen-rules.js", "screens.js")
+            return self.run_on({**device, "share": [share, SHARES]}, "screen-rules.js", "lessons.js")
+
+        jobs = [(device, share) for share in (None, *range(SHARES)) for device in DEVICES]
+        with ThreadPoolExecutor(len(jobs)) as pool:
+            results = list(pool.map(look, jobs))
+        problems, checked, every = [], {device["name"]: [] for device in DEVICES}, set()
+        for (device, share), result in zip(jobs, results):
+            name = device["name"]
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            found.update(json.loads(result.stdout))
-        problems = []
-        for device in DEVICES:
-            report = found[device["name"]]
-            self.assertNotIn("error", report, device["name"])
-            self.assertGreater(report["pages"], 60, device["name"])
-            problems += [f"{device['name']}: {problem}" for problem in report["problems"]]
-        self.assertFalse(problems, "\n" + "\n".join(problems))
+            report = json.loads(result.stdout)[name]
+            self.assertNotIn("error", report, name)
+            self.assertGreater(report["pages"], 60, name)
+            problems += [f"{name}: {problem}" for problem in report["problems"]]
+            if share is not None:
+                checked[name] += report["checked"]
+                every.update(report["all"])
+        self.assertGreater(len(every), 20)
+        for name, lessons in checked.items():
+            self.assertEqual(sorted(lessons), sorted(every), f"{name}: every lesson is checked once")
+        self.assertFalse(problems, "\n" + "\n".join(dict.fromkeys(problems)))

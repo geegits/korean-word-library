@@ -42,7 +42,7 @@ Korean word games for primary school children: https://www.missleesgames.com/. T
 
 ## The games
 
-Start with "Changing the code" in `README.md`, which also has the checks to run before pushing. `src/core/game-tools.js` has what the games share, so look there before writing something new.
+Start with "Changing the code" in `README.md`, which also has the checks to run before pushing. Run the tests with `python3 tests/run.py`, which runs them side by side. The owner asked for them to be quick without being less strict, so a slow new one should be split into parts that run at the same time, not given shorter waits. `src/core/game-tools.js` has what the games share, so look there before writing something new.
 
 **Decided by the owner.** Don't undo these unless asked:
 
@@ -70,11 +70,11 @@ Start with "Changing the code" in `README.md`, which also has the checks to run 
 
 ## Space around the edges of the screen
 
-This matters most when the site is opened as a home screen app, where it fills the whole screen. `tests/test_screens.py` opens the real pages in Safari's engine at the sizes in its `DEVICES`, and measures the levels, sets, map, and every game with its start page. The rules are in `tests/screens.js`:
+This matters most when the site is opened as a home screen app, where it fills the whole screen. `tests/test_screens.py` opens the real pages in Safari's engine at the sizes in its `DEVICES`, and measures the levels, sets, map, and every game with its start page. The rules are in `tests/screen-rules.js`:
 
 - **Top, the blur:** from version 26, iPads and iPhones blur whatever is just under the clock, unless there's a solid bar fixed across the top. `#top-strip`, in `src/page.html` and `src/core/base.css`, is that bar. It can't be seen, but don't remove it, change its size or put anything in front of it. The owner checked on a real iPad that it works. If an update brings the blur back, it faded out 28 pixels down, and `--top` in `src/core/base.css` moves every page past it.
 - **Top, everywhere:** no more than 24 pixels of empty space above the first thing on a page.
 - **Bottom and sides:** every box and button stays at least 8 pixels from the edge, and from the curve of an iPhone's round corners. A box at the bottom of the screen uses `--foot` for the space under it, not a number.
 - **Nothing is wider than the screen.**
 
-A new game or level is checked by itself. Add any other new kind of page to `screens.js`, and a device with a different shape to `DEVICES`. If the check fails, fix the page: change a rule only if the owner agrees. It can't imitate the blur or the corners themselves, so ask the owner to look at a real iPad and iPhone after a change near the edges. If they send a screenshot, measure it.
+A new game or level is checked by itself. Add any other new kind of page to `tests/screens.js`, and a device with a different shape to `DEVICES`. If the check fails, fix the page: change a rule only if the owner agrees. It can't imitate the blur or the corners themselves, so ask the owner to look at a real iPad and iPhone after a change near the edges. If they send a screenshot, measure it.

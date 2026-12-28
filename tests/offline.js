@@ -1,6 +1,7 @@
 // Checks the copy of the page that src/sw.js keeps: that it opens when the internet is missing or slow, that it never stops a new version
 // from arriving, and that src/sw-reset.js gets rid of it. test_screens.py runs this on the first page, with a pretend website that can be
-// changed while it's open. Each visit is in a frame, which a browser opens in the same way as a tab.
+// changed while it's open. Each visit is in a frame, which a browser opens in the same way as a tab. It has three parts, each with a pretend website of its own, which
+// run at the same time, as much of this is waiting.
 const problems = [],
   log = [];
 const wait = ms => new Promise(done => setTimeout(done, ms));
@@ -43,116 +44,125 @@ muted = true;
 expect("The first visit keeps a copy", await until(async () => navigator.serviceWorker.controller && (await copy()) === "a"), true);
 await visit(page => until(() => page.querySelector(".friends img")?.complete)); // keeps the drawings too
 
-await pretend({ internet: "off" }).catch(() => {});
-// A picture that isn't kept has a placeholder, until the internet is back.
-const unseen = pic(sets[9].pairs[0]),
-  picture = unseen.firstChild,
-  address = picture.src;
-document.body.append(unseen);
-expect("A picture that isn't kept has a placeholder", await until(() => picture.src === ASLEEP && picture.naturalWidth > 0), true);
-let went = await visit(async page => {
-  const ready = () => [...page.querySelectorAll(".friends img")].some(im => im.complete && im.naturalWidth);
-  expect("The first page is drawn offline", await until(ready), true);
-});
-expect("Offline", went.seen, "a");
+let went;
 
-await pretend({ internet: "on" });
-dispatchEvent(new Event("online"));
-expect("The picture comes back", await until(() => picture.src === address && picture.naturalWidth > 0), true);
-unseen.remove();
+if (DEVICE.part === "offline") {
+  await pretend({ internet: "off" }).catch(() => {});
+  // A picture that isn't kept has a placeholder, until the internet is back.
+  const unseen = pic(sets[9].pairs[0]),
+    picture = unseen.firstChild,
+    address = picture.src;
+  document.body.append(unseen);
+  expect("A picture that isn't kept has a placeholder", await until(() => picture.src === ASLEEP && picture.naturalWidth > 0), true);
+  went = await visit(async page => {
+    const ready = () => [...page.querySelectorAll(".friends img")].some(im => im.complete && im.naturalWidth);
+    expect("The first page is drawn offline", await until(ready), true);
+  });
+  expect("Offline", went.seen, "a");
 
-// Saving everything in advance, with fewer files than usual so that it's quick.
-const all = [...everyFile()],
-  savedFiles = async () => new Set((await (await caches.open("files")).keys()).map(r => r.url)),
-  some = new Set([...all.filter((_, i) => i % 12 === 0), ...LESSON_WORDS.map(p => new URL(p.img, location.href).href)]);
-let kept = await savedFiles();
-expect("Lesson pictures are on the list", LESSON_WORDS.length > 0 && LESSON_WORDS.every(p => all.includes(new URL(p.img, location.href).href)), true);
-const list = everyFile;
-everyFile = () => some;
-await checkOffline();
-expect("Before saving", offline.state, "no");
-await pretend({ internet: "off" }).catch(() => {});
-await saveEverything();
-expect("Without internet, saving stops", offline.state, "stopped");
-await pretend({ internet: "on" });
-prefs.set("offline", "started");
-const before = (await savedFiles()).size;
-dispatchEvent(new Event("online"));
-document.dispatchEvent(new Event("visibilitychange"));
-await checkOffline();
-await wait(500);
-expect("Files fetched without a tap", (await savedFiles()).size - before, 0);
-expect("Before a second tap", offline.state, "stopped");
-await saveEverything();
-expect("After it", offline.state, "saved");
-kept = await savedFiles();
-expect("Files that weren't saved", [...some].filter(url => !kept.has(url)).length, 0);
-await dropOldFiles();
-kept = await savedFiles();
-expect("Files the clean-up deleted by mistake", [...some].filter(url => !kept.has(url)).length, 0);
-// A new version with another picture is noticed and measured, but not fetched until it's asked for.
-const extra = all.find(url => !some.has(url) && !kept.has(url));
-some.add(extra);
-await checkOffline();
-expect("With a new file", offline.state, "new");
-expect("Its size", offline.size, (await (await fetch(extra + "?size")).blob()).size);
-expect("It's fetched without a tap", (await savedFiles()).has(extra), false);
-await saveEverything();
-expect("After another tap", offline.state, "saved");
-prefs.set("offline", "");
-everyFile = list;
-await pretend({ version: version("b") });
-went = await visit();
-expect("A new version opens at once", went.seen, "b");
-expect("It's kept", await until(async () => (await copy()) === "b"), true);
+  await pretend({ internet: "on" });
+  dispatchEvent(new Event("online"));
+  expect("The picture comes back", await until(() => picture.src === address && picture.naturalWidth > 0), true);
+  unseen.remove();
 
-for (const [internet, older, newer] of [["slow", "b", "c"], ["stalled", "c", "d"]]) {
-  await pretend({ internet, version: version(newer) });
-  went = await visit();
-  expect(`With ${internet} internet`, went.seen, older);
-  expect(`With ${internet} internet, it opens after about 5 seconds (${went.ms})`, went.ms > 4500 && went.ms < 7000, true);
-  expect(`With ${internet} internet, the new one is kept for next time`, await until(async () => (await copy()) === newer), true);
+  // Saving everything in advance, with fewer files than usual so that it's quick.
+  const all = [...everyFile()],
+    savedFiles = async () => new Set((await (await caches.open("files")).keys()).map(r => r.url)),
+    some = new Set([...all.filter((_, i) => i % 12 === 0), ...LESSON_WORDS.map(p => new URL(p.img, location.href).href)]);
+  let kept = await savedFiles();
+  expect("Lesson pictures are on the list", LESSON_WORDS.length > 0 && LESSON_WORDS.every(p => all.includes(new URL(p.img, location.href).href)), true);
+  const list = everyFile;
+  everyFile = () => some;
+  await checkOffline();
+  expect("Before saving", offline.state, "no");
+  await pretend({ internet: "off" }).catch(() => {});
+  await saveEverything();
+  expect("Without internet, saving stops", offline.state, "stopped");
+  await pretend({ internet: "on" });
+  prefs.set("offline", "started");
+  const before = (await savedFiles()).size;
+  dispatchEvent(new Event("online"));
+  document.dispatchEvent(new Event("visibilitychange"));
+  await checkOffline();
+  await wait(500);
+  expect("Files fetched without a tap", (await savedFiles()).size - before, 0);
+  expect("Before a second tap", offline.state, "stopped");
+  await saveEverything();
+  expect("After it", offline.state, "saved");
+  kept = await savedFiles();
+  expect("Files that weren't saved", [...some].filter(url => !kept.has(url)).length, 0);
+  await dropOldFiles();
+  kept = await savedFiles();
+  expect("Files the clean-up deleted by mistake", [...some].filter(url => !kept.has(url)).length, 0);
+  // A new version with another picture is noticed and measured, but not fetched until it's asked for.
+  const extra = all.find(url => !some.has(url) && !kept.has(url));
+  some.add(extra);
+  await checkOffline();
+  expect("With a new file", offline.state, "new");
+  expect("Its size", offline.size, (await (await fetch(extra + "?size")).blob()).size);
+  expect("It's fetched without a tap", (await savedFiles()).has(extra), false);
+  await saveEverything();
+  expect("After another tap", offline.state, "saved");
+  prefs.set("offline", "");
+  everyFile = list;
 }
 
-await pretend({ internet: "on", page: "error", version: version("e") });
-expect("When the website has an error", (await visit()).seen, "d");
-await pretend({ page: "sign in" });
-expect("A school's sign-in page still shows", (await visit()).seen, "Sign in to the school's wifi");
-expect("Neither is kept", await copy(), "d");
+if (DEVICE.part === "new versions") {
+  await pretend({ version: version("b") });
+  went = await visit();
+  expect("A new version opens at once", went.seen, "b");
+  expect("It's kept", await until(async () => (await copy()) === "b"), true);
 
-// Update now: the new page is kept before the reload, so slow internet can't bring back the old one.
-let updated = 0;
-update = () => !!newer && !!++updated; // instead of loading the page again
-await pretend({ page: "right", version: version("f") });
-await lookForUpdate(true);
-expect("Update now updates", updated, 1);
-expect("Update now replaces the copy first", await copy(), "f");
+  for (const [internet, older, newer] of [["slow", "b", "c"], ["stalled", "c", "d"]]) {
+    await pretend({ internet, version: version(newer) });
+    went = await visit();
+    expect(`With ${internet} internet`, went.seen, older);
+    expect(`With ${internet} internet, it opens after about 5 seconds (${went.ms})`, went.ms > 4500 && went.ms < 7000, true);
+    expect(`With ${internet} internet, the new one is kept for next time`, await until(async () => (await copy()) === newer), true);
+  }
 
-// A version so broken that nothing in it runs, not even its own check for updates.
-await pretend({ page: "broken", version: version("0") });
-const works = page => !!page.querySelector(".friends, .doorways");
-let working;
-await visit(async page => (working = await until(() => works(page), 1500)));
-expect("The broken version works", working, false);
-await pretend({ page: "right", version: version("1") });
-went = await visit(async page => (working = await until(() => works(page))));
-expect("Its fix arrives on the next visit", went.seen, "1");
-expect("The fix works", working, true);
+  await pretend({ internet: "on", page: "error", version: version("e") });
+  expect("When the website has an error", (await visit()).seen, "d");
+  await pretend({ page: "sign in" });
+  expect("A school's sign-in page still shows", (await visit()).seen, "Sign in to the school's wifi");
+  expect("Neither is kept", await copy(), "d");
 
-// The reset, first from the usual file, then from one with a mistake that stops every page from opening. Browsers look for a new file by
-// themselves about a second after a visit.
-const slowVisit = () => visit(() => wait(1500), 2000);
-for (const [from, letter] of [["usual", "2"], ["faulty", "3"]]) {
-  await pretend({ worker: from });
-  const arrived = async () => (from === "usual" ? (await slowVisit(), await copy()) : (await slowVisit()).seen === "nothing");
-  expect(`The ${from} file arrives`, !!(await until(arrived, 15000)), true);
-  await pretend({ worker: "reset", version: version(letter) });
-  let opened = 0;
-  do went = await slowVisit();
-  while (++opened < 5 && ((await caches.has("page")) || went.seen !== letter));
-  expect(`After the reset from the ${from} file, the newest version opens`, went.seen, letter);
-  expect(`After the reset from the ${from} file, the copy is gone`, await caches.has("page"), false);
-  expect(`After the reset from the ${from} file, the pictures are kept`, (await (await caches.open("files")).keys()).length > 0, true);
-  log.push(`visits needed: ${opened}`);
+  // Update now: the new page is kept before the reload, so slow internet can't bring back the old one.
+  let updated = 0;
+  update = () => !!newer && !!++updated; // instead of loading the page again
+  await pretend({ page: "right", version: version("f") });
+  await lookForUpdate(true);
+  expect("Update now updates", updated, 1);
+  expect("Update now replaces the copy first", await copy(), "f");
+
+  // A version so broken that nothing in it runs, not even its own check for updates.
+  await pretend({ page: "broken", version: version("0") });
+  const works = page => !!page.querySelector(".friends, .doorways");
+  let working;
+  await visit(async page => (working = await until(() => works(page), 1500)));
+  expect("The broken version works", working, false);
+  await pretend({ page: "right", version: version("1") });
+  went = await visit(async page => (working = await until(() => works(page))));
+  expect("Its fix arrives on the next visit", went.seen, "1");
+  expect("The fix works", working, true);
+}
+
+if (DEVICE.part === "reset") {
+  // The reset, first from the usual file, then from one with a mistake that stops every page from opening. Browsers look for a new file by
+  // themselves about a second after a visit.
+  const slowVisit = () => visit(() => wait(1500), 2000);
+  for (const [from, letter] of [["usual", "2"], ["faulty", "3"]]) {
+    await pretend({ worker: from });
+    const arrived = async () => (from === "usual" ? (await slowVisit(), await copy()) : (await slowVisit()).seen === "nothing");
+    expect(`The ${from} file arrives`, !!(await until(arrived, 15000)), true);
+    await pretend({ worker: "reset", version: version(letter) });
+    let opened = 0;
+    do went = await slowVisit();
+    while (++opened < 5 && ((await caches.has("page")) || went.seen !== letter));
+    expect(`After the reset from the ${from} file, the newest version opens`, went.seen, letter);
+    expect(`After the reset from the ${from} file, the copy is gone`, await caches.has("page"), false);
+    expect(`After the reset from the ${from} file, the pictures are kept`, (await (await caches.open("files")).keys()).length > 0, true);
+    log.push(`visits needed: ${opened}`);
+  }
 }
 return { problems, log };

@@ -130,6 +130,6 @@ If a worksheet test fails for any reason but a long phrase, fix the code in `src
 
 ## 6. Check and hand over
 
-1. Run `python3 build.py`, then `python3 -m unittest discover tests`, which also makes and checks every worksheet for every set.
+1. Run `python3 build.py`, then `python3 tests/run.py`, which also makes and checks every worksheet for every set.
 2. Run every game with `tests/games.js`, as explained in `README.md`.
 3. Tell the owner, in a table, the sets, the words and their English, which words you added yourself, and what they should listen to. Then ask before committing and pushing.
