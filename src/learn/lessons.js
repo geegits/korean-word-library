@@ -549,6 +549,7 @@ const LESSONS = {
       { word: "신어요", wrong: ["신너요", "시어요"] },
       { word: "입어요", wrong: ["이어요", "입버요"] },
       { word: "읽어요", wrong: ["익어요", "이거요"] },
+      { word: "없어요", wrong: ["업어요", "어써요"] },
     ],
   },
   "end-sounds": {
@@ -796,6 +797,7 @@ const LESSONS = {
         { word: "놓고", at: 0, text: "ㅎ comes first, then ㄱ. Drag the sound they make together." },
         { word: "많다", at: 0, text: "ㄶ ends with ㅎ, then ㄷ comes next. Drag the sound ㅎ and ㄷ make together." },
         { word: "입학", at: 0, text: "ㅂ comes first, then ㅎ. Drag the sound they make together." },
+        { word: "못해요", at: 0, text: "ㅅ sounds like ㄷ here. Drag the sound ㄷ and ㅎ make together." },
         { word: "맞히다", at: 0, choices: ["ㅊ", "ㅌ", "ㅋ"], text: "ㅈ comes first, then ㅎ. Drag the sound they make together." },
       ],
     },
@@ -803,6 +805,7 @@ const LESSONS = {
       { word: "끓다", wrong: ["끌다", "끈다"] },
       { word: "목욕해요", wrong: ["모교해요", "모굥해요"] },
       { word: "약해요", wrong: ["야개요", "야해요"] },
+      { word: "좋습니다", wrong: ["조틈니다", "조흠니다"] },
     ],
   },
   "two-letters": {
@@ -851,6 +854,7 @@ const LESSONS = {
       { word: "핥다", wrong: ["핟따", "한따"] },
       { word: "끓다", wrong: ["끋타", "끈타"] },
       { word: "읊다", wrong: ["을따", "읃따"] },
+      { word: "읽고", wrong: ["익꼬", "이꼬"] },
     ],
   },
   "power-up-again": {
@@ -986,6 +990,7 @@ const LESSONS = {
       { word: "종로", wrong: ["종로", "종모"] },
       { word: "정류장", wrong: ["정류장", "점뉴장"] },
       { word: "대통령", wrong: ["대통령", "대톤녕"] },
+      { word: "독립", wrong: ["독립", "돈닙"] },
     ],
   },
   "i-trick": {
@@ -1013,7 +1018,7 @@ const LESSONS = {
     sort: {
       text: "Find the two words that match the rule.",
       words: [
-        { word: "걷다", why: "ㄷ is at the end, but 다 comes next. It has to be 이." },
+        { word: "받아요", why: "ㄷ is at the end, but 아 comes next. It has to be 이, so ㄷ just hops over." },
         { word: "같이", yes: true, why: "Yes! ㅌ is at the end and 이 comes next." },
         { word: "호랑이", at: 1, why: "이 comes next, but ㅇ is before it. It has to be ㄷ or ㅌ." },
         { word: "해돋이", at: 1, yes: true, why: "Yes! ㄷ is at the end and 이 comes next." },
@@ -1026,12 +1031,14 @@ const LESSONS = {
         { word: "해돋이", at: 1 },
         { word: "붙이다", at: 0 },
         { word: "미닫이", at: 1 },
+        { word: "닫히다", at: 0 },
       ],
     },
     ask: [
       { word: "같이", wrong: ["가티", "가디"] },
       { word: "미닫이", wrong: ["미다디", "미다티"] },
       { word: "붙이다", wrong: ["부티다", "부디다"] },
+      { word: "붙여요", wrong: ["부텨요", "부뎌요"] },
     ],
   },
   "shy-ui": {

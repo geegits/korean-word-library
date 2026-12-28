@@ -165,10 +165,11 @@ const HOMEWORK = {
     hint: "In 물놀이, you say the second ㄹ in the place of ㅇ. 넷 ends with a ㄷ sound.",
   },
   "l-to-n": {
-    text: "First, a syllable ends with ㅁ or ㅇ. Then the next one starts with ㄹ. You say the ㄹ as ㄴ. The ㅁ or ㅇ stays the same.",
+    text: "First, a syllable ends with ㅁ or ㅇ. Then the next one starts with ㄹ. You say the ㄹ as ㄴ. The ㅁ or ㅇ stays the same. It happens after a ㄱ or ㅂ sound too, but then the ㄱ sounds like ㅇ, or the ㅂ sounds like ㅁ.",
     examples: [
       ["종로", "종 ends with ㅇ, and ㄹ comes next. The ㄹ sounds like ㄴ, so 로 sounds like 노."],
       ["음료수", "음 ends with ㅁ, and ㄹ comes next. The ㄹ sounds like ㄴ, so 료 sounds like 뇨."],
+      ["독립", "독 ends with ㄱ, and ㄹ comes next. The ㄹ sounds like ㄴ, and the ㄱ sounds like ㅇ, so 독 sounds like 동."],
     ],
     but: ["양말", "양 ends with ㅇ, but ㅁ comes next. It has to be ㄹ, so nothing changes."],
     match: ["음료수 정류장", "호랑이 요리 노래 침대 강아지 운동화"],
@@ -180,8 +181,9 @@ const HOMEWORK = {
     examples: [
       ["같이", "ㅌ is at the bottom of 같, and 이 comes next. You say them together as 치."],
       ["해돋이", "ㄷ is at the bottom of 돋, and 이 comes next. You say them together as 지."],
+      ["닫히다", "ㄷ is at the bottom of 닫, and 히 comes next. You say them together as 치."],
     ],
-    but: ["오이", "There's an 이, but no ㄷ or ㅌ just before it, so nothing changes."],
+    but: ["받아요", "ㄷ is at the bottom, but 아 comes next, not 이. You just say ㄷ in the place of ㅇ."],
     match: ["해돋이 붙이다", "걷다 닫다 고양이 신어요 음악 나비"],
     say: ["같이", "미닫이", "호랑이", "아이"],
     hint: "Two of these words sound the same as their spelling.",
