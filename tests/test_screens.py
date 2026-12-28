@@ -193,7 +193,7 @@ class ScreenTest(unittest.TestCase):
         jobs = [(device, share) for share in (None, *range(SHARES)) for device in DEVICES]
         with ThreadPoolExecutor(len(jobs)) as pool:
             results = list(pool.map(look, jobs))
-        problems, checked, every = [], {device["name"]: [] for device in DEVICES}, set()
+        problems, checked, every, others = [], {device["name"]: [] for device in DEVICES}, set(), {}
         for (device, share), result in zip(jobs, results):
             name = device["name"]
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -204,7 +204,15 @@ class ScreenTest(unittest.TestCase):
             if share is not None:
                 checked[name] += report["checked"]
                 every.update(report["all"])
+                others.update(dict(report["others"]))
         self.assertGreater(len(every), 20)
         for name, lessons in checked.items():
             self.assertEqual(sorted(lessons), sorted(every), f"{name}: every lesson is checked once")
+        # Sentences that no word set has get their recordings from sets/lessons.json. TODO.md lists the ones still to be made.
+        kept = json.loads((PROJECT / "sets" / "lessons.json").read_text(encoding="utf-8"))["sentences"]
+        self.assertEqual(sorted(kept), sorted(others), "sentences that only the lessons use")
+        todo = PROJECT / "TODO.md"
+        listed = todo.read_text(encoding="utf-8") if todo.exists() else ""
+        for sentence, recorded in others.items():
+            self.assertNotEqual(recorded, f"| {sentence} |" in listed, f"{sentence} is in TODO.md until it has a recording")
         self.assertFalse(problems, "\n" + "\n".join(dict.fromkeys(problems)))

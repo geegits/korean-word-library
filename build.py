@@ -81,13 +81,15 @@ def lessons_file(root):
 
 def format_lessons(kept):
     words = ",\n".join("    " + json.dumps(word, ensure_ascii=False) for word in kept["words"])
-    return '{\n  "words": [' + (f"\n{words}\n  " if words else "") + '],\n  "sounds": ' + json.dumps(kept["sounds"], ensure_ascii=False) + "\n}\n"
+    said = "".join(",\n    " + json.dumps(text, ensure_ascii=False) for text in kept.get("sentences", []))[1:]
+    sentences = f',\n  "sentences": [{said}\n  ]' if said else ""
+    return '{\n  "words": [' + (f"\n{words}\n  " if words else "") + '],\n  "sounds": ' + json.dumps(kept["sounds"], ensure_ascii=False) + sentences + "\n}\n"
 
 
 def read_lessons(root):
-    """What only the lessons in Learn use, like a set: words that aren't in any set, and sounds such as 가, which have no picture. It's kept in sets/lessons.json."""
+    """What only the lessons in Learn use, like a set: words that aren't in any set, sounds such as 가, which have no picture, and sentences. It's kept in sets/lessons.json."""
     kept = lessons_file(root)
-    return {"pairs": kept["words"] + [{"word": sound} for sound in kept["sounds"].split()]}
+    return {"pairs": kept["words"] + [{"word": sound} for sound in kept["sounds"].split()], "sentences": kept.get("sentences", [])}
 
 
 def finished(sets, levels=LEVELS):

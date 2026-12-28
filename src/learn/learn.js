@@ -100,7 +100,7 @@ function openLesson(id) {
   const lesson = lessonAt(id),
     { steps } = lesson, // only in a lesson about sentences
     words = {
-      pairs: steps ? [...wordsShownIn(lesson).map(lessonWord), ...sentencesIn(lesson).map(word => ({ word }))] : wordsOf(lesson).map(lessonWord),
+      pairs: steps ? [...wordsShownIn(lesson).map(lessonWord), ...sentencesIn(lesson).map(lessonWord)] : wordsOf(lesson).map(lessonWord),
     },
     asks = steps ? steps.filter(s => s.kind === "ask" || s.scored) : pickAsks(lesson.ask),
     // part: which of the four dots it's under

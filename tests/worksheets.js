@@ -382,14 +382,23 @@ function checkSentenceHomework(pictured) {
       if (page.boxes.some(b => isSquare(b) && wide(b) < 10)) fail("Squares are big enough to write in", id);
     }
     if (needed.some(w => !pages.some(page => page.pics.some(p => p.name === w)))) fail("Every word in the homework is on a page", needed);
-    if (!["What is it for?", "When do you need it?", "Which one is it?"].every(text => pages[0].texts.some(t => t.name === text)))
+    if (!(work.titles || ["What is it for?", "When do you need it?", "Which one is it?"]).every(text => pages[0].texts.some(t => t.name === text)))
       fail("A little word's page says what it's for, when it's needed and which form to use", id);
-    if (work.forms.map(w => littleWord(lesson, w)).join() !== lesson.pair.join()) fail("There's an example of each form, in order", work.forms);
-    if (new Set(work.write.map(q => littleWord(lesson, q.word))).size !== 2) fail("Both forms are answers", id);
-    for (const { mixed } of work.order)
-      if ([...mixed].sort().join() !== "0,1,2" || mixed.join() === "0,1,2") fail("The words to put in order are all there, and mixed up", mixed);
-    const asked = [...work.circle.flatMap(([, ...words]) => words), ...[...work.write, ...work.order].map(q => q.word), ...work.mine.words],
-      twice = asked.filter((w, i) => asked.indexOf(w) !== i || work.forms.includes(w));
+    // A lesson that isn't about the bottom letter explains its choice in cards, or in a few lines.
+    const byBottom = lesson.pair && !lesson.labels;
+    if (!byBottom && !work.titles) fail("A lesson that isn't about the bottom letter has its own headings", id);
+    if (byBottom ? !work.forms : !(work.cards || work.how) || !work.strip) fail("The page says how to choose, and so does the top of the questions", id);
+    if (byBottom && work.forms.map(w => littleWord(lesson, w)).join() !== lesson.pair.join()) fail("There's an example of each form, in order", work.forms);
+    const answers = new Set(work.write.map(q => (q.say ? inPieces(q.say)[1] : littleWord(lesson, q.word))));
+    if (lesson.pair && !work.how?.some(line => line.includes("ㅆ") || line.includes("Finished")) && answers.size !== lesson.pair.length) fail("Every form is an answer", id);
+    for (const q of work.order) {
+      const { mixed } = q,
+        inOrder = sentenceOf(lesson, q).split(" ").map((_, i) => i).join();
+      if ([...mixed].sort().join() !== inOrder || mixed.join() === inOrder) fail("The words to put in order are all there, and mixed up", mixed);
+    }
+    for (const q of work.circle) if (q.of && !q.means) fail("A question says what it means", q.word);
+    const asked = [...work.circle.flatMap(q => (q.of ? [q.word] : q.slice(1))), ...[...work.write, ...work.order].map(q => q.word), ...work.mine.words.map(w => (Array.isArray(w) ? w[0] || w[1] : w))],
+      twice = asked.filter((w, i) => asked.indexOf(w) !== i || work.forms?.includes(w));
     if (twice.length) fail("No question gives away the answer to another, by using the same word", twice);
   }
 }

@@ -7,7 +7,8 @@ await chooseCharacter();
 const media = matchMedia,
   [share, shares] = DEVICE.share,
   mine = all => Object.entries(all).filter(([id]) => Object.keys({ ...LESSONS, ...SENTENCE_LESSONS }).indexOf(id) % shares === share),
-  checked = [];
+  checked = [],
+  others = []; // sentences that no word set has, and whether they have a recording
 window.setTimeout = (does, ms) => setTimer(does, ms / 5);
 window.matchMedia = q => (q.includes("reduced-motion") ? { matches: true } : media(q));
 learnPage();
@@ -216,15 +217,20 @@ for (const [id, lesson] of mine(SENTENCE_LESSONS)) {
     has = sets.flatMap(s => s.pairs.map(p => clean(p.sentence)));
   for (const word of wordsShownIn(lesson)) if (!lessonWord(word).img) fail(`${word} has no picture`);
   for (const text of sentencesIn(lesson)) {
-    if (!CLIPS[text]) fail(`${text} has no recording`);
-    if (!has.includes(text)) fail(`${text} isn't in a word set`);
+    // test_screens.py checks that the others are in sets/lessons.json.
+    if (!has.includes(text)) others.push([text, !!CLIPS[text]]);
+    else if (!CLIPS[text]) fail(`${text} has no recording`);
   }
-  // Both forms are practised, both are asked about, and no question has a word that was practised before it.
+  if (!/^Stage [123]$/.test(lesson.group)) fail("no stage");
+  // Every form is practised, every form is asked about, and no question has a word that was practised before it.
   const wordsIn = kind => steps.filter(s => s.kind === kind).map(s => s.word);
-  for (const kind of ["join", "ask"])
+  const fills = scored => new Set(steps.filter(s => s.kind === "fill" && !!s.scored === scored).map(s => inPieces(s.say)[1]));
+  if (lesson.choices) {
+    for (const scored of [false, true]) if (fills(scored).size !== lesson.choices.length) fail(`not every answer is ${scored ? "asked about" : "practised"}`);
+  } else if (lesson.pair && !lesson.labels) for (const kind of ["join", "ask"])
     if (new Set(wordsIn(kind).map(w => littleWord(lesson, w))).size < 2) fail(`only one form in ${kind}`);
   const scored = steps.filter(s => s.kind === "ask" || s.scored).map(s => s.word);
-  for (const w of scored) if (steps.some(s => (s.kind === "join" || (s.kind === "tag" && !s.scored)) && s.word === w)) fail(`${w} is asked about after it's practised`);
+  for (const w of scored) if (steps.some(s => (s.kind === "join" || (["tag", "fill"].includes(s.kind) && !s.scored)) && s.word === w)) fail(`${w} is asked about after it's practised`);
   document.querySelector(`.lesson-card[aria-label^="${name}"]`).click();
   // English starts on, and Help hides and shows it on every screen.
   const help = app.querySelector(".help > .btn"),
@@ -269,8 +275,8 @@ for (const [id, lesson] of mine(SENTENCE_LESSONS)) {
       }
     } else if (s.kind === "join" || s.kind === "ask") {
       held();
-      const right = littleWord(lesson, s.word),
-        choice = l => (s.kind === "join" ? find(".choice", l) : find(".ways-said .btn", sentenceWith(s, l)));
+      const right = !s.say && littleWord(lesson, s.word),
+        choice = l => (s.kind === "join" ? find(".choice", l) : find(".ways-said .btn", s.say ? sentenceOf(lesson, s) : sentenceWith(s, l)));
       if (s.kind === "join") {
         // A tap is a press and a release in the same place.
         const tap = b => {
@@ -287,16 +293,28 @@ for (const [id, lesson] of mine(SENTENCE_LESSONS)) {
     } else if (s.kind === "tag") {
       held();
       if (!s.scored) {
-        find(".twin", s.who).click();
+        find(".twin", s.who || s.other).click();
         held();
         await checkStep(", wrong");
       }
       find(".twin", s.word).click();
+    } else if (s.kind === "fill") {
+      held();
+      const right = inPieces(s.say)[1],
+        choices = s.choices || lesson.choices;
+      if (!choices.includes(right)) fail(`${what}: the answer isn't there`);
+      if (!s.scored)
+        for (const wrong of choices.filter(c => c !== right)) {
+          find(".choice", wrong).click();
+          held();
+          await checkStep(", wrong");
+        }
+      find(".choice", right).click();
     } else if (s.kind === "order") {
       held();
       const pieces = sentenceOf(lesson, s).replace(".", "").split(" ");
       find(".order-piece", pieces.at(-1)).click();
-      if (app.querySelector(".order-place").textContent) fail("the action can go first");
+      if (app.querySelector(".order-place").textContent) fail("the last one can go first");
       await checkStep(", wrong");
       for (const piece of pieces) find(".order-piece", piece).click();
     } else if (s.kind === "mine") {
@@ -307,7 +325,8 @@ for (const [id, lesson] of mine(SENTENCE_LESSONS)) {
       }
     }
     if (next().disabled) fail(`${what} can't be finished`);
-    if (!["english", "swap", "rule"].includes(s.kind) && !english()) fail(`${what} has no English`);
+    const spelled = ["english", "swap", "rule"].includes(s.kind) || s.rows?.every(r => !r.means); // the English is part of what it explains
+    if (!spelled && !english()) fail(`${what} has no English`);
     await checkStep(", done");
   }
   next().click();
@@ -318,4 +337,4 @@ for (const [id, lesson] of mine(SENTENCE_LESSONS)) {
   if (!app.querySelector('.learn-tabs [aria-selected="true"]')?.textContent.includes("Sentences")) fail("Finish doesn't go back to the Sentences tab");
   checked.push(id);
 }
-return { pages, problems, checked, all: Object.keys({ ...LESSONS, ...SENTENCE_LESSONS }) };
+return { pages, problems, checked, others, all: Object.keys({ ...LESSONS, ...SENTENCE_LESSONS }) };

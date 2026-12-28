@@ -4,20 +4,22 @@ The **Sentences** tab in **Learn** teaches how Korean sentences are put together
 
 ## The order
 
-Only **을 or 를** is built so far, as a trial. The rest is the plan.
+The lessons are grouped by the stages in the NSW syllabus. Stage 1 here includes Kindergarten (Early Stage 1).
 
-| | Lesson | Where it first appears |
-|---|---|---|
-| 1 | 이에요 or 예요 | Foundation to Year 2 |
-| 2 | 은 or 는 | Foundation to Year 2 |
-| 3 | The action goes last | Foundation to Year 2 |
-| 4 | 이 or 가 | Foundation to Year 2 |
-| 5 | **을 or 를** | Foundation to Year 2 |
-| 6 | 에, for where you're going | Years 3–4 |
-| 7 | Counting: 개, 마리, 명 | Years 3–4 |
-| 8 | Yesterday, now, tomorrow | Years 3–4 in Victoria, Years 5–6 in the Australian Curriculum |
-| 9 | 에서, for where you do something | Years 5–6 |
-| 10 | 안 or 못: don't or can't | Years 5–6 in Victoria |
+| | Lesson | Group on the site | Where it first appears |
+|---|---|---|---|
+| 1 | 이에요 or 예요 | Stage 1 | Foundation to Year 2 |
+| 2 | 은 or 는 | Stage 1 | Foundation to Year 2 |
+| 3 | The action goes last | Stage 1 | Foundation to Year 2 |
+| 4 | 이 or 가 | Stage 1 | Foundation to Year 2 |
+| 5 | 을 or 를 | Stage 1 | Foundation to Year 2 |
+| 6 | 에, for where and when | Stage 2 | Years 3–4 |
+| 7 | 개, 마리 or 명 | Stage 2 | Years 3–4 |
+| 8 | Yesterday, now, tomorrow | Stage 3 | Years 3–4 in Victoria, Years 5–6 in the Australian Curriculum |
+| 9 | 에 or 에서 | Stage 3 | Years 5–6 |
+| 10 | 안 or 못 | Stage 3 | Years 5–6 in Victoria |
+
+The NSW syllabus names no Korean grammar, so it doesn't say which stage a lesson belongs to. The stages are ours, worked out from the years in the other two curriculums. Where those disagree, the lesson is in the later stage.
 
 The years are from two curriculums that name the grammar for Korean:
 
