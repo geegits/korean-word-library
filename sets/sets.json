@@ -1153,7 +1153,7 @@
     ],
     "pairs": [
       {"id": "roev1", "word": "외투", "asset": "9cd0c7112a043bc19cd9e31abeab0a2d", "english": "coat"},
-      {"id": "roev2", "word": "회사", "asset": "f74487cddcd9d82472e98b43523c73a4", "english": "office"},
+      {"id": "roev2", "word": "회사", "asset": "f74487cddcd9d82472e98b43523c73a4", "english": "company"},
       {"id": "roev3", "word": "열쇠", "asset": "04a159e217d44641cbe8ebf73dc6bf57", "english": "key", "pronunciation": "열쐬"},
       {"id": "roev4", "word": "괴물", "asset": "49a0d56d3df5ca22db7da31b45b2f5a9", "english": "monster"},
       {"id": "roev5", "word": "귀", "asset": "4841abbd0f90fbbbfda785029dfd5425", "english": "ear"},
@@ -1749,12 +1749,12 @@
     "perRound": 8,
     "speed": "slow",
     "pairs": [
-      {"id": "copp1", "word": "커요", "asset": "e1711007fb2f2e407021d71447a37826", "english": "big", "sentence": "코끼리는 커요."},
-      {"id": "copp2", "word": "작아요", "asset": "2ed61eaf2a2c996a7a37b656c61872cd", "english": "small", "sentence": "개미는 작아요."},
-      {"id": "copp3", "word": "빨라요", "asset": "acf9bff673cca93e2d4fbf0cb93408ce", "english": "fast", "sentence": "치타는 빨라요."},
-      {"id": "copp4", "word": "느려요", "asset": "51a739b163899c1ae5d707af3dabbb83", "english": "slow", "sentence": "거북이는 느려요."},
-      {"id": "copp5", "word": "더워요", "asset": "2795b4fb773d90b9f1d4c849b9e98d3c", "english": "hot", "sentence": "여름은 더워요."},
-      {"id": "copp6", "word": "추워요", "asset": "8d731c04f03cab8b29559ac2e5cea637", "english": "cold", "sentence": "겨울은 추워요."},
+      {"id": "copp1", "word": "커요", "asset": "e1711007fb2f2e407021d71447a37826", "english": "big", "sentence": "코끼리는 쥐보다 커요."},
+      {"id": "copp2", "word": "작아요", "asset": "2ed61eaf2a2c996a7a37b656c61872cd", "english": "small", "sentence": "개미는 사과보다 작아요."},
+      {"id": "copp3", "word": "빨라요", "asset": "acf9bff673cca93e2d4fbf0cb93408ce", "english": "fast", "sentence": "치타는 사자보다 빨라요."},
+      {"id": "copp4", "word": "느려요", "asset": "51a739b163899c1ae5d707af3dabbb83", "english": "slow", "sentence": "거북이는 토끼보다 느려요."},
+      {"id": "copp5", "word": "더워요", "asset": "2795b4fb773d90b9f1d4c849b9e98d3c", "english": "hot", "sentence": "오늘은 어제보다 더워요."},
+      {"id": "copp6", "word": "추워요", "asset": "8d731c04f03cab8b29559ac2e5cea637", "english": "cold", "sentence": "한국 겨울은 호주 겨울보다 추워요."},
       {"id": "copp7", "word": "무거워요", "asset": "58cffbb8a2b8cb8dff6e80e2f592fbb4", "english": "heavy", "sentence": "돌은 무거워요."},
       {"id": "copp8", "word": "가벼워요", "asset": "7db7bb19e8d00b2cd0c8f0604c6d3764", "english": "light (not heavy)", "sentence": "깃털은 가벼워요."}
     ]
@@ -1787,11 +1787,11 @@
     "apart": ["set-y5-csub"],
     "pairs": [
       {"id": "usub1", "word": "식물", "asset": "0f7b5c85748499f3510f44b91fefbf08", "english": "plant", "sentence": "식물은 햇빛과 물이 필요해요."},
-      {"id": "usub2", "word": "환경", "asset": "8428995f4082b731b5ae80c7278474ad", "english": "environment", "sentence": "환경을 보호해요."},
+      {"id": "usub2", "word": "환경", "asset": "adb64e1b9f9d1b4179e100f42617bf3a", "english": "environment", "sentence": "환경을 보호해요."},
       {"id": "usub3", "word": "관찰", "asset": "251c4cff12d48edae1f7577ff796178d", "english": "observing", "sentence": "곤충을 관찰해요."},
       {"id": "usub4", "word": "실험", "asset": "03a36d163a16b6bbded27f29d549539a", "english": "experiment", "sentence": "과학 실험을 해요."},
       {"id": "usub5", "word": "지구", "asset": "509639e5bf4fb3769878249fb64167a2", "english": "Earth", "sentence": "지구는 둥글어요."},
-      {"id": "usub6", "word": "생태계", "asset": "69cc7be5a63928e21a3610ba1f847ec8", "english": "ecosystem", "sentence": "생태계는 중요해요."},
+      {"id": "usub6", "word": "생태계", "asset": "2a2fbc16db6f98dd1fdf5884945990fa", "english": "ecosystem", "sentence": "생태계는 중요해요."},
       {"id": "usub7", "word": "전통", "asset": "052596965e5d9d7587770fa149063689", "english": "tradition", "sentence": "전통 놀이를 해요."},
       {"id": "usub8", "word": "역사", "asset": "3eaf7a5283776e2e2ccba9affd059568", "english": "history", "sentence": "한국 역사를 배워요."}
     ]
@@ -2093,14 +2093,14 @@
     "perRound": 8,
     "speed": "slow",
     "pairs": [
-      {"id": "vsub1", "word": "생태계", "asset": "69cc7be5a63928e21a3610ba1f847ec8", "english": "ecosystem", "sentence": "생태계는 중요해요."},
+      {"id": "vsub1", "word": "생태계", "asset": "2a2fbc16db6f98dd1fdf5884945990fa", "english": "ecosystem", "sentence": "동물과 식물은 생태계에서 함께 살아요."},
       {"id": "vsub2", "word": "지구 온난화", "asset": "a7d24b1c2f3d58db7d24c323f636b050", "english": "global warming", "sentence": "지구 온난화를 막아요."},
-      {"id": "vsub3", "word": "환경 보호", "asset": "29c804caee9829b121c9ffe1f7763221", "english": "protecting the environment", "sentence": "환경 보호는 중요해요."},
-      {"id": "vsub4", "word": "재활용", "asset": "fb514557eaf1189deec5e7ae2decc5af", "english": "recycling", "sentence": "종이를 재활용해요."},
+      {"id": "vsub9", "word": "태양 에너지", "asset": "21a098f421d1a4fea670e12829d37a9d", "english": "solar energy", "sentence": "태양 에너지로 전기를 만들어요."},
+      {"id": "vsub4", "word": "재활용", "asset": "fb514557eaf1189deec5e7ae2decc5af", "english": "recycling", "sentence": "환경 보호를 위해 플라스틱을 재활용해요."},
       {"id": "vsub5", "word": "역사적 인물", "asset": "d8993c5710a27599a2d4a4acb5358d1e", "english": "historical figure", "sentence": "세종대왕은 역사적 인물이에요."},
       {"id": "vsub6", "word": "한국 문화", "asset": "7ae7d8c91c783952118691fb3a87f9da", "english": "Korean culture", "sentence": "한국 문화를 배워요."},
       {"id": "vsub7", "word": "전통 음식", "asset": "ce38bd820c3ebb764ae26b64fec9773e", "english": "traditional food", "sentence": "전통 음식을 먹어요."},
-      {"id": "vsub8", "word": "과학 실험", "asset": "03a36d163a16b6bbded27f29d549539a", "english": "science experiment", "sentence": "과학 실험을 해요."}
+      {"id": "vsub8", "word": "과학 실험", "asset": "03a36d163a16b6bbded27f29d549539a", "english": "science experiment", "sentence": "교실에서 과학 실험을 했어요."}
     ]
   },
   {
@@ -2131,13 +2131,13 @@
     "pairs": [
       {"id": "dkau1", "word": "한국", "asset": "cd0d1b7971ce500e7aa81ebe3e929827", "english": "South Korea", "sentence": "한국은 산이 많아요."},
       {"id": "dkau2", "word": "호주", "asset": "4614f0a7ea0c57c9365a90eeb19e5bec", "english": "Australia", "sentence": "호주는 아주 넓어요."},
-      {"id": "dkau3", "word": "수도", "asset": "5faec990a3a28eec91ac4df45a8d9996", "english": "capital city", "sentence": "한국의 수도는 서울이에요."},
-      {"id": "dkau4", "word": "서울", "asset": "794f68e17d4d4ccd12cd178a717ec6a4", "english": "Seoul", "sentence": "경복궁은 서울에 있어요."},
-      {"id": "dkau5", "word": "캔버라", "asset": "24eb5654ba3c043048c91293103282d8", "english": "Canberra", "sentence": "호주의 수도는 캔버라예요."},
+      {"id": "dkau4", "word": "서울", "asset": "794f68e17d4d4ccd12cd178a717ec6a4", "english": "Seoul (South Korea's capital)", "sentence": "한국의 수도는 서울이에요."},
+      {"id": "dkau5", "word": "캔버라", "asset": "24eb5654ba3c043048c91293103282d8", "english": "Canberra (Australia's capital)", "sentence": "호주의 수도는 캔버라예요."},
       {"id": "dkau6", "word": "국기", "asset": "3f54626eb21ddad501a5a4afe2c3dc7f", "english": "national flag", "sentence": "태극기는 한국의 국기예요."},
       {"id": "dkau7", "word": "계절", "asset": "81b2e546696b31a3201c0537e394c302", "english": "season", "sentence": "한국과 호주는 계절이 반대예요."},
       {"id": "dkau8", "word": "명절", "asset": "1f622d2e4ae8014baa59ceb37f24ae99", "english": "traditional holiday", "sentence": "설날은 한국의 큰 명절이에요."},
       {"id": "dkau9", "word": "인사", "asset": "1aa7eeb7c84f9ecaca6863fef72afcd0", "english": "greeting", "sentence": "한국에서는 고개를 숙여 인사해요."},
+      {"id": "dkau11", "word": "호랑이", "asset": "197938dac7ff4e4de73ae34d83cafd80", "english": "tiger", "sentence": "한국 옛날이야기에는 호랑이가 자주 나와요."},
       {"id": "dkau10", "word": "코알라", "asset": "ab71e70ee1204d8c9ae419db94150a3f", "english": "koala", "sentence": "코알라는 호주에 살아요."}
     ]
   },
@@ -2176,7 +2176,7 @@
       {"id": "vchg1", "word": "학교", "asset": "4f1b1bbe158b76e1ebe0074c42f56457", "english": "school"},
       {"id": "vchg2", "word": "국밥", "asset": "fbff2e1df4af04db5f177cd8640fba2e", "english": "soup with rice"},
       {"id": "vchg3", "word": "입구", "asset": "82158703b4ddc64634e5136a37897953", "english": "entrance"},
-      {"id": "vchg4", "word": "좋다", "asset": "c9f5d97e69f2be85e60e6511fa52f991", "english": "good (I like it)"},
+      {"id": "vchg4", "word": "좋다", "asset": "c9f5d97e69f2be85e60e6511fa52f991", "english": "good"},
       {"id": "vchg5", "word": "놓고", "asset": "b3484c93210b406b97869a397a61b0e1", "english": "put down and…"},
       {"id": "vchg6", "word": "많다", "asset": "79d066881bfb8d186df3f7ebed001eca", "english": "many"},
       {"id": "vchg7", "word": "국물", "asset": "d84661a46442915c1dbee63fb5937a67", "english": "broth"},
