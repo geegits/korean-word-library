@@ -79,14 +79,17 @@ function worksheet(set, kind, status) {
   });
 }
 const homework = (id, status) =>
-  savePdf(LESSONS[id].name, "homework", status, async () => {
+  savePdf(lessonAt(id).name, "homework", status, async () => {
+    const [needed, pages] = LESSONS[id]
+      ? [homeworkWords(HOMEWORK[id]), homeworkPages]
+      : [sentenceHomeworkWords(SENTENCE_HOMEWORK[id]), sentenceHomeworkPages];
     const words = await Promise.all(
-      homeworkWords(HOMEWORK[id]).map(async word => {
+      needed.map(async word => {
         const p = lessonWord(word);
         return [word, { ...p, word, im: await loadPic(p) }];
       }),
     );
-    return homeworkPages(id, Object.fromEntries(words));
+    return pages(id, Object.fromEntries(words));
   });
 function chooseSheet(set) {
   const words = set.pairs.filter(ready).map(p => clean(p.word)),
@@ -121,12 +124,16 @@ function chooseSheet(set) {
   d.showModal();
 }
 // The lessons' homework, with a tab for each group, as one list of them all was too long.
-function chooseHomework() {
-  const groups = [...new Set(Object.values(LESSONS).map(l => l.group))],
+// The lessons about sentences share one. first is the tab to start on.
+const SENTENCES = "Sentences";
+function chooseHomework(first) {
+  const groupOf = id => LESSONS[id]?.group || SENTENCES,
+    ids = Object.keys({ ...HOMEWORK, ...SENTENCE_HOMEWORK }),
+    groups = [...new Set(ids.map(groupOf))],
     status = el("p", { role: "status" }),
     list = el("div", { class: "homework", role: "tabpanel" });
   const sheet = id => {
-    const { name, letter, colour } = LESSONS[id],
+    const { name, letter, colour } = lessonAt(id),
       tile = letterTile(letter);
     tile.style.setProperty("--c", colour);
     return el(
@@ -149,7 +156,7 @@ function chooseHomework() {
     tabs.forEach(tab => tab.setAttribute("aria-selected", tab.textContent === group));
     list.setAttribute("aria-label", group);
     status.textContent = "";
-    list.replaceChildren(...Object.keys(HOMEWORK).filter(id => LESSONS[id].group === group).map(sheet));
+    list.replaceChildren(...ids.filter(id => groupOf(id) === group).map(sheet));
   };
   const d = el(
     "dialog",
@@ -160,7 +167,7 @@ function chooseHomework() {
     status,
     el("div", { class: "row" }, el("button", { class: "btn main", onclick: () => d.close() }, "Close")),
   );
-  show(groups[0]);
+  show(first || groups[0]);
   d.addEventListener("close", () => d.remove());
   document.body.append(d);
   d.showModal();

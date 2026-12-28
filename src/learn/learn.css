@@ -962,7 +962,7 @@ div.group-title {
   stroke-width: 2;
   stroke-linejoin: round;
 }
-/* The homework to print, with a tab for each group. The list is as tall as the longer one, so that the tabs don't move. */
+/* The homework to print, with a tab for each group. The list is as tall as the longest one, so that the tabs don't move. */
 dialog.homework-list {
   width: min(520px, 94vw);
   max-width: none;
@@ -970,7 +970,7 @@ dialog.homework-list {
 }
 .homework-list .tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   margin: 12px 0;
 }

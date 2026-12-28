@@ -25,7 +25,7 @@ function learnPage(tab = "lessons") {
     [, , title, lessons] = LEARN_TABS.find(([id]) => id === tab),
     ids = Object.keys(lessons),
     groups = [...new Set(ids.map(id => lessons[id].group))],
-    printHomework = el("button", { class: "btn print-homework", onclick: chooseHomework });
+    printHomework = el("button", { class: "btn print-homework", onclick: () => chooseHomework(tab === "sentences" && SENTENCES) });
   printHomework.innerHTML = PRINTER;
   printHomework.append("Print homework");
   app.replaceChildren(
@@ -42,7 +42,7 @@ function learnPage(tab = "lessons") {
         ),
       ),
       ...groups.flatMap((name, i) => [
-        el("div", { class: "group-title" }, el("h2", {}, name), i || tab === "sentences" ? "" : printHomework),
+        el("div", { class: "group-title" }, el("h2", {}, name), i ? "" : printHomework),
         el("div", { class: "lessons" }, ...ids.filter(id => lessons[id].group === name).map(lessonCard)),
       ]),
     ),

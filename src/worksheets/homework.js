@@ -214,6 +214,30 @@ const NUMBERS = ["No", "one", "two", "three", "four"];
 // How many times a letter is in a word. A letter inside another, such as ㄱ in ㄲ, doesn't count.
 const timesIn = (letter, word) => [...word].flatMap(letters).filter(l => l === letter).length;
 
+// What every page of homework is drawn with: a box with round corners, and a question with its number.
+function homeworkTools(x) {
+  let parts = 0;
+  const rounded = (left, top, w, h, r, fill, edge) => {
+    x.beginPath();
+    x.roundRect(left, top, w, h, r);
+    x.fillStyle = fill;
+    x.fill();
+    if (!edge) return;
+    x.strokeStyle = edge;
+    x.lineWidth = 0.4;
+    x.stroke();
+  };
+  const heading = (text, y) => {
+    x.beginPath();
+    x.arc(17.5, y, 3.5, 0, 7);
+    x.fillStyle = "#222";
+    x.fill();
+    x.mid(String(++parts), 17.5, y, 4.5, { color: "#fff", weight: 700 });
+    x.put(text, 23.5, y + 2, 5.6, { weight: 600, width: 172 });
+  };
+  return { rounded, heading };
+}
+
 // pics: each word, with its picture as im. Returns a function for each page, like the other worksheets.
 function homeworkPages(id, pics) {
   const lesson = LESSONS[id],
@@ -221,18 +245,8 @@ function homeworkPages(id, pics) {
   const page = explains => () => {
     const note = !explains && work.examples ? "The first page explains the rule." : "",
       x = newPage(lesson.name, note, lessonLink(id), !explains);
-    let parts = 0;
+    const { rounded, heading } = homeworkTools(x);
     // Everything is drawn from y down.
-    const rounded = (left, top, w, h, r, fill, edge) => {
-      x.beginPath();
-      x.roundRect(left, top, w, h, r);
-      x.fillStyle = fill;
-      x.fill();
-      if (!edge) return;
-      x.strokeStyle = edge;
-      x.lineWidth = 0.4;
-      x.stroke();
-    };
     const tile = (text, left, top, w, h, dark) => {
       rounded(left, top, w, h, 2, dark ? "#222" : "#fff", "#222");
       const small = /[a-z]/.test(text);
@@ -243,14 +257,6 @@ function homeworkPages(id, pics) {
       const [top, bottom] = [cy - h / 2 - 0.6, cy + h / 2 + 0.6];
       x.line(at, top, at, bottom, "#222", 0.6);
       for (const y of [top, bottom]) x.line(at - way * 0.3, y, at + way * 1.4, y, "#222", 0.6);
-    };
-    const heading = (text, y) => {
-      x.beginPath();
-      x.arc(17.5, y, 3.5, 0, 7);
-      x.fillStyle = "#222";
-      x.fill();
-      x.mid(String(++parts), 17.5, y, 4.5, { color: "#fff", weight: 700 });
-      x.put(text, 23.5, y + 2, 5.6, { weight: 600, width: 172 });
     };
     const strokes = (list, left, top, S, color, width, inOrder) => {
       const at = ([a, b]) => [left + (a * S) / 100, top + (b * S) / 100],

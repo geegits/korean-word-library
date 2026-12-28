@@ -560,7 +560,7 @@ const SENTENCE_SCREENS = {
   tag: tagScreen,
   rule: littleRuleScreen,
   watch: watchJoin,
-  sort: sortScreen,
+  sort: (...given) => sortScreen(...given), // from learn.js
   join: joinScreen,
   order: orderScreen,
   ask: askSentence,

@@ -359,5 +359,37 @@ function checkHomework(words) {
       twice = (work.say || []).filter(w => others.includes(w));
     if (twice.length) fail("No question gives away the answer to another, by using the same word", twice);
   }
+  checkSentenceHomework(pictured);
   return { broken: Object.entries(broken).map(([rule, list]) => [rule, ...list]) };
+}
+function checkSentenceHomework(pictured) {
+  where = "SENTENCE_HOMEWORK, in sentence-homework.js";
+  if (Object.keys(SENTENCE_HOMEWORK).join() !== Object.keys(SENTENCE_LESSONS).join()) fail("Every lesson has homework, in the same order", Object.keys(SENTENCE_HOMEWORK));
+  for (const [id, work] of Object.entries(SENTENCE_HOMEWORK)) {
+    const lesson = SENTENCE_LESSONS[id];
+    where = lesson.name;
+    const needed = sentenceHomeworkWords(work),
+      without = needed.filter(w => !pictured[w]);
+    if (without.length) {
+      fail("Every word in the homework has a picture", without);
+      continue;
+    }
+    const pages = sentenceHomeworkPages(id, pictured).map(draw => draw().drawn);
+    if (pages.length !== 2) fail("A lesson about sentences has a page to explain it, and one of questions", pages.length);
+    for (const page of pages) {
+      checkPage(page, needed);
+      if (page.codes.length !== 1) fail("Every page of homework has a QR code", page.codes.length);
+      if (page.boxes.some(b => isSquare(b) && wide(b) < 10)) fail("Squares are big enough to write in", id);
+    }
+    if (needed.some(w => !pages.some(page => page.pics.some(p => p.name === w)))) fail("Every word in the homework is on a page", needed);
+    if (!["What is it for?", "When do you need it?", "Which one is it?"].every(text => pages[0].texts.some(t => t.name === text)))
+      fail("A little word's page says what it's for, when it's needed and which form to use", id);
+    if (work.forms.map(w => littleWord(lesson, w)).join() !== lesson.pair.join()) fail("There's an example of each form, in order", work.forms);
+    if (new Set(work.write.map(q => littleWord(lesson, q.word))).size !== 2) fail("Both forms are answers", id);
+    for (const { mixed } of work.order)
+      if ([...mixed].sort().join() !== "0,1,2" || mixed.join() === "0,1,2") fail("The words to put in order are all there, and mixed up", mixed);
+    const asked = [...work.circle.flatMap(([, ...words]) => words), ...[...work.write, ...work.order].map(q => q.word), ...work.mine.words],
+      twice = asked.filter((w, i) => asked.indexOf(w) !== i || work.forms.includes(w));
+    if (twice.length) fail("No question gives away the answer to another, by using the same word", twice);
+  }
 }

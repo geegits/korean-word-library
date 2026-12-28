@@ -480,7 +480,15 @@ document.querySelector(".print-homework").click();
       if (b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight) problems.push(`Homework: ${describe(b)} doesn't fit its button`);
     }
   }
-  if (shownThere !== Object.keys(LESSONS).length) problems.push(`Homework: shows ${shownThere} lessons`);
+  if (shownThere !== Object.keys(LESSONS).length + Object.keys(SENTENCE_LESSONS).length) problems.push(`Homework: shows ${shownThere} lessons`);
+  list.close();
+}
+// On the Sentences tab, it opens with those first.
+learnPage("sentences");
+document.querySelector(".print-homework").click();
+{
+  const list = document.querySelector("dialog[open]");
+  if (list.querySelector("[role=tab][aria-selected=true]").textContent !== "Sentences") problems.push("Homework: doesn't start with sentences on the Sentences tab");
   list.close();
 }
 

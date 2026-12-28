@@ -105,7 +105,7 @@ class WorksheetTest(unittest.TestCase):
         sets = builder.finished(json.loads((PROJECT / "sets" / "sets.json").read_text(encoding="utf-8")))
         extra = json.loads((PROJECT / "sets" / "lessons.json").read_text(encoding="utf-8"))["words"]
         words = [{"word": p["word"].strip(), "pronunciation": p.get("pronunciation")} for p in [*(p for s in sets for p in s["pairs"]), *extra] if p.get("asset")]
-        files = r"core/(?:helpers|hangul|pronounce|strokes)\.js|learn/lessons\.js|worksheets/[\w-]+\.js"
+        files = r"core/(?:helpers|hangul|pronounce|strokes)\.js|learn/(?:lessons|sentences)\.js|worksheets/[\w-]+\.js"
         self.run_rules(files, "checkHomework(JSON.parse(readline()))", words)
 
     def test_awkward_sets(self):
