@@ -1292,7 +1292,8 @@
       {"id": "acnt5", "word": "별 다섯 개", "asset": "132c3a31f43727a07610a0f50e0beac5", "english": "five stars", "sentence": "별 다섯 개가 있어요."},
       {"id": "acnt6", "word": "개 여섯 마리", "asset": "c7e4f7825af2c4047c85e226cd0a7f8f", "english": "six dogs", "sentence": "개 여섯 마리가 있어요."},
       {"id": "acnt7", "word": "달걀 일곱 개", "asset": "48d8284e83346fc5ffeab094751191f3", "english": "seven eggs", "sentence": "달걀 일곱 개가 있어요."},
-      {"id": "acnt8", "word": "오리 여덟 마리", "asset": "65edfae13ac591ca28459c2369518498", "english": "eight ducks", "sentence": "오리 여덟 마리가 있어요."}
+      {"id": "acnt8", "word": "오리 여덟 마리", "asset": "65edfae13ac591ca28459c2369518498", "english": "eight ducks", "sentence": "오리 여덟 마리가 있어요."},
+      {"id": "acnt9", "word": "있어요", "asset": "7734e8b27d20657759d241a1e42aef17", "english": "there is", "sentence": "쿠키가 있어요."}
     ]
   },
   {

@@ -178,7 +178,7 @@ def save(body):
 
 def check_lessons(words):
     """Only the words that no set has are saved here. The lessons themselves are in src/learn/lessons.js."""
-    fine = isinstance(words, list) and all(isinstance(w, dict) and set(w) <= {"word", "asset"} and all(isinstance(v, str) and v.strip() for v in w.values()) and "word" in w for w in words)
+    fine = isinstance(words, list) and all(isinstance(w, dict) and set(w) <= {"word", "asset", "english"} and all(isinstance(v, str) and v.strip() for v in w.values()) and "word" in w for w in words)
     if not fine or len({w["word"] for w in words}) < len(words):
         raise Problem("Those lesson words don't look right, so nothing was saved.")
 

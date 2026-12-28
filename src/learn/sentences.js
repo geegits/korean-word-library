@@ -1327,7 +1327,7 @@ const SENTENCE_LESSONS = {
         text: "You're at school. Find the two things you do there.",
         words: [
           { word: "놀아요", yes: true, why: "Yes! You play there, so it's 학교에서 놀아요." },
-          { word: "있다", why: "있다 only says that something is there. So it's 학교에 있어요." },
+          { word: "있어요", why: "있어요 only says that something is there. So it's 학교에 있어요." },
           { word: "읽어요", yes: true, why: "Yes! You read there, so it's 학교에서 읽어요." },
           { word: "많아요", why: "많아요 only says that there are lots. So it's 학교에 많아요." },
         ],

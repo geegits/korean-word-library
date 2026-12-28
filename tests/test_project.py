@@ -683,10 +683,10 @@ class EditorTest(PublishedCopy):
             return self.call("/api/sets", json.dumps(body).encode())
 
         new = self.call("/api/picture", JPEG + b"new")[1]["asset"]
-        code, answer = save([{"word": "해돋이", "asset": new}])
+        code, answer = save([{"word": "해돋이", "asset": new, "english": "sunrise"}])
         self.assertEqual((code, answer["changed"], answer["newPictures"]), (200, True, 1))
         self.assertNotEqual(answer["rev"], state["rev"], "an editor that's open elsewhere can tell")
-        self.assertEqual(json.loads(store.read_text(encoding="utf-8")), {"words": [{"word": "해돋이", "asset": new}], "sounds": "가"})
+        self.assertEqual(json.loads(store.read_text(encoding="utf-8")), {"words": [{"word": "해돋이", "asset": new, "english": "sunrise"}], "sounds": "가"})
         for bad in ([{"asset": new}], [{"word": ""}], [{"word": "가"}, {"word": "가"}], [{"word": "가", "html": "x"}], "가"):
             self.assertEqual(save(bad)[0], 400)
         self.assertEqual(self.call("/api/publish", b"")[0], 200)

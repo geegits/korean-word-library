@@ -216,6 +216,10 @@ for (const [id, lesson] of mine(SENTENCE_LESSONS)) {
     next = () => app.querySelector(".lesson-foot .main"),
     has = sets.flatMap(s => s.pairs.map(p => clean(p.sentence)));
   for (const word of wordsShownIn(lesson)) if (!lessonWord(word).img) fail(`${word} has no picture`);
+  // Words that are shown by themselves have their meaning, which Help shows or hides.
+  for (const s of lesson.steps)
+    for (const word of s.kind === "sort" ? s.words.map(w => w.word) : s.kind === "tag" ? [s.word, s.who || s.other] : [])
+      if (!clean(lessonWord(word).english)) fail(`${word} has no English`);
   for (const text of sentencesIn(lesson)) {
     // test_screens.py checks that the others are in sets/lessons.json.
     if (!has.includes(text)) others.push([text, !!CLIPS[text]]);
