@@ -282,7 +282,7 @@ const SENTENCE_HOMEWORK = {
       circle: "Circle the one that needs 에.",
       write: "Write the word with 에.",
       order: "Write the words in order. The action goes last.",
-      mine: "Where do you want to go? 가고 싶어요 means “want to go”.",
+      mine: "Where do you go? Choose one, then add the little word.",
     },
     circle: [
       ["I read a book at two o'clock.", "책", "두 시"],
@@ -297,13 +297,13 @@ const SENTENCE_HOMEWORK = {
       { say: "[겨울에] 추워요.", word: "겨울", means: "It's cold in winter. (겨울)" },
       { say: "[산에] 가요.", word: "산", means: "I go to the mountains. (산)" },
       { say: "[다섯 시에] 와요.", word: "다섯 시", means: "I come at five o'clock. (다섯 시)" },
-      { say: "[시장에] 가요.", word: "시장", means: "I go to the market. (시장)" },
+      { say: "[운동장에] 가요.", word: "운동장", means: "I go to the sports field. (운동장)" },
     ],
     order: [
       { say: "저는 식당에 가요.", word: "식당", means: "I go to a restaurant.", mixed: [2, 0, 1] },
       { say: "방에 시계가 있어요.", word: "시계", means: "There's a clock in the room.", mixed: [1, 2, 0] },
     ],
-    mine: { say: "저는 _ [] 가고 싶어요.", space: 12, words: ["섬", "동물원", "미술관", "놀이공원"] },
+    mine: { say: "저는 _ [] 가요.", words: ["학교", "가게", "바다", "집"] },
   },
   count: {
     what: "개, 마리 or 명 goes after a number, when you say how many.",
