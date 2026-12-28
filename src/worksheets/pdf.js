@@ -123,15 +123,13 @@ function chooseSheet(set) {
   document.body.append(d);
   d.showModal();
 }
-// The lessons' homework, with a tab for each group, as one list of them all was too long.
-// The lessons about sentences share one. first is the tab to start on.
-const SENTENCES = "Sentences";
-function chooseHomework(first) {
-  const groupOf = id => LESSONS[id]?.group || SENTENCES,
-    ids = Object.keys({ ...HOMEWORK, ...SENTENCE_HOMEWORK }),
+// The homework for the lessons on one tab of Learn. If they're in groups, each has a tab here, as one list of them all was too long.
+function chooseHomework(work) {
+  const groupOf = id => lessonAt(id).group,
+    ids = Object.keys(work),
     groups = [...new Set(ids.map(groupOf))],
     status = el("p", { role: "status" }),
-    list = el("div", { class: "homework", role: "tabpanel" });
+    list = el("div", { class: "homework" + (groups.length > 1 ? "" : " short"), role: groups.length > 1 ? "tabpanel" : "group" });
   const sheet = id => {
     const { name, letter, colour } = lessonAt(id),
       tile = letterTile(letter);
@@ -162,12 +160,12 @@ function chooseHomework(first) {
     "dialog",
     { class: "light homework-list" },
     el("h2", {}, "Homework to print"),
-    el("div", { class: "tabs", role: "tablist" }, ...tabs),
+    ...(tabs.length > 1 ? [el("div", { class: "tabs", role: "tablist" }, ...tabs)] : []),
     list,
     status,
     el("div", { class: "row" }, el("button", { class: "btn main", onclick: () => d.close() }, "Close")),
   );
-  show(first || groups[0]);
+  show(groups[0]);
   d.addEventListener("close", () => d.remove());
   document.body.append(d);
   d.showModal();

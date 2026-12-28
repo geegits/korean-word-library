@@ -465,30 +465,23 @@ for (const group of GROUPS) {
   list.close();
 }
 
-// The homework to print, on each of its tabs.
-learnPage();
-document.querySelector(".print-homework").click();
-{
-  const list = document.querySelector("dialog[open]");
-  let shownThere = 0;
-  for (const tab of list.querySelectorAll("[role=tab]")) {
-    tab.click();
-    checkCorners(`Homework, ${tab.textContent}`, [list]);
+// The homework to print: only that of the lessons on the same tab of Learn, with a tab for each group if there are a few.
+for (const [tab, , , lessons] of LEARN_TABS) {
+  learnPage(tab);
+  document.querySelector(".print-homework").click();
+  const list = document.querySelector("dialog[open]"),
+    names = [],
+    tabs = [...list.querySelectorAll("[role=tab]")];
+  for (const t of tabs.length ? tabs : [null]) {
+    t?.click();
+    checkCorners(`Homework, ${t?.textContent || tab}`, [list]);
     const buttons = [...list.querySelectorAll(".homework .btn")];
-    shownThere += buttons.length;
-    for (const b of [...buttons, tab]) {
+    names.push(...buttons.map(b => b.lastChild.textContent));
+    for (const b of [...buttons, ...(t ? [t] : [])]) {
       if (b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight) problems.push(`Homework: ${describe(b)} doesn't fit its button`);
     }
   }
-  if (shownThere !== Object.keys(LESSONS).length + Object.keys(SENTENCE_LESSONS).length) problems.push(`Homework: shows ${shownThere} lessons`);
-  list.close();
-}
-// On the Sentences tab, it opens with those first.
-learnPage("sentences");
-document.querySelector(".print-homework").click();
-{
-  const list = document.querySelector("dialog[open]");
-  if (list.querySelector("[role=tab][aria-selected=true]").textContent !== "Sentences") problems.push("Homework: doesn't start with sentences on the Sentences tab");
+  if (names.join() !== Object.values(lessons).map(l => l.name).join()) problems.push(`Homework: on ${tab}, it shows ${names}`);
   list.close();
 }
 
