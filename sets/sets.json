@@ -961,6 +961,42 @@
     ]
   },
   {
+    "id": "set-y3-awea",
+    "title": "Weather today",
+    "level": "4",
+    "group": "Topics",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "awea1", "word": "맑아요", "asset": "9ab1b95f65bfa936e52128f805d73163", "english": "sunny", "sentence": "오늘은 맑아요."},
+      {"id": "awea2", "word": "흐려요", "asset": "fd784b3317d1524c2b19bb0de0edf0a9", "english": "cloudy", "sentence": "하늘이 흐려요."},
+      {"id": "awea3", "word": "비가 와요", "asset": "a19e930cb948604b1b17bbb8122a1d96", "english": "raining", "sentence": "밖에 비가 와요."},
+      {"id": "awea4", "word": "눈이 와요", "asset": "237cde8af9126ca9e633f97bdd601096", "english": "snowing", "sentence": "겨울에 눈이 와요."},
+      {"id": "awea5", "word": "바람이 불어요", "asset": "678d9810a6b99177cd551928c0e8b6e2", "english": "windy", "sentence": "바다에 바람이 불어요."},
+      {"id": "awea6", "word": "천둥이 쳐요", "asset": "1265c9a129e25e68cffc036ee294f452", "english": "thundering", "sentence": "밤에 천둥이 쳐요."},
+      {"id": "awea7", "word": "무지개가 떠요", "asset": "dfb89332cd8abe80e16c0c764dafa2b7", "english": "there's a rainbow", "sentence": "하늘에 무지개가 떠요."},
+      {"id": "awea8", "word": "안개가 껴요", "asset": "3fde164a24fca6918dc2eeee0c1ce20d", "english": "foggy", "sentence": "산에 안개가 껴요."}
+    ]
+  },
+  {
+    "id": "set-y3-azoo",
+    "title": "At the zoo",
+    "level": "4",
+    "group": "Topics",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "azoo1", "word": "기린", "asset": "098b9d3d014547f2bbd6e8880b78394f", "english": "giraffe", "sentence": "기린은 목이 길어요."},
+      {"id": "azoo2", "word": "코끼리", "asset": "a3f9860ee77918c52a647237de645b8d", "english": "elephant", "sentence": "코끼리는 코가 길어요."},
+      {"id": "azoo3", "word": "사자", "asset": "d7d9cef064ddb65e727f258f4a8ae550", "english": "lion", "sentence": "사자는 무서워요."},
+      {"id": "azoo4", "word": "펭귄", "asset": "4990e57e60064511538332daeedbcde8", "english": "penguin", "sentence": "펭귄은 수영을 해요."},
+      {"id": "azoo5", "word": "거북이", "asset": "75a255d96638c525dfe295985680496b", "english": "turtle", "sentence": "거북이는 느려요."},
+      {"id": "azoo6", "word": "뱀", "asset": "5efe8043582a4df36a1eb54ab34c1614", "english": "snake", "sentence": "뱀은 다리가 없어요."},
+      {"id": "azoo7", "word": "캥거루", "asset": "543e597418f40cd7d8f6c0756c7c57f6", "english": "kangaroo", "sentence": "캥거루는 호주에 살아요."},
+      {"id": "azoo8", "word": "코알라", "asset": "ab71e70ee1204d8c9ae419db94150a3f", "english": "koala", "sentence": "코알라는 나무에서 자요."}
+    ]
+  },
+  {
     "id": "set-sfn1",
     "title": "Final sounds ㄱ ㄴ ㄷ ㄹ",
     "level": "4",
@@ -1486,6 +1522,24 @@
       {"id": "vsub6", "word": "한국 문화", "asset": "7ae7d8c91c783952118691fb3a87f9da", "english": "Korean culture", "sentence": "한국 문화를 배워요."},
       {"id": "vsub7", "word": "전통 음식", "asset": "ce38bd820c3ebb764ae26b64fec9773e", "english": "traditional food", "sentence": "전통 음식을 먹어요."},
       {"id": "vsub8", "word": "과학 실험", "asset": "03a36d163a16b6bbded27f29d549539a", "english": "science experiment", "sentence": "과학 실험을 해요."}
+    ]
+  },
+  {
+    "id": "set-y6-dfas",
+    "title": "Fashion",
+    "level": "7",
+    "group": "Topics",
+    "perRound": 8,
+    "speed": "slow",
+    "pairs": [
+      {"id": "dfas1", "word": "원피스", "asset": "1332f36c1afaa7834bde8364c433b53d", "english": "dress", "sentence": "저는 노란 원피스를 입고 싶어요."},
+      {"id": "dfas2", "word": "청바지", "asset": "239392435ea43f4bd7f11314ed216b49", "english": "jeans", "sentence": "지수는 어제 청바지를 입었어요."},
+      {"id": "dfas3", "word": "구두", "asset": "9d13c0148a0a6e576b42e06c47c26bf2", "english": "dress shoes", "sentence": "아빠는 까만 구두를 신었어요."},
+      {"id": "dfas4", "word": "목도리", "asset": "110b8843e6e804c64ea0cba97e1785e3", "english": "scarf", "sentence": "겨울에는 목도리를 해요."},
+      {"id": "dfas5", "word": "목걸이", "asset": "58ad84da6ceee00fea65ea3fb8b717ac", "english": "necklace", "sentence": "할머니는 예쁜 목걸이를 했어요."},
+      {"id": "dfas6", "word": "반지", "asset": "22dd50d94ad33445400b72135fd9966a", "english": "ring", "sentence": "언니는 반지를 끼고 싶어 해요."},
+      {"id": "dfas7", "word": "머리띠", "asset": "0825315497ebba319650ba68e6ab2bb4", "english": "headband", "sentence": "저는 내일 머리띠를 할 거예요."},
+      {"id": "dfas8", "word": "선글라스", "asset": "3013647e89b793d22d0a7f0c237a8556", "english": "sunglasses", "sentence": "여름에는 선글라스를 써요."}
     ]
   },
   {
