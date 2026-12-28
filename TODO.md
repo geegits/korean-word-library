@@ -53,7 +53,7 @@ These are for the **Sentences** tab. They're already in `sets/lessons.json`, so 
 | 우리 가족은 일곱 명이에요. | 개, 마리 or 명 |
 | 저는 호주에서 왔어요. | 에 or 에서 |
 | 공원에서 놀아요. | 에 or 에서 |
-| 저는 김치를 안 먹어요. | 안 or 못 |
+| 저는 피자를 안 먹어요. | 안 or 못 |
 | 저는 땅콩을 못 먹어요. | 안 or 못 |
 | 저는 커피를 안 마셔요. | 안 or 못 |
 | 고양이가 안 자요. | 안 or 못 |
@@ -82,7 +82,7 @@ These are in the lessons and homework now, but they're **temporary**. Gemini dre
 | Picture for | What it shows | File now |
 |---|---|---|
 | 아이 세 명이 있어요 | Three different children side by side | `c819250793bd75d4126787d5ed32a96a.jpg` |
-| 저는 김치를 안 먹어요 | A child who calmly says no to kimchi | `eb69ad3e995d5279aed25369dd32b4ce.jpg` |
+| 저는 오이를 안 먹어요 | A child who calmly says no to cucumber. The owner didn't want a child refusing Korean food, so not kimchi | `5be5d8987bbfe33ecbafd5ebb5f6f7e3.jpg` |
 | 저는 땅콩을 못 먹어요 | A child with red spots, pushing away peanuts. They're allergic | `f86ffc4aa69265b8c6616160bd8a5dc6.jpg` |
 | 고양이가 안 자요 | A cat sitting up in its bed, wide awake | `6ec6d0de7a1370f73ee9d0c9ae1671c9.jpg` |
 | 아기는 책을 못 읽어요 | A baby puzzled by a book | `1603bb3a1f6e2ca8f340902fec38ed5a.jpg` |

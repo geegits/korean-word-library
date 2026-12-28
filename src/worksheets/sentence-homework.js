@@ -474,7 +474,7 @@ const SENTENCE_HOMEWORK = {
     what: "안 means “don't” or “not”. 못 means “can't”.",
     titles: ["What is it for?", "When do you use each one?", "When don't you use them?"],
     pieces: [
-      { picture: "김치", written: "김치를", means: "kimchi" },
+      { picture: "오이", written: "오이를", means: "cucumber" },
       { written: "[안]", means: "don't" },
       { label: "action", written: "먹어요", means: "eat" },
     ],
@@ -522,7 +522,7 @@ const SENTENCE_HOMEWORK = {
       { say: "저는 케이크를 안 먹어요.", word: "저는 케이크를 안 먹어요.", means: "I don't eat cake.", mixed: [3, 0, 2, 1] },
       { say: "돼지는 못 날아요.", word: "돼지는 못 날아요.", means: "Pigs can't fly.", mixed: [1, 2, 0] },
     ],
-    mine: { say: "저는 _ [] 먹어요.", words: [["버섯", "버섯을"], ["오이", "오이를"], ["치즈", "치즈를"], ["바나나", "바나나를"]] },
+    mine: { say: "저는 _ [] 먹어요.", words: [["버섯", "버섯을"], ["피자", "피자를"], ["치즈", "치즈를"], ["바나나", "바나나를"]] },
   },
 };
 const sentenceHomeworkWords = work => [
