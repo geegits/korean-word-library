@@ -1,5 +1,5 @@
 /* ---------- Help with the words ---------- */
-// In the games for learning words, a menu shows how each word is said, in Hangul under it, and what it means, under that. Each time
+// In the games for learning words, and the lessons about sentences, a menu shows how each word is said, in Hangul under it, and what it means, under that. Each time
 // the website opens, the meanings are on and the pronunciation is off. They then stay as they were left until it's closed.
 let showEnglish = true,
   showSaid = false;
@@ -10,6 +10,10 @@ function helpMenu(g) {
     example = fits => pairs.filter(fits).sort((a, b) => long(a) - long(b))[0],
     said = example(saidAs),
     meant = example(p => clean(p.english));
+  return helpWith(said, meant, () => g.layout?.());
+}
+// said and meant are the words to show as examples, if there's anything to turn on. changed is called after each switch.
+function helpWith(said, meant, changed) {
   if (!said && !meant) return null;
   const row = (name, { word }, example, on, set) => {
     const b = el(
@@ -23,7 +27,7 @@ function helpMenu(g) {
           set(!on());
           b.setAttribute("aria-checked", on());
           light();
-          g.layout?.();
+          changed();
         },
       },
       el("span", {}, el("b", {}, name), el("small", {}, el("span", { lang: "ko" }, word), " → " + example)),

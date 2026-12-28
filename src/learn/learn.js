@@ -102,7 +102,7 @@ function openLesson(id) {
     words = {
       pairs: steps ? [...wordsShownIn(lesson).map(lessonWord), ...sentencesIn(lesson).map(word => ({ word }))] : wordsOf(lesson).map(lessonWord),
     },
-    asks = steps ? steps.filter(s => s.kind === "ask") : pickAsks(lesson.ask),
+    asks = steps ? steps.filter(s => s.kind === "ask" || s.scored) : pickAsks(lesson.ask),
     // part: which of the four dots it's under
     screens = steps ? steps.map(s => ({ part: s.part, make: SENTENCE_SCREENS[s.kind], of: s })) : [
       { part: 0, make: hearScreen, of: lesson.hear },
@@ -165,7 +165,7 @@ function openLesson(id) {
     el(
       "div",
       { class: "lesson" },
-      el("nav", { class: "top-bar" }, el("div", {}, backButton("Learn", () => learnPage(tabOf(id))), sound)),
+      el("nav", { class: "top-bar" }, el("div", {}, backButton("Learn", () => learnPage(tabOf(id))), ...(steps ? [lessonHelp(lesson)] : []), sound)),
       el("div", { class: "lesson-body" }, dots, stage, foot),
     ),
   );
@@ -671,13 +671,13 @@ function lightUp(b, { word, yes, at = 0 }, lesson) {
   );
 }
 // Finding the words that follow the rule. Each one says why it does or doesn't.
-function sortScreen(box, { title = "Does it change?", text, words }, { lesson, wait, done }) {
+function sortScreen(box, { title = "Does it change?", text, words, plain }, { lesson, wait, done }) {
   const reason = el("p", { class: "lesson-text sort-why", "aria-live": "polite" });
   let left = words.filter(w => w.yes).length;
   wait();
   box.append(
     ...lessonTitle(title, text),
-    lesson.when ? ruleLine(lesson) : ruleReminder(lesson),
+    ...(plain ? [] : [lesson.when ? ruleLine(lesson) : ruleReminder(lesson)]),
     el(
       "div",
       { class: "sort-words" },
@@ -687,9 +687,11 @@ function sortScreen(box, { title = "Does it change?", text, words }, { lesson, w
           b = el("button", {}, written),
           picture = lessonPicture(word);
         if (picture) b.prepend(picture);
+        const means = lesson.steps && meaningOf(word);
+        if (means) b.append(el("span", { class: "with-meaning" }, written, means));
         b.onclick = () => {
           b.disabled = true;
-          lightUp(written, q, lesson);
+          if (!plain) lightUp(written, q, lesson);
           reason.textContent = why;
           if (!yes) {
             shake(b);

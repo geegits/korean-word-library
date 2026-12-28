@@ -36,4 +36,12 @@ The lessons in **Learn** use the nine words that need recordings in their explan
 2. Ask the owner to listen to each recording, as it should match the "Said" column.
 3. Use the words in the lessons, in `src/learn/lessons.js`, and in the homework, in `src/worksheets/homework.js`. 닫히다 is only there as a formula so far (ㄷ + 히 → 치).
 
+### One sentence to record
+
+| Sentence | Lesson | Where |
+|---|---|---|
+| 바나나를 원숭이가 먹어요. | 을 or 를, on the Sentences tab | "Why does Korean need it?" |
+
+It shows that a sentence still means the same when its words are swapped. Students can read it now, but not hear it. No word set should have it, so `sets/lessons.json` first needs a place for whole sentences, as its `sounds` are split at each space. Once it has a recording, the lesson plays it by itself. It needs no picture.
+
 Delete this file, and the mention of it in `CLAUDE.md`, when it's all done.

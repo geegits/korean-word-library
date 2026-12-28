@@ -350,8 +350,21 @@ for (const [id, lesson] of Object.entries(SENTENCE_LESSONS)) {
   const wordsIn = kind => steps.filter(s => s.kind === kind).map(s => s.word);
   for (const kind of ["join", "ask"])
     if (new Set(wordsIn(kind).map(w => littleWord(lesson, w))).size < 2) fail(`only one form in ${kind}`);
-  for (const w of wordsIn("ask")) if (wordsIn("join").includes(w)) fail(`${w} is asked about after it's practised`);
+  const scored = steps.filter(s => s.kind === "ask" || s.scored).map(s => s.word);
+  for (const w of scored) if (steps.some(s => (s.kind === "join" || (s.kind === "tag" && !s.scored)) && s.word === w)) fail(`${w} is asked about after it's practised`);
   document.querySelector(`.lesson-card[aria-label^="${name}"]`).click();
+  // English starts on, and Help hides and shows it on every screen.
+  const help = app.querySelector(".help > .btn"),
+    english = () => [...app.querySelectorAll(".english")].filter(shown).length;
+  if (!english()) fail("no English to begin with");
+  help.click();
+  await wait(50);
+  checkCorners(`${name}, Help`, [app.querySelector(".help .menu")]);
+  app.querySelector(".help .switch").click();
+  if (english()) fail("Help doesn't hide the English");
+  app.querySelector(".help .switch").click();
+  app.querySelector(".help .away").click();
+  if (!english() || shown(app.querySelector(".help .menu"))) fail("Help doesn't show the English again, then close");
   for (const [i, s] of steps.entries()) {
     const what = `${i + 1}, ${s.kind} ${s.word || ""}`,
       checkStep = async when => {
@@ -362,7 +375,7 @@ for (const [id, lesson] of Object.entries(SENTENCE_LESSONS)) {
           if (shown(e) && !e.closest("svg, .pic, .sound-box, .drawn") && !e.querySelector(".drawn") && e.scrollWidth > e.clientWidth + 1 && e.clientWidth) fail(`${what}${when}: ${describe(e)} doesn't fit`);
       },
       held = () => next().disabled || fail(`${what} can be skipped`),
-      find = (where, text) => [...app.querySelectorAll(where)].find(b => b.textContent === text);
+      find = (where, text) => [...app.querySelectorAll(where)].find(b => (b.querySelector("b[lang]") || b).textContent === text);
     if (i) next().click();
     await checkStep("");
     if (s.kind === "watch") {
@@ -372,6 +385,7 @@ for (const [id, lesson] of Object.entries(SENTENCE_LESSONS)) {
     } else if (s.kind === "sort") {
       held();
       for (const w of s.words) {
+        if (s.plain) continue;
         if (!!w.yes !== !!bottomOf(w.word)) fail(`${w.word} is on the wrong side`);
         if (!w.why.includes(w.word + littleWord(lesson, w.word))) fail(`the reason for ${w.word} doesn't show it with its little word`);
       }
@@ -397,6 +411,14 @@ for (const [id, lesson] of Object.entries(SENTENCE_LESSONS)) {
         await checkStep(", wrong");
         tap(choice(right));
       } else choice(right).click();
+    } else if (s.kind === "tag") {
+      held();
+      if (!s.scored) {
+        find(".twin", s.who).click();
+        held();
+        await checkStep(", wrong");
+      }
+      find(".twin", s.word).click();
     } else if (s.kind === "order") {
       held();
       const pieces = sentenceOf(lesson, s).replace(".", "").split(" ");
@@ -412,6 +434,7 @@ for (const [id, lesson] of Object.entries(SENTENCE_LESSONS)) {
       }
     }
     if (next().disabled) fail(`${what} can't be finished`);
+    if (!["english", "swap", "rule"].includes(s.kind) && !english()) fail(`${what} has no English`);
     await checkStep(", done");
   }
   next().click();

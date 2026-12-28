@@ -38,6 +38,7 @@ Two studies of Korean learners fit this order. Only their summaries were read, a
 | What a lesson does | Why |
 |---|---|
 | Explains the rule briefly, then gives lots of practice, and always shows the right answer | [Kasprowicz and Marsden (2018)](https://eprints.whiterose.ac.uk/113302/): children aged 9 to 11 taught this way improved a lot, and kept most of it nine weeks later |
+| Says what the little word is for, and has students find the word it goes on, before choosing its form | In the same study, the children had to use the ending to work out who did what, or find it in each sentence. Both worked |
 | Starts with whole sentences | The NSW syllabus is built on modelled language |
 | Keeps the little word joined to its noun, as in 사과를 | Both curriculums teach them as one piece |
 | Compares with English | In the NSW syllabus from Stage 1 |
