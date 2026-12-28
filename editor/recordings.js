@@ -179,6 +179,26 @@ const micProblem = e =>
     : e.name === "NotFoundError"
       ? "This computer has no microphone."
       : e.message;
+// Opens the microphone. For its first moments it gives silence, then often a thump as it turns on, so this waits until both are over.
+async function openMic() {
+  if (!navigator.mediaDevices) throw new Error("Quit Word Studio and open it again to use the microphone.");
+  // As it sounds, without the changes made for phone calls, which can take out soft sounds such as ㅎ.
+  const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }),
+    listener = new AudioContext(),
+    meter = listener.createAnalyser(),
+    silent = listener.createGain(),
+    samples = new Float32Array(meter.fftSize),
+    wait = ms => new Promise(done => setTimeout(done, ms));
+  silent.gain.value = 0;
+  listener.createMediaStreamSource(mic).connect(meter).connect(silent).connect(listener.destination);
+  for (let waited = 0; waited < 3000 && !samples.some(s => s); waited += 50) {
+    await wait(50);
+    meter.getFloatTimeDomainData(samples);
+  }
+  await wait(600);
+  listener.close();
+  return mic;
+}
 // Each of items is { text, letter }: what to say, and the letter students tap to hear it, if there is one. Keeping one moves on to the next.
 function recordVoice(items) {
   const done = new Set(),
@@ -232,16 +252,29 @@ function recordVoice(items) {
     voice.src = "data:audio/mp4;base64," + take.audio;
     voice.play().catch(() => {});
   }
+  // Done when the window opens, so that the first take is like the rest, and again if the microphone was off or has been unplugged.
+  async function getReady() {
+    busy = true;
+    message.textContent = "Getting the microphone ready…";
+    buttons();
+    try {
+      mic = await openMic();
+      if (closed) mic.getTracks().forEach(t => t.stop());
+      message.textContent = "Ready. Press Record.";
+    } catch (e) {
+      mic = null;
+      message.textContent = micProblem(e);
+    }
+    busy = false;
+    buttons();
+    if (!closed) start.focus();
+  }
   async function record() {
     voice.pause();
     speechSynthesis.cancel();
-    busy = true;
-    buttons();
+    if (!mic?.active) await getReady();
+    if (!mic || closed) return;
     try {
-      if (!navigator.mediaDevices) throw new Error("Quit Word Studio and open it again to use the microphone.");
-      // As it sounds, without the changes made for phone calls, which can take out soft sounds such as ㅎ.
-      mic ??= await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      if (closed) return mic.getTracks().forEach(t => t.stop());
       const parts = [],
         r = new MediaRecorder(mic);
       r.ondataavailable = e => parts.push(e.data);
@@ -253,7 +286,6 @@ function recordVoice(items) {
     } catch (e) {
       message.textContent = micProblem(e);
     }
-    busy = false;
     buttons();
   }
   function stop() {
@@ -320,5 +352,5 @@ function recordVoice(items) {
   document.body.append(d);
   show(0);
   d.showModal();
-  start.focus();
+  getReady();
 }
