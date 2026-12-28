@@ -261,6 +261,22 @@ for (const [id, lesson] of mine(SENTENCE_LESSONS)) {
       find = (where, text) => [...app.querySelectorAll(where)].find(b => (b.querySelector("b[lang]") || b).textContent === text);
     if (i) next().click();
     await checkStep("");
+    if (s.kind === "when") {
+      // A tap anywhere in a box that has a sound plays it, once.
+      const usual = speak,
+        said = [];
+      speak = text => said.push(text);
+      for (const b of app.querySelectorAll(".need")) {
+        const line = b.querySelector("button"),
+          text = line?.textContent;
+        said.length = 0;
+        b.click();
+        if (said.join() !== (text || "")) fail(`${what}: a tap on the box of ${b.textContent} plays ${said.join() || "nothing"}`);
+        line?.click();
+        if (line && said.length !== 2) fail(`${what}: a tap on ${text} doesn't play it once`);
+      }
+      speak = usual;
+    }
     if (s.kind === "watch") {
       for (let n = 0; n < 50 && !app.querySelector(".sat"); n++) await wait(100);
       await wait(150);

@@ -686,7 +686,8 @@
 .many .twin .pic {
   width: clamp(38px, min(6vh, 17vw), 90px);
 }
-.twin.bounce {
+.twin.bounce,
+.need.bounce {
   animation: seat-pop 0.3s;
 }
 .lesson-heard .twin {
@@ -934,6 +935,7 @@
   .letter-place.land,
   .hear-words .bounce,
   .twin.bounce,
+  .need.bounce,
   .carry:not(.lifted) canvas {
     animation: none;
   }
@@ -1204,6 +1206,9 @@ dialog.homework-list .btn[aria-selected="true"]:hover {
   border-radius: 20px;
   background: #fff;
   color: #111;
+}
+.need.heard {
+  cursor: pointer;
 }
 .swap-card > span {
   font-weight: 800;

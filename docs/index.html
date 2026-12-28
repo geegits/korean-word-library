@@ -5270,7 +5270,8 @@ dialog.guide {
 .many .twin .pic {
   width: clamp(38px, min(6vh, 17vw), 90px);
 }
-.twin.bounce {
+.twin.bounce,
+.need.bounce {
   animation: seat-pop 0.3s;
 }
 .lesson-heard .twin {
@@ -5518,6 +5519,7 @@ dialog.guide {
   .letter-place.land,
   .hear-words .bounce,
   .twin.bounce,
+  .need.bounce,
   .carry:not(.lifted) canvas {
     animation: none;
   }
@@ -5788,6 +5790,9 @@ dialog.homework-list .btn[aria-selected="true"]:hover {
   border-radius: 20px;
   background: #fff;
   color: #111;
+}
+.need.heard {
+  cursor: pointer;
 }
 .swap-card > span {
   font-weight: 800;
@@ -8395,8 +8400,8 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "0f13fa194a0b",
-  RELEASED = "2026-12-28T11:35:00Z", // when this version was made
+const VERSION = "a51af8040d72",
+  RELEASED = "2026-12-28T11:40:00Z", // when this version was made
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -16196,11 +16201,14 @@ function whenNeeded(box, { title, text, rows, note }, { lesson }) {
         const says = sentence ? sentenceOf(lesson, sentence) : noBrackets(plain),
           heard = sentence || CLIPS[says],
           shown = el(heard ? "button" : "b", { class: "needs-line", lang: "ko" }, ...(sentence ? inPink(lesson, sentence) : pinkIn(plain)));
+        const card = el("div", { class: "need" }, el("p", {}, el("b", {}, asks), " ", answer), shown, inEnglish(means));
         if (heard) {
-          shown.onclick = () => speak(says);
+          // The whole box plays it. The button inside is for keyboards and screen readers, and its taps reach the box too.
           shown.append(speaker());
+          card.classList.add("heard");
+          card.onclick = () => (speak(says), replay(card, "bounce"));
         }
-        return el("div", { class: "need" }, el("p", {}, el("b", {}, asks), " ", answer), shown, inEnglish(means));
+        return card;
       }),
     ),
     ...(note ? [el("p", { class: "lesson-text" }, note)] : []),

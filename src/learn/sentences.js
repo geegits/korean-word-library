@@ -1784,11 +1784,14 @@ function whenNeeded(box, { title, text, rows, note }, { lesson }) {
         const says = sentence ? sentenceOf(lesson, sentence) : noBrackets(plain),
           heard = sentence || CLIPS[says],
           shown = el(heard ? "button" : "b", { class: "needs-line", lang: "ko" }, ...(sentence ? inPink(lesson, sentence) : pinkIn(plain)));
+        const card = el("div", { class: "need" }, el("p", {}, el("b", {}, asks), " ", answer), shown, inEnglish(means));
         if (heard) {
-          shown.onclick = () => speak(says);
+          // The whole box plays it. The button inside is for keyboards and screen readers, and its taps reach the box too.
           shown.append(speaker());
+          card.classList.add("heard");
+          card.onclick = () => (speak(says), replay(card, "bounce"));
         }
-        return el("div", { class: "need" }, el("p", {}, el("b", {}, asks), " ", answer), shown, inEnglish(means));
+        return card;
       }),
     ),
     ...(note ? [el("p", { class: "lesson-text" }, note)] : []),
