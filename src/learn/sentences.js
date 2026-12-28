@@ -224,7 +224,7 @@ const SENTENCE_LESSONS = {
         rows: [
           { asks: "About you?", answer: "Say 나는, or 저는 to be more polite.", sentence: { word: "나", rest: "학생이에요." }, means: "I'm a student." },
           { asks: "About someone you know?", answer: "Say who it is first.", sentence: { before: "우리", word: "언니", rest: "키가 커요." }, means: "My older sister is tall." },
-          { asks: "About all of them?", answer: "Say what they're like.", sentence: { word: "코끼리", pic: "커요", rest: "커요." }, means: "Elephants are big." },
+          { asks: "About all of them?", answer: "Say what they're like.", sentence: { word: "햄스터", rest: "작아요." }, means: "Hamsters are small." },
         ],
       },
       {
@@ -293,7 +293,7 @@ const SENTENCE_LESSONS = {
       },
       { part: 3, kind: "ask", word: "가을", rest: "시원해요.", means: "Autumn is cool." },
       { part: 3, kind: "ask", word: "거북이", pic: "느려요", rest: "느려요.", means: "Turtles are slow." },
-      { part: 3, kind: "ask", word: "개미", pic: "작아요", rest: "작아요.", means: "Ants are small." },
+      { part: 3, kind: "ask", word: "토끼", rest: "귀가 길어요.", means: "Rabbits have long ears." },
       { part: 3, kind: "ask", word: "돌", pic: "무거워요", rest: "무거워요.", means: "Rocks are heavy." },
       {
         part: 3,
@@ -407,7 +407,7 @@ const SENTENCE_LESSONS = {
       { part: 2, kind: "order", text: "Start with who does it. The action goes last.", say: "엄마가 커피를 [마셔요].", word: "커피", means: "Mum drinks coffee." },
       { part: 2, kind: "order", text: "Start with 저는, which means “I”.", say: "저는 피아노를 [쳐요].", word: "피아노", means: "I play the piano." },
       { part: 2, kind: "order", text: "지수 is a name, and 기차로 means “by train”.", say: "지수는 기차로 [가요].", word: "기차", means: "Jisu goes by train." },
-      { part: 3, kind: "ask", say: "아빠가 라디오를 [들어요].", not: "아빠가 들어요 라디오를.", word: "라디오", means: "Dad listens to the radio.", why: "들어요 is the action, so it goes last." },
+      { part: 3, kind: "ask", say: "왕자가 말을 [타요].", not: "왕자가 타요 말을.", word: "왕자", means: "The prince rides a horse.", why: "타요 is the action, so it goes last." },
       { part: 3, kind: "ask", say: "운동장에서 [놀아요].", not: "놀아요 운동장에서.", word: "운동장", means: "I play on the sports field.", why: "놀아요 is the action, so it goes last." },
       { part: 3, kind: "ask", say: "원숭이가 바나나를 [먹어요].", not: "원숭이가 먹어요 바나나를.", word: "원숭이", means: "The monkey eats the banana.", why: "먹어요 is the action, so it goes last." },
       { part: 3, kind: "ask", say: "나무가 [커요].", not: "커요 나무가.", word: "나무", means: "The tree is big.", why: "커요 says what the tree is like, so it goes last." },
@@ -532,7 +532,7 @@ const SENTENCE_LESSONS = {
         text: "Find the two words with a bottom letter at the end.",
         words: [
           { word: "연필", yes: true, why: "Yes! 필 has a bottom letter, ㄹ, so it's 연필이." },
-          { word: "물고기", why: "물 has a bottom letter, but it isn't the last syllable. 기 has none, so it's 물고기가." },
+          { word: "금붕어", why: "금 and 붕 have bottom letters, but they aren't the last syllable. 어 has none, so it's 금붕어가." },
           { word: "나비", why: "비 has no bottom letter, so it's 나비가." },
           { word: "창문", yes: true, why: "Yes! 문 has a bottom letter, ㄴ, so it's 창문이." },
         ],
@@ -551,7 +551,7 @@ const SENTENCE_LESSONS = {
       { part: 3, kind: "ask", word: "해", rest: "떠요.", means: "The sun rises." },
       { part: 3, kind: "ask", word: "옷", rest: "많아요.", means: "There are lots of clothes." },
       { part: 3, kind: "ask", word: "친구", rest: "웃어요.", means: "My friend laughs." },
-      { part: 3, kind: "ask", word: "닭", rest: "울어요.", means: "The chicken is crowing." },
+      { part: 3, kind: "ask", word: "용", rest: "날아요.", means: "The dragon flies." },
       {
         part: 3,
         kind: "mine",
@@ -690,7 +690,7 @@ const SENTENCE_LESSONS = {
       },
       { part: 2, kind: "join", word: "물", rest: "마셔요.", means: "I drink water." },
       { part: 2, kind: "join", before: "저는", word: "축구", rest: "해요.", means: "I play soccer." },
-      { part: 2, kind: "join", word: "음악", rest: "들어요.", means: "I listen to music." },
+      { part: 2, kind: "join", word: "도시락", rest: "먹어요.", means: "I eat my packed lunch." },
       {
         part: 2,
         kind: "order",
@@ -719,10 +719,10 @@ const SENTENCE_LESSONS = {
         part: 3,
         kind: "mine",
         title: "Now you!",
-        text: "Which fruit do you like? Tap it, then say the sentence to a friend.",
+        text: "Which one do you like? Tap it, then say the sentence to a friend.",
         before: "저는",
-        words: ["사과", "수박", "딸기", "포도", "바나나", "복숭아"],
-        means: ["I like apples.", "I like watermelon.", "I like strawberries.", "I like grapes.", "I like bananas.", "I like peaches."],
+        words: ["사과", "수박", "딸기", "포도", "바나나", "사탕"],
+        means: ["I like apples.", "I like watermelon.", "I like strawberries.", "I like grapes.", "I like bananas.", "I like lollies."],
         rest: "좋아해요.",
       },
     ],
@@ -839,7 +839,7 @@ const SENTENCE_LESSONS = {
         wrong: "Your friend goes with you. Where do you go?",
         why: "Go where? To school! So 학교 gets 에.",
       },
-      { part: 2, kind: "order", text: "Start with who goes. 지수 is a name.", say: "지수는 병원[에] 가요.", word: "병원", means: "Jisu goes to the hospital." },
+      { part: 2, kind: "order", text: "Start with who goes. 우리는 means “we”.", say: "우리는 공항[에] 가요.", word: "공항", means: "We go to the airport." },
       { part: 2, kind: "order", text: "Start with the time. The action goes last.", say: "열 시[에] 과자를 먹어요.", word: "열 시", means: "I eat biscuits at ten o'clock." },
       {
         part: 3,
@@ -966,7 +966,7 @@ const SENTENCE_LESSONS = {
         rows: [
           { asks: "No number?", answer: "No counting word.", plain: "가방이 있어요.", means: "There is a bag." },
           { asks: "Only saying numbers?", answer: "하나, 둘, 셋 are enough.", plain: "하나", means: "One" },
-          { asks: "A cup of a drink?", answer: "That's 잔.", plain: "아이스 커피 한 잔 주세요.", means: "One iced coffee, please." },
+          { asks: "A drink, or a ticket?", answer: "That's 잔 for cups, and 장 for flat things.", plain: "비행기 표가 두 장 있어요.", means: "There are two plane tickets." },
         ],
       },
       {
@@ -1207,8 +1207,8 @@ const SENTENCE_LESSONS = {
       { part: 2, kind: "fill", say: "지수는 공원[에] 가요.", word: "공원", means: "Jisu goes to the park.", why: "가요 is going to a place. So it's 에." },
       { part: 2, kind: "fill", say: "방[에] 시계가 있어요.", word: "시계", means: "There's a clock in the room.", why: "있어요 only says that it's there. So it's 에." },
       { part: 2, kind: "order", text: "Start with 저는, which means “I”. The action goes last.", say: "저는 학교[에서] 공부해요.", word: "학교", means: "I study at school." },
-      { part: 3, kind: "fill", scored: true, say: "책상[에서] 공부해요.", word: "책상", means: "I study at my desk.", why: "Do what there? Study! So it's 에서." },
-      { part: 3, kind: "fill", scored: true, say: "밭[에] 가요.", word: "밭", means: "I go to the field.", why: "가요 is going to a place. So it's 에." },
+      { part: 3, kind: "fill", scored: true, say: "간호사는 병원[에서] 일해요.", word: "간호사", means: "Nurses work at a hospital.", why: "Do what there? Work! So it's 에서." },
+      { part: 3, kind: "fill", scored: true, say: "가족사진이 벽[에] 있어요.", word: "가족사진", means: "There's a family photo on the wall.", why: "있어요 only says that it's there. So it's 에." },
       { part: 3, kind: "fill", scored: true, say: "부엌[에서] 요리해요.", word: "부엌", means: "I cook in the kitchen.", why: "Do what there? Cook! So it's 에서." },
       { part: 3, kind: "fill", scored: true, say: "숲[에] 나무가 많아요.", word: "숲", means: "There are lots of trees in the forest.", why: "많아요 says there are lots there. Nobody is doing anything, so it's 에." },
       {

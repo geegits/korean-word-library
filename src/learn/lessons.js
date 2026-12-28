@@ -530,7 +530,7 @@ const LESSONS = {
     sort: {
       text: "Find the two words where a letter hops.",
       words: [
-        { word: "음악", yes: true, why: "Yes! ㅁ is at the bottom and ㅇ comes next." },
+        { word: "거북이", at: 1, yes: true, why: "Yes! ㄱ is at the bottom and ㅇ comes next." },
         { word: "강아지", why: "The letter at the bottom of 강 is ㅇ. It says ng, and it never moves." },
         { word: "학교", why: "ㄱ is at the bottom, but ㄱ comes next. It has to be ㅇ." },
         { word: "신어요", yes: true, why: "Yes! ㄴ is at the bottom and ㅇ comes next." },
@@ -539,7 +539,7 @@ const LESSONS = {
     try: {
       text: "Drag the letter to the empty seat.",
       words: [
-        { word: "음악", hop: 0 },
+        { word: "거북이", hop: 1 },
         { word: "먹어요", hop: 0 },
         { word: "만들어요", hop: 1 },
         { word: "넓어요", hop: 0, text: "Two letters are at the bottom. Drag the second one to the empty seat." },
@@ -634,13 +634,13 @@ const LESSONS = {
       text: "Drag the strong letter onto the pink one.",
       choices: ["ㄲ", "ㄸ", "ㅆ"],
       words: [
-        { word: "입구", at: 0 },
-        { word: "닫다", at: 0 },
+        { word: "숟가락", at: 0 },
+        { word: "늑대", at: 0 },
         { word: "낚시", at: 0, text: "At the end, ㄲ sounds like ㄱ. Drag the strong letter onto the pink one." },
       ],
     },
     ask: [
-      { word: "축구", wrong: ["축구", "충구"] },
+      { word: "접시", wrong: ["접시", "점시"] },
       { word: "책상", wrong: ["책상", "챙상"] },
       { word: "국밥", wrong: ["국밥", "궁밥"] },
       { word: "숙제", wrong: ["숙제", "숭제"] },
@@ -971,7 +971,7 @@ const LESSONS = {
     sort: {
       text: "Find the two words that match the rule.",
       words: [
-        { word: "냉면", why: "ㅇ is at the end, but ㅁ comes next. It has to be ㄹ." },
+        { word: "풍선", why: "ㅇ is at the end, but ㅅ comes next. It has to be ㄹ." },
         { word: "음료수", yes: true, why: "Yes! ㅁ is at the end and ㄹ comes next." },
         { word: "종로", yes: true, why: "Yes! ㅇ is at the end and ㄹ comes next." },
         { word: "라디오", why: "ㄹ is at the start, with no letter before it." },

@@ -25,20 +25,20 @@
 const HOMEWORK = {
   vowels: {
     trace: true,
-    hunt: ["ㅏ 나비 모자 버스 바다", "ㅓ 머리 버스 소파 커피", "ㅗ 포도 치마 모자 소파", "ㅜ 나무 토끼 누나 가수", "ㅡ 버스 피자 치즈 토스트", "ㅣ 기차 머리 나무 치마"],
+    hunt: ["ㅏ 나비 모자 버스 바다", "ㅓ 머리 버스 부채 커피", "ㅗ 포도 치마 모자 파도", "ㅜ 나무 토끼 누나 가수", "ㅡ 버스 모자 카드 튜브", "ㅣ 기차 머리 나무 치마"],
   },
   "first-letters": {
     trace: true,
-    hunt: ["ㄱ 기차 나무 가방 기타", "ㄴ 누나 토끼 나비 바나나", "ㄷ 다리 포도 노래 바다", "ㄹ 머리 라디오 모자 노래", "ㅁ 치마 나비 모자 하마"],
+    hunt: ["ㄱ 기차 나무 가방 가수", "ㄴ 누나 토끼 나비 바나나", "ㄷ 다리 포도 모래 바다", "ㄹ 머리 라디오 모자 모래", "ㅁ 치마 나비 모자 하마"],
   },
   blocks: { table: ["ㄱㄴㄷㄹㅁ", "ㅏㅓㅗㅜㅡㅣ"], splits: ["나", "고", "리", "두", "머", "그"] },
   "more-letters": {
     trace: true,
-    hunt: ["ㅂ 바다 모자 나비 바나나", "ㅅ 가수 소파 나무 버스", "ㅇ 아기 치마 오이 우유", "ㅈ 모자 바지 나비 주스", "ㅎ 하마 바다 하나 해"],
+    hunt: ["ㅂ 바다 모자 나비 바나나", "ㅅ 가수 주스 나무 버스", "ㅇ 아기 치마 오이 우유", "ㅈ 모자 조개 나비 공주", "ㅎ 하마 바다 하나 해"],
   },
   "y-vowels": {
     trace: true,
-    hunt: ["ㅑ 야구 나비 양말 고양이", "ㅕ 여우 병원 머리 겨울", "ㅛ 요요 포도 요리 학교", "ㅠ 우유 유리 나무 체육"],
+    hunt: ["ㅑ 야구 나비 야옹 고양이", "ㅕ 여우 병원 머리 겨울", "ㅛ 요요 포도 요리 학교", "ㅠ 우유 유리 나무 튜브"],
   },
   "bottom-letters": {
     sums: ["가ㅇ강", "바ㅇ방", "고ㅁ곰", "사ㄴ산", "다ㄹ달", "무ㄴ문", "누ㄴ눈", "소ㄴ손"],
@@ -47,7 +47,7 @@ const HOMEWORK = {
   },
   puffs: {
     trace: true,
-    hunt: ["ㅋ 코 커피 가방 포크", "ㅌ 토끼 다리 기타 코트", "ㅍ 피자 나비 포도 소파", "ㅊ 기차 치마 모자 까치"],
+    hunt: ["ㅋ 코 커피 가방 포크", "ㅌ 토끼 다리 튜브 도토리", "ㅍ 파도 나비 포도 풍선", "ㅊ 기차 치마 모자 까치"],
   },
   doubles: {
     trace: true,
@@ -55,7 +55,7 @@ const HOMEWORK = {
   },
   twins: {
     trace: true,
-    hunt: ["ㅐ 새 나비 배 노래", "ㅔ 가게 레몬 머리 넷", "ㅒ 야구 얘기 고양이 해", "ㅖ 시계 여우 계단 계란"],
+    hunt: ["ㅐ 새 나비 배 모래", "ㅔ 가게 레몬 머리 넷", "ㅒ 야구 얘기 고양이 해", "ㅖ 시계 여우 계단 계란"],
   },
   "mixed-vowels": { trace: true, sums: ["ㄱㅗㅏ", "ㄷㅜㅣ", "ㅎㅗㅣ", "ㅇㅜㅓ", "ㅇㅡㅣ", "ㄷㅗㅐ", "ㅎㅗㅏ", "ㅇㅜㅔ"] },
   "empty-seat": {
@@ -66,7 +66,7 @@ const HOMEWORK = {
       ["앉아요", "앉 has two letters at the bottom. ㄴ stays, and you say only the second one, ㅈ, in the place of ㅇ."],
     ],
     but: ["강아지", "강 ends with ㅇ, which says “ng” at the bottom. It never moves, so the sound stays the same."],
-    match: ["신어요 할아버지 먹어요 음악", "나무 고양이 학교 아기"],
+    match: ["신어요 할아버지 먹어요 거북이", "나무 고양이 학교 아기"],
     say: ["한국어", "입어요", "웃어요", "만들어요", "작아요", "읽어요"],
     hint: "읽 has two letters at the bottom. You say the second one in the place of ㅇ.",
   },
@@ -89,8 +89,8 @@ const HOMEWORK = {
       ["낚시", "ㄲ at the bottom of 낚 has a ㄱ sound, and ㅅ comes next. The ㅅ sounds like ㅆ."],
     ],
     but: ["침대", "침 ends with ㅁ. That isn't a ㄱ, ㄷ or ㅂ sound, so ㄷ stays the same."],
-    match: ["학교 택시 입구 책상", "가방 국물 친구 딸기"],
-    say: ["국밥", "식당", "축구", "떡국", "숙제", "닫다"],
+    match: ["학교 택시 늑대 책상", "가방 국물 친구 딸기"],
+    say: ["국밥", "식당", "접시", "떡국", "숙제", "숟가락"],
   },
   "nose-sounds": {
     text: "First, a syllable ends with a ㅂ, ㄷ or ㄱ sound. Then the next one starts with ㄴ or ㅁ. The ending sound changes to its nose partner. That's the nose sound you make in the same part of your mouth.",
@@ -100,7 +100,7 @@ const HOMEWORK = {
       ["꽃나무", "ㅊ at the bottom sounds like ㄷ, and ㄴ comes next. The nose partner of ㄷ is ㄴ, so 꽃 sounds like 꼰."],
     ],
     but: ["김밥", "ㅁ comes first here, and ㅂ comes after it. The ㅂ has to come first, so nothing changes."],
-    match: ["식물 앞문 꽃나무", "국밥 나무 학교 양말 침대"],
+    match: ["식물 앞문 꽃나무", "국밥 나무 학교 앵무새 늑대"],
     say: ["국물", "한국말", "윷놀이", "끝났어요"],
     hint: "윷 and 끝 end with a ㄷ sound. 놀이 sounds like 노리, and 났어요 sounds like 나써요.",
   },
@@ -172,7 +172,7 @@ const HOMEWORK = {
       ["독립", "독 ends with ㄱ, and ㄹ comes next. The ㄹ sounds like ㄴ, and the ㄱ sounds like ㅇ, so 독 sounds like 동."],
     ],
     but: ["양말", "양 ends with ㅇ, but ㅁ comes next. It has to be ㄹ, so nothing changes."],
-    match: ["음료수 정류장", "호랑이 요리 노래 침대 강아지 운동화"],
+    match: ["음료수 정류장", "호랑이 요리 모래 풍선 강아지 경찰차"],
     say: ["종로", "대통령", "냉면", "라디오"],
     hint: "Two of these words sound the same as their spelling.",
   },
@@ -184,7 +184,7 @@ const HOMEWORK = {
       ["닫히다", "ㄷ is at the bottom of 닫, and 히 comes next. You say them together as 치."],
     ],
     but: ["받아요", "ㄷ is at the bottom, but 아 comes next, not 이. You just say ㄷ in the place of ㅇ."],
-    match: ["해돋이 붙이다", "걷다 닫다 고양이 신어요 음악 나비"],
+    match: ["해돋이 붙이다", "걷다 닫다 고양이 신어요 먹어요 나비"],
     say: ["같이", "미닫이", "호랑이", "아이"],
     hint: "Two of these words sound the same as their spelling.",
   },

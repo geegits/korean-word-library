@@ -75,7 +75,7 @@ const SENTENCE_HOMEWORK = {
     when: ["Ask “who or what am I talking about?”.", "That word needs 은 or 는, and it usually goes first."],
     examples: [
       ["나", "About who?", "Me!", { word: "나", rest: "학생이에요." }],
-      ["커요", "About what?", "Elephants!", { word: "코끼리", rest: "커요." }],
+      ["햄스터", "About what?", "Hamsters!", { word: "햄스터", rest: "작아요." }],
       ["비", "Look, rain!", "New things use 이 or 가.", "비가 와요."],
     ],
     except: "What the action is done to usually has 을 or 를.",
@@ -132,7 +132,7 @@ const SENTENCE_HOMEWORK = {
       ["산", "What it's like", "산이 [높아요]"],
       ["엄마", "What it is", "우리 [엄마예요]"],
     ],
-    strip: "마셔요 drink    들어요 listen    그려요 draw    타요 ride    쳐요 play    열어요 open",
+    strip: "마셔요 drink    써요 write    그려요 draw    타요 ride    쳐요 play    열어요 open",
     asks: {
       circle: "Circle the action.",
       write: "Write the action at the end. They're in the grey box at the top.",
@@ -140,15 +140,15 @@ const SENTENCE_HOMEWORK = {
       mine: "What do you play? Choose one, then write the action, 해요.",
     },
     circle: [
-      ["school or study?", "학교", "공부해요"],
+      ["school or sleep?", "학교", "자요"],
       ["laugh or friend?", "웃어요", "친구"],
       ["put on or hat?", "입어요", "모자"],
-      ["apple or wash?", "사과", "씻어요"],
+      ["apple or read?", "사과", "읽어요"],
     ],
     room: 28,
     write: [
       { say: "우유를 [마셔요].", word: "우유", means: "I drink milk." },
-      { say: "음악을 [들어요].", word: "음악", means: "I listen to music." },
+      { say: "카드를 [써요].", word: "카드", means: "I write a card." },
       { say: "그림을 [그려요].", word: "그림", means: "I draw a picture." },
       { say: "자전거를 [타요].", word: "자전거", means: "I ride a bike." },
       { say: "피아노를 [쳐요].", word: "피아노", means: "I play the piano." },
@@ -251,7 +251,7 @@ const SENTENCE_HOMEWORK = {
       { before: "저는", word: "딸기", rest: "좋아해요.", means: "I like strawberries.", mixed: [2, 0, 1] },
       { before: "저는", word: "축구", rest: "해요.", means: "I play soccer.", mixed: [1, 2, 0] },
     ],
-    mine: { before: "저는", rest: "좋아해요.", words: ["수박", "포도", "복숭아", "빵"] },
+    mine: { before: "저는", rest: "좋아해요.", words: ["수박", "포도", "사탕", "빵"] },
   },
   place: {
     what: "에 shows where you're going, where something is, or when.",
@@ -325,7 +325,7 @@ const SENTENCE_HOMEWORK = {
       ["새 두 마리", "How many?", "Two birds!", "새 두 [마리]"],
       ["가방", "No number?", "No counting word.", "가방이 있어요."],
     ],
-    except: "Some things have their own, such as 잔 for a cup of a drink.",
+    except: "Some things have their own, such as 잔 for a cup of a drink and 장 for a ticket.",
     which: "Ask what you're counting. To be polite about someone, say 분, not 명.",
     cards: [
       ["공", "Things", "[개]"],
@@ -458,7 +458,7 @@ const SENTENCE_HOMEWORK = {
     room: 22,
     write: [
       { say: "식당[에서] 먹어요.", word: "식당", means: "I eat at a restaurant." },
-      { say: "산[에] 가요.", word: "산", means: "I go to the mountains." },
+      { say: "공항[에] 가요.", word: "공항", means: "I go to the airport." },
       { say: "섬[에] 가요.", word: "섬", means: "I go to an island." },
       { say: "바다[에서] 놀아요.", word: "바다", means: "I play at the sea." },
       { say: "숲[에서] 걸어요.", word: "숲", means: "I walk in the forest." },
