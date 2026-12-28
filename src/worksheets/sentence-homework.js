@@ -55,7 +55,7 @@ const SENTENCE_HOMEWORK = {
       { word: "가방", means: "It's a bag." },
     ],
     order: [
-      { before: "제 취미는", word: "독서", means: "My (제) hobby (취미) is reading.", mixed: [2, 0, 1] },
+      { before: "여기는 우리", word: "집", means: "This (여기) is our home.", mixed: [2, 0, 1] },
       { before: "오늘은 엄마", word: "생일", means: "Today is Mum's birthday.", mixed: [1, 2, 0] },
     ],
     mine: { before: "우리", words: ["아빠", "할머니", "할아버지", "강아지"] },
@@ -95,7 +95,7 @@ const SENTENCE_HOMEWORK = {
     write: [
       { word: "가을", rest: "시원해요.", means: "Autumn is cool." },
       { word: "거북이", pic: "느려요", rest: "느려요.", means: "Turtles are slow." },
-      { word: "지구", rest: "둥글어요.", means: "The Earth is round." },
+      { word: "토끼", rest: "귀여워요.", means: "Rabbits are cute." },
       { word: "돌", pic: "무거워요", rest: "무거워요.", means: "Rocks are heavy." },
       { word: "학교", rest: "커요.", means: "The school is big." },
       { word: "곰", rest: "커요.", means: "Bears are big." },
