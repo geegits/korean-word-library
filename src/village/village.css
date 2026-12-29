@@ -1,0 +1,86 @@
+/* A map to walk around. The labels are moved by walk.js, and everything else is drawn on the canvas. */
+.map.walk {
+  display: block;
+  background: #8edcf2;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Not hidden, so that the place where the student last played can still be chosen with a keyboard. */
+.map.walk.loading > * {
+  opacity: 0;
+  pointer-events: none;
+}
+.map.walk:not(.loading) > :is(.stage, .place) {
+  animation: appear 0.25s;
+}
+.map.walk .place {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0;
+  max-width: calc(100% - 12px);
+  will-change: transform;
+}
+/* If this were relative, iPads and iPhones would tell VoiceOver the wrong place for a label that's been moved. */
+.map.walk .place > span {
+  position: static;
+  margin-top: 0;
+}
+.map.walk .near:not(.played) > span {
+  background: #fff6cf;
+}
+.walk-hint {
+  color: var(--ink);
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 7px 16px;
+  border: var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  font-weight: 700;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.walk-hint.gone,
+.stick {
+  opacity: 0;
+}
+/* Where a finger is dragging. */
+.stick {
+  position: absolute;
+  left: -60px;
+  top: -60px;
+  width: 120px;
+  height: 120px;
+  border: 3px solid #ffffffcc;
+  border-radius: 50%;
+  background: #ffffff55;
+  pointer-events: none;
+  will-change: transform;
+}
+.stick.on {
+  opacity: 1;
+}
+.stick i {
+  position: absolute;
+  left: 34px;
+  top: 34px;
+  width: 46px;
+  height: 46px;
+  border: var(--line);
+  border-radius: 50%;
+  background: #fff;
+}

@@ -22,10 +22,11 @@ const leaveThings = () => {
   prefs.set("learn-" + lesson, 3);
   prefs.set("learn-" + newest, 2);
   sets[0].best = { quiz: { n: 8, s: 8, t: 9 } };
+  sets[0].last = "quiz";
   saveBest();
 };
 const kept = () => pickedStyle() === "hanok" && starsFor(lesson) === 3 && starsFor(newest) === 2 && !!sets[0].best.quiz && prefs.get("best").includes("quiz");
-const cleared = () => !pickedStyle() && !starsFor(lesson) && !starsFor(newest) && !sets[0].best.quiz && !prefs.get("best");
+const cleared = () => !pickedStyle() && !sets[0].last && !starsFor(lesson) && !starsFor(newest) && !sets[0].best.quiz && !prefs.get("best");
 const choosing = () => !!document.querySelector(".friends") && !document.querySelector(".doorways, dialog[open]") && !G;
 
 await until(() => document.querySelector(".friends button"));

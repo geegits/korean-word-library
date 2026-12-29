@@ -206,6 +206,21 @@ class ScreenTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(json.loads(result.stdout)["browser"], {"problems": []})
 
+    def test_the_village_can_be_walked_around(self):
+        """The map in 3D, and the drawn one that takes over if a device can't show it."""
+        self.run_parts("village.js", ["controls", "changes", "lost", "slow", "without"])
+
+    def test_every_place_in_the_village_can_be_reached(self):
+        """The village is laid out differently on an upright screen, and a phone on its side has the least room for the labels."""
+        sideways = {"name": "iPhone 13 mini, sideways", "app": False, "width": 812, "height": 330, "clock": 0, "corner": 0}
+        devices = [{**device, "part": "routes"} for device in (*DEVICES[:3], sideways)]
+        with ThreadPoolExecutor(len(devices)) as pool:
+            results = list(pool.map(lambda device: self.run_on(device, "village.js"), devices))
+        for device, result in zip(devices, results):
+            with self.subTest(device=device["name"]):
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(json.loads(result.stdout)[device["name"]], {"problems": []})
+
     def test_every_syllable_can_be_written(self):
         result = self.run_on({"name": "browser", "app": False, "width": 1000, "height": 700, "clock": 0, "corner": 0}, "strokes.js")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

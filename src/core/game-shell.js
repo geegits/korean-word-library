@@ -9,6 +9,7 @@ function stopGame() {
     removeEventListener("resize", G.resize);
   }
   G = null;
+  leaveVillage();
   game.hidden = true;
   app.hidden = false;
   game.replaceChildren();

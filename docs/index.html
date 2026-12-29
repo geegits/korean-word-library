@@ -1404,6 +1404,92 @@ dialog.guide {
   width: 64px;
   height: 64px;
 }
+/* A map to walk around. The labels are moved by walk.js, and everything else is drawn on the canvas. */
+.map.walk {
+  display: block;
+  background: #8edcf2;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Not hidden, so that the place where the student last played can still be chosen with a keyboard. */
+.map.walk.loading > * {
+  opacity: 0;
+  pointer-events: none;
+}
+.map.walk:not(.loading) > :is(.stage, .place) {
+  animation: appear 0.25s;
+}
+.map.walk .place {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0;
+  max-width: calc(100% - 12px);
+  will-change: transform;
+}
+/* If this were relative, iPads and iPhones would tell VoiceOver the wrong place for a label that's been moved. */
+.map.walk .place > span {
+  position: static;
+  margin-top: 0;
+}
+.map.walk .near:not(.played) > span {
+  background: #fff6cf;
+}
+.walk-hint {
+  color: var(--ink);
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 7px 16px;
+  border: var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  font-weight: 700;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.walk-hint.gone,
+.stick {
+  opacity: 0;
+}
+/* Where a finger is dragging. */
+.stick {
+  position: absolute;
+  left: -60px;
+  top: -60px;
+  width: 120px;
+  height: 120px;
+  border: 3px solid #ffffffcc;
+  border-radius: 50%;
+  background: #ffffff55;
+  pointer-events: none;
+  will-change: transform;
+}
+.stick.on {
+  opacity: 1;
+}
+.stick i {
+  position: absolute;
+  left: 34px;
+  top: 34px;
+  width: 46px;
+  height: 46px;
+  border: var(--line);
+  border-radius: 50%;
+  background: #fff;
+}
 .intro > .back {
   position: absolute;
   left: 12px;
@@ -7852,11 +7938,10 @@ const gamePicture = (name, cls) => artwork(drawing(`games/${name}`), cls);
 const gameIcon = mode => artwork(drawing(`icons/${mode}`), "game-icon");
 const placePicture = (i, id = theme) => drawing(`maps/${id}-${i + 1}`);
 const sceneryPicture = name => drawing(`scenery/${name}`);
-const mapPictures = (id = theme) => [
-  ...[0, 1, 2, 3].map(i => placePicture(i, id)),
-  ...THEMES[id].scenery.map(sceneryPicture),
-  friendPicture(id),
-];
+const mapPictures = (id = theme) =>
+  hasVillage(id)
+    ? [friendPicture(id)]
+    : [...[0, 1, 2, 3].map(i => placePicture(i, id)), ...THEMES[id].scenery.map(sceneryPicture), friendPicture(id)];
 const scene = id => `url("${drawing(`themes/${id}`)}")`;
 // For holdPlace(), as a background can't say when it has loaded.
 const scenePicture = id => readyArt(drawing(`themes/${id}`));
@@ -7876,6 +7961,8 @@ const smallFriend = id => readyArt(drawing(`themes/${id}-friend-small`));
 // The map's drawings depend only on the style, so they can be ready long before a set is chosen.
 function loadMap() {
   if (!navigator.connection?.saveData) mapPictures().forEach(src => readyArt(src));
+  // A map in 3D has nothing to fetch, but takes a moment to make. The page that's opening comes first.
+  if (hasVillage()) setTimeout(() => hasVillage() && readyVillage().catch(() => {}), 600);
 }
 function loadStyles() {
   if (!navigator.connection?.saveData) Object.keys(THEMES).forEach(id => smallFriend(id));
@@ -8497,14 +8584,15 @@ function menu(s, open) {
     played = GROUPS.indexOf(last?.group);
   stopGame();
   dress();
+  const walks = hasVillage(); // whether this style's map is one to walk around, in village/walk.js
   const places = GROUPS.map((group, i) => {
     const place = THEMES[theme].places[i];
     return el(
       "button",
-      { class: i === played ? "place played" : "place", onclick: () => openPlace(s, group, place) },
-      readyArt(placePicture(i), "building"),
+      { class: i === played ? "place played" : "place", onclick: walks ? null : () => openPlace(s, group, place) },
+      walks ? null : readyArt(placePicture(i), "building"),
       // The style's character waits where the student last played.
-      i === played ? readyArt(friendPicture(), "here") : null,
+      i === played && !walks ? readyArt(friendPicture(), "here") : null,
       el(
         "span",
         {},
@@ -8529,7 +8617,13 @@ function menu(s, open) {
     el("div", { class: "page wide" }, el("h1", { class: "step-title" }, s.title), map),
   );
   startScroll();
-  drawMap(map, places);
+  if (walks) {
+    const drawn = again => {
+      noVillages = !again;
+      if (!app.hidden && map.isConnected) menu(s);
+    };
+    walkMap(map, places, played, i => openPlace(s, GROUPS[i], THEMES[theme].places[i]), drawn);
+  } else drawMap(map, places);
   preload(s); // after the map, so its own pictures come first
   places[played]?.focus({ preventScroll: true });
   if (open) openPlace(s, open, THEMES[theme].places[GROUPS.indexOf(open)]);
@@ -8649,6 +8743,1203 @@ function openPlace(s, group, place) {
     el("div", { class: "row" }, el("button", { class: "btn", onclick: () => d.close() }, "Back to the map")),
   );
   openWindow(d);
+}
+/* ---------- simple solid shapes, for a map that's built in 3D ---------- */
+// Everything in a village is made of a few simple shapes, so a building is a page of code instead of a picture. A Solid collects shapes
+// into one list of triangles, each corner with its place, the way it faces and its colour. Around them goes a black outline like the one
+// in the drawings: the same shapes again, a little bigger and inside out. stage.js draws them.
+// x goes right, y up and z towards the student. Angles are in radians, turned around x, then y, then z.
+const INK = 0x1d1016;
+// Turns, then moves. Four by four, listed by column, as WebGL has them.
+function placed([x, y, z] = [0, 0, 0], [a, b, c] = [0, 0, 0], size = 1) {
+  const [sa, ca, sb, cb, sc, cc] = [a, b, c].flatMap(t => [Math.sin(t), Math.cos(t)]),
+    m = [cb * cc, ca * sc + sa * sb * cc, sa * sc - ca * sb * cc, 0, -cb * sc, ca * cc - sa * sb * sc, sa * cc + ca * sb * sc, 0, sb, -sa * cb, ca * cb, 0];
+  return [...m.map(v => v * size), x, y, z, 1];
+}
+// First b, then a.
+const combined = (a, b) =>
+  Array.from({ length: 16 }, (_, i) => [0, 1, 2, 3].reduce((sum, k) => sum + a[(i % 4) + k * 4] * b[k + 4 * ((i / 4) | 0)], 0));
+const turned = (m, [x, y, z]) => [0, 1, 2].map(i => m[i] * x + m[i + 4] * y + m[i + 8] * z);
+const unit = v => {
+  const long = Math.hypot(...v) || 1;
+  return v.map(n => n / long);
+};
+const minus = (a, b) => a.map((v, i) => v - b[i]);
+const crossed = ([a, b, c], [x, y, z]) => [b * z - c * y, c * x - a * z, a * y - b * x];
+const partWay = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+// A smooth line through points, as n + 1 points. The gaps between them can be uneven without it making loops (a centripetal Catmull-Rom spline).
+function smoothLine(points, n) {
+  const last = points.length - 1,
+    all = [minus(points[0], minus(points[1], points[0])), ...points, minus(points[last], minus(points[last - 1], points[last]))];
+  return Array.from({ length: n + 1 }, (_, k) => {
+    const at = (k / n) * last,
+      i = Math.min(last - 1, at | 0),
+      p = all.slice(i, i + 4),
+      t = [0];
+    for (let j = 0; j < 3; j++) t.push(t[j] + Math.sqrt(Math.hypot(...minus(p[j + 1], p[j])) || 1e-6));
+    const now = t[1] + (at - i) * (t[2] - t[1]),
+      mix = (a, b, from, to) => partWay(a, b, (now - from) / (to - from)),
+      [a, b, c] = [0, 1, 2].map(j => mix(p[j], p[j + 1], t[j], t[j + 1]));
+    return mix(mix(a, b, t[0], t[2]), mix(b, c, t[1], t[3]), t[1], t[2]);
+  });
+}
+
+class Solid {
+  // line: how thick the outline is, unless a shape says otherwise. 0 is none.
+  constructor(line = 0.09) {
+    this.line = line;
+    this.faces = [];
+    this.edges = [];
+  }
+  // Adds a shape that's a grid of points: point(i, j) gives [place, the way it faces, the way its outline goes].
+  // The last two are the same for round shapes. size stretches it.
+  grid(across, down, point, color, { at, turn, size, line = this.line } = {}) {
+    const m = placed(at, turn),
+      s = size || [1, 1, 1],
+      rows = [];
+    for (let j = 0; j <= down; j++) {
+      const row = [];
+      for (let i = 0; i <= across; i++) {
+        const [p, facing, out = facing] = point(i, j),
+          place = turned(m, p.map((v, k) => v * s[k])).map((v, k) => v + m[12 + k]),
+          long = Math.hypot(...out),
+          away = unit(turned(m, out.map((v, k) => v / s[k])));
+        row.push({ place, facing: unit(turned(m, facing.map((v, k) => v / s[k]))), edge: line ? place.map((v, k) => v + away[k] * long * line) : 0 });
+      }
+      rows.push(row);
+    }
+    for (let j = 0; j < down; j++)
+      for (let i = 0; i < across; i++) {
+        const [a, b, c, d] = [rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]];
+        this.triangle(a, b, c, color);
+        this.triangle(a, c, d, color);
+      }
+    return this;
+  }
+  // The corners go anticlockwise as seen from outside, which is how the outline is told from the shape.
+  triangle(a, b, c, color) {
+    const normal = crossed(minus(b.place, a.place), minus(c.place, a.place));
+    if (Math.hypot(...normal) < 1e-7) return; // where a shape comes to a point
+    const outward = [0, 1, 2].reduce((sum, k) => sum + normal[k] * (a.facing[k] + b.facing[k] + c.facing[k]), 0) >= 0,
+      corners = outward ? [a, b, c] : [a, c, b];
+    for (const v of corners) this.faces.push(...v.place, ...v.facing, color);
+    if (a.edge) for (const v of corners) this.edges.push(...v.edge);
+  }
+  box(w, h, d, color, at, turn, line) {
+    for (const [x, y, z] of [[0, 1, 2], [1, 2, 0], [2, 0, 1]])
+      for (const side of [-1, 1])
+        this.grid(
+          1,
+          1,
+          (i, j) => {
+            const corner = [0, 0, 0],
+              facing = [0, 0, 0];
+            corner[x] = i * 2 - 1;
+            corner[y] = j * 2 - 1;
+            corner[z] = facing[z] = side;
+            return [[(corner[0] * w) / 2, (corner[1] * h) / 2, (corner[2] * d) / 2], facing, corner];
+          },
+          color,
+          { at, turn, line },
+        );
+    return this;
+  }
+  // A ball. size stretches it. Small ones have fewer sides, as nobody can see them. top: only the part above this height, from -1 to 1.
+  ball(r, color, at, size, turn, line, top = -1) {
+    const big = r * (size ? Math.max(...size) : 1),
+      [across, down] = big < 0.13 ? [5, 4] : big < 0.3 ? [7, 5] : big < 0.6 ? [11, 8] : [16, 11],
+      reach = Math.acos(top);
+    const point = (i, j) => {
+      const a = (i / across) * Math.PI * 2,
+        b = (j / down) * reach,
+        out = [Math.cos(a) * Math.sin(b), Math.cos(b), Math.sin(a) * Math.sin(b)];
+      return [out.map(v => v * r), out];
+    };
+    return this.grid(across, down, point, color, { at, size, turn, line });
+  }
+  // A shape turned on a wheel, as a jar is: a list of [distance from the middle, height], from the bottom up.
+  wheel(points, color, at, size, turn, line, sides = 16) {
+    const slope = points.map((_, j) => {
+      const [a, b] = [points[Math.max(0, j - 1)], points[Math.min(points.length - 1, j + 1)]];
+      return unit([b[1] - a[1], a[0] - b[0]]);
+    });
+    const point = (i, j) => {
+      const a = (i / sides) * Math.PI * 2,
+        [r, y] = points[j];
+      return [
+        [Math.cos(a) * r, y, Math.sin(a) * r],
+        [Math.cos(a) * slope[j][0], slope[j][1], Math.sin(a) * slope[j][0]],
+      ];
+    };
+    return this.grid(sides, points.length - 1, point, color, { at, size, turn, line });
+  }
+  // A tube, or a cone if its ends are different sizes, with flat ends.
+  tube(top, low, h, color, at, turn, line, sides = 16, size) {
+    const lean = (low - top) / h;
+    const around = (i, r, y, facing, out) => {
+      const a = (i / sides) * Math.PI * 2,
+        spin = ([x, up]) => [Math.cos(a) * x, up, Math.sin(a) * x];
+      return [spin([r, y]), spin(facing), spin(out)];
+    };
+    const wall = (i, j) => around(i, j ? low : top, j ? -h / 2 : h / 2, [1, lean], [1, j ? -1 : 1]);
+    this.grid(sides, 1, wall, color, { at, turn, line, size });
+    for (const [r, y, up] of [[top, h / 2, 1], [low, -h / 2, -1]])
+      this.grid(sides, 1, (i, j) => around(i, j ? r : 0, y, [0, up], [j ? 1 : 0, up]), color, { at, turn, line, size });
+    return this;
+  }
+  // A pipe along a line of points.
+  pipe(points, r, color, line, sides = 6) {
+    const rings = points.map((p, k) => {
+      const along = unit(minus(points[Math.min(points.length - 1, k + 1)], points[Math.max(0, k - 1)])),
+        side = unit(crossed(along, Math.abs(along[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])),
+        up = crossed(side, along);
+      return { p, side, up };
+    });
+    const point = (i, j) => {
+      const a = (i / sides) * Math.PI * 2,
+        { p, side, up } = rings[j],
+        out = side.map((v, k) => v * Math.cos(a) + up[k] * Math.sin(a));
+      return [p.map((v, k) => v + out[k] * r), out];
+    };
+    return this.grid(sides, points.length - 1, point, color, { line });
+  }
+  // A flat shape that faces up, from the points around it, as [x, z]. It must bulge everywhere, as it's a fan from its middle.
+  // deep: how far down its sides go, in the colour given.
+  slab(points, y, color, deep = 0, side = color, line = 0) {
+    const mid = points.reduce((a, b) => partWay(a, b, 0.5)),
+      n = points.length,
+      at = i => points[i % n];
+    if (color !== null) this.grid(n, 1, (i, j) => [j ? [at(i)[0], y, at(i)[1]] : [mid[0], y, mid[1]], [0, 1, 0]], color, { line: 0 });
+    const wall = (i, j) => {
+      const [a, b] = [at(i + n - 1), at(i + 1)],
+        out = unit([b[1] - a[1], 0, a[0] - b[0]]);
+      return [[at(i)[0], y - j * deep, at(i)[1]], out[0] * (at(i)[0] - mid[0]) + out[2] * (at(i)[1] - mid[1]) > 0 ? out : out.map(v => -v)];
+    };
+    return deep ? this.grid(n, 1, wall, side, { line }) : this;
+  }
+  // A flat path along points, as [x, 0, z], with round ends.
+  path(points, half, y, color) {
+    const flat = { line: 0 },
+      n = points.length - 1;
+    const side = k => {
+      const [a, , c] = unit(minus(points[Math.min(n, k + 1)], points[Math.max(0, k - 1)]));
+      return [-c, 0, a];
+    };
+    this.grid(1, n, (i, j) => [points[j].map((v, k) => (k === 1 ? y : v + side(j)[k] * half * (i * 2 - 1))), [0, 1, 0]], color, flat);
+    for (const [x, , z] of [points[0], points[n]]) this.disc(half, y, color, [x, z]);
+    return this;
+  }
+  // A flat circle, or a ring with a hole in the middle.
+  disc(r, y, color, [x, z] = [0, 0], hole = 0) {
+    const point = (i, j) => {
+      const a = (i / 28) * Math.PI * 2,
+        far = j ? r : hole;
+      return [[x + Math.cos(a) * far, y, z + Math.sin(a) * far], [0, 1, 0]];
+    };
+    return this.grid(28, 1, point, color, { line: 0 });
+  }
+  // The finished list, packed small: for each corner, three numbers for its place, then a byte each for the way it faces, and for its colour.
+  // The outline comes after the shapes, facing nowhere.
+  pack() {
+    const solid = this.faces.length / 7,
+      edges = this.edges.length / 3,
+      data = new ArrayBuffer((solid + edges) * 20),
+      floats = new Float32Array(data),
+      ways = new Int8Array(data),
+      colors = new Uint8Array(data);
+    const paint = (i, c) => colors.set([c >> 16, (c >> 8) & 255, c & 255, 255], i * 20 + 16);
+    for (let i = 0; i < solid; i++) {
+      const f = i * 7;
+      for (let k = 0; k < 3; k++) {
+        floats[i * 5 + k] = this.faces[f + k];
+        ways[i * 20 + 12 + k] = Math.round(this.faces[f + 3 + k] * 127);
+      }
+      paint(i, this.faces[f + 6]);
+    }
+    for (let i = 0; i < edges; i++) {
+      for (let k = 0; k < 3; k++) floats[(solid + i) * 5 + k] = this.edges[i * 3 + k];
+      paint(solid + i, INK);
+    }
+    return { data, solid, edges };
+  }
+}
+/* ---------- drawing a village with WebGL ---------- */
+// This draws solid shapes with a black outline and flat shadows on the ground, and nothing else, which keeps it small and quick to start.
+// There's only ever one, moved from map to map, as browsers allow a page just a few and close the oldest without asking.
+// It draws only when it's told to, so a map that's standing still uses no battery.
+const SUN = unit([-18, 34, 20]);
+// Squashes anything flat along the sun's rays, just above the ground.
+const SHADOW = [1, 0, 0, 0, -SUN[0] / SUN[1], 0, -SUN[2] / SUN[1], 0, 0, 0, 1, 0, 0, 0.1, 0, 1];
+const WHOLE = placed();
+
+// Gives nothing if this device can't. gone: called if the device takes it away, as it can when it's short of memory.
+function openStage(gone) {
+  const canvas = el("canvas", { class: "stage", "aria-hidden": "true" }),
+    gl = canvas.getContext("webgl", { alpha: false, stencil: true, antialias: true });
+  if (!gl) return null;
+  const part = (type, code) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, code);
+    gl.compileShader(s);
+    return s;
+  };
+  const program = gl.createProgram();
+  // Three steps of light, as in a cartoon.
+  gl.attachShader(
+    program,
+    part(
+      gl.VERTEX_SHADER,
+      `attribute vec3 place; attribute vec3 way; attribute vec4 color;
+      uniform mat4 view; uniform mat4 at;
+      varying vec3 facing; varying vec3 paint;
+      void main() { gl_Position = view * at * vec4(place, 1.0); facing = mat3(at[0].xyz, at[1].xyz, at[2].xyz) * way; paint = color.rgb; }`,
+    ),
+  );
+  gl.attachShader(
+    program,
+    part(
+      gl.FRAGMENT_SHADER,
+      `precision mediump float;
+      varying vec3 facing; varying vec3 paint; uniform vec3 sun; uniform vec4 only;
+      void main() {
+        float size = length(facing);
+        float light = size < 0.01 ? 0.0 : dot(facing / size, sun);
+        float shade = size < 0.01 ? 1.0 : light > 0.36 ? 1.0 : light > -0.2 ? 0.93 : 0.82;
+        gl_FragColor = only.a > 0.0 ? only : vec4(paint * shade, 1.0);
+      }`,
+    ),
+  );
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  gl.useProgram(program);
+  const slot = name => gl.getAttribLocation(program, name),
+    setting = name => gl.getUniformLocation(program, name),
+    [place, way, color] = ["place", "way", "color"].map(slot),
+    [view, at, sun, only] = ["view", "at", "sun", "only"].map(setting);
+  for (const s of [place, way, color]) gl.enableVertexAttribArray(s);
+  gl.uniform3fv(sun, SUN);
+  gl.enable(gl.DEPTH_TEST);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  const stage = { canvas, lost: false };
+  canvas.addEventListener("webglcontextlost", () => {
+    stage.lost = true;
+    gone();
+  });
+  // Sends a finished Solid to the graphics chip. free() takes it away again.
+  stage.keep = ({ data, solid, edges }) => {
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    return { buffer, solid, edges };
+  };
+  stage.free = thing => gl.deleteBuffer(thing.buffer);
+  // Whether everything has worked so far. It's slow to ask, so not while anything moves.
+  stage.isFine = () => !stage.lost && !gl.getError();
+  // Gives everything back to the device.
+  stage.quit = () => gl.getExtension("WEBGL_lose_context")?.loseContext();
+  stage.resize = (w, h) => {
+    if (canvas.width === w && canvas.height === h) return;
+    canvas.width = w;
+    canvas.height = h;
+  };
+  const use = thing => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, thing.buffer);
+    gl.vertexAttribPointer(place, 3, gl.FLOAT, false, 20, 0);
+    gl.vertexAttribPointer(way, 3, gl.BYTE, true, 20, 12);
+    gl.vertexAttribPointer(color, 4, gl.UNSIGNED_BYTE, true, 20, 16);
+  };
+  const each = (things, does) => {
+    for (const t of things) {
+      use(t.thing);
+      does(t);
+    }
+  };
+  const solidly = t => {
+    gl.uniformMatrix4fv(at, false, t.at || WHOLE);
+    gl.drawArrays(gl.TRIANGLES, 0, t.thing.solid);
+  };
+  // land: the ground, which shadows fall on. around: what's beside it. things: everything standing on it. Each is { thing, at }.
+  stage.draw = (camera, sky, land, around, things) => {
+    if (stage.lost) return;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(...sky, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+    gl.uniformMatrix4fv(view, false, camera);
+    gl.uniform4f(only, 0, 0, 0, 0);
+    // The ground leaves a mark wherever it's drawn, and a shadow wipes it off, so that two shadows are no darker than one, and none fall on the sea.
+    gl.enable(gl.STENCIL_TEST);
+    gl.stencilFunc(gl.ALWAYS, 1, 255);
+    gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
+    each([land], solidly);
+    gl.stencilFunc(gl.EQUAL, 1, 255);
+    gl.stencilOp(gl.KEEP, gl.KEEP, gl.ZERO);
+    gl.enable(gl.BLEND);
+    gl.depthMask(false);
+    gl.uniform4f(only, 0.1, 0.22, 0.03, 0.3);
+    each(things, t => solidly({ thing: t.thing, at: combined(SHADOW, t.at || WHOLE) }));
+    gl.uniform4f(only, 0, 0, 0, 0);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.STENCIL_TEST);
+    const all = [...around, ...things];
+    each(all, solidly);
+    // Only the far side of each outline, which shows around the edge of its shape.
+    gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.FRONT);
+    each(all, t => {
+      gl.uniformMatrix4fv(at, false, t.at || WHOLE);
+      gl.drawArrays(gl.TRIANGLES, t.thing.solid, t.thing.edges);
+    });
+    gl.disable(gl.CULL_FACE);
+  };
+  return stage;
+}
+/* ---------- the Hanok village in 3D ---------- */
+// The same four places, plants and tiger as the drawings in art/, made of the shapes in solids.js. Each place faces the student, is about
+// 8 wide and 5 deep, with its middle at 0, and stands on the ground at a height of 0. walk.js puts them on the map.
+const hanokVillage = (() => {
+  const WOOD = 0xb87443,
+    DARK = 0x8a5230,
+    CREAM = 0xfff0cf,
+    STONE = 0xb3a9a6,
+    FLOOR = 0xe5b677,
+    WHITE = 0xffffff,
+    RED = 0xe4483f,
+    BLUE = 0x2f62c9,
+    YELLOW = 0xffd633,
+    GREEN = 0x2f9a4c;
+  const LYING = [Math.PI / 2, 0, 0], // a tube along z
+    ACROSS = [0, 0, Math.PI / 2]; // and along x
+  const JAR = [[0, 0], [0.62, 0], [0.95, 0.45], [1.02, 0.85], [0.86, 1.3], [0.6, 1.55]]; // an onggi, on a wheel
+  const around = (n, does) => {
+    for (let i = 0; i < n; i++) does((i / n) * Math.PI * 2, i);
+  };
+  // What a house stands on, with a row of round stones at the front.
+  function stones(s, w, d) {
+    s.box(w - 0.3, 0.55, d - 0.3, STONE, [0, 0.28, 0]);
+    const n = Math.round(w / 1.25);
+    for (let i = 0; i < n; i++) s.ball(0.68, i % 2 ? STONE : 0x9d9492, [-w / 2 + (w * (i + 0.5)) / n, 0.3, d / 2 - 0.35], [1, 0.62, 0.8]);
+  }
+
+  function school() {
+    const s = new Solid();
+    stones(s, 8.4, 5.6);
+    s.box(2.3, 0.4, 1, 0xcfc4bd, [0, 0.2, 3.1]);
+    s.box(6.8, 0.12, 4.2, FLOOR, [0, 0.62, 0]).box(6.8, 3, 0.2, CREAM, [0, 2.1, -2]);
+    for (const x of [-3.4, 3.4]) {
+      s.box(0.2, 3, 4, CREAM, [x, 2.1, 0]);
+      for (const z of [-2, 2]) s.box(0.42, 3.2, 0.42, WOOD, [x, 2.1, z]);
+    }
+    s.box(7.4, 0.4, 0.42, WOOD, [0, 3.6, 2]);
+    // Paper doors, open at the sides.
+    for (const x of [-2.62, 2.62]) {
+      s.box(1.3, 2.8, 0.16, 0xfffaf0, [x, 2.05, 2.22]);
+      for (let i = -2; i <= 2; i++) s.box(0.09, 2.8, 0.1, WOOD, [x + i * 0.29, 2.05, 2.34], undefined, 0);
+      for (let i = -3; i <= 3; i++) s.box(1.3, 0.09, 0.1, WOOD, [x, 2.05 + i * 0.42, 2.34], undefined, 0);
+    }
+    // Low desks, each with an open book.
+    for (const x of [-1, 1])
+      for (const z of [0.9, -0.7]) {
+        s.box(1.4, 0.14, 0.8, WOOD, [x, 1.25, z], undefined, 0.06);
+        for (const k of [-1, 1]) {
+          s.box(0.14, 0.6, 0.6, DARK, [x + k * 0.5, 0.95, z], undefined, 0.05);
+          s.box(0.42, 0.06, 0.55, WHITE, [x + k * 0.21, 1.38, z], [0, 0, k * -0.16], 0.04);
+        }
+      }
+    // A thatched roof, with a smaller piece on top and a ragged edge.
+    s.wheel([[4.5, -0.15], [4.55, 0.25], [3.6, 1.25], [2.2, 2.1], [1.5, 2.42], [0, 2.5]], 0xf0bd4c, [0, 3.75, 0], [1.04, 1, 0.8], undefined, undefined, 28);
+    s.wheel([[2.3, 0], [2.2, 0.3], [1.5, 0.66], [0, 0.75]], 0xf7cb62, [0, 5.75, 0], [1.04, 1, 0.8], undefined, undefined, 24);
+    around(26, (a, i) => s.ball(0.42, i % 2 ? 0xf0bd4c : 0xe3a93a, [Math.sin(a) * 4.62, 3.72, Math.cos(a) * 3.55], [1, 0.75, 1], undefined, 0.06));
+    return s;
+  }
+
+  function market() {
+    const s = new Solid(),
+      stripe = 0xe8574f;
+    s.box(8, 1.2, 2.6, DARK, [0, 0.7, 0.6]).box(8.6, 0.35, 3.2, WOOD, [0, 1.45, 0.6]).box(8, 2.6, 0.14, CREAM, [0, 3, -1.5]);
+    for (const x of [-3.9, 3.9]) s.box(0.4, 5.2, 0.4, WOOD, [x, 2.6, -1.4]).box(0.36, 3.2, 0.36, WOOD, [x, 3, 1.9]);
+    s.tube(0.2, 0.2, 8.8, WOOD, [0, 5.75, -1.4], ACROSS);
+    for (const x of [-4.4, 4.4]) s.ball(0.36, WOOD, [x, 5.75, -1.4]);
+    for (let i = 0; i < 8; i++) {
+      const x = -3.85 + i * 1.1,
+        c = i % 2 ? 0xfff3dc : stripe;
+      s.box(1.1, 0.16, 3.5, c, [x, 5.15, 0.1], [0.36, 0, 0], 0.07);
+      s.tube(0.55, 0.55, 0.16, c, [x, 4.45, 1.77], LYING, 0.07).box(1.1, 0.4, 0.17, c, [x, 4.6, 1.77], undefined, 0);
+    }
+    // Six in each basket: five around, and one on top. top adds a stalk or leaves.
+    const basket = (x, colors, top) => {
+      s.tube(1.22, 0.85, 0.55, 0xe3b065, [x, 1.95, 0.9]);
+      colors.forEach((c, i) => {
+        const a = (i / 5) * Math.PI * 2 + 0.3,
+          at = i > 4 ? [x, 2.95, 0.9] : [x + Math.cos(a) * 0.62, 2.42, 0.9 + Math.sin(a) * 0.6];
+        s.ball(0.42, c, at, undefined, undefined, 0.06);
+        top?.(at);
+      });
+    };
+    basket(-2.7, Array(6).fill(0xe03a36), ([x, y, z]) => s.tube(0.03, 0.03, 0.28, 0x5c3a1e, [x, y + 0.5, z], undefined, 0.03, 5));
+    basket(0, Array(6).fill(0xf58a26), ([x, y, z]) => s.tube(0.17, 0.2, 0.08, 0x3e9b3f, [x, y + 0.44, z], undefined, 0.04, 5));
+    basket(2.7, [0xf6a8cf, WHITE, 0x63b365, 0xf6a8cf, WHITE, 0x63b365]);
+    return s;
+  }
+
+  // A tiled roof: it curves down from the ridge, and its corners lift.
+  function tiledRoof(s, y) {
+    // u: from side to side, -1 to 1. v: from the ridge, 0, to the edge, 1.
+    const at = (u, v, side, up = 0) => [
+      u * (3.7 + 0.9 * v),
+      y + 2.1 * (1 - v) ** 1.5 + 0.45 * Math.abs(u) ** 3 * (0.4 + v) + up,
+      side * v * (side > 0 ? 2.75 : 3),
+    ];
+    const none = { line: 0 },
+      TILE = 0x5d6076,
+      ROUND = 0x73778f;
+    for (const side of [1, -1]) {
+      s.grid(14, 7, (i, j) => [at(i / 7 - 1, j / 7, side), [0, 0.8, side * 0.6]], TILE, none);
+      for (let i = 0; i <= 8; i++) {
+        const u = -1 + i / 4;
+        s.pipe(Array.from({ length: 9 }, (_, k) => at(u, k / 8, side, 0.06)), 0.15, ROUND, 0.05);
+        s.tube(0.3, 0.3, 0.24, 0xd6d3d8, at(u, 1, side, -0.02), LYING, 0.07);
+      }
+      s.pipe(Array.from({ length: 9 }, (_, k) => at(-1 + k / 4, 1, side, -0.16)), 0.17, 0x4b4e62, 0.07);
+    }
+    // Its two ends, from the front edge to the back one.
+    for (const u of [-1, 1]) s.grid(1, 7, (i, j) => [at(u, j / 7, i ? 1 : -1), [u, 0, 0]], TILE, none);
+    s.pipe(Array.from({ length: 9 }, (_, k) => at((-1 + k / 4) * 1.04, 0, 1, 0.16)), 0.3, TILE);
+    for (const u of [-1.05, 1.05]) s.ball(0.44, ROUND, at(u, 0, 1, 0.28));
+  }
+
+  function kiteWorkshop() {
+    const s = new Solid();
+    stones(s, 8.2, 5.2);
+    s.box(6.8, 3.1, 0.2, CREAM, [0, 2.1, -1.2]).box(6.6, 0.12, 3.6, FLOOR, [0, 0.6, 0.2]);
+    for (const x of [-3.3, 3.3]) s.box(0.42, 3.3, 0.42, WOOD, [x, 2.2, 1.7]).box(0.2, 3.1, 2.8, CREAM, [x, 2.1, 0.1]);
+    s.box(7.4, 0.42, 0.42, WOOD, [0, 3.7, 1.7]);
+    // Shield kites, each with a round hole.
+    const kites = [
+      [RED, BLUE],
+      [YELLOW, BLUE, RED],
+      [GREEN, YELLOW, BLUE, RED],
+    ];
+    kites.forEach((colors, k) => {
+      const x = (k - 1) * 2,
+        y = 2.35;
+      s.box(1.7, 2, 0.1, 0xfffdf6, [x, y, 1.95], [0, 0, (k - 1) * -0.05], 0.07).box(0.2, 0.42, 0.24, WOOD, [x, 3.42, 1.98], undefined, 0.05);
+      colors.forEach((c, i) => {
+        const slice = (across, down) => {
+          const a = Math.PI + ((i + across / 5) / colors.length) * Math.PI;
+          return [[x + Math.cos(a) * 0.78 * down, y + Math.sin(a) * 0.86 * down, 2.03], [0, 0, 1]];
+        };
+        s.grid(5, 1, slice, c, { line: 0 });
+      });
+      s.tube(0.25, 0.25, 0.06, WHITE, [x, y, 2.06], LYING, 0.05);
+    });
+    // Bamboo, and thread to fly them with.
+    for (let i = 0; i < 3; i++) s.tube(0.16, 0.16, 2.3, 0xe0b45c, [-3.55 + i * 0.34, 1.7, 2.35], [-0.12, 0, 0.14 - i * 0.12], 0.06, 8);
+    for (const [x, r, h] of [[3.1, 0.5, 1.1], [2, 0.36, 0.8]]) {
+      s.tube(r * 0.85, r * 0.85, h, WHITE, [x, 0.65 + h / 2, 2.5], undefined, 0.06);
+      for (const y of [0.66, 0.65 + h]) s.tube(r * 1.15, r * 1.15, 0.13, WOOD, [x, y, 2.5], undefined, 0.06);
+    }
+    tiledRoof(s, 4.25);
+    return s;
+  }
+
+  function gamesYard() {
+    const s = new Solid();
+    s.tube(4.3, 4.4, 0.16, 0xf5d592, [0, 0.08, 0.2], undefined, undefined, 36, [1, 1, 0.68]);
+    // A seesaw on a log.
+    const tilt = 0.24,
+      on = d => [0.7 + Math.cos(tilt) * d, 1.42 + Math.sin(tilt) * d, 0];
+    s.tube(0.6, 0.6, 1.3, DARK, [0.7, 0.72, 0], LYING).tube(0.42, 0.42, 1.34, 0xe0aa6a, [0.7, 0.72, 0], LYING, 0);
+    s.box(4.4, 0.26, 1.15, 0xd18d50, on(0), [0, 0, tilt]);
+    for (const k of [-1, 1]) s.box(0.55, 0.28, 1.17, BLUE, on(k * 2.45), [0, 0, tilt]).box(0.6, 0.28, 1.17, RED, on(k * 3), [0, 0, tilt]);
+    // Arrows to throw, in a jar.
+    s.wheel(JAR, 0x9a5a34, [-2.9, 0.15, -0.5]).tube(0.78, 0.7, 0.24, WOOD, [-2.9, 1.75, -0.5]);
+    for (const [lean, c] of [[-0.3, RED], [0, BLUE], [0.3, RED]]) {
+      const along = d => [-2.9 - Math.sin(lean) * d, 1.3 + Math.cos(lean) * d, -0.5],
+        [x, y, z] = along(2.4);
+      s.tube(0.09, 0.09, 2.4, FLOOR, along(1.1), [0, 0, lean], 0.06, 6);
+      for (const k of [-1, 1]) s.box(0.26, 0.8, 0.14, c, [x + k * 0.15, y + 0.1, z], [0, 0, lean - k * 0.42], 0.06);
+    }
+    // A jegi to kick.
+    s.tube(0.34, 0.3, 0.3, YELLOW, [-1, 0.32, 1.9]);
+    around(8, a => s.box(0.17, 0.95, 0.05, WHITE, [-1 + Math.cos(a) * 0.3, 0.9, 1.9 + Math.sin(a) * 0.3], [Math.sin(a) * 0.4, 0, -Math.cos(a) * 0.4], 0.045));
+    return s;
+  }
+
+  function tree() {
+    const s = new Solid().tube(0.34, 0.55, 2, 0xb06a35, [0, 1, 0]);
+    for (const [x, y, z, r] of [[0, 3.3, 0, 1.5], [-1.1, 2.7, 0.2, 1.05], [1.1, 2.7, 0.2, 1.05], [0, 2.6, 0.9, 1], [0, 2.8, -0.8, 1]])
+      s.ball(r, 0x57c04a, [x, y, z], [1, 0.9, 1]);
+    return s;
+  }
+  function azalea() {
+    const s = new Solid(0.07),
+      flowers = [[-0.9, 0.95, 0.4], [-0.3, 1.2, 0.35], [0.4, 1.15, 0.4], [0.95, 0.9, 0.45], [0, 0.65, 0.75], [-0.6, 0.4, 0.78], [0.65, 0.4, 0.82], [0.1, 1.4, -0.3]];
+    for (const [x, z, r] of [[-0.6, 0, 0.75], [0.6, 0.1, 0.75], [0, -0.3, 0.9]]) s.ball(r, 0x4fae40, [x, 0.5, z], [1, 0.85, 1]);
+    for (const [x, y, z] of flowers) {
+      // Flat, with five petals, as there are a lot of them.
+      const petal = (i, j) => {
+        const a = (i / 20) * Math.PI * 2,
+          r = j * (0.2 + 0.12 * Math.abs(Math.sin(a * 2.5)));
+        return [[Math.cos(a) * r, Math.sin(a) * r, (1 - j) * 0.06], [0, 0.6, 0.8]];
+      };
+      s.grid(20, 1, petal, 0xf373b2, { at: [x, y, z + 0.1], turn: [-0.5, 0, 0], line: 0 });
+      s.ball(0.09, 0xc92e72, [x, y + 0.02, z + 0.16], undefined, undefined, 0);
+    }
+    return s;
+  }
+  function onggi() {
+    const s = new Solid();
+    for (const [x, z, k] of [[0.2, -0.5, 1.15], [-0.95, 0.45, 0.8], [0.95, 0.6, 0.62]]) {
+      s.wheel(JAR, 0x7a4a35, [x, 0, z], [k, k, k]).tube(0.72 * k, 0.78 * k, 0.22 * k, 0xb87350, [x, 1.62 * k, z]);
+      s.tube(1.035 * k, 1.035 * k, 0.09 * k, 0xb87350, [x, 0.92 * k, z], undefined, 0);
+    }
+    return s;
+  }
+
+  // The tiger, in pieces that move by themselves. at: the joint each one turns around. Its face is towards z.
+  function tiger() {
+    const ORANGE = 0xf7992c,
+      CREAMY = 0xfff2da,
+      PINK = 0xf07ab8,
+      HOT = 0xe83c86,
+      TROUSERS = 0x4c7de0,
+      THIN = 0.055;
+    const body = new Solid(THIN);
+    body.tube(0.42, 0.68, 0.95, PINK, [0, 1.12, 0]).tube(0.5, 0.42, 0.35, TROUSERS, [0, 0.62, 0]);
+    // The collar of the hanbok, and its ribbon: one loop and two tails.
+    for (const k of [-1, 1]) body.box(0.12, 0.5, 0.06, WHITE, [k * 0.12, 1.42, 0.45], [-0.25, 0, k * 0.5], 0.02);
+    body.ball(0.12, HOT, [0.12, 1.2, 0.6]).ball(0.17, HOT, [0.34, 1.24, 0.56], [1.2, 0.7, 0.5]);
+    body.box(0.13, 0.62, 0.05, HOT, [0.02, 0.88, 0.66], [-0.25, 0, -0.15], 0.035).box(0.13, 0.54, 0.05, HOT, [0.22, 0.92, 0.64], [-0.25, 0, 0.12], 0.035);
+    const tail = smoothLine([[0, 0.75, -0.5], [0.1, 0.8, -1], [0.25, 1.3, -1.3], [0.25, 1.85, -1.15]], 20);
+    body.pipe(tail, 0.15, ORANGE, THIN, 8).ball(0.21, CREAMY, tail[20]);
+    for (const i of [7, 11, 15]) body.pipe(tail.slice(i, i + 2), 0.168, INK, 0, 8);
+
+    const head = new Solid(THIN),
+      R = [0.86, 0.74, 0.74];
+    head.ball(1, ORANGE, [0, 0, 0], R);
+    // Puts something flat on the head. a: how far round to the side. b: how far up.
+    const on = (a, b, size, c, spin = 0) => {
+      const out = [Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)];
+      head.ball(1, c, out.map((v, i) => v * R[i]), size, [-b, a, spin], 0);
+    };
+    head.ball(0.5, CREAMY, [0, -0.26, 0.42], [1.2, 0.72, 0.78], undefined, 0);
+    for (const k of [-1, 1]) {
+      on(k * 0.42, 0.1, [0.085, 0.115, 0.05], INK);
+      on(k * 0.42 + 0.02, 0.15, [0.03, 0.035, 0.07], WHITE);
+      on(k * 1.25, 0.12, [0.05, 0.22, 0.05], INK, k * 1.25);
+      on(k * 1.25, -0.22, [0.05, 0.2, 0.05], INK, k * 1.45);
+      on(k * 0.28, 0.85, [0.05, 0.16, 0.05], INK, k * 0.5);
+      head.ball(0.27, ORANGE, [k * 0.58, 0.66, -0.02], [1, 1.08, 0.55], [0, 0, -k * 0.35]);
+      head.ball(0.16, PINK, [k * 0.59, 0.66, 0.11], [1, 1.1, 0.4], [0, 0, -k * 0.35], 0);
+    }
+    head.ball(0.12, INK, [0, -0.09, 0.82], [1.25, 0.8, 0.7], undefined, 0).ball(0.15, 0xc2305c, [0, -0.38, 0.755], [1.1, 0.95, 0.4], undefined, 0.025);
+    head.ball(0.1, 0xff8fb0, [0, -0.44, 0.79], [1, 0.7, 0.4], undefined, 0);
+    on(0, 0.95, [0.055, 0.22, 0.05], INK);
+    // The stripes on the back of the head go across, as slanted ones looked like an angry face.
+    for (const [b, w] of [[0.75, 0.2], [0.35, 0.3], [-0.05, 0.22]]) on(Math.PI, b, [w, 0.05, 0.05], INK);
+
+    const leg = new Solid(THIN).tube(0.25, 0.29, 0.42, TROUSERS, [0, -0.14, 0]).ball(0.27, CREAMY, [0, -0.45, 0.09], [0.95, 0.62, 1.25]);
+    const arm = k => new Solid(THIN).tube(0.16, 0.23, 0.58, PINK, [k * 0.12, -0.24, 0], [0, 0, k * 0.45]).ball(0.2, CREAMY, [k * 0.27, -0.58, 0.02]);
+    return {
+      body: { solid: body, at: [0, 0, 0] },
+      head: { solid: head, at: [0, 2.2, 0] },
+      legs: [-1, 1].map(k => ({ solid: leg, at: [k * 0.28, 0.62, 0] })),
+      arms: [-1, 1].map(k => ({ solid: arm(k), at: [k * 0.42, 1.45, 0] })),
+    };
+  }
+
+  return {
+    places: [school, market, kiteWorkshop, gamesYard],
+    tops: [7, 6, 7.2, 4.9], // how high each one's label is
+    // room: how close anything can get to the middle of it. tall: it could hide the path.
+    plants: [
+      { make: tree, room: 0.9, tall: true },
+      { make: azalea, room: 0.9 },
+      { make: onggi, room: 1.1 },
+    ],
+    friend: tiger,
+    size: 1.12, // of the character
+    grass: 0xb5ee51,
+    bank: 0x86c838, // the edge of the grass
+    earth: 0xd49a5c,
+    path: 0xf7e2b4,
+    verge: 0xc9a86a, // the edge of the path
+    sea: [0.557, 0.863, 0.949],
+    foam: [0xb9ecf8, 0xdff7fb],
+  };
+})();
+/* ---------- a map to walk around, in 3D ---------- */
+// Some styles have a village instead of a drawn map. The student's character walks to one of the four places, and the games there open.
+// They can drag anywhere, use the arrow keys, or tap a place or the ground. Tapping a place again while on the way opens it at once,
+// and so does choosing it with a keyboard or a screen reader, or when the device is set to reduce motion.
+// If a device can't draw it, or is too slow, it gets the drawn map, which every style still has. The village fills the box called .map, and
+// only the labels are HTML. Nothing is drawn while everything's still, or behind a window.
+const VILLAGES = { hanok: hanokVillage };
+let noVillages = false; // once one hasn't worked, until the site is opened again
+let hasWalked = false; // so the hint is shown only until then
+let losses = 0; // how many times the device has taken the drawing away
+let leaveVillage = () => {}; // takes down the map that's open, if any. stopGame calls it whenever the page changes.
+const hasVillage = (id = theme) => Object.hasOwn(VILLAGES, id) && !noVillages;
+
+// The village for one style, made once and kept, as students come back to the map after every game. It's made in small steps, so that
+// nothing freezes, and before the map opens if there's time. ready: whether it's all there.
+let village = null;
+function readyVillage(id = theme) {
+  if (village?.id === id && !village.stage?.lost) return village.made;
+  if (village?.stage && !village.stage.lost) village.close();
+  const v = (village = { id, ready: false, stage: null }),
+    { places, plants, friend } = VILLAGES[id],
+    step = async () => {
+      await new Promise(next => setTimeout(next));
+      if (v.stage.lost) throw new Error("The device took the drawing away");
+    };
+  v.stage = openStage(() => v.lost?.());
+  if (!v.stage) return (v.made = Promise.reject(new Error("WebGL doesn't work here")));
+  const keep = solid => v.stage.keep(solid.pack());
+  v.close = () => {
+    v.stage.lost = true;
+    v.stage.canvas.remove();
+    v.stage.quit();
+  };
+  v.made = (async () => {
+    v.places = [];
+    for (const make of places) {
+      v.places.push(keep(make()));
+      await step();
+    }
+    v.plants = [];
+    for (const { make } of plants) {
+      v.plants.push(keep(make()));
+      await step();
+    }
+    const kept = new Map(),
+      piece = ({ solid, at }) => ({ thing: kept.get(solid) || kept.set(solid, keep(solid)).get(solid), at }),
+      { body, head, legs, arms } = friend();
+    v.friend = { body: piece(body), head: piece(head), legs: legs.map(piece), arms: arms.map(piece) };
+    if (!v.stage.isFine()) throw new Error("There isn't enough memory");
+    v.ready = true;
+  })();
+  return v.made;
+}
+
+// Where everything goes, as [x, z], for a map that's taller than it is wide, or not. land: half its width and length, and its middle.
+const villagePlan = tall =>
+  tall
+    ? { places: [[-5.4, -19], [5.4, -8], [-5.4, 3], [5.4, 14]], land: [12, 26, 0.5], front: 5.9, start: [1.2, -1], plants: 20, treesTo: 17 }
+    : { places: [[-8.8, -11], [9.2, -11], [-12.2, 5.6], [11.6, 5.6]], land: [19.5, 18, 0.2], front: 6.4, start: [2, 1.4], plants: 24, treesTo: 4 };
+// The land is a rectangle with very round corners. This is how far out a place is: 1 is the edge.
+const outOnLand = ([across, along, middle], x, z) => (Math.abs(x / across) ** 3.4 + Math.abs((z - middle) / along) ** 3.4) ** (1 / 3.4);
+
+// Lays out the village: the land with its path, where the plants grow, and what a character can't walk through.
+function layVillage(tall) {
+  const look = VILLAGES[village.id],
+    plan = villagePlan(tall),
+    { land, front } = plan,
+    doors = plan.places.map(([x, z]) => [x, 0, z + 4.1]),
+    r = plan.places.map(([x, z]) => [x, 0, z + front]),
+    line = tall
+      ? [r[0], [0.2, 0, -14], [0, 0, -5], [r[1][0] - 0.6, 0, r[1][2]], [2, 0, -2], [-0.2, 0, 6], r[2], [-1, 0, 9.5], [0, 0, 16.5], r[3]]
+      : [r[0], [0, 0, -4.9], [r[1][0] - 0.6, 0, r[1][2]], [5.5, 0, -2.6], [0.5, 0, -0.4], [-3.6, 0, 3.6], [-6, 0, 9.6], r[2], [0, 0, 12.6], r[3]],
+    road = smoothLine(line, 160),
+    shore = (k, waves = 0) =>
+      Array.from({ length: 96 }, (_, i) => {
+        const a = (i / 96) * Math.PI * 2,
+          [c, s] = [Math.cos(a), Math.sin(a)],
+          far = k / (Math.abs(c) ** 3.4 + Math.abs(s) ** 3.4) ** (1 / 3.4) + waves * Math.sin(a * 9);
+        return [c * land[0] * far, s * land[1] * far + land[2]];
+      });
+  const ground = new Solid(0).slab(shore(1), 0, look.grass);
+  for (const [half, y, color] of [[1.42, 0.03, look.verge], [1.2, 0.06, look.path]]) {
+    ground.path(road, half, y, color);
+    doors.forEach((d, i) => ground.path([r[i], partWay(r[i], d, 0.5), d], half, y + 0.005, color));
+  }
+  doors.forEach(([x, , z], i) => ground.disc(1.08, 0.08, [0xc72a78, 0x1757b8, 0x1c7a38, 0xb85200][i], [x, z], 0.78));
+  const around = new Solid(0.12)
+    .slab(shore(1.16, 0.012), -1.75, look.foam[0])
+    .slab(shore(1.1, 0.012), -1.7, look.foam[1])
+    .slab(shore(1), 0, null, 0.55, look.bank, 0.1)
+    .slab(shore(0.998), -0.5, null, 1.5, look.earth, 0.1);
+
+  const blocks = plan.places.map(([x, z]) => ({ x, z: z + 0.1, w: 4.2, d: 2.75 })),
+    plants = [];
+  // Always the same scatter for the same shape, so nothing jumps about.
+  let seed = 11;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647,
+    near = (p, x, z, far) => Math.hypot(p[0] - x, p[2] - z) < far;
+  for (let tries = 0; tries < 900 && plants.length < plan.plants; tries++) {
+    const x = (random() * 2 - 1) * land[0],
+      z = (random() * 2 - 1) * land[1] + land[2],
+      kind = plants.length % look.plants.length,
+      { room, tall: high } = look.plants[kind];
+    if (outOnLand(land, x, z) > 0.9 || road.some(p => near(p, x, z, 2.9)) || doors.some(p => near(p, x, z, 3.4))) continue;
+    if (blocks.some(b => (b.r ? Math.hypot(b.x - x, b.z - z) < 3.3 : Math.abs(b.x - x) < b.w + 1.4 && Math.abs(b.z - z) < b.d + 1.3))) continue;
+    // Nothing that would hide a place or the path behind it.
+    if (high && (z > plan.treesTo || road.some(([a, , b]) => Math.abs(a - x) < 3 && z > b && z < b + 7))) continue;
+    if (high && plan.places.some(([a, b]) => Math.abs(a - x) < 5.5 && z > b && z < b + 9)) continue;
+    const size = 0.85 + random() * 0.3;
+    plants.push({ thing: village.plants[kind], at: placed([x, 0, z], [0, high ? random() * 6 : random() - 0.5, 0], size) });
+    blocks.push({ x, z, r: room * size });
+  }
+  return { ...plan, doors, road, blocks, plants, ground: village.stage.keep(ground.pack()), around: village.stage.keep(around.pack()) };
+}
+
+const TOO_SLOW = { blur: 42, stop: 80 }; // how many milliseconds between drawings before it's less sharp, and before it gives up
+const WALKER = 0.55; // how wide the character is, from its middle
+
+// Fills the map. places: the button for each place. started: the place the student last played at, or -1. arrive: opens a place's games.
+// failed: shows the drawn map instead.
+function walkMap(map, places, started, arrive, failed) {
+  map.classList.add("walk", "loading");
+  const { tops, friend: _, size: friendSize, sea } = VILLAGES[theme],
+    stick = el("div", { class: "stick" }, el("i")),
+    hint = el("p", { class: "walk-hint" }, isPhoneOrTablet() ? "Drag or tap to walk." : "Click, drag or use the arrow keys to walk."),
+    left = new AbortController(), // stops listening when the map has gone
+    keys = new Set(),
+    isPaused = () => !!document.querySelector("dialog[open]"); // nothing moves behind a window
+  let w = 0,
+    h = 0,
+    tall,
+    v, // the village
+    town, // how it's laid out here
+    pos = [0, 0, 0],
+    facing = 0,
+    target = null, // the points still to walk through, with place: the one it ends at
+    drag = null,
+    armed = true, // whether walking into a doorway opens it. Not for the one the character's standing in.
+    strides = 0,
+    going = 0, // 0 is standing and 1 is walking, and in between while it changes
+    stuck = 0,
+    waving = 4, // seconds left
+    aim = null, // what the camera looks at
+    pops = [0, 0, 0, 0],
+    raf = 0,
+    before = 0,
+    sharp = 2, // the most dots to draw for each pixel. Slow devices get fewer.
+    watch = { time: 0, frames: 0, slow: 0 };
+  map.append(stick);
+  if (!hasWalked) map.append(hint);
+
+  /* walking */
+  const walked = () => {
+    hasWalked = true;
+    waving = 0;
+    hint.classList.add("gone");
+  };
+  const isBlocked = (x, z, room) =>
+    town.blocks.some(b => (b.r ? Math.hypot(x - b.x, z - b.z) < b.r + room : Math.abs(x - b.x) < b.w + room && Math.abs(z - b.z) < b.d + room));
+  const apart = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
+  const isClear = (a, b) => {
+    const n = Math.ceil(apart(a, b) / 0.4);
+    for (let i = 1; i < n; i++) {
+      const [x, , z] = partWay(a, b, i / n);
+      if (isBlocked(x, z, WALKER + 0.05)) return false;
+    }
+    return true;
+  };
+  // Straight there if nothing's in the way, or else along the path, cutting every corner it can. It runs if it's far, so that it never takes long.
+  function route(to) {
+    let list = [to];
+    if (!isClear(pos, to)) {
+      const nearest = p => town.road.reduce((best, q, i) => (apart(q, p) < apart(town.road[best], p) ? i : best), 0),
+        [a, b] = [nearest(pos), nearest(to)],
+        way = a < b ? town.road.slice(a, b + 1) : town.road.slice(b, a + 1).reverse();
+      way.push(to);
+      list = [];
+      for (let from = pos, i = 0; i < way.length; ) {
+        let j = way.length - 1;
+        while (j > i && !isClear(from, way[j])) j--;
+        list.push((from = way[j]));
+        i = j + 1;
+      }
+    }
+    list.speed = Math.max(11, list.reduce(([far, from], p) => [far + apart(from, p), p], [0, pos])[0] / 2.2);
+    stuck = 0;
+    return list;
+  }
+  function enter(i) {
+    target = null;
+    armed = false;
+    keys.clear();
+    letGo();
+    arrive(i);
+  }
+  function goTo(i, now) {
+    if (!town) return arrive(i);
+    walked();
+    const door = town.doors[i];
+    if (now || calm() || target?.place === i || apart(pos, door) < 1.2) {
+      pos = [...door];
+      facing = 0;
+      enter(i);
+    } else {
+      armed = true;
+      target = route(door);
+      target.place = i;
+    }
+    wake();
+  }
+  places.forEach((b, i) => b.addEventListener("click", e => goTo(i, !e.detail)));
+
+  function step(dt) {
+    let x = 0,
+      z = 0;
+    for (const k of keys) {
+      x += WAYS[k][0];
+      z += WAYS[k][1];
+    }
+    if (drag?.on) [x, z] = drag.to;
+    if (target) {
+      while (target.length > 1 && apart(target[0], pos) < 0.6 && (apart(target[0], pos) < 0.15 || isClear(pos, target[1]))) target.shift();
+      [x, , z] = minus(target[0], pos);
+      // A step never goes past the point it's for, and the last one ends exactly there. If something's in the way after all, a place
+      // that was tapped still opens.
+      const { place, speed } = target,
+        caught = stuck > 0.4;
+      if (caught || (target.length === 1 && Math.hypot(x, z) < Math.max(0.2, speed * dt))) {
+        if (!caught || place !== undefined) pos = [...target.at(-1)];
+        target = null;
+        x = z = 0;
+        if (place !== undefined) return enter(place);
+      }
+    }
+    const far = Math.hypot(x, z),
+      walks = far > (target ? 0 : 0.12),
+      speed = target ? target.speed : 11 * (drag?.on ? Math.min(1, far * 1.15) : 1);
+    let to = 0; // it turns to face the student when it stops
+    if (walks) {
+      const was = pos;
+      const long = target ? Math.min(far, speed * dt) : speed * dt;
+      pos = [pos[0] + (x / far) * long, 0, pos[2] + (z / far) * long];
+      keepClear();
+      if (target && apart(was, pos) < speed * dt * 0.2) stuck += dt;
+      to = Math.atan2(x, z);
+    }
+    const turn = Math.atan2(Math.sin(to - facing), Math.cos(to - facing));
+    facing += turn * (calm() ? 1 : Math.min(1, dt * (walks ? 14 : 6)));
+    going += ((walks ? 1 : 0) - going) * Math.min(1, dt * 12);
+    strides += dt * Math.min(15, speed * 1.2);
+    waving = Math.max(0, waving - dt);
+    let busy = walks || going > 0.01 || Math.abs(turn) > 0.01 || (waving > 0 && !calm());
+    if (pop(Math.min(1, dt * 9))) busy = true;
+    if (!armed && town.doors.every(d => apart(d, pos) > 1.9)) armed = true;
+    const here = armed && !target && walks ? town.doors.findIndex(d => apart(d, pos) < 0.95) : -1;
+    if (here >= 0) enter(here);
+    return busy;
+  }
+  // The place that's close by gets a little bigger. share: how much of the way there. Says whether there's more to come.
+  function pop(share) {
+    town.doors.forEach((d, i) => {
+      const near = apart(d, pos) < 4.6;
+      places[i].classList.toggle("near", near);
+      pops[i] += ((near && !calm() ? 1 : 0) - pops[i]) * share;
+    });
+    return pops.some(p => p > 0.01 && p < 0.99);
+  }
+  // Out of anything solid, and off the edge of the land.
+  function keepClear() {
+    let [x, , z] = pos;
+    for (const b of town.blocks) {
+      const [dx, dz] = [x - b.x, z - b.z];
+      if (b.r) {
+        const far = Math.hypot(dx, dz) || 1,
+          least = b.r + WALKER;
+        if (far < least) [x, z] = [b.x + (dx / far) * least, b.z + (dz / far) * least];
+      } else {
+        const [ox, oz] = [b.w + WALKER - Math.abs(dx), b.d + WALKER - Math.abs(dz)];
+        if (ox > 0 && oz > 0) ox < oz ? (x += Math.sign(dx) * ox) : (z += Math.sign(dz) * oz);
+      }
+    }
+    const out = outOnLand(town.land, x, z) / 0.95;
+    if (out > 1) [x, z] = [x / out, (z - town.land[2]) / out + town.land[2]];
+    pos = [x, 0, z];
+  }
+
+  /* the camera */
+  let camera, eye, pitch, lens; // lens: half of how much it sees up and down. A wide map is seen from further away, so that nothing leans.
+  // follow: how much of the way to where it should be, so that it glides there. Says whether it's still moving.
+  function look(follow) {
+    const shape = w / h;
+    lens = Math.min(0.27, 0.34 / shape);
+    const far = Math.max((tall ? 22.5 : 41) / (2 * lens * shape), (tall ? 26 : 22) / (2 * lens)),
+      seen = 2 * far * lens,
+      // The more of the land that's already on the screen, the less the camera has to follow.
+      share = Math.max(0.25, Math.min(tall ? 0.95 : 0.5, 1 - (seen - 14) / 40)),
+      middle = town.land[2],
+      to = [pos[0] * (tall ? 0.12 : 0.3), 1.5, middle + (pos[2] - middle) * share + (tall ? 1.5 : 0)];
+    aim = aim && !calm() ? partWay(aim, to, Math.min(1, follow)) : to;
+    pitch = tall ? 0.78 : 0.68;
+    const [s, c] = [Math.sin(pitch), Math.cos(pitch)];
+    eye = [aim[0], aim[1] + s * far, aim[2] + c * far];
+    const near = Math.max(4, far - 45),
+      end = far + 110,
+      f = 1 / lens,
+      flat = [f / shape, 0, 0, 0, 0, f, 0, 0, 0, 0, (end + near) / (near - end), -1, 0, 0, (2 * end * near) / (near - end), 0],
+      place = [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, -eye[0], eye[2] * s - eye[1] * c, -eye[1] * s - eye[2] * c, 1];
+    camera = combined(flat, place);
+    return apart(aim, to) > 0.02;
+  }
+  // Where a point in the village is on the map.
+  function onMap([x, y, z]) {
+    const [a, b, , d] = [0, 1, 2, 3].map(i => camera[i] * x + camera[i + 4] * y + camera[i + 8] * z + camera[i + 12]);
+    return [((a / d + 1) / 2) * w, ((1 - b / d) / 2) * h];
+  }
+  function draw() {
+    const { stage, friend } = v,
+      moves = !calm(),
+      swing = moves ? Math.sin(strides) * going : 0,
+      root = placed([pos[0], 0.06 + (moves ? Math.abs(Math.sin(strides)) * 0.14 * going : 0), pos[2]], [0, facing, 0], friendSize),
+      wave = moves ? Math.min(1, waving, (4 - waving) * 3) * (1 - going) : 0,
+      piece = ({ thing, at }, turn) => ({ thing, at: combined(root, placed(at, turn)) });
+    // Only what's on the screen, or whose shadow could be.
+    const isNear = ({ at }, wide) => {
+      const [x, y] = onMap([at[12], 1, at[14]]),
+        room = (wide * h) / (2 * lens * Math.hypot(eye[1], eye[2] - at[14]));
+      return x > -room && x < w + room && y > -room && y < h + room;
+    };
+    stage.draw(camera, sea, { thing: town.ground }, [{ thing: town.around }], [
+      ...town.places.map(([x, z], i) => ({ thing: v.places[i], at: placed([x, 0, z], undefined, 1 + pops[i] * 0.05) })).filter(t => isNear(t, 11)),
+      ...town.plants.filter(t => isNear(t, 6)),
+      piece(friend.body),
+      piece(friend.head, [0, 0, swing * 0.05]),
+      ...friend.legs.map((leg, i) => piece(leg, [swing * (i ? 0.85 : -0.85), 0, 0])),
+      piece(friend.arms[0], [swing * 0.8, 0, 0]),
+      piece(friend.arms[1], [-swing * 0.8, 0, wave * (2 + Math.sin(waving * 9) * 0.25)]),
+    ]);
+    const labels = places.map((b, i) => {
+      const [across, down] = onMap([town.places[i][0], tops[i], town.places[i][1]]);
+      return { ...b.size, x: across - b.size.width / 2, y: down - b.size.height };
+    });
+    const keepOn = l => {
+      l.x = Math.max(6, Math.min(w - l.width - 6, l.x));
+      l.y = Math.max(6, Math.min(h - l.height - 6, l.y));
+    };
+    labels.forEach(keepOn);
+    // Two labels on top of each other, as on a wide phone, move apart the shorter way.
+    for (let again = 0; again < 6; again++)
+      labels.forEach((a, i) => {
+        for (const b of labels.slice(i + 1)) {
+          const across = (a.width + b.width) / 2 + 4 - Math.abs(a.x + a.width / 2 - b.x - b.width / 2),
+            down = (a.height + b.height) / 2 + 4 - Math.abs(a.y + a.height / 2 - b.y - b.height / 2);
+          if (across <= 0 || down <= 0) continue;
+          const [k, size, much] = across < down ? ["x", "width", across] : ["y", "height", down],
+            way = a[k] + a[size] / 2 < b[k] + b[size] / 2 ? 0.5 : -0.5;
+          a[k] -= much * way;
+          b[k] += much * way;
+          keepOn(a);
+          keepOn(b);
+        }
+      });
+    places.forEach((b, i) => (b.style.transform = `translate(${Math.round(labels[i].x)}px, ${Math.round(labels[i].y)}px)`));
+  }
+
+  /* when to draw */
+  const isShowing = () => map.isConnected && w > 0 && !!town && !v.stage.lost;
+  function wake() {
+    if (raf || !isShowing()) return;
+    before = watch.time = watch.frames = 0;
+    raf = requestAnimationFrame(frame);
+  }
+  function rest() {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    target = null;
+    keys.clear();
+    letGo();
+  }
+  function frame(now) {
+    raf = 0;
+    if (!isShowing()) return;
+    if (isPaused()) {
+      // A window has opened, so everything goes straight to where it was heading, and stays there.
+      rest();
+      going = waving = facing = 0;
+      pop(1);
+      look(1);
+      return draw();
+    }
+    const dt = before ? Math.min(0.05, Math.max(0.001, (now - before) / 1000)) : 1 / 60;
+    if (before && going > 0.5 && tooSlow(now - before)) return giveUp();
+    before = now;
+    const busy = step(dt),
+      follows = look(dt * 4);
+    draw();
+    if (busy || follows || drag?.on || isPaused()) raf = requestAnimationFrame(frame);
+  }
+  // Looks at how long the drawing takes while the character walks, a second at a time. Two slow seconds make the picture less sharp, twice
+  // at most. Says so if it's still far too slow after that. A device that's saving power draws every 33 ms, which is fine.
+  function tooSlow(ms) {
+    watch.time += ms;
+    watch.frames++;
+    if (watch.time < 1000) return false;
+    const each = watch.time / watch.frames;
+    watch = { time: 0, frames: 0, slow: each > TOO_SLOW.blur ? watch.slow + 1 : 0 };
+    if (watch.slow < 2) return false;
+    watch.slow = 0;
+    if (sharp <= 1) return each > TOO_SLOW.stop;
+    sharp = sharp > 1.5 ? 1.5 : 1;
+    fit();
+    return false;
+  }
+  // Makes the drawing the size of the map, and draws it at once, so that it's never blank.
+  function fit() {
+    const dots = Math.min(devicePixelRatio || 1, sharp, Math.sqrt(2e6 / (w * h)));
+    v.stage.resize(Math.round(w * dots), Math.round(h * dots));
+    map.style.setProperty("--part", Math.min(w, h) / 100 + "px"); // for the size of the labels
+    map.classList.toggle("little", w <= 500 || h <= 400);
+    for (const b of places) b.size = { width: b.offsetWidth, height: b.offsetHeight };
+    if (tall !== w < h) {
+      const again = tall !== undefined;
+      tall = w < h;
+      if (town) [town.ground, town.around].forEach(v.stage.free);
+      town = layVillage(tall);
+      // Turning the device moves everything, so the character goes back to where it began.
+      target = null;
+      pos = started >= 0 ? [...town.doors[started]] : [town.start[0], 0, town.start[1]];
+      armed = started < 0;
+      if (again) facing = 0;
+    }
+    aim = null;
+    look(1);
+    draw();
+  }
+  const watcher = new ResizeObserver(() => {
+    if (!map.isConnected) return leave();
+    [w, h] = [map.clientWidth, map.clientHeight];
+    if (!w || !h || v.stage.lost) return;
+    const isNew = tall !== w < h; // it has just been laid out, for the first time or because the device was turned
+    fit();
+    if (isNew && !v.stage.isFine()) return giveUp();
+    map.classList.remove("loading");
+    wake();
+  });
+  // The village itself is kept for next time, but not how it's laid out here, or the memory for the picture.
+  function leave() {
+    if (left.signal.aborted) return;
+    left.abort();
+    if (leaveVillage === leave) leaveVillage = () => {};
+    watcher.disconnect();
+    cancelAnimationFrame(raf);
+    if (!v) return;
+    v.lost = null;
+    if (!v.stage.lost) {
+      if (town) [town.ground, town.around].forEach(v.stage.free);
+      v.stage.resize(1, 1);
+      v.stage.canvas.remove();
+    }
+    town = null;
+  }
+  // Uses the drawn map from now on, and gives back all the memory.
+  function giveUp() {
+    leave();
+    if (village.stage && !village.stage.lost) village.close();
+    failed();
+  }
+  leaveVillage();
+  leaveVillage = leave;
+
+  /* dragging, tapping and the keyboard */
+  const on = (from, types, does) => types.split(" ").forEach(type => from.addEventListener(type, does, { signal: left.signal }));
+  function letGo() {
+    drag = null;
+    stick.classList.remove("on");
+  }
+  // What was tapped: a place, or somewhere on the ground.
+  function tapped(x, y) {
+    const { left: from, top } = v.stage.canvas.getBoundingClientRect(),
+      a = (((x - from) / w) * 2 - 1) * lens * (w / h),
+      b = (1 - ((y - top) / h) * 2) * lens,
+      [s, c] = [Math.sin(pitch), Math.cos(pitch)],
+      ray = [a, b * c - s, -b * s - c];
+    // How far along the ray it goes into the box around a place, or Infinity if it misses.
+    const into = ([px, pz]) => {
+      const sides = [[px, 4.3], [3.5, 3.5], [pz, 3]].map(([mid, half], i) => [-1, 1].map(k => (mid + k * half - eye[i]) / ray[i]).sort((p, q) => p - q)),
+        enters = Math.max(...sides.map(t => t[0]));
+      return enters < Math.min(...sides.map(t => t[1])) ? enters : Infinity;
+    };
+    const hits = town.places.map(into),
+      first = Math.min(...hits);
+    if (first < Infinity) return goTo(hits.indexOf(first));
+    const k = -eye[1] / ray[1],
+      to = [eye[0] + ray[0] * k, 0, eye[2] + ray[2] * k];
+    if (ray[1] >= 0 || outOnLand(town.land, to[0], to[2]) > 0.95) return;
+    walked();
+    if (calm()) {
+      pos = to;
+      keepClear();
+    } else target = route(to);
+    wake();
+  }
+  on(map, "pointerdown", e => {
+    if (!town || drag || !e.isPrimary || e.button) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, to: [0, 0], ground: e.target === v.stage.canvas };
+  });
+  on(map, "pointermove", e => {
+    if (drag?.id !== e.pointerId) return;
+    if (e.pointerType === "mouse" && !e.buttons) return letGo(); // the button was let go outside the window
+    let [x, y] = [e.clientX - drag.x, e.clientY - drag.y];
+    const far = Math.hypot(x, y);
+    if (!drag.on) {
+      if (far < 12) return;
+      drag.on = true;
+      target = null;
+      map.setPointerCapture(e.pointerId); // so that dragging from a label doesn't press it
+      const box = map.getBoundingClientRect();
+      stick.style.transform = `translate(${drag.x - box.left - map.clientLeft}px, ${drag.y - box.top - map.clientTop}px)`;
+      stick.classList.add("on");
+      walked();
+    }
+    if (far > 48) [x, y] = [(x * 48) / far, (y * 48) / far];
+    drag.to = [x / 48, y / 48];
+    stick.firstChild.style.transform = `translate(${x}px, ${y}px)`;
+    wake();
+  });
+  on(window, "pointerup pointercancel lostpointercapture", e => {
+    if (drag?.id !== e.pointerId) return;
+    if (e.type === "lostpointercapture" && e.target !== map) return; // a finger belongs to whatever it touched until the map takes it over
+    const { on: dragged, ground, x, y } = drag;
+    letGo();
+    const box = map.getBoundingClientRect(),
+      isInside = e.clientX > box.left && e.clientX < box.right && e.clientY > box.top && e.clientY < box.bottom;
+    if (!dragged && ground && isInside && e.type === "pointerup") tapped(x, y);
+  });
+  const WAYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+  on(window, "keydown", e => {
+    if (!WAYS[e.key] || e.metaKey || e.ctrlKey || e.altKey || !isShowing() || isPaused()) return;
+    e.preventDefault(); // or the page would scroll
+    keys.add(e.key);
+    target = null;
+    walked();
+    wake();
+  });
+  on(window, "keyup", e => keys.delete(e.key));
+  on(window, "blur", () => {
+    keys.clear();
+    letGo();
+  });
+  // Coming back from another app, the picture may have gone. The time away isn't the device being slow.
+  on(window, "pageshow pagehide visibilitychange", e => {
+    if (document.hidden || e.type === "pagehide") rest();
+    else if (isShowing()) {
+      draw();
+      wake();
+    }
+  });
+
+  function begin() {
+    v = village;
+    v.lost = lost;
+    map.prepend(v.stage.canvas);
+    watcher.observe(map);
+  }
+  // It's made again if the device takes it away, but not over and over.
+  const lost = () => (++losses < 3 ? failed(true) : giveUp());
+  if (village?.ready && village.id === theme && !village.stage.lost) begin();
+  else
+    readyVillage().then(
+      () => left.signal.aborted || begin(),
+      () => left.signal.aborted || (village.stage?.lost ? lost() : giveUp()),
+    );
 }
 /* ---------- links in the home-screen app ---------- */
 // Opened from an iPad's home screen, or installed on another device. Newer versions may only answer the second question.
@@ -8924,8 +10215,8 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "8a6bccc218ae",
-  RELEASED = "2026-12-29T14:42:00Z", // when this version was made
+const VERSION = "d6dbc572e4c3",
+  RELEASED = "2026-12-29T23:15:00Z", // when this version was made
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -9089,7 +10380,11 @@ const lessonIds = () => Object.keys({ ...LESSONS, ...STEP_LESSONS });
 function clearShared() {
   if (!isShared() || Math.abs(Date.now() - lastTap) < SHARED_BREAK) return false;
   if (!pickedStyle() && !sets.some(s => Object.keys(s.best).length) && !lessonIds().some(starsFor)) return false; // there's nothing to clear
-  for (const s of sets) s.best = {};
+  for (const s of sets) {
+    s.best = {};
+    delete s.last;
+  }
+  hasWalked = false;
   chosen = "";
   prefs.remove("best");
   prefs.remove("theme");
@@ -9507,6 +10802,7 @@ function stopGame() {
     removeEventListener("resize", G.resize);
   }
   G = null;
+  leaveVillage();
   game.hidden = true;
   app.hidden = false;
   game.replaceChildren();

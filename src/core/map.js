@@ -14,14 +14,15 @@ function menu(s, open) {
     played = GROUPS.indexOf(last?.group);
   stopGame();
   dress();
+  const walks = hasVillage(); // whether this style's map is one to walk around, in village/walk.js
   const places = GROUPS.map((group, i) => {
     const place = THEMES[theme].places[i];
     return el(
       "button",
-      { class: i === played ? "place played" : "place", onclick: () => openPlace(s, group, place) },
-      readyArt(placePicture(i), "building"),
+      { class: i === played ? "place played" : "place", onclick: walks ? null : () => openPlace(s, group, place) },
+      walks ? null : readyArt(placePicture(i), "building"),
       // The style's character waits where the student last played.
-      i === played ? readyArt(friendPicture(), "here") : null,
+      i === played && !walks ? readyArt(friendPicture(), "here") : null,
       el(
         "span",
         {},
@@ -46,7 +47,13 @@ function menu(s, open) {
     el("div", { class: "page wide" }, el("h1", { class: "step-title" }, s.title), map),
   );
   startScroll();
-  drawMap(map, places);
+  if (walks) {
+    const drawn = again => {
+      noVillages = !again;
+      if (!app.hidden && map.isConnected) menu(s);
+    };
+    walkMap(map, places, played, i => openPlace(s, GROUPS[i], THEMES[theme].places[i]), drawn);
+  } else drawMap(map, places);
   preload(s); // after the map, so its own pictures come first
   places[played]?.focus({ preventScroll: true });
   if (open) openPlace(s, open, THEMES[theme].places[GROUPS.indexOf(open)]);

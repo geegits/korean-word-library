@@ -15,7 +15,11 @@ const lessonIds = () => Object.keys({ ...LESSONS, ...STEP_LESSONS });
 function clearShared() {
   if (!isShared() || Math.abs(Date.now() - lastTap) < SHARED_BREAK) return false;
   if (!pickedStyle() && !sets.some(s => Object.keys(s.best).length) && !lessonIds().some(starsFor)) return false; // there's nothing to clear
-  for (const s of sets) s.best = {};
+  for (const s of sets) {
+    s.best = {};
+    delete s.last;
+  }
+  hasWalked = false;
   chosen = "";
   prefs.remove("best");
   prefs.remove("theme");

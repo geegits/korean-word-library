@@ -220,11 +220,10 @@ const gamePicture = (name, cls) => artwork(drawing(`games/${name}`), cls);
 const gameIcon = mode => artwork(drawing(`icons/${mode}`), "game-icon");
 const placePicture = (i, id = theme) => drawing(`maps/${id}-${i + 1}`);
 const sceneryPicture = name => drawing(`scenery/${name}`);
-const mapPictures = (id = theme) => [
-  ...[0, 1, 2, 3].map(i => placePicture(i, id)),
-  ...THEMES[id].scenery.map(sceneryPicture),
-  friendPicture(id),
-];
+const mapPictures = (id = theme) =>
+  hasVillage(id)
+    ? [friendPicture(id)]
+    : [...[0, 1, 2, 3].map(i => placePicture(i, id)), ...THEMES[id].scenery.map(sceneryPicture), friendPicture(id)];
 const scene = id => `url("${drawing(`themes/${id}`)}")`;
 // For holdPlace(), as a background can't say when it has loaded.
 const scenePicture = id => readyArt(drawing(`themes/${id}`));
@@ -244,6 +243,8 @@ const smallFriend = id => readyArt(drawing(`themes/${id}-friend-small`));
 // The map's drawings depend only on the style, so they can be ready long before a set is chosen.
 function loadMap() {
   if (!navigator.connection?.saveData) mapPictures().forEach(src => readyArt(src));
+  // A map in 3D has nothing to fetch, but takes a moment to make. The page that's opening comes first.
+  if (hasVillage()) setTimeout(() => hasVillage() && readyVillage().catch(() => {}), 600);
 }
 function loadStyles() {
   if (!navigator.connection?.saveData) Object.keys(THEMES).forEach(id => smallFriend(id));
