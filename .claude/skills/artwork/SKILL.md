@@ -7,7 +7,7 @@ description: How to draw the website's artwork in art/, such as visual styles, c
 
 The rules in `CLAUDE.md` still apply.
 
-This is for the drawings in `art/`: visual styles, map places, scenery, game icons and pictures inside games. Word pictures are in section 3 of the `word-sets` guide, `.claude/skills/word-sets/SKILL.md`. `README.md` says what each folder holds, and what else a new game or style needs. Make these with the same Codex command as word pictures, in a temporary folder. It needs the ChatGPT app, signed in, on the Mac being used.
+This is for the drawings in `art/`: visual styles, map places, scenery, game icons and pictures inside games. Word pictures are in section 3 of the `word-sets` guide, `.claude/skills/word-sets/SKILL.md`. `README.md` says what each folder holds, and what else a new game or style needs. Make these with the same Codex command as word pictures, with the same model, in a temporary folder. It needs the ChatGPT app, signed in, on the Mac being used.
 
 **The look.** The same as the word pictures: thick, even black outlines, flat bright colours, very simple shading, rounded shapes and friendly faces. Show the owner a mockup of a new style or character before making the rest of it.
 

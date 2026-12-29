@@ -73,10 +73,10 @@ file.write_text(build.format_sets(sets), encoding="utf-8")
 
 ## 3. Pictures
 
-This needs the ChatGPT app, signed in, on the Mac being used. ChatGPT draws them, through the Codex tool inside the ChatGPT app. It uses the owner's plan, so make only what's needed. Work in a temporary folder, not in the project. Each run takes a minute or two, and several can run at once.
+This needs the ChatGPT app, signed in, on the Mac being used. ChatGPT draws them, through the Codex tool inside the ChatGPT app. It uses the owner's plan, so make only what's needed. Work in a temporary folder, not in the project. Each run takes a minute or two, and several can run at once. The owner chose GPT-6 Luna on low: the same image model draws the picture whichever model asks for it, and in a test, Luna's sheets were as good as GPT-6.2 Sol's and GPT-6.3 Astra's for far fewer credits. If a complicated picture keeps going wrong, try `-m gpt-6.2-sol`.
 
 ```bash
-/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex exec --ephemeral --skip-git-repo-check -s workspace-write -C "$PWD" -i ref-1.jpg -i ref-2.jpg -- '<prompt>' </dev/null
+/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex exec --ephemeral --skip-git-repo-check -m gpt-6-luna --effort low -s workspace-write -C "$PWD" -i ref-1.jpg -i ref-2.jpg -- '<prompt>' </dev/null
 ```
 
 Attach one or two pictures from `sets/pictures/` as references (one with a person, if you're drawing people). That's what keeps the style the same. The prompt that works, for six words at a time:
