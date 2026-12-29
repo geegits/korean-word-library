@@ -199,6 +199,13 @@ for (const set of sets) {
       problems.push(`${set.title}: ${word} doesn't fit on its card with everything in Help on`);
     if (card.querySelector(".pic").offsetHeight < card.offsetHeight * 0.25) problems.push(`${set.title}: the picture of ${word} is too small`);
     if (card.querySelector(".said")?.offsetHeight > 40) problems.push(`${set.title}: how ${word} is said goes onto two lines`);
+    // A meaning with a note in brackets breaks only before the note.
+    const meant = card.querySelector(".english:has(span)");
+    if (meant) {
+      const main = document.createRange();
+      main.selectNodeContents(meant.firstChild);
+      if (new Set([...main.getClientRects()].filter(r => r.width > 2).map(r => Math.round(r.top))).size > 1) problems.push(`${set.title}: “${meant.textContent}” breaks before its note`);
+    }
   }
 }
 home();

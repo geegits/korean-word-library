@@ -114,7 +114,11 @@ function fitHelp(g, width, most) {
   const one = width / Math.max(...all.map(m => wide(m.textContent))),
     lines = one < most * 0.7 ? 2 : 1,
     size = lines === 1 ? Math.min(most, one) : Math.min(most * 0.8, width / Math.max(...all.map(onTwo)));
-  for (const m of all) Object.assign(m.style, { fontSize: size + "px", minHeight: lines * 1.25 + "em" });
+  for (const m of all) {
+    Object.assign(m.style, { fontSize: size + "px", minHeight: lines * 1.25 + "em" });
+    // Without this, browsers even out the lines, and "Good night" is split up.
+    m.classList.toggle("note-below", m.children.length > 0 && wide(m.textContent) * size > width);
+  }
 }
 // Sizes the writing on a card that turns over.
 function fitCard(g, card, word) {

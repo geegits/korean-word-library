@@ -119,6 +119,9 @@
 .english span {
   display: inline-block;
 }
+.english.note-below span {
+  display: block;
+}
 /* On a card that turns over, it goes under the word, or under the picture. */
 .flash .face,
 .reveal .face {
