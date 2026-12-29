@@ -1,18 +1,15 @@
-// Goes through the lessons, with the rules in screen-rules.js. They take a while, so test_screens.py shares them out between a few windows:
-// DEVICE.share is which share this is, from 0, and how many there are.
+// Goes through the lessons, with the rules in screen-rules.js. test_screens.py runs this on each device.
 await chooseCharacter();
 // Every lesson from start to finish, with nothing to scroll and every button in place.
 // They run at five times the speed, without the movement, so that they don't take minutes.
 const media = matchMedia,
-  [share, shares] = DEVICE.share,
-  mine = all => Object.entries(all).filter(([id]) => Object.keys({ ...LESSONS, ...STEP_LESSONS }).indexOf(id) % shares === share),
   checked = [],
   others = []; // sentences that no word set has, and whether they have a recording
 window.setTimeout = (does, ms) => setTimer(does, ms / 5);
 window.matchMedia = q => (q.includes("reduced-motion") ? { matches: true } : media(q));
 learnPage();
 await checkPage("Learn");
-for (const [id, lesson] of mine(LESSONS)) {
+for (const [id, lesson] of Object.entries(LESSONS)) {
   const { name } = lesson;
   for (const word of wordsOf(lesson)) {
     const isSound = lesson.hear.letters?.some(([, sound]) => sound === word) || lesson.watch.build === word || (lesson.watch.build && lesson.ask.some(q => q.word === word)) || (lesson.compare && [...word].length === 1 && !lessonWord(word).img);
@@ -70,7 +67,7 @@ for (const [id, lesson] of mine(LESSONS)) {
       await checkLesson("the rule");
     }
     next().click();
-    if (!(await soon(() => app.querySelector(".sat")))) problems.push(`${name}: the letter doesn't hop by itself`);
+    if (!(await hurry(() => app.querySelector(".sat")))) problems.push(`${name}: the letter doesn't hop by itself`);
     await checkLesson("watch it");
   }
   if (lesson.compare) {
@@ -129,7 +126,7 @@ for (const [id, lesson] of mine(LESSONS)) {
         if (!b) problems.push(`${name}: ${word} has no ${p.letter} left to use`);
         else drag(b, middle(p));
       }
-      await soon(() => !next().disabled && app.querySelector(".built"), 5000);
+      await hurry(() => !next().disabled && app.querySelector(".built"));
       if (next().disabled || !app.querySelector(".built")) problems.push(`${name}: ${word} can't be built`);
       const built = [...app.querySelectorAll(".sound-box > b")].map(b => b.textContent).join("");
       if (built !== word) problems.push(`${name}: ${word} becomes ${built}`);
@@ -155,7 +152,7 @@ for (const [id, lesson] of mine(LESSONS)) {
       drag(tile, { clientX: clientX - 6, clientY: clientY - 12 });
       if (!next().disabled) problems.push(`${name}: ㅎ in ${word} goes without leaving its box`);
       drag(tile, { clientX: 20, clientY: 90 });
-      await soon(() => !next().disabled, 5000);
+      await hurry(() => !next().disabled);
       if (next().disabled) problems.push(`${name}: ㅎ in ${word} can't be sent away`);
       const now = [...app.querySelectorAll(".sound-box > b")].map(b => b.textContent).join("");
       if (now.slice(at, at + 2) !== pronounce(word).slice(at, at + 2)) problems.push(`${name}: ${word} becomes ${now}`);
@@ -207,7 +204,7 @@ for (const [id, lesson] of mine(LESSONS)) {
 // The lessons about sentences, on their own tab. Every step is done wrong first, then right.
 learnPage("sentences");
 await checkPage("Learn, Sentences");
-for (const [id, lesson] of mine(SENTENCE_LESSONS)) {
+for (const [id, lesson] of Object.entries(SENTENCE_LESSONS)) {
   const { name, steps } = lesson,
     fail = text => problems.push(`${name}: ${text}`),
     next = () => app.querySelector(".lesson-foot .main"),
@@ -275,7 +272,7 @@ for (const [id, lesson] of mine(SENTENCE_LESSONS)) {
       speak = usual;
     }
     if (s.kind === "watch") {
-      if (!(await soon(() => app.querySelector(".sat") && app.querySelector(".empty-seat")?.textContent === littleWord(lesson, s.word)))) fail(`${what}: nothing joins on`);
+      if (!(await hurry(() => app.querySelector(".sat") && app.querySelector(".empty-seat")?.textContent === littleWord(lesson, s.word)))) fail(`${what}: nothing joins on`);
     } else if (s.kind === "sort") {
       held();
       for (const w of s.words) {
@@ -348,13 +345,13 @@ for (const [id, lesson] of mine(SENTENCE_LESSONS)) {
   if (starsFor(id) !== 3) fail(`getting everything right gives ${starsFor(id)} stars`);
   await checkPage(`${name}, the end`);
   next().click();
-  if (!(await soon(() => app.querySelector('.learn-tabs [aria-selected="true"]')?.textContent.includes("Sentences"), 5000))) fail("Finish doesn't go back to the Sentences tab");
+  if (!(await hurry(() => app.querySelector('.learn-tabs [aria-selected="true"]')?.textContent.includes("Sentences")))) fail("Finish doesn't go back to the Sentences tab");
   checked.push(id);
 }
 // The challenge lessons, on their own tab. Every question is answered wrong first, apart from the ones that give the stars.
 learnPage("challenge");
 await checkPage("Learn, Challenge");
-for (const [id, lesson] of mine(CHALLENGE_LESSONS)) {
+for (const [id, lesson] of Object.entries(CHALLENGE_LESSONS)) {
   const { name, steps, idioms, answers } = lesson,
     fail = text => problems.push(`${name}: ${text}`),
     next = () => app.querySelector(".lesson-foot .main"),
@@ -446,7 +443,7 @@ for (const [id, lesson] of mine(CHALLENGE_LESSONS)) {
         said = [];
       speak = text => said.push(text);
       find(".meanings .btn", s.means[0]).click();
-      await soon(() => said.length, 5000);
+      await hurry(() => said.length);
       find(".meanings .btn", s.means[0]).click();
       speak = usual;
       if (said.join() !== [s.kind === "root" ? s.means[0] : s.word, s.means[0]].join()) fail(`${what}: the right answer plays ${said.join() || "nothing"}`);
@@ -465,7 +462,7 @@ for (const [id, lesson] of mine(CHALLENGE_LESSONS)) {
   await checkPage(`${name}, the end`);
   next().click();
   const onTab = () => app.querySelector('.learn-tabs [aria-selected="true"]')?.textContent === "Challenge";
-  if (!(await soon(onTab, 5000))) {
+  if (!(await hurry(onTab))) {
     fail("Finish doesn't go back to the Challenge tab");
     learnPage("challenge");
   }

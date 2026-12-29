@@ -6,16 +6,18 @@ To run only some, add part of their name: python3 tests/run.py worksheets
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 
 PROJECT = pathlib.Path(__file__).resolve().parent.parent
 TOGETHER = ("BuildTest", "SpeechTest")  # each of these takes a moment, so they run one after another
-FIRST = ("ScreenTest",)  # these take the longest
-WORKERS = max(4, os.cpu_count() or 4)
+SCREENS = "ScreenTest"  # these are mostly waiting for pages, so they run beside the others, and share one copy of the website
+WORKERS = max(4, (os.cpu_count() or 4) // 2)
 
 
 def tests_in(suite):
@@ -28,9 +30,9 @@ def tests_in(suite):
             yield test.id()
 
 
-def run(job):
+def run(job, **more):
     began = time.time()
-    result = subprocess.run([sys.executable, "-m", "unittest", *job], cwd=PROJECT, capture_output=True, encoding="utf-8")
+    result = subprocess.run([sys.executable, "-m", "unittest", *job], cwd=PROJECT, capture_output=True, encoding="utf-8", env={**os.environ, **more})
     return job, result, time.time() - began
 
 
@@ -46,11 +48,20 @@ def main():
     for name in names:
         group = name.rsplit(".", 1)[0]
         jobs.setdefault(group if group.endswith(TOGETHER) else name, []).append(name)
-    order = sorted(jobs.values(), key=lambda job: not any(f".{first}." in job[0] for first in FIRST))
+    screens = [job for job in jobs.values() if f".{SCREENS}." in job[0]]
     ran = skipped = 0
     failed, times = [], []
-    with ThreadPoolExecutor(WORKERS) as pool:
-        for job, result, seconds in pool.map(run, order):
+    with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(WORKERS) as pool, ThreadPoolExecutor(max(1, len(screens))) as windows:
+        # Worksheets first, as they take the longest of these.
+        others = [pool.submit(run, job) for job in sorted(jobs.values(), key=lambda job: "Worksheet" not in job[0]) if job not in screens]
+        ready = {}
+        if len(screens) > 1 and sys.platform == "darwin" and shutil.which("swiftc"):
+            from tests import test_screens
+
+            test_screens.prepare(pathlib.Path(folder) / "project")
+            ready = {test_screens.READY: str(pathlib.Path(folder) / "project")}
+        for done in [windows.submit(run, job, **ready) for job in screens] + others:
+            job, result, seconds = done.result()
             count = re.search(r"^Ran (\d+) test", result.stderr, re.M)
             ran += int(count[1]) if count else 0
             skips = re.search(r"skipped=(\d+)", result.stderr)

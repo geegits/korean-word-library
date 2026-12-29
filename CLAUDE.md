@@ -44,7 +44,7 @@ Korean word games for primary school children: https://www.missleesgames.com/. T
 
 ## The games
 
-Start with "Changing the code" in `README.md`, which also has the checks to run before pushing. Run the tests with `python3 tests/run.py`, which runs them side by side. The owner asked for them to be quick without being less strict, so a slow new one should be split into parts that run at the same time, not given shorter waits. A test never waits for a set time, as that fails when the Mac is busy: `tests/clock.js` has `skip` to move a pretend clock on, and `until`, `soon` and `settled` for real things, such as pictures. Only `tests/offline.js` uses real time, as it tests a slow internet. `src/core/game-tools.js` has what the games share, so look there before writing something new.
+Start with "Changing the code" in `README.md`, which also has the checks to run before pushing. Run the tests with `python3 tests/run.py`, which runs them side by side. The owner asked for them to be quick without being less strict, so a slow new one should be split into parts that run at the same time, not given shorter waits. Opening more windows than now makes the whole run slower. `drawn` in `tests/clock.js` waits for the screen only when the page has asked for that, which took off most of the time. A test never waits for a set time, as that fails when the Mac is busy: `tests/clock.js` has `skip` to move a pretend clock on, and `until`, `soon` and `settled` for real things, such as pictures. Only `tests/offline.js` uses real time, as it tests a slow internet. `src/core/game-tools.js` has what the games share, so look there before writing something new.
 
 **Decided by the owner.** Don't undo these unless asked:
 

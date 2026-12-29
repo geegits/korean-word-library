@@ -5,6 +5,7 @@ The rules are in screen-rules.js. Run from the project folder: python3 tests/run
 import functools
 import http.server
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -32,8 +33,21 @@ DEVICES = [
     {"name": "iPhone SE app", "app": True, "width": 375, "height": 667, "clock": 20, "corner": 0},
 ]
 
-# How many windows each device's lessons are shared between.
-SHARES = 3
+
+# Where run.py has already prepared the website, so that these tests can share it. They only read it, and each window starts with nothing saved.
+READY = "SCREENS_READY"
+
+
+def prepare(root):
+    """Builds a copy of the website, and the program that opens it."""
+    root.mkdir()
+    compiling = subprocess.Popen(["swiftc", "-swift-version", "5", PROJECT / "tests" / "screens.swift", "-o", root / "screens"])
+    # With docs/, so that only what has changed is made again. -c takes no space or time.
+    for name in ("src", "art", "sets", "docs"):
+        subprocess.run(["cp", "-Rc", PROJECT / name, root / name], check=True)
+    builder.build(root)
+    if compiling.wait():
+        raise subprocess.CalledProcessError(compiling.returncode, "swiftc")
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -94,18 +108,16 @@ class ScreenTest(unittest.TestCase):
     maxDiff = None
 
     def setUp(self):
-        temp = tempfile.TemporaryDirectory()
-        self.addCleanup(temp.cleanup)
-        self.root = pathlib.Path(temp.name) / "project"
-        self.root.mkdir()
-        # With docs/, so that only what has changed is made again. -c takes no space or time.
-        for name in ("src", "art", "sets", "docs"):
-            subprocess.run(["cp", "-Rc", PROJECT / name, self.root / name], check=True)
-        builder.build(self.root)
-        self.address = self.serve(Quiet).address
-
+        ready = os.environ.get(READY)
+        if ready:
+            self.root = pathlib.Path(ready)
+        else:
+            temp = tempfile.TemporaryDirectory()
+            self.addCleanup(temp.cleanup)
+            self.root = pathlib.Path(temp.name) / "project"
+            prepare(self.root)
         self.opener = self.root / "screens"
-        subprocess.run(["swiftc", "-swift-version", "5", PROJECT / "tests" / "screens.swift", "-o", self.opener], check=True)
+        self.address = self.serve(Quiet).address
 
     def serve(self, handler):
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(handler, directory=str(self.root / "docs")))
@@ -169,7 +181,7 @@ class ScreenTest(unittest.TestCase):
         workers["faulty"] = workers["usual"].replace(b"e.respondWith(openPage(e))", b"e.respondWith(Promise.reject())")
         self.assertNotEqual(workers["faulty"], workers["usual"])
         sites = {}
-        for part in ("offline", "new versions", "reset"):
+        for part in ("offline", "new versions", "slow", "stalled", "reset", "reset from faulty"):
             server = self.serve(Unreliable)
             server.now = {"internet": "on", "page": "right", "version": "a" * 12, "worker": "usual"}
             server.workers = workers
@@ -190,26 +202,24 @@ class ScreenTest(unittest.TestCase):
         self.assertEqual(json.loads(result.stdout)["browser"]["problems"], [])
 
     def test_nothing_is_too_close_to_the_edges(self):
-        """On every device at the same time, with the lessons shared out, as most of the time goes on waiting for pages to settle."""
+        """On every device at the same time, with the lessons in a window of their own. More windows than this take longer, as they slow each other down."""
 
         def look(job):
-            device, share = job
-            if share is None:
-                return self.run_on(device, "screen-rules.js", "screens.js")
-            return self.run_on({**device, "share": [share, SHARES]}, "screen-rules.js", "lessons.js")
+            device, script = job
+            return self.run_on(device, "screen-rules.js", script)
 
-        jobs = [(device, share) for share in (None, *range(SHARES)) for device in DEVICES]
+        jobs = [(device, script) for script in ("lessons.js", "screens.js") for device in DEVICES]
         with ThreadPoolExecutor(len(jobs)) as pool:
             results = list(pool.map(look, jobs))
         problems, checked, every, others = [], {device["name"]: [] for device in DEVICES}, set(), {}
-        for (device, share), result in zip(jobs, results):
+        for (device, script), result in zip(jobs, results):
             name = device["name"]
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             report = json.loads(result.stdout)[name]
             self.assertNotIn("error", report, name)
             self.assertGreater(report["pages"], 60, name)
             problems += [f"{name}: {problem}" for problem in report["problems"]]
-            if share is not None:
+            if script == "lessons.js":
                 checked[name] += report["checked"]
                 every.update(report["all"])
                 others.update(dict(report["others"]))

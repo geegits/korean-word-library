@@ -129,9 +129,18 @@ def finished(sets, levels=LEVELS):
     return result
 
 
+def find_pictures(root, asset="*"):
+    """The files for uploaded pictures: {asset: file}. Looks through the folder once, as that's slow to do for every word."""
+    found = {}
+    for file in sorted((root / "sets" / "pictures").glob(asset + ".*")):
+        if file.suffix.lower() in PICTURE_TYPES:
+            found.setdefault(file.name.split(".")[0], file)
+    return found
+
+
 def find_picture(root, asset):
     """The file for an uploaded picture, or None."""
-    return next((f for f in sorted((root / "sets" / "pictures").glob(asset + ".*")) if f.suffix.lower() in PICTURE_TYPES), None)
+    return find_pictures(root, asset).get(asset)
 
 
 def small_copy(picture, made):
@@ -217,13 +226,13 @@ def build(root=ROOT):
     levels = read_levels(root)
     sets = finished(json.loads((root / "sets" / "sets.json").read_text(encoding="utf-8")), levels)
     lessons = read_lessons(root)
-    pictures = {}
+    pictures, uploaded = {}, find_pictures(root)
     for word_set in [*sets, lessons]:
         for item in word_set["pairs"] + word_set.get("distractors", []) + ([word_set["diagram"]] if "diagram" in word_set else []):
             asset = item.pop("asset", None)
             if not asset:
                 continue
-            found = find_picture(root, asset)
+            found = uploaded.get(asset)
             if not found:
                 raise BuildError(f"The picture for {item.get('word', 'a diagram')} is missing. Save it as sets/pictures/{asset}.jpg")
             pictures[found.name] = found.read_bytes()

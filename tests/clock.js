@@ -1,7 +1,7 @@
 // A pretend clock, so that no test has to guess how long something takes. screens.swift puts this in every page before the page's own code.
 // Timers and the time of day run as usual, until skip() moves them on. The things a pretend clock can't hurry, such as pictures, the
 // browser's history and the drawing of the page, are waited for with until() and soon(), however busy the Mac is.
-const { wait, skip } = (() => {
+const { wait, skip, race, awaitsFrame } = (() => {
   const { setTimeout: start, clearTimeout: stop } = window,
     realNow = Date.now,
     timers = new Map();
@@ -40,6 +40,11 @@ const { wait, skip } = (() => {
   Date.now = now;
   // Really waits, for the browser itself to do something.
   const wait = ms => new Promise(done => start(done, ms));
+  // Lets everything that's ready to run do so. A timer of 0 would do as well, but browsers make those take longer.
+  const { port1, port2 } = new MessageChannel(),
+    turns = [];
+  port1.onmessage = () => turns.shift()();
+  const turn = () => new Promise(done => (turns.push(done), port2.postMessage(0)));
   // Moves the clock on, and runs everything that was due in that time, in order.
   async function skip(ms) {
     const to = now() + ms;
@@ -48,29 +53,91 @@ const { wait, skip } = (() => {
       if (!next) break;
       skipped += Math.max(0, next[1].due - now());
       run(next[0]);
-      await wait(0); // for anything that follows from it
+      await turn(); // for anything that follows from it
     }
     skipped += Math.max(0, to - now());
     for (const [id, t] of timers) {
       stop(t.handle);
       set(id, t);
     }
-    await wait(0);
+    await turn();
   }
-  return { wait, skip };
+  // Makes a game's own time run this many times faster. It's told how long each frame took, just as on a slow device.
+  const realTime = performance.now.bind(performance),
+    frame = window.requestAnimationFrame.bind(window),
+    cancel = window.cancelAnimationFrame.bind(window),
+    waiting = new Set(),
+    watched = new Set();
+  let speed = 1,
+    from = 0,
+    gained = 0;
+  const gameTime = t => gained + from + (t - from) * speed;
+  const race = times => {
+    const t = realTime();
+    gained = gameTime(t) - t;
+    from = t;
+    speed = times;
+  };
+  performance.now = () => gameTime(realTime());
+  window.requestAnimationFrame = does => {
+    const id = frame(t => {
+      waiting.delete(id);
+      does(gameTime(t));
+    });
+    waiting.add(id);
+    return id;
+  };
+  window.cancelAnimationFrame = id => {
+    waiting.delete(id);
+    cancel(id);
+  };
+  // Whether the page has asked to be told when the screen is next drawn, or when something on it changes size or comes into view.
+  for (const name of ["ResizeObserver", "IntersectionObserver"]) {
+    window[name] = class extends window[name] {
+      #seen = new Set();
+      observe(e, ...more) {
+        super.observe(e, ...more);
+        this.#seen.add(e);
+        watched.add(e);
+      }
+      unobserve(e) {
+        super.unobserve(e);
+        this.#seen.delete(e);
+        watched.delete(e);
+      }
+      disconnect() {
+        super.disconnect();
+        for (const e of this.#seen) watched.delete(e);
+        this.#seen.clear();
+      }
+    };
+  }
+  const awaitsFrame = () => {
+    for (const e of watched) if (!e.isConnected) watched.delete(e);
+    return waiting.size + watched.size > 0;
+  };
+  return { wait, skip, race, awaitsFrame };
 })();
 // Waits for something to be true, and says whether it was in the end. The long limit is only ever reached when something's wrong.
 async function soon(ready, most = 15000) {
-  for (const end = performance.now() + most; ; await wait(20)) {
+  for (let left = most / 20; ; await wait(20)) {
     if (ready()) return true;
-    if (performance.now() > end) return false;
+    if (--left < 0) return false;
   }
 }
 async function until(ready) {
   if (!(await soon(ready))) throw new Error(`Waited too long: ${ready}`);
 }
-// Until the page has been drawn, including anything that measures it first.
-const drawn = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+// The same, but it moves the clock on while it waits, for things that come after a pause.
+async function hurry(ready) {
+  for (let i = 0; i < 500 && !ready(); i++) await skip(20);
+  return ready() || soon(ready);
+}
+// Until the page has been drawn, if anything on it is waiting for that. If not, there's nothing to wait for, as asking where something
+// is always gives its latest place. Most pages are like this, and waiting for the screen every time took most of a minute.
+async function drawn() {
+  for (let i = 0; i < 2 && awaitsFrame(); i++) await new Promise(done => requestAnimationFrame(done));
+}
 // Until a page is ready to look at: its pictures have arrived, its timers have run for a moment, and it's been drawn.
 async function settled(ms = 250) {
   const near = im => im.checkVisibility() && im.getBoundingClientRect().top < innerHeight;

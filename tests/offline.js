@@ -1,6 +1,6 @@
 // Checks the copy of the page that src/sw.js keeps: that it opens when the internet is missing or slow, that it never stops a new version
 // from arriving, and that src/sw-reset.js gets rid of it. test_screens.py runs this on the first page, with a pretend website that can be
-// changed while it's open. Each visit is in a frame, which a browser opens in the same way as a tab. It has three parts, each with a pretend website of its own, which
+// changed while it's open. Each visit is in a frame, which a browser opens in the same way as a tab. It has a few parts, each with a pretend website of its own, which
 // run at the same time, as much of this is waiting.
 const problems = [],
   log = [];
@@ -43,6 +43,7 @@ muted = true;
 // The first visit leaves a copy, without a second one.
 expect("The first visit keeps a copy", await until(async () => navigator.serviceWorker.controller && (await copy()) === "a"), true);
 await visit(page => until(() => page.querySelector(".friends img")?.complete)); // keeps the drawings too
+expect("The drawings are kept as well", await until(async () => (await (await caches.open("files")).keys()).length > 0), true);
 
 let went;
 
@@ -148,19 +149,11 @@ if (DEVICE.part === "new versions") {
   expect("A new version opens at once", went.seen, "b");
   expect("It's kept", await until(async () => (await copy()) === "b"), true);
 
-  for (const [internet, older, newer] of [["slow", "b", "c"], ["stalled", "c", "d"]]) {
-    await pretend({ internet, version: version(newer) });
-    went = await visit();
-    expect(`With ${internet} internet`, went.seen, older);
-    expect(`With ${internet} internet, it opens after about 5 seconds (${went.ms})`, went.ms > 4500 && went.ms < 7000, true);
-    expect(`With ${internet} internet, the new one is kept for next time`, await until(async () => (await copy()) === newer), true);
-  }
-
-  await pretend({ internet: "on", page: "error", version: version("e") });
-  expect("When the website has an error", (await visit()).seen, "d");
+  await pretend({ page: "error", version: version("e") });
+  expect("When the website has an error", (await visit()).seen, "b");
   await pretend({ page: "sign in" });
   expect("A school's sign-in page still shows", (await visit()).seen, "Sign in to the school's wifi");
-  expect("Neither is kept", await copy(), "d");
+  expect("Neither is kept", await copy(), "b");
 
   // Update now: the new page is kept before the reload, so slow internet can't bring back the old one.
   let updated = 0;
@@ -182,22 +175,32 @@ if (DEVICE.part === "new versions") {
   expect("The fix works", working, true);
 }
 
-if (DEVICE.part === "reset") {
-  // The reset, first from the usual file, then from one with a mistake that stops every page from opening. Browsers look for a new file by
+if (["slow", "stalled"].includes(DEVICE.part)) {
+  const internet = DEVICE.part;
+  await pretend({ internet, version: version("b") });
+  went = await visit();
+  expect(`With ${internet} internet`, went.seen, "a");
+  expect(`With ${internet} internet, it opens after about 5 seconds (${went.ms})`, went.ms > 4500 && went.ms < 7000, true);
+  expect(`With ${internet} internet, the new one is kept for next time`, await until(async () => (await copy()) === "b"), true);
+  await pretend({ internet: "off" }).catch(() => {});
+  expect(`After ${internet} internet, the one that was kept opens`, (await visit()).seen, "b");
+}
+
+if (DEVICE.part.startsWith("reset")) {
+  // The reset, from the usual file, or from one with a mistake that stops every page from opening. Browsers look for a new file by
   // themselves about a second after a visit.
   const slowVisit = () => visit(() => wait(1500), 2000);
-  for (const [from, letter] of [["usual", "2"], ["faulty", "3"]]) {
-    await pretend({ worker: from });
-    const arrived = async () => (from === "usual" ? (await slowVisit(), await copy()) : (await slowVisit()).seen === "nothing");
-    expect(`The ${from} file arrives`, !!(await until(arrived, 15000)), true);
-    await pretend({ worker: "reset", version: version(letter) });
-    let opened = 0;
-    do went = await slowVisit();
-    while (++opened < 5 && ((await caches.has("page")) || went.seen !== letter));
-    expect(`After the reset from the ${from} file, the newest version opens`, went.seen, letter);
-    expect(`After the reset from the ${from} file, the copy is gone`, await caches.has("page"), false);
-    expect(`After the reset from the ${from} file, the pictures are kept`, (await (await caches.open("files")).keys()).length > 0, true);
-    log.push(`visits needed: ${opened}`);
-  }
+  const [from, letter] = DEVICE.part === "reset" ? ["usual", "2"] : ["faulty", "3"];
+  await pretend({ worker: from });
+  const arrived = async () => (from === "usual" ? (await slowVisit(), await copy()) : (await slowVisit()).seen === "nothing");
+  expect(`The ${from} file arrives`, !!(await until(arrived, 15000)), true);
+  await pretend({ worker: "reset", version: version(letter) });
+  let opened = 0;
+  do went = await slowVisit();
+  while (++opened < 5 && ((await caches.has("page")) || went.seen !== letter));
+  expect(`After the reset from the ${from} file, the newest version opens`, went.seen, letter);
+  expect(`After the reset from the ${from} file, the copy is gone`, await caches.has("page"), false);
+  expect(`After the reset from the ${from} file, the pictures are kept`, (await (await caches.open("files")).keys()).length > 0, true);
+  log.push(`visits needed: ${opened}`);
 }
 return { problems, log };

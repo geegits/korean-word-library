@@ -60,6 +60,15 @@ SAID = dict(
 )
 
 
+def copy_folder(source, target):
+    """On a Mac, a copy like this takes no space, and almost no time."""
+    if sys.platform == "darwin":
+        subprocess.run(["cp", "-Rc", source, target], check=True)
+        shutil.rmtree(target / "__pycache__", ignore_errors=True)
+    else:
+        shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__"))
+
+
 class ProjectCopy(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -67,7 +76,7 @@ class ProjectCopy(unittest.TestCase):
         self.root = pathlib.Path(self.temp.name).resolve() / "a project"  # the real folder's path has a space too
         self.root.mkdir()
         for name in ("src", "art", "editor"):
-            shutil.copytree(PROJECT / name, self.root / name, ignore=shutil.ignore_patterns("__pycache__"))
+            copy_folder(PROJECT / name, self.root / name)
         for name in ("build.py", "pages.py", "speech.py", ".gitignore"):
             shutil.copy(PROJECT / name, self.root / name)
         (self.root / "docs").mkdir()

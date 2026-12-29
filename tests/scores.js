@@ -11,6 +11,7 @@ const start = async (set, mode) => {
 };
 const all = where => [...document.querySelectorAll(where)];
 muted = true;
+race(4);
 chosen = "moon";
 
 if (DEVICE.part === "shootout") {

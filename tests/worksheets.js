@@ -253,6 +253,10 @@ function checkGrid(page) {
 
 // Makes every sheet for each set, a number of times, and returns the broken rules and the sheets each set is offered.
 function checkSheets(sets, times) {
+  // Each set's code is drawn once, not again for every page, as it's always the same.
+  const draw = qrCode,
+    drawnCodes = {};
+  qrCode = text => (drawnCodes[text] ||= draw(text));
   bunny = { naturalWidth: 280, naturalHeight: 320 };
   const offered = {},
     share = list => list.filter(Boolean).length / list.length;
