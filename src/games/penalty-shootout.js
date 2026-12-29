@@ -6,9 +6,9 @@ function shootoutGame(g) {
   const goal = el("div", { class: "goal" }),
     aims = el("div", { class: "aims" }),
     hero = artwork(friendPicture(), "kicker"),
-    // Not one of the characters that are balls or a car.
+    // Not the character that's a ball.
     saver = artwork(
-      friendPicture(shuffle(Object.keys(THEMES).filter(id => ![theme, "soccer", "basketball", "race"].includes(id)))[0]),
+      friendPicture(shuffle(Object.keys(THEMES).filter(id => ![theme, "soccer"].includes(id)))[0]),
       "saver",
     ),
     ball = gamePicture("football", "football");

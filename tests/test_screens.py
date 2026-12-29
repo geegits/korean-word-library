@@ -208,12 +208,14 @@ class ScreenTest(unittest.TestCase):
 
     def test_the_village_can_be_walked_around(self):
         """The map in 3D, and the drawn one that takes over if a device can't show it."""
-        self.run_parts("village.js", ["controls", "changes", "lost", "slow", "without"])
+        self.run_parts("village.js", ["controls", "changes", "lost", "slow", "without", "styles"])
 
     def test_every_place_in_the_village_can_be_reached(self):
         """The village is laid out differently on an upright screen, and a phone on its side has the least room for the labels."""
         sideways = {"name": "iPhone 13 mini, sideways", "app": False, "width": 812, "height": 330, "clock": 0, "corner": 0}
         devices = [{**device, "part": "routes"} for device in (*DEVICES[:3], sideways)]
+        # In the other styles, only the buildings' heights are different, which moves their labels.
+        devices += [{**device, "name": device["name"] + ", every style", "part": "styles"} for device in (DEVICES[2], sideways)]
         with ThreadPoolExecutor(len(devices)) as pool:
             results = list(pool.map(lambda device: self.run_on(device, "village.js"), devices))
         for device, result in zip(devices, results):

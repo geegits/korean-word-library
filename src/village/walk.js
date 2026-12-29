@@ -4,7 +4,7 @@
 // and so does choosing it with a keyboard or a screen reader, or when the device is set to reduce motion.
 // If a device can't draw it, or is too slow, it gets the drawn map, which every style still has. The village fills the box called .map, and
 // only the labels are HTML. Nothing is drawn while everything's still, or behind a window.
-const VILLAGES = { hanok: hanokVillage };
+const VILLAGES = { moon: moonVillage, hanok: hanokVillage, palace: palaceVillage, river: riverVillage, night: nightVillage, jeju: jejuVillage, admiral: admiralVillage, sejong: sejongVillage, puppy: puppyVillage, cat: catVillage, jungle: jungleVillage, soccer: soccerVillage };
 let noVillages = false; // once one hasn't worked, until the site is opened again
 let hasWalked = false; // so the hint is shown only until then
 let losses = 0; // how many times the device has taken the drawing away
@@ -44,8 +44,8 @@ function readyVillage(id = theme) {
     }
     const kept = new Map(),
       piece = ({ solid, at }) => ({ thing: kept.get(solid) || kept.set(solid, keep(solid)).get(solid), at }),
-      { body, head, legs, arms } = friend();
-    v.friend = { body: piece(body), head: piece(head), legs: legs.map(piece), arms: arms.map(piece) };
+      { body, head, legs, arms, wave = 2 } = friend();
+    v.friend = { body: piece(body), head: piece(head), legs: legs.map(piece), arms: arms.map(piece), wave };
     if (!v.stage.isFine()) throw new Error("There isn't enough memory");
     v.ready = true;
   })();
@@ -100,14 +100,14 @@ function layVillage(tall) {
     const x = (random() * 2 - 1) * land[0],
       z = (random() * 2 - 1) * land[1] + land[2],
       kind = plants.length % look.plants.length,
-      { room, tall: high } = look.plants[kind];
+      { room, tall: high, size: usual = 1 } = look.plants[kind];
     if (outOnLand(land, x, z) > 0.9 || road.some(p => near(p, x, z, 2.9)) || doors.some(p => near(p, x, z, 3.4))) continue;
     if (blocks.some(b => (b.r ? Math.hypot(b.x - x, b.z - z) < 3.3 : Math.abs(b.x - x) < b.w + 1.4 && Math.abs(b.z - z) < b.d + 1.3))) continue;
     // Nothing that would hide a place or the path behind it.
     if (high && (z > plan.treesTo || road.some(([a, , b]) => Math.abs(a - x) < 3 && z > b && z < b + 7))) continue;
     if (high && plan.places.some(([a, b]) => Math.abs(a - x) < 5.5 && z > b && z < b + 9)) continue;
-    const size = 0.85 + random() * 0.3;
-    plants.push({ thing: village.plants[kind], at: placed([x, 0, z], [0, high ? random() * 6 : random() - 0.5, 0], size) });
+    const size = (0.85 + random() * 0.3) * usual;
+    plants.push({ thing: village.plants[kind], at: placed([x, 0, z], [0, random() - 0.5, 0], size) });
     blocks.push({ x, z, r: room * size });
   }
   return { ...plan, doors, road, blocks, plants, ground: village.stage.keep(ground.pack()), around: village.stage.keep(around.pack()) };
@@ -317,7 +317,9 @@ function walkMap(map, places, started, arrive, failed) {
     const { stage, friend } = v,
       moves = !calm(),
       swing = moves ? Math.sin(strides) * going : 0,
-      root = placed([pos[0], 0.06 + (moves ? Math.abs(Math.sin(strides)) * 0.14 * going : 0), pos[2]], [0, facing, 0], friendSize),
+      // Without legs, it rocks from side to side, and keeps its arms still.
+      [stride, rock] = friend.legs.length ? [swing, 0] : [0, swing * 0.16],
+      root = placed([pos[0], 0.06 + (moves ? Math.abs(Math.sin(strides)) * 0.14 * going : 0), pos[2]], [0, facing, rock], friendSize),
       wave = moves ? Math.min(1, waving, (4 - waving) * 3) * (1 - going) : 0,
       piece = ({ thing, at }, turn) => ({ thing, at: combined(root, placed(at, turn)) });
     // Only what's on the screen, or whose shadow could be.
@@ -332,8 +334,8 @@ function walkMap(map, places, started, arrive, failed) {
       piece(friend.body),
       piece(friend.head, [0, 0, swing * 0.05]),
       ...friend.legs.map((leg, i) => piece(leg, [swing * (i ? 0.85 : -0.85), 0, 0])),
-      piece(friend.arms[0], [swing * 0.8, 0, 0]),
-      piece(friend.arms[1], [-swing * 0.8, 0, wave * (2 + Math.sin(waving * 9) * 0.25)]),
+      piece(friend.arms[0], [stride * 0.8, 0, 0]),
+      piece(friend.arms[1], [-stride * 0.8, 0, wave * (friend.wave + Math.sin(waving * 9) * 0.25)]),
     ]);
     const labels = places.map((b, i) => {
       const [across, down] = onMap([town.places[i][0], tops[i], town.places[i][1]]);

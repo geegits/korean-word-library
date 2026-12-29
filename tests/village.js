@@ -50,6 +50,17 @@ const middle = () => {
   return [b.left + b.width / 2, b.top + b.height / 2];
 };
 
+// The labels stay on the map, and off each other. where: what was just walked to.
+const checkLabels = where => {
+  const box = map().getBoundingClientRect(),
+    labels = places().map(b => b.getBoundingClientRect());
+  for (const [k, a] of labels.entries()) {
+    if (a.left < box.left || a.right > box.right || a.top < box.top || a.bottom > box.bottom) problems.push(`At ${where}, the label for ${GROUPS[k]} isn't on the map`);
+    for (const b of labels.slice(k + 1))
+      if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) problems.push(`At ${where}, the label for ${GROUPS[k]} is on another one`);
+  }
+};
+
 muted = true;
 await until(() => document.querySelector(".friends button"));
 Element.prototype.setPointerCapture = () => {}; // it takes only real fingers
@@ -61,20 +72,33 @@ const PARTS = {
     sets[0].last = "quiz"; // which makes that place's label bigger
     await start();
     race(3);
-    const box = map().getBoundingClientRect();
     for (const i of [0, 1, 2, 3, 0, 2, 1, 3, 2, 0, 3, 1, 0]) {
       press(places()[i]);
       check(`${GROUPS[i]} should be walked to, not opened at once`, !open());
       check(`Can't walk to ${GROUPS[i]}`, await soon(open));
       check(`${title()} opened, not ${GROUPS[i]}`, title() === GROUPS[i]);
-      const labels = places().map(b => b.getBoundingClientRect());
-      for (const [k, a] of labels.entries()) {
-        if (a.left < box.left || a.right > box.right || a.top < box.top || a.bottom > box.bottom) problems.push(`At ${GROUPS[i]}, the label for ${GROUPS[k]} isn't on the map`);
-        for (const b of labels.slice(k + 1))
-          if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) problems.push(`At ${GROUPS[i]}, the label for ${GROUPS[k]} is on another one`);
-      }
+      checkLabels(GROUPS[i]);
       await close();
       check(`${GROUPS[i]} opens again by itself`, !open());
+    }
+  },
+  // Every style has a village of its own. They're all laid out in the same way, so two places in each are enough.
+  async styles() {
+    race(3);
+    for (const id of Object.keys(THEMES)) {
+      await start(id);
+      check(`${id} doesn't have a village`, hasVillage() && village.id === id && !!document.querySelector(".stage"));
+      watch();
+      for (const i of [3, 0]) {
+        press(places()[i]);
+        check(`Can't walk to ${GROUPS[i]} in ${id}`, (await soon(open)) && title() === GROUPS[i]);
+        checkLabels(`${GROUPS[i]} in ${id}`);
+        await close();
+      }
+      // The whole village is drawn for every step, so its shapes can't have too many corners. A triangle has three.
+      const things = [...new Set([...village.places, ...village.plants, ...[village.friend.body, village.friend.head, ...village.friend.legs, ...village.friend.arms].map(p => p.thing)])],
+        triangles = things.reduce((sum, t) => sum + t.solid / 3, 0);
+      check(`${id} has ${triangles} triangles, which is too many`, triangles <= 26000);
     }
   },
   async controls() {
@@ -180,11 +204,12 @@ const PARTS = {
     press(places()[3]);
     check("Can't walk after the device is turned", (await soon(open)) && title() === GROUPS[3]);
     await close();
+    // Only one style's village is kept at a time.
     await start("jeju");
-    check("The village keeps memory in another style", !held.size);
-    check("Another style should have the drawn map", !document.querySelector(".stage") && document.querySelectorAll(".map .building").length === 4);
+    check("The village keeps memory in another style", !held.size && stage.lost);
+    check("Another style should have its own village", document.querySelectorAll(".stage").length === 1 && village.id === "jeju");
     await start();
-    check("The village doesn't come back", document.querySelectorAll(".stage").length === 1 && village.stage === stage);
+    check("The village doesn't come back", document.querySelectorAll(".stage").length === 1 && village.id === "hanok");
     // Straight on to something else, before the village has been made.
     levelsPage();
     village.close();

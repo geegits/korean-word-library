@@ -59,7 +59,13 @@ await settled();
 if (DEVICE.width > 1000 && document.documentElement.scrollHeight > innerHeight) problems.push("The levels don't fit on the screen");
 
 menu(sets[0]);
+await until(() => !document.querySelector(".map.loading"));
 await checkPage("The map");
+// And the drawn one, for devices that can't show it in 3D.
+noVillages = true;
+menu(sets[0]);
+await checkPage("The drawn map");
+noVillages = false;
 
 // Each place on the map, with the set that has the most games there.
 for (const group of GROUPS) {

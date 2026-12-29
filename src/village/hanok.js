@@ -2,28 +2,12 @@
 // The same four places, plants and tiger as the drawings in art/, made of the shapes in solids.js. Each place faces the student, is about
 // 8 wide and 5 deep, with its middle at 0, and stands on the ground at a height of 0. walk.js puts them on the map.
 const hanokVillage = (() => {
-  const WOOD = 0xb87443,
-    DARK = 0x8a5230,
-    CREAM = 0xfff0cf,
-    STONE = 0xb3a9a6,
+  const { LYING, ACROSS, WOOD, DARK, CREAM, WHITE, YELLOW, around, stones, tiledRoof, flower, tree, bush, onBall, limbs } = villageParts,
     FLOOR = 0xe5b677,
-    WHITE = 0xffffff,
     RED = 0xe4483f,
     BLUE = 0x2f62c9,
-    YELLOW = 0xffd633,
     GREEN = 0x2f9a4c;
-  const LYING = [Math.PI / 2, 0, 0], // a tube along z
-    ACROSS = [0, 0, Math.PI / 2]; // and along x
   const JAR = [[0, 0], [0.62, 0], [0.95, 0.45], [1.02, 0.85], [0.86, 1.3], [0.6, 1.55]]; // an onggi, on a wheel
-  const around = (n, does) => {
-    for (let i = 0; i < n; i++) does((i / n) * Math.PI * 2, i);
-  };
-  // What a house stands on, with a row of round stones at the front.
-  function stones(s, w, d) {
-    s.box(w - 0.3, 0.55, d - 0.3, STONE, [0, 0.28, 0]);
-    const n = Math.round(w / 1.25);
-    for (let i = 0; i < n; i++) s.ball(0.68, i % 2 ? STONE : 0x9d9492, [-w / 2 + (w * (i + 0.5)) / n, 0.3, d / 2 - 0.35], [1, 0.62, 0.8]);
-  }
 
   function school() {
     const s = new Solid();
@@ -86,32 +70,6 @@ const hanokVillage = (() => {
     return s;
   }
 
-  // A tiled roof: it curves down from the ridge, and its corners lift.
-  function tiledRoof(s, y) {
-    // u: from side to side, -1 to 1. v: from the ridge, 0, to the edge, 1.
-    const at = (u, v, side, up = 0) => [
-      u * (3.7 + 0.9 * v),
-      y + 2.1 * (1 - v) ** 1.5 + 0.45 * Math.abs(u) ** 3 * (0.4 + v) + up,
-      side * v * (side > 0 ? 2.75 : 3),
-    ];
-    const none = { line: 0 },
-      TILE = 0x5d6076,
-      ROUND = 0x73778f;
-    for (const side of [1, -1]) {
-      s.grid(14, 7, (i, j) => [at(i / 7 - 1, j / 7, side), [0, 0.8, side * 0.6]], TILE, none);
-      for (let i = 0; i <= 8; i++) {
-        const u = -1 + i / 4;
-        s.pipe(Array.from({ length: 9 }, (_, k) => at(u, k / 8, side, 0.06)), 0.15, ROUND, 0.05);
-        s.tube(0.3, 0.3, 0.24, 0xd6d3d8, at(u, 1, side, -0.02), LYING, 0.07);
-      }
-      s.pipe(Array.from({ length: 9 }, (_, k) => at(-1 + k / 4, 1, side, -0.16)), 0.17, 0x4b4e62, 0.07);
-    }
-    // Its two ends, from the front edge to the back one.
-    for (const u of [-1, 1]) s.grid(1, 7, (i, j) => [at(u, j / 7, i ? 1 : -1), [u, 0, 0]], TILE, none);
-    s.pipe(Array.from({ length: 9 }, (_, k) => at((-1 + k / 4) * 1.04, 0, 1, 0.16)), 0.3, TILE);
-    for (const u of [-1.05, 1.05]) s.ball(0.44, ROUND, at(u, 0, 1, 0.28));
-  }
-
   function kiteWorkshop() {
     const s = new Solid();
     stones(s, 8.2, 5.2);
@@ -170,26 +128,10 @@ const hanokVillage = (() => {
     return s;
   }
 
-  function tree() {
-    const s = new Solid().tube(0.34, 0.55, 2, 0xb06a35, [0, 1, 0]);
-    for (const [x, y, z, r] of [[0, 3.3, 0, 1.5], [-1.1, 2.7, 0.2, 1.05], [1.1, 2.7, 0.2, 1.05], [0, 2.6, 0.9, 1], [0, 2.8, -0.8, 1]])
-      s.ball(r, 0x57c04a, [x, y, z], [1, 0.9, 1]);
-    return s;
-  }
   function azalea() {
-    const s = new Solid(0.07),
-      flowers = [[-0.9, 0.95, 0.4], [-0.3, 1.2, 0.35], [0.4, 1.15, 0.4], [0.95, 0.9, 0.45], [0, 0.65, 0.75], [-0.6, 0.4, 0.78], [0.65, 0.4, 0.82], [0.1, 1.4, -0.3]];
-    for (const [x, z, r] of [[-0.6, 0, 0.75], [0.6, 0.1, 0.75], [0, -0.3, 0.9]]) s.ball(r, 0x4fae40, [x, 0.5, z], [1, 0.85, 1]);
-    for (const [x, y, z] of flowers) {
-      // Flat, with five petals, as there are a lot of them.
-      const petal = (i, j) => {
-        const a = (i / 20) * Math.PI * 2,
-          r = j * (0.2 + 0.12 * Math.abs(Math.sin(a * 2.5)));
-        return [[Math.cos(a) * r, Math.sin(a) * r, (1 - j) * 0.06], [0, 0.6, 0.8]];
-      };
-      s.grid(20, 1, petal, 0xf373b2, { at: [x, y, z + 0.1], turn: [-0.5, 0, 0], line: 0 });
-      s.ball(0.09, 0xc92e72, [x, y + 0.02, z + 0.16], undefined, undefined, 0);
-    }
+    const s = bush();
+    for (const [x, y, z] of [[-0.9, 0.95, 0.4], [-0.3, 1.2, 0.35], [0.4, 1.15, 0.4], [0.95, 0.9, 0.45], [0, 0.65, 0.75], [-0.6, 0.4, 0.78], [0.65, 0.4, 0.82], [0.1, 1.4, -0.3]])
+      flower(s, [x, y, z + 0.1], 0xf373b2, 0.32, 0xc92e72);
     return s;
   }
   function onggi() {
@@ -222,11 +164,7 @@ const hanokVillage = (() => {
     const head = new Solid(THIN),
       R = [0.86, 0.74, 0.74];
     head.ball(1, ORANGE, [0, 0, 0], R);
-    // Puts something flat on the head. a: how far round to the side. b: how far up.
-    const on = (a, b, size, c, spin = 0) => {
-      const out = [Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)];
-      head.ball(1, c, out.map((v, i) => v * R[i]), size, [-b, a, spin], 0);
-    };
+    const on = onBall(head, R);
     head.ball(0.5, CREAMY, [0, -0.26, 0.42], [1.2, 0.72, 0.78], undefined, 0);
     for (const k of [-1, 1]) {
       on(k * 0.42, 0.1, [0.085, 0.115, 0.05], INK);
@@ -243,20 +181,17 @@ const hanokVillage = (() => {
     // The stripes on the back of the head go across, as slanted ones looked like an angry face.
     for (const [b, w] of [[0.75, 0.2], [0.35, 0.3], [-0.05, 0.22]]) on(Math.PI, b, [w, 0.05, 0.05], INK);
 
-    const leg = new Solid(THIN).tube(0.25, 0.29, 0.42, TROUSERS, [0, -0.14, 0]).ball(0.27, CREAMY, [0, -0.45, 0.09], [0.95, 0.62, 1.25]);
-    const arm = k => new Solid(THIN).tube(0.16, 0.23, 0.58, PINK, [k * 0.12, -0.24, 0], [0, 0, k * 0.45]).ball(0.2, CREAMY, [k * 0.27, -0.58, 0.02]);
     return {
       body: { solid: body, at: [0, 0, 0] },
       head: { solid: head, at: [0, 2.2, 0] },
-      legs: [-1, 1].map(k => ({ solid: leg, at: [k * 0.28, 0.62, 0] })),
-      arms: [-1, 1].map(k => ({ solid: arm(k), at: [k * 0.42, 1.45, 0] })),
+      ...limbs({ leg: TROUSERS, foot: CREAMY, sleeve: PINK, hand: CREAMY }),
     };
   }
 
   return {
     places: [school, market, kiteWorkshop, gamesYard],
     tops: [7, 6, 7.2, 4.9], // how high each one's label is
-    // room: how close anything can get to the middle of it. tall: it could hide the path.
+    // room: how close anything can get to the middle of it. tall: it could hide the path. size: if it isn't 1.
     plants: [
       { make: tree, room: 0.9, tall: true },
       { make: azalea, room: 0.9 },
