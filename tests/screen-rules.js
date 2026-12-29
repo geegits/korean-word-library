@@ -5,7 +5,6 @@ const GAP = 24; // the most empty space above the first thing on a page
 const problems = [];
 let pages = 0;
 const setTimer = setTimeout;
-const wait = ms => new Promise(done => setTimer(done, ms));
 const round = n => Math.round(n * 10) / 10;
 
 const shown = e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getClientRects().length > 0;
@@ -59,14 +58,14 @@ function checkCorners(page, things) {
 const boxes = where =>
   [...where.querySelectorAll("*")].filter(e => !e.closest("svg, .map *") && e.offsetWidth < document.documentElement.clientWidth && isBox(e));
 const words = where => [...where.querySelectorAll("h1, h2, p, button")];
-async function checkPage(name, ms = 250) {
-  await wait(ms);
+async function checkPage(name, ms) {
+  await settled(ms);
   // Anything still shaking or popping is caught in its last position.
   for (const a of document.getAnimations()) if (a.effect.getComputedTiming().endTime !== Infinity) a.finish();
   scrollTo(0, 0);
   checkTop(name, [...boxes(app), ...words(app)]);
   scrollTo(0, 1e6);
-  await wait(30);
+  await drawn();
   checkCorners(name, boxes(app));
 }
 
@@ -74,7 +73,7 @@ muted = true;
 // iPhones and iPads lay theirs over the page, so it takes no space.
 document.head.append(el("style", {}, "::-webkit-scrollbar { display: none; }"));
 async function chooseCharacter() {
+  await until(() => document.querySelector(".friends button"));
   document.querySelector(".friends button").click();
-  // It waits for the character's pictures, which takes longer when the Mac is busy.
-  for (let i = 0; i < 50 && !document.querySelector(".doorway"); i++) await wait(100);
+  await until(() => document.querySelector(".doorway")); // the character's pictures have to arrive first
 }

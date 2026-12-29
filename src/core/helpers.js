@@ -50,6 +50,11 @@ const prefs = {
       localStorage.setItem("kwl-" + k, v);
     } catch {}
   },
+  remove(k) {
+    try {
+      localStorage.removeItem("kwl-" + k);
+    } catch {}
+  },
 };
 // Fetches pictures for the page after this one, once each, behind anything this page needs.
 const early = new Set();

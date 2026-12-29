@@ -1,10 +1,11 @@
 // Opens the website at each device's size, in Safari's engine, and runs screens.js in it. Used by test_screens.py.
-// Arguments: the page's address, screens.js, and the devices as JSON. Prints what screens.js found on each, as JSON.
+// Arguments: the page's address, screens.js, the devices as JSON, and clock.js. Prints what screens.js found on each, as JSON.
 import WebKit
 
 let address = URL(string: CommandLine.arguments[1])!
 let rules = try! String(contentsOfFile: CommandLine.arguments[2], encoding: .utf8)
 let devices = try! JSONSerialization.jsonObject(with: Data(CommandLine.arguments[3].utf8)) as! [[String: Any]]
+let clock = try! String(contentsOfFile: CommandLine.arguments[4], encoding: .utf8)
 var found: [String: Any] = [:]
 
 final class Device: NSObject, WKNavigationDelegate {
@@ -22,6 +23,7 @@ final class Device: NSObject, WKNavigationDelegate {
             Object.defineProperty(navigator, "standalone", { value: DEVICE.app });
             Object.defineProperty(screen, "width", { value: DEVICE.width });
             Object.defineProperty(screen, "height", { value: DEVICE.height });
+            \(clock)
             """
         settings.userContentController.addUserScript(WKUserScript(source: pretend, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         view = WKWebView(frame: size, configuration: settings)

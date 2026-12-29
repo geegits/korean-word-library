@@ -31,8 +31,11 @@ function update(y) {
   return true;
 }
 // now: the student or teacher asked for the update, so it doesn't wait for a dialog to close.
+let looks = 0;
 async function lookForUpdate(now) {
   if (document.hidden) return;
+  const look = ++looks,
+    tell = (...what) => look === looks && report(...what); // two can overlap, and only the later one says what it found
   if (now === true) {
     found.state = "checking"; // so that a tap on the button is seen to do something
     drawVersion();
@@ -40,18 +43,18 @@ async function lookForUpdate(now) {
   try {
     const res = await fetch("version.txt?" + Date.now(), { cache: "no-store" }),
       latest = res.ok ? (await res.text()).trim() : "";
-    if (!/^[0-9a-f]{12}$/.test(latest)) return report("offline");
-    if (latest === VERSION) return report("latest", RELEASED);
+    if (!/^[0-9a-f]{12}$/.test(latest)) return tell("offline");
+    if (latest === VERSION) return tell("latest", RELEASED);
     const { tried, at } = lastUpdate();
-    if (now !== true && latest === tried && Date.now() - at < RETRY) return report("waiting", found.released);
+    if (now !== true && latest === tried && Date.now() - at < RETRY) return tell("waiting", found.released);
     // Fetches the page itself too, as it can arrive a little later. The reload then uses this copy, which src/sw.js keeps as well.
     const page = await (await fetch(location.href, { cache: "reload" })).text();
     const ready = page.includes(`"${latest}"`);
     if (ready) newer = latest;
-    report("waiting", ready ? /RELEASED = "([^"]+)"/.exec(page)?.[1] : "");
+    tell("waiting", ready ? /RELEASED = "([^"]+)"/.exec(page)?.[1] : "");
     if (!ready) return;
   } catch {
-    return report("offline");
+    return tell("offline");
   }
   if (now === true) return update(scrollY);
   if (!G && !$(".lesson, dialog[open]")) update(scrollY);
@@ -116,6 +119,7 @@ function fillVersionPanel(d) {
     el("p", { class: "version-now" }, versionSign(), SIGNS[state][0]),
     note ? el("p", {}, note) : "",
     el("dl", {}, ...Object.entries(rows).map(([name, value]) => el("div", {}, el("dt", {}, name), el("dd", {}, value)))),
+    sharedSwitch(),
     saving,
     el(
       "div",
@@ -133,6 +137,7 @@ function drawVersion() {
 }
 // Opens the page that was showing before an update, or the one in the address. A set's page in words/ can ask for its worksheets.
 function openFirst() {
+  if (clearShared()) return show({}); // a shared device, after a break
   const asked = location.search,
     { tried, at, place = placeAt(asked) } = lastUpdate(),
     s = sets.find(s => s.id === place.set);

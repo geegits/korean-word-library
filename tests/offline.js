@@ -4,11 +4,11 @@
 // run at the same time, as much of this is waiting.
 const problems = [],
   log = [];
-const wait = ms => new Promise(done => setTimeout(done, ms));
 const pretend = changes => fetch("/pretend?" + encodeURIComponent(JSON.stringify(changes)), { cache: "no-store" });
 const version = letter => letter.repeat(12);
 const letterIn = html => /VERSION = "(\w)\1{11}"/.exec(html || "")?.[1];
 const copy = async () => letterIn(await (await caches.match("/", { cacheName: "page" }))?.text());
+// These answers come later, unlike those that clock.js waits for. The slow internet is real here, so nothing skips it.
 async function until(right, ms = 8000) {
   for (const end = Date.now() + ms; Date.now() < end; await wait(50)) if (await right()) return true;
   return false;

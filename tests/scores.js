@@ -1,11 +1,6 @@
 // Checks that only words that are right first time score, by playing a few games with wrong answers. test_screens.py runs this once for
 // each part, at the same time.
 const problems = [];
-const wait = ms => new Promise(done => setTimeout(done, ms));
-const until = async ready => {
-  for (let i = 0; i < 100 && !ready(); i++) await wait(100);
-  if (!ready()) throw new Error(`Waited too long: ${ready}`);
-};
 const expect = (what, score) => {
   if (G.score !== score) problems.push(`${what}: the score is ${G.score}, not ${score}`);
 };
@@ -32,7 +27,7 @@ if (DEVICE.part === "shootout") {
       const { lives } = G;
       await kick(false);
       await until(() => G.lives < lives);
-      await wait(3300); // the sad face, then the ball goes back
+      await until(() => !G.losing && !G.jobs.length); // the sad face, then the ball goes back
     }
     const before = G.left;
     await kick(true);
@@ -56,7 +51,7 @@ if (DEVICE.part === "balloon") {
   };
   await pop(false);
   await until(() => G.lives === 2);
-  await wait(2200);
+  await until(() => !G.losing);
   await pop(true);
   expect("Balloon pop, after a wrong one", 0);
   await pop(true);

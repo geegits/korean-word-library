@@ -1,5 +1,5 @@
 // Checks every page except the lessons, which are in lessons.js, with the rules in screen-rules.js. test_screens.py runs this on each device.
-await wait(300);
+await until(() => document.querySelector(".friends button"));
 await checkPage("Choosing a character");
 await chooseCharacter();
 await checkPage("Learn or play");
@@ -24,7 +24,7 @@ for (const id of Object.keys(THEMES)) {
 }
 chosen = "";
 home();
-await wait(100);
+await settled();
 // The drawings on the doors stay inside them, however short the window makes them.
 const doorways = document.querySelector(".doorways");
 for (let tall = 170; tall <= 530; tall += 10) {
@@ -38,7 +38,8 @@ for (let tall = 170; tall <= 530; tall += 10) {
 }
 doorways.style.removeProperty("--tall");
 document.querySelector(".version-line").click();
-await wait(250);
+await soon(() => offline.state !== "unknown");
+await settled();
 checkCorners("The version", [document.querySelector(".version-panel"), ...boxes(document.querySelector(".version-panel"))]);
 const panel = document.querySelector(".version-panel");
 if (panel.scrollHeight > panel.clientHeight + 1 || panel.scrollWidth > panel.clientWidth) problems.push("The version's panel has to be scrolled");
@@ -54,11 +55,10 @@ for (const level of [...new Set(sets.map(s => s.level))]) {
 }
 // Held sideways, an iPad shows every level with nothing to scroll.
 levelsPage();
-await wait(100);
+await settled();
 if (DEVICE.width > 1000 && document.documentElement.scrollHeight > innerHeight) problems.push("The levels don't fit on the screen");
 
 menu(sets[0]);
-await wait(300);
 await checkPage("The map");
 
 // Each place on the map, with the set that has the most games there.
@@ -132,13 +132,13 @@ for (const mode of Object.keys(GAMES)) {
   if (!set) continue;
   const name = GAMES[mode].name;
   play(set, mode);
-  await wait(60);
+  await settled(60);
   const game = document.querySelector("#game");
   const intro = game.querySelector(".intro");
   checkTop(`The start of ${name}`, [...intro.children].filter(e => !e.matches(".scene") || e.offsetHeight < innerHeight));
   checkCorners(`The start of ${name}`, [...intro.children].filter(e => e.offsetHeight < innerHeight));
   game.querySelector(".go").click();
-  await wait(200);
+  await settled();
   const bar = [...game.querySelectorAll(".bar > *")].filter(shown);
   if (bar.length) checkTop(name, bar); // two games have nothing there
   checkCorners(name, [...game.querySelectorAll(".tools button")]);
@@ -157,7 +157,7 @@ for (const letter of "ㅈㅊ") {
   play(set, "write");
   GAMES.write.pairs = wordsToWrite;
   document.querySelector(".intro .go").click();
-  await wait(200);
+  await settled();
   const help = document.querySelector(".write-help"),
     tall = () => document.querySelector(".paper svg").getBoundingClientRect().height,
     before = tall();
@@ -186,7 +186,7 @@ if (shown(document.querySelector(".menu"))) problems.push("A tap beside the Help
 for (const set of sets) {
   play(set, "list");
   document.querySelector(".intro .go").click();
-  await wait(10);
+  await drawn();
   for (const card of document.querySelectorAll(".cards button")) {
     const word = card.querySelector("b").textContent,
       c = card.getBoundingClientRect(),

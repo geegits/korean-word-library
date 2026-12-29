@@ -1,10 +1,5 @@
 // Plays Word train to the end, with one wrong answer. test_screens.py runs this.
 const problems = [];
-const wait = ms => new Promise(done => setTimeout(done, ms));
-const until = async ready => {
-  for (let i = 0; i < 100 && !ready(); i++) await wait(100);
-  if (!ready()) throw new Error(`Waited too long: ${ready}`);
-};
 const expect = (what, score) => {
   if (G.score !== score) problems.push(`${what}: the score is ${G.score}, not ${score}`);
 };

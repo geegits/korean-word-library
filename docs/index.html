@@ -701,6 +701,14 @@ dialog {
 .version-panel .btn {
   flex: 1;
 }
+.shared {
+  margin-bottom: 4px;
+  border-top: 2px solid #dcd8e4;
+}
+.shared .switch small {
+  font-size: 15px;
+  white-space: normal;
+}
 /* The button that saves everything for offline, or how far that's got. */
 .offline {
   margin: 0 0 16px;
@@ -6534,6 +6542,21 @@ dialog.guide {
     line-height: 44px;
   }
 }
+@media (max-width: 480px) and (max-height: 670px) {
+  .version-panel dl {
+    margin-bottom: 6px;
+  }
+  .version-panel dl div {
+    padding: 5px 0;
+  }
+  .version-panel .switch {
+    padding: 6px 0;
+  }
+  .version-panel .offline {
+    margin-bottom: 10px;
+    padding-top: 10px;
+  }
+}
 /* sideways phones */
 @media (max-height: 500px) and (min-width: 600px) {
   :root {
@@ -7284,6 +7307,11 @@ const prefs = {
   set(k, v) {
     try {
       localStorage.setItem("kwl-" + k, v);
+    } catch {}
+  },
+  remove(k) {
+    try {
+      localStorage.removeItem("kwl-" + k);
     } catch {}
   },
 };
@@ -8847,8 +8875,8 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "ce851a89e006",
-  RELEASED = "2026-12-29T00:50:00Z", // when this version was made
+const VERSION = "c55da12cb82d",
+  RELEASED = "2026-12-29T01:13:00Z", // when this version was made
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -8877,8 +8905,11 @@ function update(y) {
   return true;
 }
 // now: the student or teacher asked for the update, so it doesn't wait for a dialog to close.
+let looks = 0;
 async function lookForUpdate(now) {
   if (document.hidden) return;
+  const look = ++looks,
+    tell = (...what) => look === looks && report(...what); // two can overlap, and only the later one says what it found
   if (now === true) {
     found.state = "checking"; // so that a tap on the button is seen to do something
     drawVersion();
@@ -8886,18 +8917,18 @@ async function lookForUpdate(now) {
   try {
     const res = await fetch("version.txt?" + Date.now(), { cache: "no-store" }),
       latest = res.ok ? (await res.text()).trim() : "";
-    if (!/^[0-9a-f]{12}$/.test(latest)) return report("offline");
-    if (latest === VERSION) return report("latest", RELEASED);
+    if (!/^[0-9a-f]{12}$/.test(latest)) return tell("offline");
+    if (latest === VERSION) return tell("latest", RELEASED);
     const { tried, at } = lastUpdate();
-    if (now !== true && latest === tried && Date.now() - at < RETRY) return report("waiting", found.released);
+    if (now !== true && latest === tried && Date.now() - at < RETRY) return tell("waiting", found.released);
     // Fetches the page itself too, as it can arrive a little later. The reload then uses this copy, which src/sw.js keeps as well.
     const page = await (await fetch(location.href, { cache: "reload" })).text();
     const ready = page.includes(`"${latest}"`);
     if (ready) newer = latest;
-    report("waiting", ready ? /RELEASED = "([^"]+)"/.exec(page)?.[1] : "");
+    tell("waiting", ready ? /RELEASED = "([^"]+)"/.exec(page)?.[1] : "");
     if (!ready) return;
   } catch {
-    return report("offline");
+    return tell("offline");
   }
   if (now === true) return update(scrollY);
   if (!G && !$(".lesson, dialog[open]")) update(scrollY);
@@ -8962,6 +8993,7 @@ function fillVersionPanel(d) {
     el("p", { class: "version-now" }, versionSign(), SIGNS[state][0]),
     note ? el("p", {}, note) : "",
     el("dl", {}, ...Object.entries(rows).map(([name, value]) => el("div", {}, el("dt", {}, name), el("dd", {}, value)))),
+    sharedSwitch(),
     saving,
     el(
       "div",
@@ -8979,6 +9011,7 @@ function drawVersion() {
 }
 // Opens the page that was showing before an update, or the one in the address. A set's page in words/ can ask for its worksheets.
 function openFirst() {
+  if (clearShared()) return show({}); // a shared device, after a break
   const asked = location.search,
     { tried, at, place = placeAt(asked) } = lastUpdate(),
     s = sets.find(s => s.id === place.set);
@@ -8991,6 +9024,74 @@ history.scrollRestoration = "manual"; // or the browser scrolls to where the pag
 document.addEventListener("visibilitychange", lookForUpdate);
 addEventListener("online", lookForUpdate); // a device that was asleep can take a moment to connect
 setInterval(lookForUpdate, 5 * 60 * 1000);
+/* ---------- shared devices ---------- */
+// For devices that several students use, such as a school's iPads. A teacher turns this on in the version panel, once on each device,
+// in the home screen app. After a while without a tap, the stars, best scores and character are cleared, ready for someone else.
+const SHARED_BREAK = 15 * 60 * 1000;
+const isShared = () => isApp() && prefs.get("shared") === "1";
+let lastTap = +prefs.get("tapped") || 0;
+// The time is saved too, for when the app is closed and opened again, but not for every tap in a fast game.
+function keepTime() {
+  const now = Date.now();
+  if (Math.abs(now - (+prefs.get("tapped") || 0)) > 10000) prefs.set("tapped", now);
+  lastTap = now;
+}
+const lessonIds = () => Object.keys({ ...LESSONS, ...STEP_LESSONS });
+// Clears what the last student left, if it's been long enough, and says whether it did.
+function clearShared() {
+  if (!isShared() || Math.abs(Date.now() - lastTap) < SHARED_BREAK) return false;
+  if (!pickedStyle() && !sets.some(s => Object.keys(s.best).length) && !lessonIds().some(starsFor)) return false; // there's nothing to clear
+  for (const s of sets) s.best = {};
+  chosen = "";
+  prefs.remove("best");
+  prefs.remove("theme");
+  for (const id of lessonIds()) prefs.remove("learn-" + id);
+  keepTime();
+  return true;
+}
+// Goes back to choosing a character, from wherever the last student was.
+function freshStart() {
+  if (!clearShared()) return false;
+  for (const d of document.querySelectorAll("dialog[open]")) d.close();
+  for (const id in leftAt) delete leftAt[id];
+  home();
+  return true;
+}
+function sharedSwitch() {
+  const b = el(
+    "button",
+    {
+      class: "switch",
+      role: "switch",
+      "aria-checked": isShared(),
+      "aria-label": "Shared device",
+      onclick: () => {
+        prefs.set("shared", isShared() ? 0 : 1);
+        keepTime();
+        b.setAttribute("aria-checked", isShared());
+      },
+    },
+    el("span", {}, el("b", {}, "Shared device"), el("small", {}, "Clears stars, scores and character after 15 minutes without use")),
+    el("i"),
+  );
+  return el("div", { class: "shared" }, b);
+}
+// The app can be left open for days, so this looks when someone comes back to it, and once a minute while it's on the screen.
+if (isApp()) {
+  addEventListener("visibilitychange", () => document.hidden || freshStart());
+  setInterval(() => document.hidden || freshStart(), 60 * 1000);
+  for (const kind of ["pointerdown", "keydown", "click"]) {
+    addEventListener(
+      kind,
+      () => {
+        if (!isShared()) return;
+        freshStart(); // in case this tap is the first thing to happen after a break
+        keepTime();
+      },
+      true,
+    );
+  }
+}
 /* ---------- pictures, audio and the page, kept on the device ---------- */
 // src/sw.js does the keeping. The pages in words/ start it too, from pages.py. It's left out of the word editor's preview, which always shows the newest files.
 if (location.pathname === "/" && navigator.serviceWorker) {

@@ -1,6 +1,5 @@
 // Goes through the lessons, with the rules in screen-rules.js. They take a while, so test_screens.py shares them out between a few windows:
 // DEVICE.share is which share this is, from 0, and how many there are.
-await wait(300);
 await chooseCharacter();
 // Every lesson from start to finish, with nothing to scroll and every button in place.
 // They run at five times the speed, without the movement, so that they don't take minutes.
@@ -71,9 +70,7 @@ for (const [id, lesson] of mine(LESSONS)) {
       await checkLesson("the rule");
     }
     next().click();
-    for (let i = 0; i < 50 && !app.querySelector(".sat"); i++) await wait(100);
-    await wait(100);
-    if (!app.querySelector(".sat")) problems.push(`${name}: the letter doesn't hop by itself`);
+    if (!(await soon(() => app.querySelector(".sat")))) problems.push(`${name}: the letter doesn't hop by itself`);
     await checkLesson("watch it");
   }
   if (lesson.compare) {
@@ -132,7 +129,7 @@ for (const [id, lesson] of mine(LESSONS)) {
         if (!b) problems.push(`${name}: ${word} has no ${p.letter} left to use`);
         else drag(b, middle(p));
       }
-      await wait(450);
+      await soon(() => !next().disabled && app.querySelector(".built"), 5000);
       if (next().disabled || !app.querySelector(".built")) problems.push(`${name}: ${word} can't be built`);
       const built = [...app.querySelectorAll(".sound-box > b")].map(b => b.textContent).join("");
       if (built !== word) problems.push(`${name}: ${word} becomes ${built}`);
@@ -158,7 +155,7 @@ for (const [id, lesson] of mine(LESSONS)) {
       drag(tile, { clientX: clientX - 6, clientY: clientY - 12 });
       if (!next().disabled) problems.push(`${name}: ㅎ in ${word} goes without leaving its box`);
       drag(tile, { clientX: 20, clientY: 90 });
-      for (let i = 0; i < 40 && next().disabled; i++) await wait(100);
+      await soon(() => !next().disabled, 5000);
       if (next().disabled) problems.push(`${name}: ㅎ in ${word} can't be sent away`);
       const now = [...app.querySelectorAll(".sound-box > b")].map(b => b.textContent).join("");
       if (now.slice(at, at + 2) !== pronounce(word).slice(at, at + 2)) problems.push(`${name}: ${word} becomes ${now}`);
@@ -241,7 +238,7 @@ for (const [id, lesson] of mine(SENTENCE_LESSONS)) {
     english = () => [...app.querySelectorAll(".english")].filter(shown).length;
   if (!english()) fail("no English to begin with");
   help.click();
-  await wait(50);
+  await drawn();
   checkCorners(`${name}, Help`, [app.querySelector(".help .menu")]);
   app.querySelector(".help .switch").click();
   if (english()) fail("Help doesn't hide the English");
@@ -278,9 +275,7 @@ for (const [id, lesson] of mine(SENTENCE_LESSONS)) {
       speak = usual;
     }
     if (s.kind === "watch") {
-      for (let n = 0; n < 50 && !app.querySelector(".sat"); n++) await wait(100);
-      await wait(150);
-      if (app.querySelector(".empty-seat")?.textContent !== littleWord(lesson, s.word)) fail(`${what}: nothing joins on`);
+      if (!(await soon(() => app.querySelector(".sat") && app.querySelector(".empty-seat")?.textContent === littleWord(lesson, s.word)))) fail(`${what}: nothing joins on`);
     } else if (s.kind === "sort") {
       held();
       for (const w of s.words) {
@@ -353,8 +348,7 @@ for (const [id, lesson] of mine(SENTENCE_LESSONS)) {
   if (starsFor(id) !== 3) fail(`getting everything right gives ${starsFor(id)} stars`);
   await checkPage(`${name}, the end`);
   next().click();
-  await wait(100);
-  if (!app.querySelector('.learn-tabs [aria-selected="true"]')?.textContent.includes("Sentences")) fail("Finish doesn't go back to the Sentences tab");
+  if (!(await soon(() => app.querySelector('.learn-tabs [aria-selected="true"]')?.textContent.includes("Sentences"), 5000))) fail("Finish doesn't go back to the Sentences tab");
   checked.push(id);
 }
 // The challenge lessons, on their own tab. Every question is answered wrong first, apart from the ones that give the stars.
@@ -452,7 +446,7 @@ for (const [id, lesson] of mine(CHALLENGE_LESSONS)) {
         said = [];
       speak = text => said.push(text);
       find(".meanings .btn", s.means[0]).click();
-      for (let n = 0; n < 30 && !said.length; n++) await wait(100);
+      await soon(() => said.length, 5000);
       find(".meanings .btn", s.means[0]).click();
       speak = usual;
       if (said.join() !== [s.kind === "root" ? s.means[0] : s.word, s.means[0]].join()) fail(`${what}: the right answer plays ${said.join() || "nothing"}`);
@@ -471,8 +465,7 @@ for (const [id, lesson] of mine(CHALLENGE_LESSONS)) {
   await checkPage(`${name}, the end`);
   next().click();
   const onTab = () => app.querySelector('.learn-tabs [aria-selected="true"]')?.textContent === "Challenge";
-  for (let n = 0; n < 30 && !onTab(); n++) await wait(100);
-  if (!onTab()) {
+  if (!(await soon(onTab, 5000))) {
     fail("Finish doesn't go back to the Challenge tab");
     learnPage("challenge");
   }

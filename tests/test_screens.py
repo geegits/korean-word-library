@@ -120,7 +120,7 @@ class ScreenTest(unittest.TestCase):
         with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as code:
             code.write("\n".join((PROJECT / "tests" / script).read_text(encoding="utf-8") for script in scripts))
             code.flush()
-            return subprocess.run([self.opener, (site or self.address) + address, code.name, json.dumps([device])], capture_output=True, encoding="utf-8", timeout=90)
+            return subprocess.run([self.opener, (site or self.address) + address, code.name, json.dumps([device]), PROJECT / "tests" / "clock.js"], capture_output=True, encoding="utf-8", timeout=90)
 
     def run_parts(self, script, parts, sites=None):
         """Runs each part of a script at the same time, in a window of its own."""
@@ -151,6 +151,14 @@ class ScreenTest(unittest.TestCase):
         for app in (True, False):
             with self.subTest(app=app):
                 result = self.run_on({"name": "device", "app": app, "width": 820, "height": 1180, "clock": 0, "corner": 0}, "version.js")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(json.loads(result.stdout)["device"], {"problems": []})
+
+    def test_a_shared_device_starts_afresh_after_a_break(self):
+        """In the home screen app, and only once it's turned on."""
+        for app in (True, False):
+            with self.subTest(app=app):
+                result = self.run_on({"name": "device", "app": app, "width": 820, "height": 1180, "clock": 0, "corner": 0}, "shared.js")
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(json.loads(result.stdout)["device"], {"problems": []})
 

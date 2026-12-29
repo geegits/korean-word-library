@@ -1,11 +1,6 @@
 // Checks Write the word: that every syllable in the word sets can be written, by drawing each of its strokes a little untidily,
 // and that strokes in the wrong order or going backwards are noticed. test_screens.py runs this.
 const problems = [];
-const wait = ms => new Promise(done => setTimeout(done, ms));
-const until = async ready => {
-  for (let i = 0; i < 100 && !ready(); i++) await wait(100);
-  if (!ready()) throw new Error(`Waited too long: ${ready}`);
-};
 const all = [...new Set(sets.flatMap(s => GAMES.write.pairs(s)).flatMap(p => syllables(clean(p.word))))];
 // Every letter there is as well, so that a new word can't have one that's missing.
 JAMO[0].forEach((_, i) => all.push(compose([JAMO[0][i], "ㅏ"]), compose([JAMO[0][i], "ㅜ", "ㄴ"])));
@@ -71,8 +66,7 @@ for (const syllable of syllables(word.word)) {
     draw([[90, 90], [70, 95]]); // prettier-ignore
     demo().getAnimations().forEach(a => a.finish());
     show.click();
-    await wait(200);
-    if (getComputedStyle(demo()).opacity !== "1") problems.push("Show me can't be seen after it's interrupted");
+    if (!(await soon(() => getComputedStyle(demo()).opacity === "1", 3000))) problems.push("Show me can't be seen after it's interrupted");
     draw(strokes[1].points);
     if (!document.querySelector(".tell").textContent.includes("Stroke 1")) problems.push("A stroke out of order isn't noticed");
     wrong = false;

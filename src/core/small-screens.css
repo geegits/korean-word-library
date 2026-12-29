@@ -54,6 +54,21 @@
     line-height: 44px;
   }
 }
+@media (max-width: 480px) and (max-height: 670px) {
+  .version-panel dl {
+    margin-bottom: 6px;
+  }
+  .version-panel dl div {
+    padding: 5px 0;
+  }
+  .version-panel .switch {
+    padding: 6px 0;
+  }
+  .version-panel .offline {
+    margin-bottom: 10px;
+    padding-top: 10px;
+  }
+}
 /* sideways phones */
 @media (max-height: 500px) and (min-width: 600px) {
   :root {
