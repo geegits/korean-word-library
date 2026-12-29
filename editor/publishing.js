@@ -50,12 +50,16 @@ $("#publish").onclick = $("#changes").onclick = async () => {
   if (!(await save())) return;
   const n = newPictures,
     short = sets.filter(s => s.pairs.filter(ready).length < 2).length,
-    left = sets.reduce((a, s) => a + todo(s), 0);
+    left = sets.reduce((a, s) => a + todo(s), 0),
+    waiting = sets.filter(hasDraft).map(s => clean(s.title) || "Untitled set");
   const notes = [
     n
       ? `${n === 1 ? "1 new picture" : n + " new pictures"} will be public, and will stay in the project's history even if you remove ${n === 1 ? "it" : "them"} later. Check there are no photos or names of children.`
       : "",
-    left || short ? "Unfinished words, and sets with fewer than 2 finished words, won't appear in the games." : "",
+    left || short
+      ? "Unfinished words, and sets with fewer than 2 finished words, won't appear in the games. They still go on GitHub, which anyone can see."
+      : "",
+    waiting.length ? `Some words you typed haven't been added yet, so they won't be published. They're in ${waiting.join(", ")}.` : "",
   ].filter(Boolean);
   if (!(await reviewChanges(notes))) return;
   // Publishing deletes pictures no word uses any more, so undo can't go back past it.

@@ -16,7 +16,8 @@ function addList(text, key) {
   // A set's own word can't also be a distraction word.
   let known = new Set([...s.pairs, ...(key === "distractors" ? extras(s) : [])].map(p => clean(p.word))),
     skipped = 0;
-  remember();
+  remember("", { id: s.id, key, text });
+  setDraft(s.id, key, "");
   s[key] = (s[key] || []).filter(started);
   for (const l of lines) {
     const word = clean(l.replace(EMOJI_END, ""));
@@ -43,7 +44,12 @@ function draw() {
   const s = set(),
     main = $("#main");
   $("#home").hidden = !!s || learnAt !== null;
-  $(".cols").hidden = !s;
+  main.hidden = !s;
+  learnAt === null ? (lastOpen.set = current) : (lastOpen.lesson = learnAt);
+  $("#side-sets").hidden = learnAt !== null;
+  $("#side-lessons").hidden = learnAt === null;
+  for (const b of document.querySelectorAll("[data-tab]"))
+    b.setAttribute("aria-current", String((b.dataset.tab === "learn") === (learnAt !== null)));
   drawNav();
   drawLearn();
   if (!s) return main.replaceChildren();
@@ -191,10 +197,24 @@ function groupChoice(s) {
     ),
   );
 }
+// Words that have been typed or pasted, but not added yet. They're kept on this computer, so that they aren't lost.
+const DRAFTS = "editor-drafts",
+  drafts = new Map(recall(DRAFTS));
+const draftOf = (id, key) => drafts.get(id + " " + key) || "";
+function setDraft(id, key, text) {
+  const had = !!draftOf(id, key);
+  clean(text) ? drafts.set(id + " " + key, text) : drafts.delete(id + " " + key);
+  keep(DRAFTS, [...drafts]);
+  if (id === newest.id && had !== !!draftOf(id, key)) touch(); // a new set is saved once it has something in it
+}
+const hasDraft = s => !!(draftOf(s.id, "pairs") || draftOf(s.id, "distractors"));
 // A box for typing or pasting several words into one of the set's lists.
 function listBox(key, label, placeholder) {
+  const { id } = set();
   const box = el("textarea", {
     id: "list-" + key,
+    value: draftOf(id, key),
+    oninput: () => setDraft(id, key, box.value),
     lang: "ko",
     "aria-label": label,
     placeholder,
@@ -366,6 +386,8 @@ function row(p, key = "pairs") {
     playButton(sound, "Play the word"),
     ...menu("More for " + (clean(p.word) || "this word"), () => [
       ["Try new takes", () => chooseTake(p.word, distracts ? "" : p.sentence)],
+      ["Record my voice", () => (clean(p.word) ? recordVoice(clean(p.word)) : toast("Type a word first."))],
+      ...(!distracts && clean(p.sentence) ? [["Record my voice for the sentence", () => recordVoice(clean(p.sentence))]] : []),
       ...(distracts ? [] : [["Change pronunciation", () => choosePronunciation(p)]]),
       ...(p.asset ? [["Remove picture", removePicture]] : []),
       ["Remove word", remove],
@@ -392,7 +414,7 @@ function distractions(s) {
   return el(
     "details",
     {
-      open: words.length > 0 || distractions.open === s.id,
+      open: words.length > 0 || distractions.open === s.id || !!draftOf(s.id, "distractors"),
       ontoggle: e => (distractions.open = e.target.open ? s.id : ""),
     },
     el("summary", {}, "Distraction words (optional)"),

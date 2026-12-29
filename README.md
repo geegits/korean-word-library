@@ -34,18 +34,18 @@ There are 28 games, including a word list, flash cards, matching pairs, quizzes,
 ## Changing the words
 
 1. Double-click `Miss Lee's Word Studio.app`. The first time on a Mac, make it by running `editor/app/build.sh`. On other computers, run `python3 editor/server.py` to use the editor in a browser. Both need Python 3 and Git, and publishing needs permission to push to this project.
-2. Choose a set, or press **+ New set** in a level, and make your changes. They save automatically to `sets/`.
+2. Choose a set from the list on the left, or press **New set**, and make your changes. The search finds sets and words in Korean or English. They save automatically to `sets/`.
 3. Each word and set is marked **New**, **Edited**, **Unfinished** or **Published**, compared with the version on GitHub. Press **Publish to students** to see everything that will change, then **Publish**. This makes audio for new words, rebuilds the website, commits `sets/` and `docs/`, and pushes to GitHub. It refuses while there are uncommitted changes to the code.
 
 Every page of the website has its own address, which changes as you move around. Copy it to send students straight to a level, a set or one game, such as https://www.missleesgames.com/?set=starter-fruit&game=quiz. The list of levels is https://www.missleesgames.com/?play=levels.
 
-To change the title on the website's page of levels, press **Change** beside **Website title** on the editor's first page. The name shown in browser tabs and search results is separate, in `src/page.html`. Once a set is open, its tab shows the set's own title instead, then the game's.
+To change the title on the website's page of levels, press **⋯** at the top of **All word sets** in the editor, then **Change the website's title**. The name shown in browser tabs and search results is separate, in `src/page.html`. Once a set is open, its tab shows the set's own title instead, then the game's.
 
 Each set belongs to a **level**, saved as `level`. Press **Add level** to make another, up to 12, or **Rename** beside one. An empty level can be deleted, except General, which holds any set without a level. A level with no finished sets shows "Coming soon".
 
 Within a level, sets can go under headings, such as "Topics" and "Letters and sounds". Choose a set's **Group**, or **New group…** to type another; it's saved as `group`. Groups appear in the order of their first sets, then any sets without one under "Other sets". A level with no groups has no headings.
 
-To change the order, drag a set on the editor's first page or in its side list, also into another group or level. **Move set up** and **Move set down**, at the bottom of a set, do the same within its group.
+To change the order, drag a set in **All word sets** or in the list on the left, also into another group or level. **Move set up** and **Move set down**, at the bottom of a set, do the same within its group.
 
 A set can also have **distraction words**, saved as `distractors` in `sets.json`. Games offer them as wrong answers but never ask for them, which suits sets like "words that start with ㄱ". Their pictures are optional.
 
@@ -53,13 +53,13 @@ Each set has a **question type**. "Match words and pictures" is the usual one. "
 
 The box under each word is for its **English** meaning, saved as `english`. Word list, Flash cards and Random wheel show it, unless **English** is turned off in their **Help** menu. It's on again each time the website or app is opened. A word without one just shows its Korean, and a set with none has no English switch. Nothing else on the website shows them.
 
-The Help menu also has **Pronunciation**, which is off each time. It shows how a word is said, in Hangul and in brackets under it, when that isn't how it's spelt: 국물 [궁물]. `src/core/pronounce.js` works it out from the spelling, so there's nothing to type in. The rules get a few words wrong, such as 물고기 [물꼬기]. To change a word's, press **⋯** beside it, then **Change pronunciation**. It changes in every set that has the word. The first page has a list of the words changed this way. Each is saved as `pronunciation`. `PRONUNCIATION.md` explains all the rules. `STROKES.md` says where the stroke order in Write the word comes from.
+The Help menu also has **Pronunciation**, which is off each time. It shows how a word is said, in Hangul and in brackets under it, when that isn't how it's spelt: 국물 [궁물]. `src/core/pronounce.js` works it out from the spelling, so there's nothing to type in. The rules get a few words wrong, such as 물고기 [물꼬기]. To change a word's, press **⋯** beside it, then **Change pronunciation**. It changes in every set that has the word. **⋯** at the top of **All word sets** has a list of the words changed this way. Each is saved as `pronunciation`. `PRONUNCIATION.md` explains all the rules. `STROKES.md` says where the stroke order in Write the word comes from.
 
 If a word sounds odd, press **⋯** beside it, then **Try new takes**. The editor makes four new recordings to choose from, and your choice is kept until the voice or speed changes.
 
-The **Learn lessons** tab on the editor's first page has the words, single sounds and sentences that the lessons in **Learn** use. Open a lesson, or press **All words and sentences**, to hear them, try new takes or change a word's picture. Most of the words come from a word set, so changing one changes the games too. The others are kept in `sets/lessons.json`. Which words and sentences a lesson uses can only be changed in `src/learn/lessons.js` and `sentences.js`, as each question's wrong answers are written to fit its word.
+The **Lessons** tab in the editor has the words, single sounds and sentences that the lessons in **Learn** use. Open a lesson, or press **All words and sentences**, to hear them, try new takes or change a word's picture. Most of the words come from a word set, so changing one changes the games too. The others are kept in `sets/lessons.json`. Which words and sentences a lesson uses can only be changed in `src/learn/lessons.js` and `sentences.js`, as each question's wrong answers are written to fit its word.
 
-To use your own voice instead, press **⋯** beside a word or sentence on the **Learn lessons** tab, then **Record my voice**. **Record the consonants**, at the top of that tab, goes through the sounds students hear when they tap a consonant, one after another. The editor leaves out the quiet before and after, and tries to leave out the button's click and even out the volume, so listen to each one before you press **Use this one**. macOS asks to use the microphone the first time. Once published, a recording is public, on the website and on GitHub.
+To use your own voice instead, press **⋯** beside a word in a set, or a word or sentence on the **Lessons** tab, then **Record my voice**. The editor leaves out the quiet before and after, and tries to leave out the button's click and even out the volume, so listen to each one before you press **Use this one**. macOS asks to use the microphone the first time. Once published, a recording is public, on the website and on GitHub.
 
 To do this without the editor, change `sets/sets.json`, run `python3 speech.py` and `python3 build.py`, then commit and push.
 

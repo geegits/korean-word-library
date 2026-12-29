@@ -1,6 +1,6 @@
 /* ---------- the list of sets ---------- */
-// The list of sets. Levels fold away, and the level of the set being edited opens by itself. A search looks through every
-// level, at set names and words.
+// The list of sets, beside every page. Levels fold away, and the level of the set being edited opens by itself. A search looks through every
+// level, at set names, words and their English.
 const unfolded = new Set();
 let lastShown = "";
 function drawNav() {
@@ -18,6 +18,7 @@ function drawNav() {
     return list.length ? [levelGroup(level, list, find)] : [];
   });
   nav.replaceChildren(...groups);
+  $("#all-sets").setAttribute("aria-current", String(!set()));
   $("#none").hidden = !find || groups.length > 0;
   if (focused) nav.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
   if (moved) nav.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
@@ -26,8 +27,13 @@ function drawNav() {
   else if (!set()) drawHome();
 }
 const fits = (s, find) => !find || clean(s.title).toLowerCase().includes(find) || wordsFound(s, find).length > 0;
+// The words a search finds. One found by its English says so.
 const wordsFound = (s, find) =>
-  [...s.pairs, ...extras(s)].map(p => clean(p.word)).filter(w => w.toLowerCase().includes(find));
+  [...s.pairs, ...extras(s)].flatMap(p => {
+    const word = clean(p.word),
+      english = clean(p.english);
+    return word.toLowerCase().includes(find) ? [word] : english.toLowerCase().includes(find) ? [`${word} (${english})`] : [];
+  });
 // A heading for a group, unless none of the sets have one.
 const groupTitle = (tag, groups, name) =>
   groups.length > 1 || name ? el(tag, { class: "group" }, name || "Other sets") : null;

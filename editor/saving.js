@@ -73,7 +73,7 @@ const asSaved = ({ questions, pairs, distractors, diagram, ...s }) => ({
 });
 // A new set isn't saved until something in it is edited, and goes away if it's left before then.
 let newest = { id: "", text: "" };
-const untouched = s => s.id === newest.id && JSON.stringify(asSaved(s)) === newest.text;
+const untouched = s => s.id === newest.id && !hasDraft(s) && JSON.stringify(asSaved(s)) === newest.text;
 const forSaving = () => sets.filter(s => !untouched(s)).map(asSaved);
 function dropUntouched(next) {
   const s = sets.find(untouched);
@@ -144,17 +144,19 @@ addEventListener("pagehide", () => {
 });
 
 /* ---------- undo ---------- */
-// Call before each change. Typing in one box counts as a single step.
-function remember(key = "") {
+// Call before each change. Typing in one box counts as a single step. typed is a list of words that was just added, which undo puts back in its box.
+function remember(key = "", typed) {
   if (key && key === lastKey) return;
   lastKey = key;
-  past.push(JSON.stringify({ sets, lessonWords, levels, siteTitle, current, learnAt }));
+  past.push(JSON.stringify({ sets, lessonWords, levels, siteTitle, current, learnAt, typed }));
   if (past.length > 100) past.shift();
   $("#undo").disabled = false;
 }
 function undo() {
   if (!past.length) return;
-  ({ sets, lessonWords, levels, siteTitle, current, learnAt } = JSON.parse(past.pop()));
+  let typed;
+  ({ sets, lessonWords, levels, siteTitle, current, learnAt, typed } = JSON.parse(past.pop()));
+  if (typed && !draftOf(typed.id, typed.key)) setDraft(typed.id, typed.key, typed.text);
   lastKey = "";
   $("#undo").disabled = !past.length;
   $(".toast")?.remove();

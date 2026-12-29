@@ -1,7 +1,7 @@
 /* ---------- buttons, drag and paste ---------- */
 $("#find").oninput = drawNav;
 $("#find").onkeydown = e => {
-  if (e.key === "Enter") $("#sets ul button")?.click();
+  if (pressedEnter(e) && clean(e.target.value)) $("#sets ul button")?.click();
   if (e.key === "Escape") {
     e.target.value = "";
     drawNav();
@@ -11,7 +11,18 @@ $("#find").onkeydown = e => {
 new ResizeObserver(() => document.documentElement.style.setProperty("--head", $("header").offsetHeight + "px")).observe(
   $("header"),
 );
-$("#new").onclick = () => newSet(set().level, groupOf(set()));
+$("#new").onclick = () => (set() ? newSet(set().level, groupOf(set())) : newSet("general", ""));
+for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => openTab(b.dataset.tab);
+// Things that are rarely needed.
+$("#add-level").after(
+  ...menu("More for all word sets", () => {
+    const own = ownPronunciations().length;
+    return [
+      ...(siteTitle ? [["Change the website's title", renameSite]] : []),
+      ...(own ? [[`See changed pronunciations (${own})`, listPronunciations]] : []),
+    ];
+  }),
+);
 $("#undo").onclick = undo;
 async function openPreview(place = "") {
   const w = open("", "word-preview");
@@ -65,7 +76,7 @@ const busy = () =>
   !!press ||
   sets.some(untouched) ||
   !!$("dialog") ||
-  [...document.querySelectorAll("textarea")].some(box => clean(box.value)) ||
+  [...document.querySelectorAll("textarea:not([id^=list-])")].some(box => clean(box.value)) ||
   (document.hasFocus() && !!document.activeElement?.matches("input, textarea, select"));
 async function lookForChanges() {
   if (document.hidden || !code || busy()) return;
@@ -84,7 +95,7 @@ async function lookForChanges() {
     return; // stopped, or an older server
   }
   if (busy()) return;
-  sessionStorage.setItem(RETURN, JSON.stringify({ id: current, learn: learnAt, y: scrollY }));
+  sessionStorage.setItem(RETURN, JSON.stringify({ id: current, learn: learnAt, y: scrollY, open: lastOpen, places: [...places] }));
   location.reload();
 }
 // Waits for the server to start again with its new code.
@@ -97,10 +108,14 @@ async function untilBack() {
   throw new Error("The editor didn't start again.");
 }
 function returnTo() {
-  const { id = "", learn = null, y = 0 } = JSON.parse(sessionStorage.getItem(RETURN)) || {};
+  const { id = "", learn = null, y = 0, open = {}, places: were = [] } = JSON.parse(sessionStorage.getItem(RETURN)) || {};
   sessionStorage.removeItem(RETURN);
   if (sets.some(s => s.id === id)) current = id;
   else if (!learn || learn === "all" || lessonAt(learn)) learnAt = learn;
+  Object.assign(lastOpen, open);
+  if (!lessonAt(lastOpen.lesson) && lastOpen.lesson !== "all") lastOpen.lesson = "";
+  for (const [page, down] of were) places.set(page, down);
+  $(".cols").hidden = false;
   draw();
   scrollTo(0, y);
 }

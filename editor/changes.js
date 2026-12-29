@@ -206,7 +206,7 @@ function reviewChanges(warnings) {
                   openLearn();
                 },
               },
-              "Learn lessons",
+              "Lessons",
             ),
           ),
           el("ul", {}, line("", fromLessons("new"), "new"), line("", fromLessons("edited"), "edited")),

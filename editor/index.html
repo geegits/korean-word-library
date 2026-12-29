@@ -9,6 +9,7 @@
 </head>
 <body>
 <header>
+  <button class="btn" id="show-side" aria-expanded="false">Sets and lessons</button>
   <h1><button id="to-home" title="All sets"><img src="/icon.png" alt="">Miss Lee's Word Studio</button></h1>
   <span id="status" role="status">Opening…</span>
   <button class="quiet" id="undo" disabled>Undo</button>
@@ -21,74 +22,59 @@
   <p>Your sets are safe. This is only the editor's file, so it can't load them by itself.</p>
   <p>In Finder, open your korean-word-library folder and double-click “Miss Lee's Word Studio”. If macOS asks whether it can access your Documents folder, choose Allow.</p>
 </main>
-<main id="home" hidden>
-  <div class="tabs">
-    <button data-tab="sets" aria-current="page">Word sets</button>
-    <button data-tab="learn">Learn lessons</button>
-  </div>
-  <div class="intro">
-    <div>
-      <h2>Your word sets</h2>
-      <p class="hint" id="total"></p>
-    </div>
-    <button class="quiet" id="fold-all"></button>
-    <input type="search" id="home-find" placeholder="Find a set or word" aria-label="Find a set or word" autocomplete="off">
-    <button class="btn" id="add-level">Add level</button>
-  </div>
-  <div id="site-title" hidden>
-    <span>Website title</span>
-    <b></b>
-    <button class="quiet" id="rename-site" aria-label="Change the website's title">Change</button>
-  </div>
-  <div id="own-pronunciations">
-    <span>Changed pronunciations</span>
-    <b></b>
-    <button class="quiet" id="list-pronunciations">See list</button>
-  </div>
-  <div id="home-sets"></div>
-</main>
 <div class="cols" hidden>
-  <nav aria-label="Word sets">
-    <div class="tools">
-      <button class="btn" id="all-sets">‹ All sets</button>
-      <input type="search" id="find" placeholder="Find a set or word" aria-label="Find a set or word" autocomplete="off">
-      <button class="btn" id="new">New set</button>
+  <nav aria-label="Word sets and lessons">
+    <div class="tabs">
+      <button data-tab="sets">Word sets</button>
+      <button data-tab="learn">Lessons</button>
     </div>
-    <p id="none" hidden>No sets or words match.</p>
-    <ul id="sets"></ul>
+    <div class="side" id="side-sets">
+      <div class="tools">
+        <input type="search" id="find" placeholder="Find a set or word" aria-label="Find a set or word, in Korean or English" autocomplete="off">
+        <button class="btn" id="new">New set</button>
+        <button class="all" id="all-sets">All word sets</button>
+      </div>
+      <p id="none" hidden>No sets or words match.</p>
+      <ul id="sets"></ul>
+    </div>
+    <div class="side" id="side-lessons" hidden>
+      <div class="tools">
+        <input type="search" id="lesson-find" placeholder="Find a lesson or word" aria-label="Find a lesson, word or sentence, in Korean or English" autocomplete="off">
+        <button class="all" id="all-lessons">All lessons</button>
+        <button class="all" id="all-words">All words and sentences</button>
+      </div>
+      <div id="lesson-list"></div>
+    </div>
   </nav>
-  <main id="main"></main>
-</div>
-<main id="learn" hidden>
-  <div class="tabs">
-    <button data-tab="sets">Word sets</button>
-    <button data-tab="learn" aria-current="page">Learn lessons</button>
+  <div>
+    <main id="home" hidden>
+      <div class="intro">
+        <div>
+          <h2>All word sets</h2>
+          <p class="hint" id="total"></p>
+        </div>
+        <button class="quiet" id="fold-all"></button>
+        <button class="btn" id="add-level">Add level</button>
+      </div>
+      <div id="home-sets"></div>
+    </main>
+    <main id="main" hidden></main>
+    <main id="learn" hidden>
+      <div class="intro">
+        <div>
+          <h2></h2>
+          <p class="hint" id="learn-total"></p>
+        </div>
+      </div>
+      <div id="learn-body"></div>
+    </main>
+    <main id="lesson" hidden></main>
   </div>
-  <div class="intro">
-    <div>
-      <h2></h2>
-      <p class="hint" id="learn-total"></p>
-    </div>
-    <input type="search" id="learn-find" aria-label="Find a lesson, word or sentence" autocomplete="off">
-    <button class="btn" id="record-consonants">Record the consonants</button>
-    <button class="btn" id="all-words"></button>
-  </div>
-  <div id="learn-body"></div>
-</main>
-<div class="cols" id="lesson-cols" hidden>
-  <nav aria-label="Lessons">
-    <div class="tools">
-      <button class="btn" id="all-lessons">‹ All lessons</button>
-      <input type="search" id="lesson-find" placeholder="Find a lesson" aria-label="Find a lesson, word or sentence" autocomplete="off">
-    </div>
-    <div id="lesson-list"></div>
-  </nav>
-  <main id="lesson"></main>
 </div>
 <script>
 // Opened as a file, this page can't reach the sets, so explain how to start the editor instead.
 if (location.protocol === "file:") {
-  for (const e of document.querySelectorAll("header, .cols, #home, #learn")) e.hidden = true;
+  for (const e of document.querySelectorAll("header, .cols")) e.hidden = true;
   document.getElementById("help").hidden = false;
 }
 </script>

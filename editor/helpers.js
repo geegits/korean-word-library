@@ -12,6 +12,8 @@ function el(tag, props = {}, ...kids) {
   e.append(...kids.filter(k => k != null));
   return e;
 }
+// Enter also finishes a Korean syllable while it's being typed, which isn't a press of its own.
+const pressedEnter = e => e.key === "Enter" && !e.isComposing && e.keyCode !== 229;
 const clean = s =>
   String(s || "")
     .normalize("NFC")

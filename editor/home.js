@@ -1,5 +1,5 @@
 /* ---------- the landing page ---------- */
-// Shown whenever no set is open: the sets with edits that students don't have yet, then every set by level. The order
+// Shown whenever no set or lesson is open: the sets with edits that students don't have yet, then every set by level. The order
 // they were edited in and the folded levels are remembered on this computer, as a convenience.
 const EDITED = "editor-edited",
   FOLDED = "editor-folded";
@@ -22,23 +22,47 @@ function fold(levels, away) {
   keep(FOLDED, [...folded]);
   drawHome();
 }
-function openSet(id) {
+/* ---------- moving between pages ---------- */
+// Going back to a page returns to the same place on it, and each tab goes back to the page that was open in it.
+const places = new Map(), // how far down each page was
+  lastOpen = { set: "", lesson: "" };
+const pageNow = () => (learnAt === null ? "set " + current : "lesson " + learnAt);
+// id is a set or "" for all of them, and lesson is null, or what learnAt can be.
+function openPage(id, lesson, back) {
+  places.set(pageNow(), scrollY);
   dropUntouched(id);
-  current = id;
-  learnAt = null;
+  current = sets.some(s => s.id === id) ? id : "";
+  learnAt = lesson;
   lastKey = "";
+  showSide(false);
   draw();
-  scrollTo(0, 0);
+  scrollTo(0, (back && places.get(pageNow())) || 0);
 }
-function goHome() {
-  dropUntouched();
-  current = "";
-  learnAt = null;
-  lastKey = "";
-  $("#home-find").value = "";
-  draw();
-  scrollTo(0, 0);
+const openSet = id => openPage(id, null);
+// Pressing it again goes to the top.
+const goHome = () => openPage("", null, pageNow() !== "set ");
+function openTab(tab) {
+  const lessons = tab === "learn";
+  if (lessons === (learnAt !== null)) return lessons ? openLearn() : goHome();
+  lessons ? openPage("", lastOpen.lesson, true) : openPage(lastOpen.set, null, true);
 }
+// In a narrow window, the list on the left is behind a button.
+function showSide(open) {
+  $(".cols").classList.toggle("side-open", open);
+  $("#show-side").setAttribute("aria-expanded", String(open));
+}
+const sideOpen = () => $(".cols").classList.contains("side-open");
+$("#show-side").onclick = () => {
+  showSide(!sideOpen());
+  if (sideOpen()) $(".side:not([hidden]) input").focus();
+};
+addEventListener("pointerdown", e => e.target.closest?.("nav, #show-side") || showSide(false));
+addEventListener("keydown", e => {
+  if (e.key !== "Escape" || !sideOpen()) return;
+  showSide(false);
+  $("#show-side").focus();
+});
+
 function newSet(level, group) {
   $("#find").value = "";
   dropUntouched();
@@ -66,7 +90,6 @@ async function renameSite() {
   siteTitle = title;
   touch();
 }
-$("#rename-site").onclick = renameSite;
 /* ---------- levels ---------- */
 const levelProblem = id => name =>
   !name
@@ -106,7 +129,7 @@ function deleteLevel(id) {
 }
 function drawHome() {
   const home = $("#home"),
-    find = clean($("#home-find").value).toLowerCase(),
+    find = clean($("#find").value).toLowerCase(),
     focused = home.contains(document.activeElement) ? document.activeElement.dataset.key : "",
     recent = find
       ? []
@@ -122,12 +145,6 @@ function drawHome() {
     });
   $("#total").textContent =
     `${sets.length === 1 ? "1 set" : sets.length + " sets"}, ${words === 1 ? "1 word" : words + " words"}. Drag a set to move it.`;
-  $("#site-title").hidden = !siteTitle || !!find;
-  $("#site-title b").textContent = siteTitle;
-  const own = ownPronunciations().length;
-  $("#own-pronunciations").hidden = !!find;
-  $("#own-pronunciations b").textContent = own === 1 ? "1 word" : own ? own + " words" : "None";
-  $("#list-pronunciations").hidden = !own;
   $("#home-sets").replaceChildren(
     ...(recent.length
       ? [el("section", {}, el("h3", {}, "Carry on editing"), cards(recent.map(s => setCard(s, "recent-", find))))]
@@ -231,13 +248,5 @@ function setCard(s, key, find) {
     state === "published" ? null : pill(state),
   );
 }
-$("#home-find").oninput = drawHome;
-$("#home-find").onkeydown = e => {
-  if (e.key === "Enter" && clean(e.target.value)) $("#home-sets .card")?.click();
-  if (e.key === "Escape") {
-    e.target.value = "";
-    drawHome();
-  }
-};
 $("#add-level").onclick = addLevel;
 $("#to-home").onclick = $("#all-sets").onclick = goHome;

@@ -123,4 +123,3 @@ function listPronunciations() {
   document.body.append(d);
   d.showModal();
 }
-$("#list-pronunciations").onclick = listPronunciations;

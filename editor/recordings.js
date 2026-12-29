@@ -323,60 +323,32 @@ async function openMic(deviceId, onLevel, onLost) {
   mic.all = await microphones();
   return mic;
 }
-// Each of items is { text, letter }: what to say, and the letter students tap to hear it, if there is one. Keeping one moves on to the next.
-function recordVoice(items) {
-  const done = new Set(),
-    waiting = new Map(), // the take of each one that hasn't been used yet
-    big = el("p", { class: "to-say", lang: "ko" }),
-    note = el("p", { class: "hint" }),
-    message = el("p", { class: "hint", role: "status" }),
+function recordVoice(text) {
+  const message = el("p", { class: "hint", role: "status" }),
     start = el("button", { class: "btn record", onclick: () => (recording ? stop() : record()) }),
     hear = el("button", { class: "btn", onclick: play }, "Play mine"),
     keep = el("button", { class: "btn main", onclick: use }, "Use this one"),
-    old = el("button", { class: "quiet", onclick: e => (voice.pause(), speak(items[at].text, e.currentTarget)) }, "Play"),
+    old = el("button", { class: "quiet", onclick: e => (voice.pause(), speak(text, e.currentTarget)) }, "Play"),
     level = el("i"),
-    which = el("select", { "aria-label": "Microphone", onchange: () => (window.keep(MIC, [which.value]), getReady()) }),
-    list = el(
-      "div",
-      { class: "to-record", role: "group", "aria-label": "What to record" },
-      ...items.map(({ text }, i) => el("button", { lang: "ko", onclick: () => show(i) }, text)),
-    );
-  let at = 0,
+    which = el("select", { "aria-label": "Microphone", onchange: () => (window.keep(MIC, [which.value]), getReady()) });
+  let take = null, // one that hasn't been used yet
     mic = null,
     recording = false,
     limit = 0,
     busy = false,
     closed = false;
   function buttons() {
-    const take = waiting.get(at);
     start.textContent = recording ? "Stop" : take ? "Record again" : "Record";
     start.classList.toggle("on", recording);
     start.disabled = busy;
     hear.hidden = keep.hidden = !take || recording;
     keep.disabled = busy;
     old.disabled = which.disabled = busy || recording;
-    [...list.children].forEach((b, i) => {
-      b.disabled = busy || recording;
-      b.classList.toggle("done", done.has(i) && !waiting.has(i));
-      b.classList.toggle("waiting", waiting.has(i));
-      b.setAttribute("aria-current", String(i === at));
-      b.setAttribute("aria-label", items[i].text + (waiting.has(i) ? ", recorded but not used yet" : done.has(i) ? ", recorded" : ""));
-    });
-  }
-  function show(i, words = "") {
-    at = i;
-    voice.pause();
-    const { text, letter } = items[at];
-    big.textContent = text;
-    note.textContent = letter ? `Students hear this when they tap ${letter}.` : "";
-    note.hidden = !letter;
-    message.textContent = words || (waiting.has(at) ? LISTEN : "");
-    buttons();
   }
   function play() {
     showPlaying(null);
     voice.onended = null;
-    voice.src = "data:audio/mp4;base64," + waiting.get(at).audio;
+    voice.src = "data:audio/mp4;base64," + take.audio;
     voice.play().catch(() => {});
   }
   // Done when the window opens, and again if the microphone was off or has been unplugged.
@@ -429,7 +401,7 @@ function recordVoice(items) {
         cut = mic.cutOut() ? "The microphone cut out for a moment, so part may be missing. " : "",
         lost = mic.works() ? cut : "The microphone stopped by itself. Check that it's plugged in. ";
       if (!sound.samples.length) throw new Error(lost || "Nothing was recorded. Try again.");
-      waiting.set(at, await api("voice", JSON.stringify({ text: items[at].text, audio: inBase64(await asWav(sound)) })));
+      take = await api("voice", JSON.stringify({ text, audio: inBase64(await asWav(sound)) }));
       message.textContent = lost + LISTEN;
       if (!closed) play();
     } catch (e) {
@@ -442,38 +414,31 @@ function recordVoice(items) {
     busy = true;
     buttons();
     try {
-      await keepTake(items[at].text, waiting.get(at).id);
-      waiting.delete(at);
-      done.add(at);
-      busy = false;
-      const next = items.findIndex((_, i) => i > at && !done.has(i)),
-        left = next < 0 ? items.findIndex((_, i) => !done.has(i)) : next;
-      if (left < 0) show(at, items.length > 1 ? "All done! Students will hear them once you publish." : "Saved. Students will hear it once you publish.");
-      else show(left, "Saved. Here's the next one.");
-      start.focus();
+      await keepTake(text, take.id);
+      take = null;
+      voice.pause();
+      message.textContent = "Saved. Students will hear it once you publish.";
     } catch (e) {
-      busy = false;
       message.textContent = e.message;
-      buttons();
     }
+    busy = false;
+    buttons();
+    if (!take) start.focus();
   }
   const d = el(
     "dialog",
     { class: "takes recording", "aria-label": "Record my voice" },
     el("h2", {}, "Record my voice"),
-    items.length > 1 ? list : null,
-    big,
-    note,
+    el("p", { class: "to-say", lang: "ko" }, text),
     el("p", { class: "now-heard" }, "What students hear now: ", old),
     el("div", { class: "record-buttons" }, start, hear, keep),
-    el("div", { class: "mic" }, which, el("div", { class: "level", "aria-hidden": "true" }, level)),
+    el("div", { class: "mic" }, which, el("div", { class: "loudness", "aria-hidden": "true" }, level)),
     message,
     el("p", { class: "hint" }, "Anyone can hear your recordings on the website, and they're kept on GitHub, which is public."),
     el("div", { class: "end" }, el("button", { class: "btn", onclick: finish }, "Done")),
   );
   async function finish() {
-    const unused = [...waiting.keys()].map(i => items[i].text).join(", ");
-    if (!unused || (await ask(`You haven't pressed “Use this one” for ${unused}. Close without using it?`, "Close anyway", "Go back"))) d.close();
+    if (!take || (await ask(`You haven't pressed “Use this one” for ${text}. Close without using it?`, "Close anyway", "Go back"))) d.close();
   }
   d.addEventListener("cancel", e => (e.preventDefault(), finish()));
   d.addEventListener("close", () => {
@@ -484,7 +449,6 @@ function recordVoice(items) {
     d.remove();
   });
   document.body.append(d);
-  show(0);
   d.showModal();
   getReady();
 }
