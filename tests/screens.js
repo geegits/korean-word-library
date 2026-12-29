@@ -76,24 +76,54 @@ for (const group of GROUPS) {
   list.close();
 }
 
-// The homework to print: only that of the lessons on the same tab of Learn, with a tab for each group if there are a few.
+// What there is to print, from the one button on the page. groups: the names that should be under each heading.
+function checkPrintList(what, groups) {
+  const buttons = document.querySelectorAll(".print-all");
+  if (buttons.length !== 1) problems.push(`${what}: there are ${buttons.length} buttons to print with, not one`);
+  buttons[0].click();
+  const list = document.querySelector("dialog[open]"),
+    scroll = list.querySelector(".print-groups"),
+    named = [...list.querySelectorAll("h3")].map(h => h.textContent),
+    tiles = [...list.querySelectorAll(".print-tiles")];
+  checkCorners(what, [list]);
+  if (named.join() !== groups.map(([name]) => name).filter(Boolean).join()) problems.push(`${what}: the headings are ${named}`);
+  tiles.forEach((group, i) => {
+    const names = [...group.children].map(b => b.lastChild.textContent);
+    if (names.join() !== groups[i][1].join()) problems.push(`${what}: under ${groups[i][0]}, it shows ${names}`);
+  });
+  for (const b of list.querySelectorAll(".print-tiles .btn"))
+    if (b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight) problems.push(`${what}: ${describe(b)} doesn't fit its button`);
+  if (scroll.scrollWidth > scroll.clientWidth) problems.push(`${what}: the list is wider than its window`);
+  if (scroll.clientHeight < 150) problems.push(`${what}: only ${scroll.clientHeight} pixels of the list show`);
+  // The first one isn't under a heading, and the last can be scrolled clear of the edge.
+  if (scroll.scrollTop) problems.push(`${what}: it doesn't start at the top`);
+  scroll.scrollTop = scroll.scrollHeight;
+  if ([...list.querySelectorAll(".print-tiles .btn")].at(-1).getBoundingClientRect().bottom > scroll.getBoundingClientRect().bottom - 20) problems.push(`${what}: the last one is under the edge`);
+  return list;
+}
 for (const [tab, , , lessons] of LEARN_TABS) {
   learnPage(tab);
-  document.querySelector(".print-homework").click();
-  const list = document.querySelector("dialog[open]"),
-    names = [],
-    tabs = [...list.querySelectorAll("[role=tab]")];
-  for (const t of tabs.length ? tabs : [null]) {
-    t?.click();
-    checkCorners(`Homework, ${t?.textContent || tab}`, [list]);
-    const buttons = [...list.querySelectorAll(".homework .btn")];
-    names.push(...buttons.map(b => b.lastChild.textContent));
-    for (const b of [...buttons, ...(t ? [t] : [])]) {
-      if (b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight) problems.push(`Homework: ${describe(b)} doesn't fit its button`);
-    }
+  const all = Object.values(lessons);
+  checkPrintList(`Homework, ${tab}`, [...new Set(all.map(l => l.group))].map(group => [group, all.filter(l => l.group === group).map(l => l.name)])).close();
+}
+for (const level of [...new Set(sets.map(s => s.level))]) {
+  setList(level);
+  const here = inGroups(setsAt(level)),
+    list = checkPrintList(`Printing, ${level}`, here.map(({ name, sets }) => [name || (here.length > 1 ? "Other sets" : ""), sets.map(s => s.title.replace(/\s+/g, " "))]));
+  if (level !== "3") {
+    list.close();
+    continue;
   }
-  if (names.join() !== Object.values(lessons).map(l => l.name).join()) problems.push(`Homework: on ${tab}, it shows ${names}`);
-  list.close();
+  // Choosing the last set shows its worksheets, and Word sets goes back to it.
+  const last = [...list.querySelectorAll(".print-tiles .btn")].at(-1),
+    title = last.lastChild.textContent;
+  last.click();
+  const sheets = document.querySelector("dialog[open]");
+  checkCorners("Worksheets", [sheets]);
+  if (document.querySelectorAll("dialog[open]").length !== 1 || sheets.querySelector("h2").textContent !== title) problems.push(`Choosing ${title} to print doesn't show its worksheets`);
+  sheets.querySelector(".back").click();
+  if (document.activeElement.lastChild?.textContent !== title) problems.push(`Word sets doesn't go back to ${title}`);
+  document.querySelector("dialog[open]").close();
 }
 
 // Each game once, with the first set that has it.

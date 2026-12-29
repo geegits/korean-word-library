@@ -93,7 +93,46 @@ const homework = (id, status) =>
     );
     return pages(id, Object.fromEntries(words));
   });
-function chooseSheet(set) {
+// A list to print from. groups: a heading and its buttons for each. status: where it says how it's going.
+function printList(title, groups, status) {
+  const list = el("div", { class: "print-groups" }, ...groups.flatMap(([name, buttons]) => [name && el("h3", {}, name), el("div", { class: "print-tiles" }, ...buttons)])),
+    d = el("dialog", { class: "light print-list" }, el("h2", {}, title), list, el("div", { class: "row" }, status, el("button", { class: "btn main", onclick: () => d.close() }, "Close")));
+  d.addEventListener("close", () => d.remove());
+  document.body.append(d);
+  d.showModal();
+  list.scrollTop = 0; // it can start where the first button is, under the heading
+  return d;
+}
+// The sets in a level, to choose what to print. last: the one to come back to, if there is one.
+function chooseSet(level, last) {
+  let back;
+  const tile = s => {
+    const [name, sounds] = titleParts(s),
+      b = el(
+        "button",
+        {
+          class: "btn",
+          onclick: () => {
+            d.close();
+            chooseSheet(s, () => chooseSet(level, s));
+          },
+        },
+        pic(coverOf(s)),
+        el("span", {}, name, ...(sounds ? [" ", el("span", { lang: "ko" }, sounds)] : [])),
+      );
+    if (s === last) back = b;
+    return b;
+  };
+  const groups = inGroups(setsAt(level)),
+    d = printList(
+      "Choose a word set to print",
+      groups.map(({ name, sets }) => [name || (groups.length > 1 ? "Other sets" : ""), sets.map(tile)]),
+    );
+  back?.scrollIntoView({ block: "center" });
+  back?.focus({ preventScroll: true });
+}
+// back: goes back to the list of sets, if that's where it was opened from.
+function chooseSheet(set, back) {
   const words = set.pairs.filter(ready).map(p => clean(p.word)),
     sheets = sheetsFor(words),
     status = el("p", { role: "status" });
@@ -116,22 +155,29 @@ function chooseSheet(set) {
   const d = el(
     "dialog",
     { class: "light" },
-    el("h2", { style: "margin-bottom:14px" }, "Worksheets to print"),
+    el("div", { class: "sheets-for" }, pic(coverOf(set)), el("h2", {}, set.title)),
     el("div", { class: "list" }, ...buttons),
     status,
-    el("div", { class: "row" }, el("button", { class: "btn main", onclick: () => d.close() }, "Close")),
+    el(
+      "div",
+      { class: "row" },
+      back &&
+        backButton("Word sets", () => {
+          d.close();
+          back();
+        }),
+      el("button", { class: "btn main", onclick: () => d.close() }, "Close"),
+    ),
   );
   d.addEventListener("close", () => d.remove());
   document.body.append(d);
   d.showModal();
 }
-// The homework for the lessons on one tab of Learn. If they're in groups, each has a tab here, as one list of them all was too long.
+// The homework for the lessons on one tab of Learn.
 function chooseHomework(work) {
   const groupOf = id => lessonAt(id).group,
     ids = Object.keys(work),
-    groups = [...new Set(ids.map(groupOf))],
-    status = el("p", { role: "status" }),
-    list = el("div", { class: "homework" + (groups.length > 1 ? "" : " short"), role: groups.length > 1 ? "tabpanel" : "group" });
+    status = el("p", { role: "status" });
   const sheet = id => {
     const { name, letter, colour } = lessonAt(id),
       tile = letterTile(letter);
@@ -151,24 +197,6 @@ function chooseHomework(work) {
       el("span", {}, name),
     );
   };
-  const tabs = groups.map(group => el("button", { class: "btn", role: "tab", onclick: () => show(group) }, group));
-  const show = group => {
-    tabs.forEach(tab => tab.setAttribute("aria-selected", tab.textContent === group));
-    list.setAttribute("aria-label", group);
-    status.textContent = "";
-    list.replaceChildren(...ids.filter(id => groupOf(id) === group).map(sheet));
-  };
-  const d = el(
-    "dialog",
-    { class: "light homework-list" },
-    el("h2", {}, "Homework to print"),
-    ...(tabs.length > 1 ? [el("div", { class: "tabs", role: "tablist" }, ...tabs)] : []),
-    list,
-    status,
-    el("div", { class: "row" }, el("button", { class: "btn main", onclick: () => d.close() }, "Close")),
-  );
-  show(groups[0]);
-  d.addEventListener("close", () => d.remove());
-  document.body.append(d);
-  d.showModal();
+  const groups = [...new Set(ids.map(groupOf))].map(group => [group, ids.filter(id => groupOf(id) === group).map(sheet)]),
+    d = printList("Homework to print", groups, status);
 }

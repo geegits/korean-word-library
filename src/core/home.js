@@ -151,8 +151,8 @@ function setList(level, last) {
         scenePicture(theme),
         friend,
       ),
-      ...groups.flatMap(({ name, sets }) => [
-        groups.length > 1 || name ? el("h2", { class: "group-title" }, name || "Other sets") : null,
+      ...groups.flatMap(({ name, sets }, i) => [
+        groupTitle(name || (groups.length > 1 ? "Other sets" : "Word sets"), i ? null : printButton("Print worksheets", () => chooseSet(level))),
         el("div", { class: "sets" }, ...sets.map(card)),
       ]),
     ),
@@ -166,14 +166,12 @@ function setList(level, last) {
 // The small copy of a set's first picture, if build.py made one.
 const coverOf = s => (s.cover ? { img: s.cover } : s.pairs[0]);
 const loadCovers = level => loadEarly(setsAt(level).map(s => coverOf(s).img));
-// A set's tile looks like a lesson's on the Learn page. Tapping it opens the set, apart from its Print button. Letters at the end of
-// a title, such as "First sounds ㄷ ㅁ ㅂ", go on the line below.
+// A set's title, and the letters at the end of it, if there are any, as in "First sounds ㄷ ㅁ ㅂ".
+const titleParts = s => s.title.match(/^(.+?)\s+([ㄱ-ㅣ](?:\s*[ㄱ-ㅣ])*)$/)?.slice(1) || [s.title];
+// A set's tile looks like a lesson's on the Learn page. Letters at the end of its title go on the line below.
 function card(s) {
-  const [, name, sounds] = s.title.match(/^(.+?)\s+([ㄱ-ㅣ](?:\s*[ㄱ-ㅣ])*)$/) || [, s.title],
+  const [name, sounds] = titleParts(s),
     count = `${s.pairs.length} words`;
-  const print = el("button", { class: "btn print", "aria-label": `Print worksheets for ${s.title}`, onclick: () => chooseSheet(s) });
-  print.innerHTML = PRINTER;
-  print.append("Print");
   return el(
     "section",
     { class: "set light" },
@@ -183,8 +181,15 @@ function card(s) {
       pic(coverOf(s)),
       el("span", {}, el("b", {}, name), el("small", {}, ...(sounds ? [el("span", { lang: "ko" }, sounds), " · "] : []), count)),
     ),
-    print,
   );
+}
+// The name of a group of sets or lessons. print: the button beside it, which only the first one has.
+const groupTitle = (name, print) => el("div", { class: "group-title" }, el("h2", {}, name), print);
+function printButton(text, onclick) {
+  const b = el("button", { class: "btn print-all", onclick });
+  b.innerHTML = PRINTER;
+  b.append(text);
+  return b;
 }
 // An arrow back to the page before, always at the top left.
 function backButton(text, go) {

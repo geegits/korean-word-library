@@ -25,10 +25,7 @@ function learnPage(tab = "lessons") {
   const friend = readyArt(friendPicture(), "beside"),
     [, , title, lessons, work] = LEARN_TABS.find(([id]) => id === tab),
     ids = Object.keys(lessons),
-    groups = [...new Set(ids.map(id => lessons[id].group))],
-    printHomework = el("button", { class: "btn print-homework", onclick: () => chooseHomework(work()) });
-  printHomework.innerHTML = PRINTER;
-  printHomework.append("Print homework");
+    groups = [...new Set(ids.map(id => lessons[id].group))];
   app.replaceChildren(
     el("nav", { class: "top-bar" }, el("div", {}, backButton("Home", home), styleButton(() => learnPage(tab)))),
     el(
@@ -43,7 +40,7 @@ function learnPage(tab = "lessons") {
         ),
       ),
       ...groups.flatMap((name, i) => [
-        el("div", { class: "group-title" }, el("h2", {}, name), i ? "" : printHomework),
+        groupTitle(name, i ? null : printButton("Print homework", () => chooseHomework(work()))),
         el("div", { class: "lessons" }, ...ids.filter(id => lessons[id].group === name).map(lessonCard)),
       ]),
     ),

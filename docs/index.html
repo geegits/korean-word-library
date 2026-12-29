@@ -805,13 +805,21 @@ dialog {
   color: inherit;
 }
 .group-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin: 24px 0 10px;
   font-size: clamp(22px, 3.4vw, 28px);
+}
+.group-title h2 {
+  margin: 0;
+  font-size: inherit;
 }
 .head + .group-title {
   margin-top: 0;
 }
-/* A tile like the lessons' on the Learn page: all of it opens the set, apart from Print. */
+/* A tile like the lessons' on the Learn page: all of it opens the set. */
 .set {
   display: flex;
   min-height: 76px;
@@ -849,27 +857,133 @@ dialog {
   color: #14558c;
   font: 600 17px var(--kr);
 }
-/* For teachers and parents, so it's small. */
-.set .print {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  align-self: center;
+/* For teachers and parents, so there's only one on a page. */
+.print-all {
+  display: flex;
+  align-items: center;
   flex: none;
-  width: 54px;
-  min-height: 50px;
-  margin-right: 11px;
-  padding: 2px;
-  border-radius: 12px;
-  font-size: 13px;
-  line-height: 1.1;
+  gap: 8px;
+  font-size: 16px;
 }
-.print svg {
-  width: 24px;
+.print-all svg {
+  width: 22px;
+  height: 22px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linejoin: round;
+}
+/* What there is to print, under a heading for each group. Only the list scrolls, and the heading stays at the top of it. */
+dialog.print-list[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 94vw);
+  max-width: none;
+  padding: 0;
+  overflow: hidden;
+}
+.print-list > h2 {
+  margin: 0;
+  padding: 16px 16px 12px;
+}
+.print-groups {
+  position: relative; /* so that it's what the buttons' places are measured from */
+  flex: 1;
+  min-height: 0;
+  padding: 0 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-block: 3px solid #111;
+}
+/* The last thing that shows fades out, so it's clear there's more below. At the end, it's an empty space. */
+.print-groups::after {
+  content: "";
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  display: block;
+  height: 30px;
+  margin: 0 -16px;
+  background: linear-gradient(transparent, var(--paper));
+  pointer-events: none;
+}
+.print-groups h3 {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  margin: 0 -16px;
+  padding: 12px 16px 8px;
+  background: var(--paper);
+  font-size: 19px;
+}
+.print-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(60px, auto);
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.print-tiles .btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  font-size: 15px;
+  line-height: 1.15;
+  text-align: left;
+  text-wrap: balance;
+}
+.print-tiles .jamo {
+  font-size: 24px;
+}
+.print-tiles .pic {
+  flex: none;
+  width: 42px;
+  height: 42px;
+}
+.print-tiles [lang] {
+  white-space: nowrap;
+}
+@media (max-width: 400px) {
+  .print-tiles .btn {
+    gap: 6px;
+    padding-inline: 6px;
+    font-size: 14.5px;
+  }
+  .print-tiles .pic {
+    width: 34px;
+    height: 34px;
+  }
+}
+.print-list > .row {
+  flex-wrap: nowrap;
+  align-items: center;
+  margin: 0;
+  padding: 12px 16px;
+}
+.print-list > .row p {
+  flex: 1;
+  margin: 0;
+}
+/* The worksheets for a set. */
+.sheets-for {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.sheets-for .pic {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+.sheets-for h2 {
+  margin: 0;
+  line-height: 1.15;
+}
+dialog .row .back {
+  margin-right: auto;
 }
 dialog .list {
   display: grid;
@@ -5524,74 +5638,6 @@ dialog.guide {
     animation: none;
   }
 }
-div.group-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.group-title h2 {
-  margin: 0;
-  font-size: inherit;
-}
-.print-homework {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 16px;
-}
-.print-homework svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-/* The homework to print, with a tab for each group. The list is as tall as the longer one, so that the tabs don't move. */
-dialog.homework-list {
-  width: min(520px, 94vw);
-  max-width: none;
-  padding: 20px 16px;
-}
-.homework-list .tabs {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 8px;
-  margin: 12px 0;
-}
-dialog.homework-list .btn[aria-selected="true"],
-dialog.homework-list .btn[aria-selected="true"]:hover {
-  background: #222;
-  color: #fff;
-}
-.homework {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: repeat(6, 60px);
-  gap: 8px;
-  margin-bottom: 14px;
-}
-/* Without tabs, it's only as tall as it needs to be. */
-.homework.short {
-  grid-template-rows: none;
-  grid-auto-rows: 60px;
-  margin-top: 12px;
-}
-.homework .btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  font-size: 15px;
-  line-height: 1.15;
-  text-align: left;
-  text-wrap: balance;
-}
-.homework .jamo {
-  font-size: 24px;
-}
 /* The two kinds of lesson. */
 .learn-tabs {
   display: grid;
@@ -8304,8 +8350,8 @@ function setList(level, last) {
         scenePicture(theme),
         friend,
       ),
-      ...groups.flatMap(({ name, sets }) => [
-        groups.length > 1 || name ? el("h2", { class: "group-title" }, name || "Other sets") : null,
+      ...groups.flatMap(({ name, sets }, i) => [
+        groupTitle(name || (groups.length > 1 ? "Other sets" : "Word sets"), i ? null : printButton("Print worksheets", () => chooseSet(level))),
         el("div", { class: "sets" }, ...sets.map(card)),
       ]),
     ),
@@ -8319,14 +8365,12 @@ function setList(level, last) {
 // The small copy of a set's first picture, if build.py made one.
 const coverOf = s => (s.cover ? { img: s.cover } : s.pairs[0]);
 const loadCovers = level => loadEarly(setsAt(level).map(s => coverOf(s).img));
-// A set's tile looks like a lesson's on the Learn page. Tapping it opens the set, apart from its Print button. Letters at the end of
-// a title, such as "First sounds ㄷ ㅁ ㅂ", go on the line below.
+// A set's title, and the letters at the end of it, if there are any, as in "First sounds ㄷ ㅁ ㅂ".
+const titleParts = s => s.title.match(/^(.+?)\s+([ㄱ-ㅣ](?:\s*[ㄱ-ㅣ])*)$/)?.slice(1) || [s.title];
+// A set's tile looks like a lesson's on the Learn page. Letters at the end of its title go on the line below.
 function card(s) {
-  const [, name, sounds] = s.title.match(/^(.+?)\s+([ㄱ-ㅣ](?:\s*[ㄱ-ㅣ])*)$/) || [, s.title],
+  const [name, sounds] = titleParts(s),
     count = `${s.pairs.length} words`;
-  const print = el("button", { class: "btn print", "aria-label": `Print worksheets for ${s.title}`, onclick: () => chooseSheet(s) });
-  print.innerHTML = PRINTER;
-  print.append("Print");
   return el(
     "section",
     { class: "set light" },
@@ -8336,8 +8380,15 @@ function card(s) {
       pic(coverOf(s)),
       el("span", {}, el("b", {}, name), el("small", {}, ...(sounds ? [el("span", { lang: "ko" }, sounds), " · "] : []), count)),
     ),
-    print,
   );
+}
+// The name of a group of sets or lessons. print: the button beside it, which only the first one has.
+const groupTitle = (name, print) => el("div", { class: "group-title" }, el("h2", {}, name), print);
+function printButton(text, onclick) {
+  const b = el("button", { class: "btn print-all", onclick });
+  b.innerHTML = PRINTER;
+  b.append(text);
+  return b;
 }
 // An arrow back to the page before, always at the top left.
 function backButton(text, go) {
@@ -8796,8 +8847,8 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "5555cacc44e4",
-  RELEASED = "2026-12-29T00:09:00Z", // when this version was made
+const VERSION = "2403ba462a6c",
+  RELEASED = "2026-12-29T00:37:00Z", // when this version was made
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -18348,10 +18399,7 @@ function learnPage(tab = "lessons") {
   const friend = readyArt(friendPicture(), "beside"),
     [, , title, lessons, work] = LEARN_TABS.find(([id]) => id === tab),
     ids = Object.keys(lessons),
-    groups = [...new Set(ids.map(id => lessons[id].group))],
-    printHomework = el("button", { class: "btn print-homework", onclick: () => chooseHomework(work()) });
-  printHomework.innerHTML = PRINTER;
-  printHomework.append("Print homework");
+    groups = [...new Set(ids.map(id => lessons[id].group))];
   app.replaceChildren(
     el("nav", { class: "top-bar" }, el("div", {}, backButton("Home", home), styleButton(() => learnPage(tab)))),
     el(
@@ -18366,7 +18414,7 @@ function learnPage(tab = "lessons") {
         ),
       ),
       ...groups.flatMap((name, i) => [
-        el("div", { class: "group-title" }, el("h2", {}, name), i ? "" : printHomework),
+        groupTitle(name, i ? null : printButton("Print homework", () => chooseHomework(work()))),
         el("div", { class: "lessons" }, ...ids.filter(id => lessons[id].group === name).map(lessonCard)),
       ]),
     ),
@@ -22329,7 +22377,46 @@ const homework = (id, status) =>
     );
     return pages(id, Object.fromEntries(words));
   });
-function chooseSheet(set) {
+// A list to print from. groups: a heading and its buttons for each. status: where it says how it's going.
+function printList(title, groups, status) {
+  const list = el("div", { class: "print-groups" }, ...groups.flatMap(([name, buttons]) => [name && el("h3", {}, name), el("div", { class: "print-tiles" }, ...buttons)])),
+    d = el("dialog", { class: "light print-list" }, el("h2", {}, title), list, el("div", { class: "row" }, status, el("button", { class: "btn main", onclick: () => d.close() }, "Close")));
+  d.addEventListener("close", () => d.remove());
+  document.body.append(d);
+  d.showModal();
+  list.scrollTop = 0; // it can start where the first button is, under the heading
+  return d;
+}
+// The sets in a level, to choose what to print. last: the one to come back to, if there is one.
+function chooseSet(level, last) {
+  let back;
+  const tile = s => {
+    const [name, sounds] = titleParts(s),
+      b = el(
+        "button",
+        {
+          class: "btn",
+          onclick: () => {
+            d.close();
+            chooseSheet(s, () => chooseSet(level, s));
+          },
+        },
+        pic(coverOf(s)),
+        el("span", {}, name, ...(sounds ? [" ", el("span", { lang: "ko" }, sounds)] : [])),
+      );
+    if (s === last) back = b;
+    return b;
+  };
+  const groups = inGroups(setsAt(level)),
+    d = printList(
+      "Choose a word set to print",
+      groups.map(({ name, sets }) => [name || (groups.length > 1 ? "Other sets" : ""), sets.map(tile)]),
+    );
+  back?.scrollIntoView({ block: "center" });
+  back?.focus({ preventScroll: true });
+}
+// back: goes back to the list of sets, if that's where it was opened from.
+function chooseSheet(set, back) {
   const words = set.pairs.filter(ready).map(p => clean(p.word)),
     sheets = sheetsFor(words),
     status = el("p", { role: "status" });
@@ -22352,22 +22439,29 @@ function chooseSheet(set) {
   const d = el(
     "dialog",
     { class: "light" },
-    el("h2", { style: "margin-bottom:14px" }, "Worksheets to print"),
+    el("div", { class: "sheets-for" }, pic(coverOf(set)), el("h2", {}, set.title)),
     el("div", { class: "list" }, ...buttons),
     status,
-    el("div", { class: "row" }, el("button", { class: "btn main", onclick: () => d.close() }, "Close")),
+    el(
+      "div",
+      { class: "row" },
+      back &&
+        backButton("Word sets", () => {
+          d.close();
+          back();
+        }),
+      el("button", { class: "btn main", onclick: () => d.close() }, "Close"),
+    ),
   );
   d.addEventListener("close", () => d.remove());
   document.body.append(d);
   d.showModal();
 }
-// The homework for the lessons on one tab of Learn. If they're in groups, each has a tab here, as one list of them all was too long.
+// The homework for the lessons on one tab of Learn.
 function chooseHomework(work) {
   const groupOf = id => lessonAt(id).group,
     ids = Object.keys(work),
-    groups = [...new Set(ids.map(groupOf))],
-    status = el("p", { role: "status" }),
-    list = el("div", { class: "homework" + (groups.length > 1 ? "" : " short"), role: groups.length > 1 ? "tabpanel" : "group" });
+    status = el("p", { role: "status" });
   const sheet = id => {
     const { name, letter, colour } = lessonAt(id),
       tile = letterTile(letter);
@@ -22387,26 +22481,8 @@ function chooseHomework(work) {
       el("span", {}, name),
     );
   };
-  const tabs = groups.map(group => el("button", { class: "btn", role: "tab", onclick: () => show(group) }, group));
-  const show = group => {
-    tabs.forEach(tab => tab.setAttribute("aria-selected", tab.textContent === group));
-    list.setAttribute("aria-label", group);
-    status.textContent = "";
-    list.replaceChildren(...ids.filter(id => groupOf(id) === group).map(sheet));
-  };
-  const d = el(
-    "dialog",
-    { class: "light homework-list" },
-    el("h2", {}, "Homework to print"),
-    ...(tabs.length > 1 ? [el("div", { class: "tabs", role: "tablist" }, ...tabs)] : []),
-    list,
-    status,
-    el("div", { class: "row" }, el("button", { class: "btn main", onclick: () => d.close() }, "Close")),
-  );
-  show(groups[0]);
-  d.addEventListener("close", () => d.remove());
-  document.body.append(d);
-  d.showModal();
+  const groups = [...new Set(ids.map(groupOf))].map(group => [group, ids.filter(id => groupOf(id) === group).map(sheet)]),
+    d = printList("Homework to print", groups, status);
 }
 dress();
 choosePictures().then(openFirst).finally(closeOpening);
