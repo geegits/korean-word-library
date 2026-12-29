@@ -935,7 +935,7 @@ const SENTENCE_HOMEWORK = {
       { say: "카드를 [읽어 주세요].", word: "카드", means: "Please read the card. (읽어요)" },
     ],
     order: [
-      { say: "만두 두 개 주세요.", word: "만두", means: "Two dumplings, please.", mixed: [3, 1, 0, 2] },
+      { say: "만두 두 개 주세요.", word: "만두 두 개 주세요.", means: "Two dumplings, please.", mixed: [3, 1, 0, 2] },
       { say: "이 가방을 들어 주세요.", word: "가방", means: "Please hold this bag for me.", mixed: [2, 0, 3, 1] },
     ],
     mine: { say: "_ _.", words: ["아이스크림", "과자", "사과", "딸기"] },
