@@ -23,6 +23,12 @@ final class Device: NSObject, WKNavigationDelegate {
             Object.defineProperty(navigator, "standalone", { value: DEVICE.app });
             Object.defineProperty(screen, "width", { value: DEVICE.width });
             Object.defineProperty(screen, "height", { value: DEVICE.height });
+            if (DEVICE.app) {
+                // On an iPhone or iPad, scroll bars take up no space. On a Mac with a mouse, they do.
+                const bars = document.createElement("style");
+                bars.textContent = "::-webkit-scrollbar { width: 0; height: 0; }";
+                document.documentElement.append(bars);
+            }
             \(clock)
             """
         settings.userContentController.addUserScript(WKUserScript(source: pretend, injectionTime: .atDocumentStart, forMainFrameOnly: true))

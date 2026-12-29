@@ -158,6 +158,14 @@ class ScreenTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(json.loads(result.stdout)["browser"], {"problems": []})
 
+    def test_scroll_bars_dont_move_the_page(self):
+        """On a computer, in a window so tall that some pages have nothing to scroll."""
+        for address in ("", "words/"):
+            with self.subTest(address=address):
+                result = self.run_on({"name": "browser", "app": False, "width": 1000, "height": 1300, "clock": 0, "corner": 0}, "scroll-bars.js", address=address)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(json.loads(result.stdout)["browser"], {"problems": []})
+
     def test_the_first_page_shows_the_version(self):
         """In the home screen app, but not in a browser."""
         for app in (True, False):

@@ -90,6 +90,13 @@ body {
   color: var(--ink);
   background: #dcdcff; /* until the style is known: the same as the opening screen */
 }
+/* On a computer, a scroll bar can take up space, so a page that has one would sit further left than a page that doesn't.
+   Every page keeps the space, apart from games, which hide #app and fill the window. */
+@media (pointer: fine) {
+  html:has(#app:not([hidden])) {
+    overflow-y: scroll;
+  }
+}
 /* On a touch screen, holding a finger down doesn't highlight text or offer to save a picture. Text can still be copied with a mouse. */
 @media (pointer: coarse) {
   body,
@@ -8875,8 +8882,8 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "5db0216a89e7",
-  RELEASED = "2026-12-29T05:43:00Z", // when this version was made
+const VERSION = "aa4139d26c1c",
+  RELEASED = "2026-12-29T07:32:00Z", // when this version was made
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";

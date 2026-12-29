@@ -18,6 +18,7 @@ ENDS = ["", *"k k k n n n t l k m p l l p l m p p t t ng t t k t p t".split()]
 
 STYLE = """
 * { box-sizing: border-box; }
+@media (pointer: fine) { html { overflow-y: scroll; } } /* as in base.css, so that nothing moves between short and long pages */
 body { margin: 0; background: #eef8ff; color: #35202c; font: 18px/1.5 ui-rounded, "SF Pro Rounded", Nunito, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
 header, main { max-width: 1000px; margin: 0 auto; padding: 16px 20px; }
 header { display: flex; flex-wrap: wrap; gap: 6px 22px; font-weight: 700; }
