@@ -359,6 +359,137 @@ const CHALLENGE_HOMEWORK = {
       },
     ],
   },
+  eotteokhae: {
+    what: ["어떻게와 어떡해는 소리가 비슷하지만 쓰임이 달라요.", "어떻게 and 어떡해 sound alike, but they do different jobs."],
+    page1: [
+      {
+        kind: "rows",
+        title: ["어떡해는 어떻게 해를 줄인 말이에요", "어떡해 is short for 어떻게 해"],
+        text: ["어떻게 해야 할지 모를 때 자주 써요.", "People often say it when they don't know what to do."],
+        rows: [
+          [["길을 잃었어요. [어떻게 해]요?", "I'm lost. What do I do?"], ["길을 잃었어요. [어떡해]요?"]],
+          [["우리 [어떻게 해]야 돼요?", "What should we do?"], ["우리 [어떡해]야 돼요?"]],
+        ],
+        note: ["둘 다 맞아요. 길게 쓰면 띄어 쓰고, 짧게 쓰면 붙여 써요.", "Both are right. The long one has a space, and the short one doesn't."],
+      },
+      {
+        kind: "rows",
+        title: ["어떻게는 방법이나 모습을 물어요", "어떻게 asks how, or what it's like"],
+        rows: [
+          [["종이배는 [어떻게] 접어요?", "How do you fold a paper boat?"], ["접는 방법", "how to fold it"]],
+          [["그 공룡은 [어떻게] 생겼어요?", "What does that dinosaur look like?"], ["생긴 모습", "how it looks"]],
+        ],
+      },
+      {
+        kind: "rows",
+        title: ["어떻게 해를 넣어 봐요", "Try 어떻게 해"],
+        text: ["말이 되면 어떡해, 안 되면 어떻게예요.", "If it makes sense, write 어떡해. If it doesn't, write 어떻게."],
+        rows: [
+          [["불이 꺼졌어요. 어떻게 해요? ⭕"], ["불이 꺼졌어요. [어떡해]요?", "The light went out. What do I do?"]],
+          [["공원에 어떻게 해 가요? ❌"], ["공원에 [어떻게] 가요?", "How do you get to the park?"]],
+        ],
+        note: ["어떻해와 어떡게는 틀린 글자예요. 어떻과 게, 어떡과 해가 짝이에요.", "어떻해 and 어떡게 are never right. 어떻 goes with 게, and 어떡 with 해."],
+      },
+    ],
+    page2: [
+      {
+        kind: "choose",
+        asks: ["맞는 말에 동그라미 하세요.", "Circle the right spelling."],
+        items: [
+          { say: "이 게임은 [어떻게] 시작해요?", choices: ["어떡해", "어떻게"], means: "How do you start this game?", pic: "게임" },
+          { say: "열쇠를 잃어버렸어요. [어떡해]요?", choices: ["어떡해", "어떻해"], means: "I lost my key. What do I do?", pic: "열쇠" },
+          { say: "기린은 잠을 [어떻게] 자요?", choices: ["어떻게", "어떡해"], means: "How does a giraffe sleep?", pic: "기린" },
+          { say: "아이스크림이 녹아. [어떡해]!", choices: ["어떻해", "어떡해"], means: "The ice cream is melting. Oh no!", pic: "아이스크림" },
+          { say: "연필이 없어요. [어떡해]야 돼요?", choices: ["어떻게", "어떡해"], means: "I don't have a pencil. What should I do?", pic: "연필" },
+        ],
+      },
+      {
+        kind: "fill",
+        asks: ["긴 것은 짧게, 짧은 것은 길게 바꿔 쓰세요.", "Make the long ones short, and the short ones long."],
+        items: [
+          { say: "이제 어떻게 해요? → 이제 [어떡해요]?", means: "What do I do now?" },
+          { say: "우리 어떡해? → 우리 [어떻게 해]?", means: "What do we do?" },
+          { say: "비가 오면 어떻게 해야 돼요? → 비가 오면 [어떡해야] 돼요?", means: "What should I do if it rains?", pic: "비" },
+          { say: "시계가 멈췄어요. 어떡해요? → 시계가 멈췄어요. [어떻게 해요]?", means: "The clock stopped. What do I do?", pic: "시계" },
+        ],
+      },
+      {
+        kind: "own",
+        asks: ["어떻게로 친구에게 질문을 쓰고, 곤란한 일을 떠올려 어떡해도 써 보세요.", "Ask a friend something with 어떻게. Then imagine something went wrong and use 어떡해."],
+        start: [],
+        lines: 2,
+      },
+    ],
+  },
+  "hidden-letters": {
+    what: ["받침이 달라도 소리가 같을 때, 맞는 받침을 찾는 방법을 배워요.", "Learn how to find the right bottom letter when words sound the same."],
+    page1: [
+      {
+        kind: "pairs",
+        title: ["소리는 같고 받침은 달라요", "Same sound, different bottom letter"],
+        pairs: [
+          [
+            { pic: "빗", say: "[빗] 머리를 빗는 물건이에요.", means: "comb: for your hair" },
+            { pic: "빛", say: "[빛] 해나 전등에서 나와요.", means: "light: from the sun or a lamp" },
+          ],
+          [
+            { pic: "입", say: "[입] 먹고 말할 때 써요.", means: "mouth: for eating and talking" },
+            { pic: "잎", say: "[잎] 나무나 풀에 달려 있어요.", means: "leaf: on a tree or plant" },
+          ],
+        ],
+      },
+      {
+        kind: "rows",
+        title: ["이나 에를 붙여 말해 봐요", "Say it with 이 or 에"],
+        text: ["보통 받침이 뒤로 넘어가서 제 소리가 나요.", "The bottom letter usually moves over, and you hear its own sound."],
+        rows: [
+          [["빗이 → 비시"], ["ㅅ이 들려요. [빗]"]],
+          [["빛이 → 비치"], ["ㅊ이 들려요. [빛]"]],
+          [["앞에 → 아페"], ["ㅍ이 들려요. [앞]"]],
+          [["밖에 → 바께"], ["ㄲ이 들려요. [밖]"]],
+        ],
+        note: ["소리만 그래요. 쓸 때는 빗이, 빛이, 앞에, 밖에라고 써요.", "That's only the sound. You still write 빗이, 빛이, 앞에 and 밖에."],
+      },
+      {
+        kind: "rows",
+        title: ["이럴 때는 조심하세요", "When to be careful"],
+        rows: [
+          [["빗도, 빛도"], ["도가 오면 받침이 또 숨어요.", "The letter hides again."]],
+          [["밭이 → 바치"], ["ㄷ과 ㅌ은 이를 만나면 소리가 바뀌어요. 에를 붙여요. 밭에 → 바테", "ㄷ and ㅌ change before 이, so use 에."]],
+        ],
+        note: ["빛이를 “비시”라고 말하는 사람도 있지만, 표준 발음은 “비치”예요.", "Some people say 빛이 as “비시”, but the standard way is “비치”."],
+      },
+    ],
+    page2: [
+      {
+        kind: "choose",
+        asks: ["이나 에를 붙여 말해 보고, 맞는 글자에 동그라미 하세요.", "Say it with 이 or 에. Then circle the right spelling."],
+        items: [
+          { say: "봄에는 [꽃]이 피어요.", choices: ["꽃", "꼿"], means: "Flowers bloom in spring.", pic: "꽃" },
+          { say: "별에서 나오는 [빛]도 아름다워요.", choices: ["빗", "빛"], means: "The light from the stars is beautiful, too." },
+          { say: "나뭇가지에 새 [잎]이 났어요.", choices: ["입", "잎"], means: "There are new leaves on the branch.", pic: "나무" },
+          { say: "컵 [옆]에 숟가락을 놓아요.", choices: ["옆", "엽"], means: "I put the spoon next to the cup.", pic: "숟가락" },
+          { say: "비를 맞아서 [옷]이 젖었어요.", choices: ["옷", "옺"], means: "My clothes got wet in the rain.", pic: "옷" },
+        ],
+      },
+      {
+        kind: "fill",
+        asks: ["소리를 보고, 빈칸에 알맞은 글자를 쓰세요.", "Look at how it sounds, then write it the right way."],
+        items: [
+          { say: "거울 앞에 [빗]이 있어요. (비시)", means: "There's a comb in front of the mirror.", pic: "거울" },
+          { say: "악어는 [입]이 길어요. (이비)", means: "A crocodile has a long mouth." },
+          { say: "오늘은 [밖]에 비가 와요. (바께)", means: "It's raining outside today.", pic: "비" },
+          { say: "감자가 [밭]에 있어요. (바테)", means: "The potatoes are in the field.", pic: "밭" },
+        ],
+      },
+      {
+        kind: "own",
+        asks: ["빗, 빛, 입, 잎 중에서 두 개를 골라 문장을 하나씩 쓰세요.", "Choose two of 빗, 빛, 입 and 잎. Write a sentence for each."],
+        start: [],
+        lines: 2,
+      },
+    ],
+  },
   ...FAMILY_HOMEWORK, // from family-homework.js
 };
 

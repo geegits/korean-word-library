@@ -153,7 +153,17 @@
     {"word": "우체국", "asset": "b91416e52967d6404e92894744b2e14a", "english": "post office"},
     {"word": "전기", "asset": "8c026a8b6017fd685804ce132a92f91c", "english": "electricity"},
     {"word": "절전", "asset": "ed094670bfc44829e239fffe38240de5", "english": "saving electricity"},
-    {"word": "충전", "asset": "5bff291003578a5edfda6ebedfbceef3", "english": "charging"}
+    {"word": "충전", "asset": "5bff291003578a5edfda6ebedfbceef3", "english": "charging"},
+    {"word": "종이비행기를 어떻게 접어요?", "asset": "da64256e67de6275265523c7fec3cf2b", "english": "How do you fold a paper plane?"},
+    {"word": "종이비행기가 나무에 걸렸어요. 어떡해요?", "asset": "4103d02831a1280c975ea28e356ba3d6", "english": "My paper plane is stuck in a tree. What do I do?"},
+    {"word": "우산이 없어요. 어떡해야 돼요?", "asset": "d01dc13c79f61db99411508b8313294a", "english": "I don't have an umbrella. What should I do?"},
+    {"word": "버스를 놓쳤어요. 이제 어떡해요?", "asset": "788aa0d8ecff50f07bc4831697aaa1a7", "english": "I missed the bus. What do I do now?"},
+    {"word": "숙제를 집에 두고 왔어요. 어떡해야 돼요?", "asset": "ae967fe304276c76815f5d4c2e3cfe0d", "english": "I left my homework at home. What should I do?"},
+    {"word": "손전등에서 밝은 빛이 나와요", "asset": "e5bfc98bb42d11a34993dd081408ab44", "english": "A bright light comes from the torch."},
+    {"word": "빛", "asset": "59bc261654294f3fe9339f016af34970", "english": "light"},
+    {"word": "잎", "asset": "685e99b2de02ac49e9bdded7ad42fd20", "english": "leaf"},
+    {"word": "강아지가 제 옆에 앉아요", "asset": "6475b3daabbcf3ea8dea4415d1388822", "english": "The puppy sits next to me."},
+    {"word": "눈이 와서 밖에 나가 놀아요", "asset": "ccf559005af43278ae8a90675d3e90f7", "english": "It's snowing, so we go outside to play."}
   ],
   "sounds": "가 거 까 카 나 노 다 따 타 라 마 무 바 빠 파 사 싸 아 어 오 우 으 이 야 여 요 유 애 에 얘 예 와 워 위 의 외 왜 웨 짜 하 간 갈 감 강 공 달 그 느 드 르 므 브 스 즈 흐 크 트 프 츠 끄 뜨 쁘 쓰 쯔",
   "sentences": [
@@ -415,6 +425,25 @@
     "나라 밖으로 나가는 일",
     "나라 안으로 들어가는 일",
     "나라와 나라가 만나는 곳",
-    "비행기에서 내려서 한국에 입국했어요."
+    "비행기에서 내려서 한국에 입국했어요.",
+    "김밥은 어떻게 만들어요?",
+    "이 단어는 어떻게 읽어요?",
+    "문어는 어떻게 헤엄쳐요?",
+    "컵이 깨졌어. 어떡해!",
+    "김치는 어떻게 만들어요?",
+    "자전거는 어떻게 타요?",
+    "코알라는 어떻게 그려요?",
+    "기타는 어떻게 쳐요?",
+    "빗이 있어요.",
+    "빛이 밝아요.",
+    "잎이 작아요.",
+    "나무에서 잎이 떨어져요.",
+    "학교 앞에 나무가 있어요.",
+    "낮도 밤도 좋아요.",
+    "치과에서 입을 크게 벌렸어요.",
+    "가방에 빗이 있어요.",
+    "창문으로 빛이 들어와요.",
+    "하마는 입이 커요.",
+    "이 나무는 잎이 많아요."
   ]
 }
