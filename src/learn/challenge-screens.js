@@ -138,7 +138,7 @@ function whichIdiom(box, { word, say }, { lesson, first, wait, done }) {
   );
 }
 
-// One right answer among a few buttons. finish: what happens then. tried: told whether each answer is right.
+// One right answer among a few buttons. finish: what happens then. It's given the button. tried: told whether each answer is right.
 function pickOne(buttons, isRight, { wait, done }, finish, tried = () => {}) {
   let open = true;
   wait();
@@ -156,7 +156,7 @@ function pickOne(buttons, isRight, { wait, done }, finish, tried = () => {}) {
       b.classList.add("right");
       for (const other of buttons) if (other !== b) other.disabled = true;
       snd.ok();
-      finish();
+      finish(b);
       done();
     };
   });
@@ -274,10 +274,12 @@ function findScreen(box, { title, text, words }, { wait, done }) {
 function rootScreen(box, { root, hanja, words, means, not }, { wait, done }) {
   const little = root + (bottomOf(root) ? "은" : "는"),
     why = el("div", { class: "real-why", "aria-live": "polite" }),
-    buttons = shuffle([means, ...not]).map(choice => lineButton(choice, "btn"));
-  pickOne(buttons, b => b.querySelector("b").textContent === means[0], { wait, done }, () =>
-    why.replaceChildren(inBoth([`${little} 한자로 ${hanja}예요. ‘${means[0]}’라는 뜻이에요.`.replace("물’라는", "물’이라는"), `This ${root} comes from ${hanja}, which means “${means[1]}”.`])),
-  );
+    buttons = shuffle([means, ...not]).map(choice => lineButton(choice, "btn", null));
+  pickOne(buttons, b => b.querySelector("b").textContent === means[0], { wait, done }, b => {
+    why.replaceChildren(inBoth([`${little} 한자로 ${hanja}예요. ‘${means[0]}’라는 뜻이에요.`.replace("물’라는", "물’이라는"), `This ${root} comes from ${hanja}, which means “${means[1]}”.`]));
+    sayNext(box, means[0]);
+    b.onclick = () => speak(means[0]);
+  });
   box.append(
     koreanTitle(`${little} 무슨 뜻일까요?`, `What does ${root} mean?`),
     inBoth(["눌러서 들어 보고, 뜻을 맞혀 보세요.", "Tap to hear them, then work out what it means."]),
@@ -288,16 +290,17 @@ function rootScreen(box, { root, hanja, words, means, not }, { wait, done }) {
 }
 function newWordScreen(box, { word, drawn, hint, means, not }, { first, wait, done }) {
   const picture = drawn && lessonPicture(word),
-    buttons = shuffle([means, ...not]).map(choice => lineButton(choice, "btn"));
+    buttons = shuffle([means, ...not]).map(choice => lineButton(choice, "btn", null));
   // It would give the answer away.
   if (picture) picture.style.visibility = "hidden";
   pickOne(
     buttons,
     b => b.querySelector("b").textContent === means[0],
     { wait, done },
-    () => {
+    b => {
       if (picture) picture.style.visibility = "";
       sayNext(box, word);
+      b.onclick = () => speak(means[0]);
     },
     ok => (first[word] ??= ok),
   );

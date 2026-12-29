@@ -82,7 +82,9 @@ const homework = (id, status) =>
   savePdf(lessonAt(id).name, "homework", status, async () => {
     const [needed, pages] = LESSONS[id]
       ? [homeworkWords(HOMEWORK[id]), homeworkPages]
-      : [sentenceHomeworkWords(SENTENCE_HOMEWORK[id]), sentenceHomeworkPages];
+      : SENTENCE_LESSONS[id]
+        ? [sentenceHomeworkWords(SENTENCE_HOMEWORK[id]), sentenceHomeworkPages]
+        : [challengeHomeworkWords(id), challengeHomeworkPages];
     const words = await Promise.all(
       needed.map(async word => {
         const p = lessonWord(word);

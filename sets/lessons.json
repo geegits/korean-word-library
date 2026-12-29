@@ -69,7 +69,7 @@
     {"word": "마음에 들어도 가질 수 없어요", "asset": "b25006e4c0be276bc92fe573c0927a18", "english": "You like it, but you can't have it"},
     {"word": "아직 모르는데 벌써 될 거라고 생각해요", "asset": "da5f142abef234498076c8fd3fa6652f", "english": "Is sure it will happen, before anyone knows"},
     {"word": "아주 지쳐서 힘이 없어요", "asset": "96efb51ae2f97f111311363347df0293", "english": "Is worn out"},
-    {"word": "원숭이도 나무에서 떨어진다", "asset": "a5b689f88a769ae6c30321aca43f3759", "english": "everyone makes mistakes"},
+    {"word": "원숭이도 나무에서 떨어진다", "asset": "8fa1977b3d95d65b3c3834953b7ea46c", "english": "everyone makes mistakes"},
     {"word": "티끌 모아 태산", "asset": "d504b16f7a304dfa54435f8accbfe696", "english": "little things add up"},
     {"word": "백지장도 맞들면 낫다", "asset": "0acb936e59f36a23fed1a3ff0b627466", "english": "many hands make light work"},
     {"word": "가는 말이 고와야 오는 말이 곱다", "asset": "6918c29f48a972238173be754f4febb1", "english": "kind words bring kind words"},
@@ -303,6 +303,11 @@
     "이 떡볶이는 안 매워요.",
     "저는 안 추워요.",
     "저는 춥지 않아요.",
-    "저는 졸리지 않아요."
+    "저는 졸리지 않아요.",
+    "먹다",
+    "물고기를 볼 수 있는 곳",
+    "공부할 때 쓰는 물건",
+    "차를 씻는 일",
+    "마실 수 있는 물"
   ]
 }

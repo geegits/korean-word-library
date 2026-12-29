@@ -77,12 +77,8 @@ for (const group of GROUPS) {
 }
 
 // The homework to print: only that of the lessons on the same tab of Learn, with a tab for each group if there are a few.
-for (const [tab, , , lessons, work] of LEARN_TABS) {
+for (const [tab, , , lessons] of LEARN_TABS) {
   learnPage(tab);
-  if (!work) {
-    if (document.querySelector(".print-homework")) problems.push(`${tab} has a button for homework, but no homework`);
-    continue;
-  }
   document.querySelector(".print-homework").click();
   const list = document.querySelector("dialog[open]"),
     names = [],

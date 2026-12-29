@@ -448,7 +448,14 @@ for (const [id, lesson] of mine(CHALLENGE_LESSONS)) {
           find(".meanings .btn", wrong).click();
         }
       held();
+      const usual = speak,
+        said = [];
+      speak = text => said.push(text);
       find(".meanings .btn", s.means[0]).click();
+      for (let n = 0; n < 30 && !said.length; n++) await wait(100);
+      find(".meanings .btn", s.means[0]).click();
+      speak = usual;
+      if (said.join() !== [s.kind === "root" ? s.means[0] : s.word, s.means[0]].join()) fail(`${what}: the right answer plays ${said.join() || "nothing"}`);
     } else if (s.kind === "people" || s.kind === "mine") {
       held();
       for (const b of app.querySelectorAll(".mine-words button")) {

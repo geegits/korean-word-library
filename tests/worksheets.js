@@ -360,6 +360,7 @@ function checkHomework(words) {
     if (twice.length) fail("No question gives away the answer to another, by using the same word", twice);
   }
   checkSentenceHomework(pictured);
+  checkChallengeHomework(pictured);
   return { broken: Object.entries(broken).map(([rule, list]) => [rule, ...list]) };
 }
 function checkSentenceHomework(pictured) {
@@ -404,5 +405,58 @@ function checkSentenceHomework(pictured) {
     const asked = [...work.circle.flatMap(q => (q.of ? [q.word] : q.slice(1))), ...[...work.write, ...work.order].map(q => q.word), ...work.mine.words.map(w => (Array.isArray(w) ? w[0] || w[1] : w))],
       twice = asked.filter((w, i) => asked.indexOf(w) !== i || work.forms?.includes(w));
     if (twice.length) fail("No question gives away the answer to another, by using the same word", twice);
+  }
+}
+function checkChallengeHomework(pictured) {
+  const orders = new Set();
+  where = "CHALLENGE_HOMEWORK, in challenge-homework.js";
+  if (Object.keys(CHALLENGE_HOMEWORK).join() !== Object.keys(CHALLENGE_LESSONS).join()) fail("Every lesson has homework, in the same order", Object.keys(CHALLENGE_HOMEWORK));
+  for (const [id, work] of Object.entries(CHALLENGE_HOMEWORK)) {
+    const lesson = CHALLENGE_LESSONS[id],
+      { page1, page2 } = work;
+    where = lesson.name;
+    const needed = challengeHomeworkWords(id),
+      without = needed.filter(w => !pictured[w]);
+    if (without.length) {
+      fail("Every word in the homework has a picture", without);
+      continue;
+    }
+    const pages = challengeHomeworkPages(id, pictured).map(draw => draw().drawn);
+    if (pages.length !== 2) fail("A challenge lesson has a page to explain it, and one of questions", pages.length);
+    for (const page of pages) {
+      checkPage(page, needed);
+      if (page.codes.length !== 1) fail("Every page of homework has a QR code", page.codes.length);
+      const lowest = Math.max(...[...page.texts, ...page.pics, ...page.lines].filter(t => !t.name.endsWith("missleesgames.com")).map(t => t.bottom));
+      if (lowest > 278) fail("Everything ends above the web address", lowest);
+    }
+    if (needed.some(w => !pages.some(page => page.pics.some(p => p.name === w)))) fail("Every word in the homework is on a page", needed);
+    if (!lesson.idioms && !page1.length) fail("The first page explains the lesson", id);
+    const both = [work.what, ...[...page1, ...page2].flatMap(b => [b.title || b.asks, ...(b.text ? [b.text] : []), ...(b.note ? [b.note] : [])])];
+    if (both.some(text => text.length !== 2 || !text.every(clean))) fail("Everything is in Korean and English", id);
+    const kinds = page2.map(b => b.kind);
+    if (kinds.at(-1) !== "own" || kinds.length < 3) fail("There are two kinds of question, then something of their own to write", kinds);
+    const seen = new Set([...sentencesIn(lesson), ...page1.flatMap(b => (b.kind === "pairs" ? b.pairs.flat().map(q => noBrackets(q.say)) : (b.rows || []).flat().map(([korean]) => noBrackets(korean))))]);
+    for (const { kind, items = [], bank, pairs, order } of page2) {
+      for (const q of items) {
+        const pieces = inPieces(q.say);
+        if (pieces.length !== 3) fail("A question has one space", q.say);
+        if (kind === "choose" && q.choices.filter(c => c === pieces[1]).length !== 1) fail("One of the choices is right", q.say);
+        if (q.means.includes(pieces[1])) fail("The English doesn't give the answer away", q.say);
+        if (seen.has(noBrackets(q.say))) fail("The questions have new sentences", q.say);
+        seen.add(noBrackets(q.say));
+      }
+      const answers = items.map(q => inPieces(q.say)[1]),
+        over = (bank || []).filter(w => !answers.includes(w)).length;
+      if (bank && (new Set(bank).size !== bank.length || new Set(answers).size !== answers.length || !answers.every(w => bank.includes(w)))) fail("Each word in the list is used once", bank);
+      if (over !== (over && page2.find(b => b.bank === bank).asks[1].includes("One is left over") ? 1 : 0)) fail("The question says if a word in the list is left over", bank);
+      if (bank && bank.join() === answers.join()) fail("The list isn't in the order of the answers", bank);
+      if (!pairs) continue;
+      if (new Set(pairs.map(([, right]) => right[0])).size !== pairs.length) fail("Everything to join is different", id);
+      if (order.slice().sort().join() !== pairs.map((_, i) => i).join() || order.some((n, i) => n === i)) fail("Everything to join is there, and never beside its own", order);
+      if (orders.has(order.join())) fail("No two lessons have the same pattern of lines", order);
+      orders.add(order.join());
+    }
+    // Which side the right one is on can't be a pattern.
+    for (const { kind, items } of page2) if (kind === "choose" && new Set(items.map(q => q.choices.indexOf(inPieces(q.say)[1]))).size < 2) fail("The right choice isn't always in the same place", id);
   }
 }

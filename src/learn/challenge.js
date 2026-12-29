@@ -1073,9 +1073,9 @@ const challengeLines = ({ idioms, real = [], which, mine, steps }) =>
       ]
     : steps.flatMap(s =>
         s.kind === "word"
-          ? s.drawn ? [] : [[s.word, s.means[1]]]
+          ? [...(s.drawn ? [] : [[s.word, s.means[1]]]), s.means]
           : s.kind === "root"
-            ? s.words
+            ? [...s.words, s.means]
             : [...(s.cards || []), ...(s.kind === "mine" ? s.words : []), ...(s.kind === "gap" ? [s] : [])].filter(q => !q.drawn && noBrackets(q.say) !== q.pic).map(q => [q.say, q.means]),
       )
   ).map(([say, means]) => ({ text: noBrackets(say), means }));

@@ -10,11 +10,11 @@ const starRow = n =>
   );
 const letterTile = (letter, face) =>
   el("span", { class: "jamo" + (face ? " with-face" : ""), lang: "ko" }, el("b", {}, letter));
-// tab: "lessons" is the ones on sounds. Each is part of the page's address. The last part is its homework, if it has any.
+// tab: "lessons" is the ones on sounds. Each is part of the page's address. The last part is its homework.
 const LEARN_TABS = [
   ["lessons", "Sounds", "Learn sounds", LESSONS, () => HOMEWORK],
   ["sentences", "Sentences", "Learn sentences", SENTENCE_LESSONS, () => SENTENCE_HOMEWORK],
-  ["challenge", "Challenge", "Challenge", CHALLENGE_LESSONS],
+  ["challenge", "Challenge", "Challenge", CHALLENGE_LESSONS, () => CHALLENGE_HOMEWORK],
 ];
 const tabOf = id => LEARN_TABS.find(([, , , lessons]) => lessons[id])[0];
 function learnPage(tab = "lessons") {
@@ -43,7 +43,7 @@ function learnPage(tab = "lessons") {
         ),
       ),
       ...groups.flatMap((name, i) => [
-        el("div", { class: "group-title" }, el("h2", {}, name), i || !work ? "" : printHomework),
+        el("div", { class: "group-title" }, el("h2", {}, name), i ? "" : printHomework),
         el("div", { class: "lessons" }, ...ids.filter(id => lessons[id].group === name).map(lessonCard)),
       ]),
     ),
