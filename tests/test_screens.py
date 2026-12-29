@@ -103,6 +103,10 @@ class Unreliable(Quiet):
             pass  # the page stopped waiting
 
 
+# Without a mouse, a Mac hides its scroll bars, and they take up no space. This is only for the test's own window.
+SCROLL_BARS = ["-AppleShowScrollBars", "Always"]
+
+
 @unittest.skipUnless(sys.platform == "darwin" and shutil.which("swiftc"), "needs a Mac with Apple's command line tools")
 class ScreenTest(unittest.TestCase):
     maxDiff = None
@@ -132,7 +136,7 @@ class ScreenTest(unittest.TestCase):
         with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as code:
             code.write("\n".join((PROJECT / "tests" / script).read_text(encoding="utf-8") for script in scripts))
             code.flush()
-            return subprocess.run([self.opener, (site or self.address) + address, code.name, json.dumps([device]), PROJECT / "tests" / "clock.js"], capture_output=True, encoding="utf-8", timeout=90)
+            return subprocess.run([self.opener, (site or self.address) + address, code.name, json.dumps([device]), PROJECT / "tests" / "clock.js", *SCROLL_BARS], capture_output=True, encoding="utf-8", timeout=90)
 
     def run_parts(self, script, parts, sites=None):
         """Runs each part of a script at the same time, in a window of its own."""

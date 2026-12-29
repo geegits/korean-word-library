@@ -548,7 +548,7 @@ dialog.print-list[open] {
 }
 .print-groups {
   position: relative; /* so that it's what the buttons' places are measured from */
-  flex: 1;
+  flex: 0 1 auto; /* not 1, which can make it 0 high before Safari 27, so that nothing shows */
   min-height: 0;
   padding: 0 16px;
   overflow: auto;

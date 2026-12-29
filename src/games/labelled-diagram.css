@@ -62,7 +62,6 @@
   flex-wrap: wrap;
   gap: 8px;
   justify-content: center;
-  max-height: 28vh;
 }
 .tag {
   border: 0;

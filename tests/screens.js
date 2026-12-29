@@ -94,6 +94,8 @@ function checkPrintList(what, groups) {
   for (const b of list.querySelectorAll(".print-tiles .btn"))
     if (b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight) problems.push(`${what}: ${describe(b)} doesn't fit its button`);
   if (scroll.scrollWidth > scroll.clientWidth) problems.push(`${what}: the list is wider than its window`);
+  // An iPad with an older Safari can count any other starting height as 0, so that the list is empty.
+  if (getComputedStyle(scroll).flexBasis !== "auto") problems.push(`${what}: the list's height doesn't start from what's in it`);
   if (scroll.clientHeight < 150) problems.push(`${what}: only ${scroll.clientHeight} pixels of the list show`);
   // The first one isn't under a heading, and the last can be scrolled clear of the edge.
   if (scroll.scrollTop) problems.push(`${what}: it doesn't start at the top`);

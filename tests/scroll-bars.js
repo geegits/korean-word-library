@@ -2,7 +2,7 @@
 // test_screens.py runs this on the website and on the word lists.
 const problems = [];
 const root = document.documentElement;
-// A scroll bar that takes up space, as with a mouse, whatever this Mac's own setting is.
+// A scroll bar that takes up space, as with a mouse.
 const style = document.createElement("style");
 style.textContent = "html::-webkit-scrollbar { width: 15px; }";
 document.head.append(style);

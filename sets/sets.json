@@ -188,6 +188,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "c88333b95a82239f0bd8286d1cbd3119", "points": [{"x": 0.127, "y": 0.167, "word": "풍선"}, {"x": 0.478, "y": 0.287, "word": "카드"}, {"x": 0.833, "y": 0.4, "word": "선물"}, {"x": 0.157, "y": 0.68, "word": "케이크"}, {"x": 0.52, "y": 0.68, "word": "쿠키"}, {"x": 0.82, "y": 0.7, "word": "사탕"}]},
     "pairs": [
       {"id": "kpty1", "word": "케이크", "asset": "119b2a643936469f5eb3da3406324e07", "english": "cake", "sentence": "케이크를 먹어요."},
       {"id": "kpty2", "word": "선물", "asset": "e89b8a71ac54e2601d2427d4d94ab904", "english": "present", "sentence": "선물이 있어요."},
@@ -207,6 +208,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "316a820f783be0fa178c1f8881bb16de", "points": [{"x": 0.4, "y": 0.187, "word": "기차"}, {"x": 0.24, "y": 0.52, "word": "버스"}, {"x": 0.64, "y": 0.53, "word": "소방차"}, {"x": 0.15, "y": 0.85, "word": "구급차"}, {"x": 0.47, "y": 0.85, "word": "오토바이"}, {"x": 0.73, "y": 0.84, "word": "경찰차"}]},
     "pairs": [
       {"id": "kveh1", "word": "버스", "asset": "4bd321c782533a5e922525274bb85f62", "english": "bus", "sentence": "버스를 타요."},
       {"id": "kveh2", "word": "기차", "asset": "356ea06c73853f9c224327f087a77207", "english": "train", "sentence": "기차가 가요."},
@@ -243,6 +245,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "68934e8d6a56ad7fa8c4f9eac83a96df", "points": [{"x": 0.25, "y": 0.115, "word": "파도"}, {"x": 0.81, "y": 0.295, "word": "튜브"}, {"x": 0.2, "y": 0.61, "word": "게"}, {"x": 0.13, "y": 0.755, "word": "조개"}, {"x": 0.37, "y": 0.845, "word": "공"}, {"x": 0.79, "y": 0.49, "word": "모자"}, {"x": 0.775, "y": 0.845, "word": "수영복"}]},
     "pairs": [
       {"id": "kbch1", "word": "모래", "asset": "b05b33635fa97a5eef372893c27dac92", "english": "sand", "sentence": "모래로 놀아요."},
       {"id": "kbch2", "word": "조개", "asset": "a2db564a942fb8603dd0298ca3ecd936", "english": "clam", "sentence": "조개가 예뻐요."},
@@ -262,6 +265,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "476c510c18525ddc4a0211fc1f6f7bff", "points": [{"x": 0.175, "y": 0.19, "word": "용"}, {"x": 0.51, "y": 0.19, "word": "성"}, {"x": 0.83, "y": 0.17, "word": "요정"}, {"x": 0.225, "y": 0.575, "word": "왕"}, {"x": 0.495, "y": 0.63, "word": "공주"}, {"x": 0.775, "y": 0.55, "word": "왕자"}, {"x": 0.2, "y": 0.855, "word": "늑대"}, {"x": 0.73, "y": 0.88, "word": "도깨비"}]},
     "pairs": [
       {"id": "ksto5", "word": "성", "asset": "76547c07c1e1b48e4657415672102a47", "english": "castle", "sentence": "큰 성이 있어요."},
       {"id": "ksto1", "word": "왕", "asset": "ec4a0d28212d8df95cf310fb65343994", "english": "king", "sentence": "왕이 성에 살아요."},
@@ -679,6 +683,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "2920362b0027f76e0a29b0bcadb2df6f", "points": [{"x": 0.175, "y": 0.365, "word": "공책"}, {"x": 0.49, "y": 0.29, "word": "필통"}, {"x": 0.82, "y": 0.14, "word": "도시락"}, {"x": 0.2, "y": 0.8, "word": "색연필"}, {"x": 0.465, "y": 0.765, "word": "풀"}, {"x": 0.81, "y": 0.765, "word": "지우개"}]},
     "pairs": [
       {"id": "yscl1", "word": "선생님", "asset": "281b00d43c397df399f3edac8fea2067", "english": "teacher", "sentence": "우리 선생님은 친절해요."},
       {"id": "yscl2", "word": "운동장", "asset": "db3c54051929f8cf3490a40f3bbd8826", "english": "sports field", "sentence": "운동장에서 놀아요."},
@@ -896,6 +901,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "b83d42e4e6e85650073f79de3aafe0c7", "points": [{"x": 0.21, "y": 0.17, "word": "음메"}, {"x": 0.85, "y": 0.25, "word": "꿀꿀"}, {"x": 0.25, "y": 0.54, "word": "멍멍"}, {"x": 0.66, "y": 0.52, "word": "야옹"}, {"x": 0.125, "y": 0.87, "word": "개굴개굴"}, {"x": 0.49, "y": 0.87, "word": "꽥꽥"}, {"x": 0.87, "y": 0.85, "word": "삐약삐약"}]},
     "pairs": [
       {"id": "zan1", "word": "음메", "asset": "63693a955d349accf7b2027195e2e73a", "english": "moo", "sentence": "소가 음메 울어요."},
       {"id": "zan2", "word": "멍멍", "asset": "e45ae46980dda11dd732022367e68072", "english": "woof woof", "sentence": "강아지가 멍멍 짖어요."},
@@ -1013,6 +1019,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "91f6daaa1f20fc581d44055d4b061ab9", "points": [{"x": 0.11, "y": 0.35, "word": "수영해요"}, {"x": 0.61, "y": 0.09, "word": "연을 날려요"}, {"x": 0.73, "y": 0.26, "word": "캠핑을 가요"}, {"x": 0.245, "y": 0.875, "word": "모래성을 만들어요"}, {"x": 0.51, "y": 0.7, "word": "사진을 찍어요"}, {"x": 0.79, "y": 0.875, "word": "자전거를 타요"}]},
     "pairs": [
       {"id": "zhol1", "word": "수영해요", "asset": "98e43d9c5d1372179878710e82d63cb1", "english": "swim", "sentence": "저는 바다에서 수영해요."},
       {"id": "zhol2", "word": "영화를 봐요", "asset": "3376cc45639ec6c7c75ca0ed6c026431", "english": "watch a movie", "sentence": "저는 방학에 영화를 봐요."},
@@ -1037,8 +1044,8 @@
       {"id": "zqst3", "word": "어디에 가요?", "asset": "db6276e5bc9af6573e60260c38b4d12e", "english": "Where are you going?", "sentence": "어디에 가요? 학교에 가요."},
       {"id": "zqst4", "word": "언제 가요?", "asset": "43405009cba0b242968a2cc0a7f1701e", "english": "When are you going?", "sentence": "언제 가요? 세 시에 가요."},
       {"id": "zqst5", "word": "어떻게 가요?", "asset": "9004c112ac99968fe568a0ed5bee6a2b", "english": "How do you get there?", "sentence": "어떻게 가요? 버스로 가요."},
-      {"id": "zqst6", "word": "몇 살이에요?", "asset": "6f4a112be409f2de86ee3ec041a0d7eb", "english": "How old are you?", "sentence": "몇 살이에요? 세 살이에요.", "pronunciation": "멷 싸리에요"},
-      {"id": "zqst7", "word": "몇 명이에요?", "asset": "329b81340f16eb6e1115ac3571113967", "english": "How many people?", "sentence": "몇 명이에요? 네 명이에요.", "pronunciation": "면 명이에요"},
+      {"id": "zqst6", "word": "몇 살이에요?", "asset": "6f4a112be409f2de86ee3ec041a0d7eb", "english": "How old are you?", "pronunciation": "멷 싸리에요", "sentence": "몇 살이에요? 세 살이에요."},
+      {"id": "zqst7", "word": "몇 명이에요?", "asset": "329b81340f16eb6e1115ac3571113967", "english": "How many people?", "pronunciation": "면 명이에요", "sentence": "몇 명이에요? 네 명이에요."},
       {"id": "zqst8", "word": "왜 울어요?", "asset": "021ba10e96855e45cd7bd121c5b71673", "english": "Why are you crying?", "sentence": "왜 울어요? 무서워요."},
       {"id": "zqst9", "word": "며칠이에요?", "asset": "05b9f8d65457527017ce2d291e93c953", "english": "What's the date?", "sentence": "며칠이에요? 유월 삼일이에요."}
     ]
@@ -1092,6 +1099,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "63599df04a827a254250a58b1969f072", "points": [{"x": 0.495, "y": 0.19, "word": "위에"}, {"x": 0.5, "y": 0.385, "word": "안에"}, {"x": 0.5, "y": 0.605, "word": "아래에"}, {"x": 0.125, "y": 0.405, "word": "뒤에"}, {"x": 0.135, "y": 0.88, "word": "앞에"}, {"x": 0.873, "y": 0.59, "word": "옆에"}, {"x": 0.78, "y": 0.85, "word": "사이에"}, {"x": 0.83, "y": 0.285, "word": "멀리"}]},
     "pairs": [
       {"id": "zpos1", "word": "위에", "asset": "d8d1575924a9081f2b4f33623df07ed0", "english": "on", "sentence": "쥐가 상자 위에 있어요."},
       {"id": "zpos2", "word": "아래에", "asset": "d58c6dcbc01a452bff6119fb1fc1b1ce", "english": "under", "sentence": "쥐가 상자 아래에 있어요."},
@@ -1111,14 +1119,14 @@
     "perRound": 8,
     "speed": "slow",
     "pairs": [
-      {"id": "zcan1", "word": "못 가요", "asset": "85a58705f1d7de9264d597d45386a2fd", "english": "can't go", "sentence": "오늘은 학교에 못 가요.", "pronunciation": "몯 까요"},
+      {"id": "zcan1", "word": "못 가요", "asset": "85a58705f1d7de9264d597d45386a2fd", "english": "can't go", "pronunciation": "몯 까요", "sentence": "오늘은 학교에 못 가요."},
       {"id": "zcan2", "word": "못 타요", "asset": "f2a695647d8ee6415a608dc716e31765", "english": "can't ride", "sentence": "동생은 자전거를 못 타요."},
-      {"id": "zcan3", "word": "못 먹어요", "asset": "500e08ce23a8acb87136031fbfff8d87", "english": "can't eat", "sentence": "저는 땅콩을 못 먹어요.", "pronunciation": "몬 머거요"},
-      {"id": "zcan4", "word": "못 열어요", "asset": "7a829d5a78bc964382dda8376fd2587b", "english": "can't open", "sentence": "문을 못 열어요.", "pronunciation": "몬 녀러요"},
-      {"id": "zcan5", "word": "못 자요", "asset": "179b150bd75daace5d7a7b1f12fa445a", "english": "can't sleep", "sentence": "아빠가 못 자요.", "pronunciation": "몯 짜요"},
+      {"id": "zcan3", "word": "못 먹어요", "asset": "500e08ce23a8acb87136031fbfff8d87", "english": "can't eat", "pronunciation": "몬 머거요", "sentence": "저는 땅콩을 못 먹어요."},
+      {"id": "zcan4", "word": "못 열어요", "asset": "7a829d5a78bc964382dda8376fd2587b", "english": "can't open", "pronunciation": "몬 녀러요", "sentence": "문을 못 열어요."},
+      {"id": "zcan5", "word": "못 자요", "asset": "179b150bd75daace5d7a7b1f12fa445a", "english": "can't sleep", "pronunciation": "몯 짜요", "sentence": "아빠가 못 자요."},
       {"id": "zcan6", "word": "못 찾아요", "asset": "d5f42b0062bf82c87b6241663bd095f3", "english": "can't find", "sentence": "신발을 못 찾아요."},
-      {"id": "zcan7", "word": "못 잡아요", "asset": "6e5508f25f97e3ee284e1965bfa92d1d", "english": "can't catch", "sentence": "공을 못 잡아요.", "pronunciation": "몯 짜바요"},
-      {"id": "zcan8", "word": "못 날아요", "asset": "f7d747c8995eb001545a426f2e33d826", "english": "can't fly", "sentence": "펭귄은 못 날아요.", "pronunciation": "몬 나라요"}
+      {"id": "zcan7", "word": "못 잡아요", "asset": "6e5508f25f97e3ee284e1965bfa92d1d", "english": "can't catch", "pronunciation": "몯 짜바요", "sentence": "공을 못 잡아요."},
+      {"id": "zcan8", "word": "못 날아요", "asset": "f7d747c8995eb001545a426f2e33d826", "english": "can't fly", "pronunciation": "몬 나라요", "sentence": "펭귄은 못 날아요."}
     ]
   },
   {
@@ -1361,6 +1369,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "67b0c454a56538bb55ff523a9add73d6", "points": [{"x": 0.185, "y": 0.198, "word": "기린"}, {"x": 0.445, "y": 0.185, "word": "코끼리"}, {"x": 0.82, "y": 0.165, "word": "코알라"}, {"x": 0.237, "y": 0.51, "word": "사자"}, {"x": 0.72, "y": 0.56, "word": "뱀"}, {"x": 0.16, "y": 0.835, "word": "펭귄"}, {"x": 0.52, "y": 0.795, "word": "거북이"}, {"x": 0.845, "y": 0.867, "word": "캥거루"}]},
     "pairs": [
       {"id": "azoo1", "word": "기린", "asset": "098b9d3d014547f2bbd6e8880b78394f", "english": "giraffe", "sentence": "기린은 목이 길어요."},
       {"id": "azoo2", "word": "코끼리", "asset": "a3f9860ee77918c52a647237de645b8d", "english": "elephant", "sentence": "코끼리는 코가 길어요."},
@@ -1379,6 +1388,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "b944fc730d57a99c726aedcbccfcecf9", "points": [{"x": 0.15, "y": 0.315, "word": "인형"}, {"x": 0.54, "y": 0.32, "word": "만화책"}, {"x": 0.85, "y": 0.44, "word": "킥보드"}, {"x": 0.175, "y": 0.77, "word": "퍼즐"}, {"x": 0.515, "y": 0.78, "word": "블록"}, {"x": 0.81, "y": 0.78, "word": "축구공"}]},
     "pairs": [
       {"id": "afav1", "word": "인형", "asset": "47b3ea9e20e26c83d61c5173724e04b7", "english": "soft toy", "sentence": "제 인형은 귀여워요."},
       {"id": "afav2", "word": "만화책", "asset": "de664b7d7f09c6c011c4bd8983818231", "english": "comic book", "sentence": "저는 만화책을 자주 읽어요."},
@@ -1386,7 +1396,7 @@
       {"id": "afav4", "word": "블록", "asset": "3b10839c660243a962a8d9fc383914dc", "english": "blocks", "sentence": "블록으로 집을 만들어요."},
       {"id": "afav5", "word": "킥보드", "asset": "05d905059515becc2e0603f7c440497e", "english": "scooter", "sentence": "공원에서 킥보드를 타요."},
       {"id": "afav6", "word": "스티커", "asset": "99481bca43a7106ab0d6352fec9a8e13", "english": "stickers", "sentence": "스티커가 열 개 있어요."},
-      {"id": "afav7", "word": "일기장", "asset": "ceef419660049373dc982074034d70fb", "english": "diary", "sentence": "일기장은 책상 위에 있어요.", "pronunciation": "일기짱"},
+      {"id": "afav7", "word": "일기장", "asset": "ceef419660049373dc982074034d70fb", "english": "diary", "pronunciation": "일기짱", "sentence": "일기장은 책상 위에 있어요."},
       {"id": "afav8", "word": "축구공", "asset": "93cf1cb4cadb03b1f6cb229b44cb95e5", "english": "soccer ball", "sentence": "축구공이 운동장에 있어요."}
     ]
   },
@@ -1543,6 +1553,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "2bf624ddcc009dc695f8b9ce2114e7ef", "points": [{"x": 0.36, "y": 0.26, "word": "요리해요"}, {"x": 0.75, "y": 0.275, "word": "설거지해요"}, {"x": 0.2, "y": 0.49, "word": "청소해요"}, {"x": 0.683, "y": 0.49, "word": "빨래해요"}, {"x": 0.315, "y": 0.71, "word": "상을 차려요"}, {"x": 0.705, "y": 0.725, "word": "아기를 돌봐요"}, {"x": 0.315, "y": 0.95, "word": "꽃에 물을 줘요"}, {"x": 0.776, "y": 0.93, "word": "쓰레기를 버려요"}]},
     "pairs": [
       {"id": "bhel1", "word": "요리해요", "asset": "dd5b1c3ede0efa657f6981ce25d9fd51", "english": "cook", "sentence": "아빠는 부엌에서 요리해요."},
       {"id": "bhel2", "word": "설거지해요", "asset": "8f83e52579fac26b57ea7497c11d81ca", "english": "wash the dishes", "sentence": "형은 저녁에 설거지해요."},
@@ -1766,6 +1777,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "d0f0e9a716cdce04fcc7572d4f75c390", "points": [{"x": 0.183, "y": 0.277, "word": "라디오"}, {"x": 0.478, "y": 0.418, "word": "커피"}, {"x": 0.73, "y": 0.4, "word": "오렌지"}, {"x": 0.17, "y": 0.76, "word": "포크"}, {"x": 0.42, "y": 0.83, "word": "토스트"}, {"x": 0.826, "y": 0.8, "word": "치즈"}]},
     "pairs": [
       {"id": "cloa1", "word": "포크", "asset": "1d6d9cda9fc47533915c12192d4bd3d2", "english": "fork", "sentence": "포크로 케이크를 먹어요."},
       {"id": "cloa2", "word": "커피", "asset": "858a8f511dde0d715ae31fd13d54c239", "english": "coffee", "sentence": "엄마가 커피를 마셔요."},
@@ -1803,8 +1815,8 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
-    "diagram": {"asset": "16d36df909e90d3fc97b055267b2810e", "points": [{"x": 0.21, "y": 0.24, "word": "등산"}, {"x": 0.765, "y": 0.27, "word": "영화 보기"}, {"x": 0.14, "y": 0.555, "word": "낚시"}, {"x": 0.41, "y": 0.38, "word": "캠핑"}, {"x": 0.83, "y": 0.58, "word": "요리"}, {"x": 0.15, "y": 0.925, "word": "독서"}, {"x": 0.4, "y": 0.935, "word": "게임"}, {"x": 0.825, "y": 0.94, "word": "종이접기"}]},
     "apart": ["set-y5-csub", "set-y5-cfoo", "set-y5-cloa"],
+    "diagram": {"asset": "16d36df909e90d3fc97b055267b2810e", "points": [{"x": 0.21, "y": 0.24, "word": "등산"}, {"x": 0.765, "y": 0.27, "word": "영화 보기"}, {"x": 0.14, "y": 0.555, "word": "낚시"}, {"x": 0.41, "y": 0.38, "word": "캠핑"}, {"x": 0.83, "y": 0.58, "word": "요리"}, {"x": 0.15, "y": 0.925, "word": "독서"}, {"x": 0.4, "y": 0.935, "word": "게임"}, {"x": 0.825, "y": 0.94, "word": "종이접기"}]},
     "pairs": [
       {"id": "uhob1", "word": "독서", "asset": "535857e7a4360c73b5989c3c8ee34b59", "english": "reading", "sentence": "제 취미는 독서예요."},
       {"id": "uhob2", "word": "요리", "asset": "e58193855bd00bb5a1d021ba8fee2dd5", "english": "cooking", "sentence": "저는 요리를 좋아해요."},
@@ -1823,6 +1835,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "acdfb05e510a40990688bb2b5abe6175", "points": [{"x": 0.145, "y": 0.293, "word": "과학자"}, {"x": 0.44, "y": 0.295, "word": "화가"}, {"x": 0.74, "y": 0.28, "word": "간호사"}, {"x": 0.205, "y": 0.574, "word": "요리사"}, {"x": 0.69, "y": 0.587, "word": "소방관"}, {"x": 0.205, "y": 0.92, "word": "농부"}, {"x": 0.487, "y": 0.87, "word": "경찰관"}, {"x": 0.86, "y": 0.85, "word": "운전사"}]},
     "pairs": [
       {"id": "cjob1", "word": "요리사", "asset": "cbff41f3b8bde3ace7d5000adf2c28a7", "english": "chef", "sentence": "저는 요리사가 되고 싶어요."},
       {"id": "cjob2", "word": "소방관", "asset": "8c034fe25613657d90eea983cd621859", "english": "firefighter", "sentence": "소방관은 불을 꺼요."},
@@ -1841,6 +1854,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "231950a50d88354894c1896b9eac6d35", "points": [{"x": 0.245, "y": 0.2, "word": "벌"}, {"x": 0.52, "y": 0.245, "word": "잠자리"}, {"x": 0.855, "y": 0.215, "word": "매미"}, {"x": 0.17, "y": 0.54, "word": "거미"}, {"x": 0.53, "y": 0.515, "word": "애벌레"}, {"x": 0.83, "y": 0.535, "word": "무당벌레"}, {"x": 0.135, "y": 0.78, "word": "개미"}, {"x": 0.785, "y": 0.775, "word": "달팽이"}]},
     "pairs": [
       {"id": "cbug1", "word": "애벌레", "asset": "f5ab834e233e9796d3942fc7be9389fa", "english": "caterpillar", "sentence": "애벌레는 나중에 나비가 돼요."},
       {"id": "cbug2", "word": "벌", "asset": "a10283070b2089253b2ea62e6aad70d8", "english": "bee", "sentence": "벌은 꽃을 좋아해요."},
@@ -2009,8 +2023,8 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
-    "diagram": {"asset": "0b7f6341c9ff259c62204e2c39ba90d5", "points": [{"x": 0.1, "y": 0.39, "word": "바다"}, {"x": 0.49, "y": 0.19, "word": "산"}, {"x": 0.139, "y": 0.205, "word": "섬"}, {"x": 0.824, "y": 0.2, "word": "동물원"}, {"x": 0.748, "y": 0.56, "word": "미술관"}, {"x": 0.186, "y": 0.845, "word": "시장"}, {"x": 0.482, "y": 0.81, "word": "경복궁"}, {"x": 0.84, "y": 0.87, "word": "놀이공원"}]},
     "apart": ["set-y6-dart", "set-vsub"],
+    "diagram": {"asset": "0b7f6341c9ff259c62204e2c39ba90d5", "points": [{"x": 0.1, "y": 0.39, "word": "바다"}, {"x": 0.49, "y": 0.19, "word": "산"}, {"x": 0.139, "y": 0.205, "word": "섬"}, {"x": 0.824, "y": 0.2, "word": "동물원"}, {"x": 0.748, "y": 0.56, "word": "미술관"}, {"x": 0.186, "y": 0.845, "word": "시장"}, {"x": 0.482, "y": 0.81, "word": "경복궁"}, {"x": 0.84, "y": 0.87, "word": "놀이공원"}]},
     "pairs": [
       {"id": "dtra1", "word": "바다", "asset": "4701cdcd8613ef2995934cb973468ef1", "english": "sea", "sentence": "이번 방학에 바다에 갈 거예요."},
       {"id": "dtra2", "word": "산", "asset": "00ffa08b15804f6ba52b35557938eeff", "english": "mountain", "sentence": "산에서 사진을 찍을 거예요."},
@@ -2055,6 +2069,7 @@
     "perRound": 8,
     "speed": "slow",
     "apart": ["set-y6-dtra", "set-y6-dart", "set-vsub"],
+    "diagram": {"asset": "61fda1673195356e54386ad1d803a185", "points": [{"x": 0.285, "y": 0.25, "word": "태극기"}, {"x": 0.735, "y": 0.22, "word": "탈춤"}, {"x": 0.27, "y": 0.6, "word": "부채춤"}, {"x": 0.7, "y": 0.52, "word": "씨름"}, {"x": 0.27, "y": 0.8, "word": "장구"}, {"x": 0.59, "y": 0.87, "word": "윷놀이"}]},
     "pairs": [
       {"id": "dcul1", "word": "태극기", "asset": "06368d32c30191711538c4f5e0808ccf", "english": "Korean flag", "sentence": "저는 태극기를 그리고 싶어요."},
       {"id": "dcul2", "word": "한글", "asset": "0b1f71992d369bb92d2e12aa4ce3f711", "english": "Hangeul (Korean alphabet)", "sentence": "저는 한글을 배우고 싶어요."},
@@ -2110,6 +2125,7 @@
     "group": "Topics",
     "perRound": 8,
     "speed": "slow",
+    "diagram": {"asset": "030367dcc7b5b478f9fa685e81235799", "points": [{"x": 0.2, "y": 0.41, "word": "원피스"}, {"x": 0.545, "y": 0.23, "word": "청바지"}, {"x": 0.83, "y": 0.41, "word": "목도리"}, {"x": 0.143, "y": 0.693, "word": "머리띠"}, {"x": 0.335, "y": 0.775, "word": "선글라스"}, {"x": 0.765, "y": 0.885, "word": "구두"}]},
     "pairs": [
       {"id": "dfas1", "word": "원피스", "asset": "1332f36c1afaa7834bde8364c433b53d", "english": "dress", "sentence": "저는 노란 원피스를 입고 싶어요."},
       {"id": "dfas2", "word": "청바지", "asset": "239392435ea43f4bd7f11314ed216b49", "english": "jeans", "sentence": "지수는 어제 청바지를 입었어요."},
