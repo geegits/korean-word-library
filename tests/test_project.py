@@ -405,6 +405,19 @@ class BuildTest(ProjectCopy):
         self.assertNotIn("small/broken.jpg", self.page(), "the full picture is used if a small one can't be made")
         self.assertLess(small.stat().st_size, drawing.stat().st_size)
 
+    def test_no_two_sets_in_a_level_open_with_the_same_picture(self):
+        def a_set(name, level, *images):
+            return {"id": name, "level": level, "pairs": [{"img": i} for i in images]}
+
+        sets = [a_set("a", "1", "bow", "name"), a_set("b", "1", "bow", "wave"), a_set("c", "2", "bow"), a_set("d", "1", "bow")]
+        self.assertEqual(builder.choose_covers(sets), {"a": "bow", "b": "wave", "c": "bow", "d": "bow"}, "the last has no other picture")
+        real = json.loads((PROJECT / "sets" / "sets.json").read_text(encoding="utf-8"))
+        for s in real:
+            s["pairs"] = [{"img": p["asset"]} for p in s["pairs"] if p.get("asset")]
+        covers = builder.choose_covers(real)
+        shown = [(s["level"], covers[s["id"]]) for s in real if s["id"] in covers]
+        self.assertEqual(len(shown), len(set(shown)))
+
     def test_pictures_get_a_lighter_copy(self):
         drawing = next(f for f in sorted((PROJECT / "sets" / "pictures").glob("*.jpg")) if f.stat().st_size > 40000)
         shutil.copy(drawing, self.root / "sets" / "pictures" / "real.jpg")

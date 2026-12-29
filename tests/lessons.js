@@ -225,7 +225,7 @@ for (const [id, lesson] of mine(SENTENCE_LESSONS)) {
     if (!has.includes(text)) others.push([text, !!CLIPS[text]]);
     else if (!CLIPS[text]) fail(`${text} has no recording`);
   }
-  if (!/^Stage [123]$/.test(lesson.group)) fail("no stage");
+  if (!["First sentences", "Adding details", "Saying more"].includes(lesson.group)) fail(`its group is ${lesson.group}`);
   // Every form is practised, every form is asked about, and no question has a word that was practised before it.
   const wordsIn = kind => steps.filter(s => s.kind === kind).map(s => s.word);
   const fills = scored => new Set(steps.filter(s => s.kind === "fill" && !!s.scored === scored).map(s => inPieces(s.say)[1]));

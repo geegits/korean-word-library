@@ -4,9 +4,9 @@ The **Sentences** tab in **Learn** teaches how Korean sentences are put together
 
 ## The order
 
-The lessons are grouped by the stages in the NSW syllabus. Stage 1 here includes Kindergarten (Early Stage 1).
+The lessons are grouped by the stages in the NSW syllabus. Students see names instead: Stage 1 is "First sentences", Stage 2 is "Adding details" and Stage 3 is "Saying more". Stage 1 here includes Kindergarten (Early Stage 1).
 
-| | Lesson | Group on the site | Where it first appears |
+| | Lesson | NSW stage | Where it first appears |
 |---|---|---|---|
 | 1 | 이에요 or 예요 | Stage 1 | Foundation to Year 2 |
 | 2 | 은 or 는 | Stage 1 | Foundation to Year 2 |

@@ -163,7 +163,7 @@ function setList(level, last) {
   button?.focus({ preventScroll: true });
   loadMap(); // so it's ready when a set is chosen
 }
-// The small copy of a set's first picture, if build.py made one.
+// The small copy of a set's picture, which build.py chose so that no two sets in a level have the same one.
 const coverOf = s => (s.cover ? { img: s.cover } : s.pairs[0]);
 const loadCovers = level => loadEarly(setsAt(level).map(s => coverOf(s).img));
 // A set's title, and the letters at the end of it, if there are any, as in "First sounds ㄷ ㅁ ㅂ".

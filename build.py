@@ -201,6 +201,17 @@ def keep_addresses(root=ROOT):
     pages.keep_addresses(root, finished(sets, read_levels(root)), {s["id"] for s in sets})
 
 
+def choose_covers(sets):
+    """The picture each set opens with: {id: picture}. It's the first word's, or the next that no earlier set in the level has."""
+    covers, taken = {}, set()
+    for s in sets:
+        images = [p["img"] for p in s["pairs"] if "img" in p]
+        if images:
+            covers[s["id"]] = image = next((i for i in images if (s["level"], i) not in taken), images[0])
+            taken.add((s["level"], image))
+    return covers
+
+
 def build(root=ROOT):
     """Builds the website and returns how many sets students will see."""
     levels = read_levels(root)
@@ -228,8 +239,8 @@ def build(root=ROOT):
                 item["light"] = 1
     pictures.update({pathlib.Path(name).stem + ".avif": data for name, data in light.items()})
 
-    # The list of sets shows each one's first picture, from a small copy.
-    covers = {s["id"]: root / "sets" / s["pairs"][0]["img"] for s in sets if "img" in s["pairs"][0]}
+    # The list of sets shows a picture for each, from a small copy.
+    covers = {set_id: root / "sets" / img for set_id, img in choose_covers(sets).items()}
     with ThreadPoolExecutor(8) as pool:
         copies = dict(zip(covers, pool.map(lambda picture: small_copy(picture, root / "docs" / "small"), covers.values())))
         lighter = dict(zip(covers, pool.map(lambda picture: light_copy(picture, root / "docs" / "small", "-Z", str(COVER)), covers.values())))
