@@ -260,12 +260,24 @@ def own_voice(body):
 
 
 def choose_take(body):
+    """Also says which recording it replaced, as "was", so that undo can choose that one again. "" is for having none.
+    Undo sends the one it's replacing, as "now", so that it never replaces a newer one."""
+    if "rev" in body and body["rev"] != rev():
+        raise Problem("The word sets were changed somewhere else. Try again in a moment.", 409)
     text = sayable(body.get("text"))
+    file = ROOT / "sets" / "audio" / speech.clip_name(text)
     data = takes.get(text, {}).get(body.get("id"))
-    if not data:
-        raise Problem("That take is no longer available. Close this and try again.")
-    speech.save_clip(ROOT, text, data)
-    return status()
+    if data is None:
+        raise Problem("That recording is no longer available. Close this and try again.", 410)
+    was = remember(text, file.read_bytes())["id"] if file.exists() else ""
+    if body.get("now", was) != was:
+        raise Problem("That recording has been changed since.", 410)
+    takes[text].setdefault("", b"")
+    if data:
+        speech.save_clip(ROOT, text, data)
+    else:
+        file.unlink(missing_ok=True)
+    return {**status(), "was": was}
 
 
 def build():

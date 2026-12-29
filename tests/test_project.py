@@ -644,6 +644,25 @@ class TakesTest(StandInForGoogle, PublishedCopy):
         self.server.publish()
         self.assertEqual((self.root / "sets" / "audio" / speech.clip_name("사과")).read_bytes(), chosen)
 
+    def test_undo_can_bring_back_the_recording_before(self):
+        file = self.root / "sets" / "audio" / speech.clip_name("사과")
+        before = file.read_bytes()
+        with unittest.mock.patch.object(speech, "own_voice", lambda sound: b"mine: " + sound):
+            take = self.server.own_voice({"text": "사과", "audio": base64.b64encode(b"hello").decode()})
+        state = self.server.choose_take({"text": "사과", "id": take["id"]})
+        self.assertEqual(file.read_bytes(), b"mine: hello")
+        self.assertFalse(self.server.choose_take({"text": "사과", "id": state["was"]})["changed"])
+        self.assertEqual(file.read_bytes(), before)
+        with self.assertRaises(self.server.Problem, msg="there's a newer one"):
+            self.server.choose_take({"text": "사과", "id": take["id"], "now": take["id"]})
+        with self.assertRaises(self.server.Problem, msg="the sets have changed"):
+            self.server.choose_take({"text": "사과", "id": take["id"], "rev": "old"})
+        self.assertEqual(file.read_bytes(), before)
+        file.unlink()
+        self.assertEqual(self.server.choose_take({"text": "사과", "id": take["id"]})["was"], "")
+        self.server.choose_take({"text": "사과", "id": ""})
+        self.assertFalse(file.exists(), "there was none before")
+
     def test_going_back_to_the_first_clip_leaves_nothing_to_publish(self):
         offer = self.server.offer_takes("사과")
         self.server.choose_take({"text": "사과", "id": offer["takes"][0]["id"]})

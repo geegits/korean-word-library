@@ -34,7 +34,7 @@ There are 28 games, including a word list, flash cards, matching pairs, quizzes,
 ## Changing the words
 
 1. Double-click `Miss Lee's Word Studio.app`. The first time on a Mac, make it by running `editor/app/build.sh`. On other computers, run `python3 editor/server.py` to use the editor in a browser. Both need Python 3 and Git, and publishing needs permission to push to this project.
-2. Choose a set from the list on the left, or press **New set**, and make your changes. The search finds sets and words in Korean or English. They save automatically to `sets/`.
+2. Choose a set from the list on the left, or press **New set**, and make your changes. The search finds sets and words in Korean or English. **Open the set** shows it as students will see it. They save automatically to `sets/`.
 3. Each word and set is marked **New**, **Edited**, **Unfinished** or **Published**, compared with the version on GitHub. Press **Publish to students** to see everything that will change, then **Publish**. This makes audio for new words, rebuilds the website, commits `sets/` and `docs/`, and pushes to GitHub. It refuses while there are uncommitted changes to the code.
 
 Every page of the website has its own address, which changes as you move around. Copy it to send students straight to a level, a set or one game, such as https://www.missleesgames.com/?set=starter-fruit&game=quiz. The list of levels is https://www.missleesgames.com/?play=levels.
@@ -55,7 +55,7 @@ The box under each word is for its **English** meaning, saved as `english`. Word
 
 The Help menu also has **Pronunciation**, which is off each time. It shows how a word is said, in Hangul and in brackets under it, when that isn't how it's spelt: 국물 [궁물]. `src/core/pronounce.js` works it out from the spelling, so there's nothing to type in. The rules get a few words wrong, such as 물고기 [물꼬기]. To change a word's, press **⋯** beside it, then **Change pronunciation**. It changes in every set that has the word. **⋯** at the top of **All word sets** has a list of the words changed this way. Each is saved as `pronunciation`. `PRONUNCIATION.md` explains all the rules. `STROKES.md` says where the stroke order in Write the word comes from.
 
-If a word sounds odd, press **⋯** beside it, then **Try new takes**. The editor makes four new recordings to choose from, and your choice is kept until the voice or speed changes.
+If a word sounds odd, press **⋯** beside it, then **Try new takes**. The editor makes four new recordings to choose from, and your choice is kept until the voice or speed changes. It says which sets and lessons share the recording, as they all change with it. **Undo** brings the old recording back, until you publish or close the editor.
 
 The **Lessons** tab in the editor has the words, single sounds and sentences that the lessons in **Learn** use. Open a lesson, or press **All words and sentences**, to hear them, try new takes or change a word's picture. Most of the words come from a word set, so changing one changes the games too. The others are kept in `sets/lessons.json`. Which words and sentences a lesson uses can only be changed in `src/learn/lessons.js` and `sentences.js`, as each question's wrong answers are written to fit its word.
 

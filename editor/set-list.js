@@ -80,16 +80,17 @@ const dragging = s => ({ "data-set": s.id });
 // What the list and the landing page say about a set.
 function summary(s) {
   const n = s.pairs.filter(ready).length,
+    all = s.pairs.filter(inUse).length,
     t = todo(s);
   return {
-    n,
-    count: n === 1 ? "1 word" : n + " words",
+    all,
+    count: (all === 1 ? "1 word" : all + " words") + (n < all ? `, ${n} finished` : ""),
     state: changes.byId.get(s.id).state,
     problem: n < 2 ? "Needs at least 2 finished words" : t ? `${t} unfinished` : "",
   };
 }
 function navItem(s, find) {
-  const { state, problem, count, n } = summary(s),
+  const { state, problem, count, all } = summary(s),
     found = find ? wordsFound(s, find) : [];
   return el(
     "li",
@@ -104,7 +105,7 @@ function navItem(s, find) {
       },
       el("span", {}, s.title || "Untitled set"),
       state === "published" ? null : pill(state),
-      el("small", { title: count }, String(n)),
+      el("small", { title: count }, String(all)),
       problem ? el("small", { class: "todo line" }, problem) : null,
       found.length ? el("small", { class: "line" }, found.slice(0, 4).join(", ")) : null,
     ),

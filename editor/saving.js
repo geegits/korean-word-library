@@ -49,7 +49,7 @@ const asSaved = ({ questions, pairs, distractors, diagram, ...s }) => ({
   ...s,
   title: clean(s.title) || "Untitled set",
   pairs: pairs
-    .filter(p => started(p) || clean(p.english) || clean(p.sentence))
+    .filter(inUse)
     .map(p => ({
       ...tidy(p),
       ...(clean(p.english) ? { english: clean(p.english) } : {}),
@@ -131,6 +131,7 @@ function touch() {
   clearTimeout(timer);
   timer = setTimeout(save, 500);
   drawNav();
+  showReady();
   questions.show?.();
 }
 addEventListener("pagehide", () => {
@@ -144,7 +145,8 @@ addEventListener("pagehide", () => {
 });
 
 /* ---------- undo ---------- */
-// Call before each change. Typing in one box counts as a single step. typed is a list of words that was just added, which undo puts back in its box.
+// Call before each change. Typing in one box counts as a single step. typed is a list of words that was
+// just added, which undo puts back in its box.
 function remember(key = "", typed) {
   if (key && key === lastKey) return;
   lastKey = key;
@@ -154,6 +156,8 @@ function remember(key = "", typed) {
 }
 function undo() {
   if (!past.length) return;
+  const { sound } = JSON.parse(past.at(-1));
+  if (sound) return undoRecording(sound);
   let typed;
   ({ sets, lessonWords, levels, siteTitle, current, learnAt, typed } = JSON.parse(past.pop()));
   if (typed && !draftOf(typed.id, typed.key)) setDraft(typed.id, typed.key, typed.text);
@@ -162,4 +166,33 @@ function undo() {
   $(".toast")?.remove();
   draw();
   touch();
+}
+// Recordings are saved on their own, so nothing else is put back with one. id is the recording before, and now the one that
+// replaced it. It goes after the step that was last when it was chosen, as saving it takes a moment.
+let undoing = false,
+  recordings = 0;
+function rememberRecording(sound, last) {
+  past.splice(last ? past.lastIndexOf(last) + 1 : 0, 0, JSON.stringify({ sound, n: ++recordings }));
+  if (past.length > 100) past.shift();
+  $("#undo").disabled = false;
+}
+async function undoRecording({ text, id, now }) {
+  if (undoing) return;
+  undoing = true;
+  const step = past.at(-1),
+    drop = () => {
+      past = past.filter(s => s !== step);
+      lastKey = "";
+      $("#undo").disabled = !past.length;
+    };
+  try {
+    await sendTake(text, id, now);
+    drop();
+    toast(`${text} has its last recording back.`);
+  } catch (e) {
+    const gone = e.code === 410;
+    if (gone) drop(); // so that it isn't in the way of the steps before it
+    toast(gone ? `The last recording of ${text} can't be brought back any more.` : e.message);
+  }
+  undoing = false;
 }

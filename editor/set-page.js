@@ -119,6 +119,7 @@ function draw() {
         ["match", "Match words and pictures"],
         ["belong", "Find all that belong"],
       ]),
+      el("button", { class: "btn", id: "open-set", onclick: () => openPreview("?set=" + s.id) }, "Open the set"),
     ),
     s.question === "belong" ? questions(s) : null,
     el(
@@ -160,7 +161,15 @@ function draw() {
     diagram(s),
   ];
   main.replaceChildren(...parts.filter(Boolean));
+  showReady();
   showChanges();
+}
+// Students can only open a set once it has enough words, and so can a preview.
+function showReady() {
+  const button = $("#open-set");
+  if (!button || !set()) return;
+  button.disabled = set().pairs.filter(ready).length < 2;
+  button.title = button.disabled ? "It needs at least 2 finished words first" : "See it as students will";
 }
 // The heading a set goes under in its level: one that's used already, a new one, or none.
 function groupChoice(s) {
@@ -336,7 +345,7 @@ function row(p, key = "pairs") {
   });
   // At the end of the sentence's box, once there's a sentence.
   const saySentence = playButton(() => p.sentence, "Play the sentence");
-  saySentence.classList.add("in-box");
+  saySentence.classList.add("say-sentence");
   function show() {
     const w = clean(p.word),
       t = clean(p.sentence);
@@ -382,8 +391,8 @@ function row(p, key = "pairs") {
   li.append(
     tile,
     word,
-    ...(distracts ? [] : [english, sentence, saySentence]),
     playButton(sound, "Play the word"),
+    ...(distracts ? [] : [english, sentence, saySentence]),
     ...menu("More for " + (clean(p.word) || "this word"), () => [
       ["Try new takes", () => chooseTake(p.word, distracts ? "" : p.sentence)],
       ["Record my voice", () => (clean(p.word) ? recordVoice(clean(p.word)) : toast("Type a word first."))],

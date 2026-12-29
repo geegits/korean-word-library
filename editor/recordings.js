@@ -76,11 +76,32 @@ function chooseTake(...texts) {
   d.showModal();
 }
 async function keepTake(text, id) {
+  const last = past.at(-1);
+  lastKey = ""; // anything typed from now on is a step of its own
+  const { was } = await sendTake(text, id);
+  if (was !== id) rememberRecording({ text, id: was, now: id }, last);
+}
+async function sendTake(text, id, now) {
   if (!(await save())) throw new Error("Not saved yet, as your other changes couldn't be saved first. Try again in a moment.");
-  const state = await api("take", JSON.stringify({ text, id }));
+  const state = await api("take", JSON.stringify({ rev, text, id, now }));
   noteEdited(current ? [current] : []);
   took(state);
   say(changed ? "Saved. Not published yet" : "Saved");
+  return state;
+}
+// A word or sentence has one recording, which every set and lesson with it shares.
+function sharedBy(text) {
+  const inSets = sets
+      .filter(s => [...s.pairs, ...extras(s), ...(s.diagram?.points || [])].some(p => clean(p.word) === text || clean(p.sentence) === text))
+      .map(s => clean(s.title) || "Untitled set"),
+    inLessons = new Set([...lessonsWith(text), ...lessonsSaying(text)]).size,
+    more = inSets.length - 3;
+  if (inSets.length + inLessons < 2) return "";
+  const places = [
+    inSets.length ? `${lessonCount(inSets.length, "set")} (${inSets.slice(0, 3).join(", ")}${more > 0 ? ` and ${more} more` : ""})` : "",
+    ...lessonCount(inLessons, "lesson"),
+  ].filter(Boolean);
+  return `This recording is used in ${places.join(" and ")}. A new one changes them all.`;
 }
 // One word or sentence, with the clip in use and the takes made so far.
 function takesFor(text, now) {
@@ -134,7 +155,7 @@ function takesFor(text, now) {
     }
   }
   if (now) make();
-  return el("section", {}, el("h2", { lang: "ko" }, text), list, message, more);
+  return el("section", {}, el("h2", { lang: "ko" }, text), el("p", { class: "hint" }, sharedBy(text)), list, message, more);
 }
 
 /* ---------- recording your own voice ---------- */
@@ -434,6 +455,7 @@ function recordVoice(text) {
     el("div", { class: "record-buttons" }, start, hear, keep),
     el("div", { class: "mic" }, which, el("div", { class: "loudness", "aria-hidden": "true" }, level)),
     message,
+    el("p", { class: "hint" }, sharedBy(text)),
     el("p", { class: "hint" }, "Anyone can hear your recordings on the website, and they're kept on GitHub, which is public."),
     el("div", { class: "end" }, el("button", { class: "btn", onclick: finish }, "Done")),
   );

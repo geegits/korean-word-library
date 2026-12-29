@@ -38,6 +38,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const hasPic = p => !!p.asset;
 const ready = p => !!clean(p.word) && hasPic(p);
 const started = p => !!clean(p.word) || hasPic(p);
+const inUse = p => started(p) || !!clean(p.english) || !!clean(p.sentence);
 // Distraction words are only ever wrong answers. They need a word, but not a picture.
 const extras = s => s.distractors || [];
 const todo = s =>

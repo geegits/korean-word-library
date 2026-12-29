@@ -31,7 +31,7 @@ async function openPreview(place = "") {
 }
 $("#preview").onclick = () => openPreview();
 addEventListener("keydown", e => {
-  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === "z" && !e.target.matches("textarea")) {
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === "z" && !e.target.matches("textarea") && !$("dialog")) {
     e.preventDefault();
     undo();
   }
