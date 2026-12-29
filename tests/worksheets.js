@@ -399,7 +399,7 @@ function checkSentenceHomework(pictured) {
       given = work.write.map(q => /\(([가-힣 ]+)\)$/.exec(q.means)?.[1]);
     if (given.some(Boolean)) {
       if (given.some((word, i) => !word || word === answers[i])) fail("Every word in brackets has to be changed", id);
-    } else if (lesson.pair && new Set(answers).size !== lesson.pair.length) fail("Every form is an answer", id);
+    } else if (lesson.pair && new Set(answers).size !== lesson.pair.flatMap(form => form.split(", ")).length) fail("Every form is an answer", id);
     for (const q of work.order) {
       const { mixed } = q,
         inOrder = sentenceOf(lesson, q).split(" ").map((_, i) => i).join();

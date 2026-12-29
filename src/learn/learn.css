@@ -1300,6 +1300,26 @@
 .little-rule.small.three b {
   font-size: clamp(19px, 3.2vh, 26px);
 }
+/* With a bottom letter that's special, the labels take two lines. */
+.lesson-screen:has(.little-rule.small.tight) > .pic {
+  width: min(150px, 11vh);
+}
+/* Two long ones side by side: wider, and on a phone each label goes above what it's for. */
+.little-rule.small.roomy {
+  width: min(100%, 660px);
+}
+@media (max-width: 699px) {
+  .little-rule.small.roomy .when-card {
+    display: grid;
+    gap: 0;
+  }
+  .little-rule.small.roomy b {
+    font-size: clamp(19px, 3.2vh, 26px);
+  }
+  .lesson-screen:has(.little-rule.small.roomy, .little-rule.small.tight) > .pic {
+    width: min(150px, 8.5vh);
+  }
+}
 /* Long sentences to hear, on more than one line. */
 .hear-sentences button.long {
   white-space: normal;
@@ -1779,4 +1799,9 @@
   .lesson-screen > .pic:has(~ .meanings, ~ .idiom-means, ~ .talk-lines) {
     width: 20vh;
   }
+}
+.listen-again {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }

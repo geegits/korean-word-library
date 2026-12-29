@@ -277,7 +277,7 @@ for (const [id, lesson] of Object.entries(SENTENCE_LESSONS)) {
       held();
       for (const w of s.words) {
         if (s.plain) continue;
-        if (!!w.yes !== !!bottomOf(w.word)) fail(`${w.word} is on the wrong side`);
+        if (!!w.yes !== needsFirst(lesson, w.word)) fail(`${w.word} is on the wrong side`);
         if (!w.why.includes(w.word + littleWord(lesson, w.word))) fail(`the reason for ${w.word} doesn't show it with its little word`);
       }
       for (const w of [...s.words].sort((a, b) => !!a.yes - !!b.yes)) {

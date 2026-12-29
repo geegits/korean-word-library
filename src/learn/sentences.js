@@ -9,6 +9,8 @@
 //   word for its picture. pic is another word's picture to use instead. If a whole sentence has its own picture in sets/lessons.json, that's used.
 //   group: the stage it suits, as in GRAMMAR.md
 //   labels: what each of the pair is for, if it isn't about the bottom letter. choices: what to choose from, if it isn't the pair.
+//   without: a bottom letter that takes the second form, as if it weren't there: ㄹ, for 로
+//   hides: true keeps the meaning of a fill step back until students have answered, as it would give the answer away
 //   tag: what to look for in a tag step, and tagTitle its title
 //   means is what it says in English, which students can hide with Help. A word's own meaning comes from its set.
 //   Every sentence is from a word set, so that it has a recording, or is listed in sets/lessons.json to get one. Every word has a picture.
@@ -24,6 +26,7 @@
 //   sort: words that need the first form (yes) and words that don't, with the reason. With plain, actions that need a little word at all.
 //   join: putting the right form in
 //   fill: choosing what goes in the space. because says what's happening, if the sentence doesn't. With scored, it counts for the stars.
+//     With listen, students hear the sentence first and choose what they heard. Its meaning waits until then, as it gives the answer away.
 //   order: putting a sentence in order
 //   ask: choosing the right sentence. not is the wrong one, if it isn't the other of the pair. These give the stars.
 //   mine: saying something true about yourself. There's no wrong answer.
@@ -727,6 +730,230 @@ const SENTENCE_LESSONS = {
       },
     ],
   },
+  asking: {
+    name: "Telling or asking?",
+    letter: "?",
+    colour: "#ffb8d2",
+    group: "First sentences",
+    about: "사과예요?",
+    pair: ["↘", "↗"],
+    labels: ["Telling", "Asking"],
+    steps: [
+      {
+        part: 0,
+        kind: "hear",
+        text: "One tells you, and one asks you. The words are the same!",
+        sentences: [
+          { say: "사과예요.", word: "사과", means: "It's an apple." },
+          { say: "사과예요[?]", word: "사과", means: "Is it an apple?" },
+        ],
+        ask: "Which one goes up at the end?",
+      },
+      {
+        part: 1,
+        kind: "english",
+        title: "What is it for?",
+        text: "You ask a question to find something out. In Korean, the words can stay just the same.",
+        sentence: { say: "아기가 자요[?]", word: "아기", pic: "아기가 자요" },
+        english: [
+          ["Is", "link"],
+          ["the baby", "person"],
+          ["sleeping?", "action"],
+        ],
+        korean: [
+          ["아기가", "person", "the baby"],
+          ["자요[?]", "action", "is sleeping?"],
+        ],
+        note: "To ask, English moves “is” to the front. Korean doesn't move anything.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Why does your voice matter?",
+        text: "The words are the same, so your voice helps people hear that you're asking.",
+        rows: [
+          { asks: "Telling", answer: "Your voice usually goes down.", sentence: { say: "아기가 자요." }, means: "The baby is sleeping." },
+          { asks: "Asking", answer: "Your voice usually goes up.", sentence: { say: "아기가 자요[?]" }, means: "Is the baby sleeping?" },
+        ],
+        note: "When you write, the question mark shows it.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When do you ask like this?",
+        text: "Ask like this when the answer is yes or no. 네 is “yes”, and 아니요 is “no”.",
+        rows: [
+          { asks: "Is it a rabbit?", answer: "네!", sentence: { say: "토끼예요[?]" }, means: "Is it a rabbit?" },
+          { asks: "Is it big?", answer: "네!", sentence: { say: "커요[?]" }, means: "Is it big?" },
+          { asks: "Is it a cat?", answer: "아니요!", sentence: { say: "고양이예요[?]" }, means: "Is it a cat?" },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When isn't that enough?",
+        text: "Sometimes the answer isn't yes or no. Then you need a question word too.",
+        rows: [
+          { asks: "Do you want a name?", answer: "누구 is “who”.", plain: "누구예요?", means: "Who is it?" },
+          { asks: "Do you want to know what it is?", answer: "뭐 is “what”.", plain: "뭐예요?", means: "What is it?" },
+        ],
+        note: "These have their own lesson, next. With a question word, your voice can go down too.",
+      },
+      {
+        part: 2,
+        kind: "rule",
+        title: "So how do you ask?",
+        text: "Say the same words in the same order. Let your voice go up at the end.",
+        examples: ["커요. [↘]", "커요? [↗]"],
+        note: "Try it! Say 커요 like you're telling, then like you're asking.",
+      },
+      { part: 2, kind: "fill", listen: true, say: "나비[예요?]", choices: ["예요.", "예요?"], word: "나비", means: "Is it a butterfly?", why: "The voice goes up at the end, so it's asking." },
+      { part: 2, kind: "fill", listen: true, say: "기차가 [가요.]", choices: ["가요.", "가요?"], word: "기차", means: "The train is going.", why: "The voice goes down at the end, so it's telling." },
+      { part: 2, kind: "order", text: "You're asking. Start with 아기가, and put the action last.", say: "아기가 우유를 마셔요[?]", word: "우유", means: "Is the baby drinking milk?" },
+      { part: 3, kind: "fill", scored: true, listen: true, say: "포도[예요?]", choices: ["예요.", "예요?"], word: "포도", means: "Are they grapes?", why: "The voice goes up at the end, so it's asking." },
+      { part: 3, kind: "fill", scored: true, listen: true, say: "버스가 [와요.]", choices: ["와요.", "와요?"], word: "버스", means: "The bus is coming.", why: "The voice goes down at the end, so it's telling." },
+      { part: 3, kind: "fill", scored: true, because: "Your friend has a present. You think it could be a hat, so you ask.", say: "모자[예요?]", choices: ["예요.", "예요?"], word: "모자", means: "Is it a hat?", why: "You don't know yet, so you ask: 모자예요?" },
+      { part: 3, kind: "fill", scored: true, because: "You look outside and see rain. You tell your friend.", say: "비가 [와요.]", choices: ["와요.", "와요?"], word: "비", means: "It's raining.", why: "You can see it, so you're telling: 비가 와요." },
+      {
+        part: 3,
+        kind: "mine",
+        title: "Now you!",
+        text: "A friend is thinking of one of these. Tap one to ask. Do they say 네 or 아니요?",
+        words: [
+          { word: "딸기", say: "딸기예요[?]", means: "Is it a strawberry?" },
+          { word: "나비", say: "나비예요[?]", means: "Is it a butterfly?" },
+          { word: "고양이", say: "고양이예요[?]", means: "Is it a cat?" },
+          { word: "피자", say: "피자예요[?]", means: "Is it a pizza?" },
+          { word: "사과", say: "사과예요[?]", means: "Is it an apple?" },
+          { word: "바나나", say: "바나나예요[?]", means: "Is it a banana?" },
+        ],
+      },
+    ],
+  },
+  who: {
+    name: "누구, 뭐 or 어디",
+    letter: "뭐",
+    colour: "#ffd166",
+    group: "First sentences",
+    about: "누구예요?",
+    pair: ["누구", "뭐", "어디"],
+    hides: true,
+    labels: ["A person", "A thing, or an action", "A place"],
+    steps: [
+      {
+        part: 0,
+        kind: "hear",
+        text: "One asks about a person, and one asks about a thing.",
+        sentences: [
+          { say: "[누구]예요?", word: "누구예요?", means: "Who is it?" },
+          { say: "[뭐]예요?", word: "뭐예요?", means: "What is it?" },
+        ],
+        ask: "Can you hear 누구 and 뭐?",
+      },
+      {
+        part: 1,
+        kind: "english",
+        title: "What is it for?",
+        text: "누구 is “who”, 뭐 is “what” and 어디 is “where”.",
+        sentence: { say: "아빠는 [어디]에 가요?", word: "아빠" },
+        english: [
+          ["Where", "link"],
+          ["is Dad", "person"],
+          ["going?", "action"],
+        ],
+        korean: [
+          ["아빠는", "person", "Dad"],
+          ["[어디]에", "thing", "to where"],
+          ["가요?", "action", "is going?"],
+        ],
+        note: "English puts “where” at the front. In Korean, it goes where the answer will go. 에 is like “to”.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Why does Korean need it?",
+        text: "The question word saves a place for the answer. The rest of the sentence doesn't move.",
+        rows: [
+          { asks: "The question", answer: "", sentence: { say: "아빠는 [어디]에 가요?" }, means: "Where is Dad going?" },
+          { asks: "The answer", answer: "", sentence: { say: "아빠는 [바다]에 가요." }, means: "Dad is going to the sea." },
+        ],
+        note: "People say 어디 가요? too. Both are right.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When do you need it?",
+        text: "Think about what the answer will be.",
+        rows: [
+          { asks: "A person?", answer: "“Grandma!”", sentence: { say: "[누구]예요?" }, means: "Who is it?" },
+          { asks: "A thing?", answer: "“A hat!”", sentence: { say: "[뭐]예요?" }, means: "What is it?" },
+          { asks: "A place?", answer: "“To the shop!”", sentence: { say: "[어디]에 가요?" }, means: "Where are you going?" },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Asking about actions",
+        text: "You can ask who is doing something, or what they're doing.",
+        rows: [
+          { asks: "Who is doing it?", answer: "누구 and 가 turn into 누가.", sentence: { say: "[누가] 자요?" }, means: "Who is sleeping?" },
+          { asks: "Doing what?", answer: "Use 뭐 again.", sentence: { say: "[뭐] 해요?" }, means: "What are you doing?" },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When don't you need it?",
+        text: "If the answer is only yes or no, you don't need a question word.",
+        rows: [
+          { asks: "Is it Grandma?", answer: "네!", sentence: { say: "할머니예요?" }, means: "Is it Grandma?" },
+          { asks: "Is it a hat?", answer: "아니요!", sentence: { say: "모자예요?" }, means: "Is it a hat?" },
+        ],
+        note: "Korean has more question words: 언제 is “when”, and 왜 is “why”.",
+      },
+      {
+        part: 1,
+        kind: "sort",
+        plain: true,
+        title: "Which ones answer 누구?",
+        text: "Someone asks 누구예요? Find the two that could be the answer.",
+        words: [
+          { word: "가위", why: "가위 is a thing, so it answers 뭐예요?" },
+          { word: "누나", yes: true, why: "Yes! 누나 is a person, so she answers 누구예요?" },
+          { word: "아기", yes: true, why: "Yes! A baby is a person, so 아기 answers 누구예요?" },
+          { word: "가게", why: "가게 is a place. It answers 어디에 가요?" },
+        ],
+      },
+      {
+        part: 2,
+        kind: "rule",
+        title: "So which one is it?",
+        text: "What will the answer be?",
+        examples: ["[누구]예요?", "[뭐]예요?", "[어디]에 가요?"],
+        note: "The question word goes where the answer will go.",
+      },
+      { part: 2, kind: "fill", because: "The answer is 우리 오빠예요. What was the question?", say: "[누구]예요?", choices: ["누구", "뭐", "어디"], word: "오빠", means: "Who is it?", why: "오빠 is a person, so it's 누구." },
+      { part: 2, kind: "fill", because: "The answer is 피아노예요. What was the question?", say: "[뭐]예요?", choices: ["누구", "뭐", "어디"], word: "피아노", means: "What is it?", why: "피아노 is a thing, so it's 뭐." },
+      { part: 2, kind: "fill", because: "The answer is 가게에 가요. What was the question?", say: "[어디]에 가요?", choices: ["누구", "뭐", "어디"], word: "가게", means: "Where are you going?", why: "가게 is a place, so it's 어디." },
+      { part: 2, kind: "order", text: "Start with who it's about. The action still goes last.", say: "엄마는 [어디]에 가요?", word: "엄마", means: "Where is Mum going?" },
+      { part: 3, kind: "fill", scored: true, because: "The answer is 바나나예요. What was the question?", say: "[뭐]예요?", choices: ["누구", "뭐", "어디"], word: "바나나", means: "What is it?", why: "바나나 is a thing, so it's 뭐." },
+      { part: 3, kind: "fill", scored: true, because: "The answer is 우리 할머니예요. What was the question?", say: "[누구]예요?", choices: ["누구", "뭐", "어디"], word: "할머니", means: "Who is it?", why: "할머니 is a person, so it's 누구." },
+      { part: 3, kind: "fill", scored: true, because: "The answer is 바다에 가요. What was the question?", say: "[어디]에 가요?", choices: ["누구", "뭐", "어디"], word: "바다", means: "Where are you going?", why: "바다 is a place, so it's 어디." },
+      { part: 3, kind: "fill", scored: true, because: "The answer is 아기가 자요. What was the question?", say: "[누가] 자요?", choices: ["누가", "뭐", "어디"], word: "아기", means: "Who is sleeping?", why: "아기 is a person, and is doing the sleeping. So it's 누가." },
+      {
+        part: 3,
+        kind: "mine",
+        title: "Now you!",
+        text: "Draw someone taking a toy to a shop. A friend asks you these.",
+        words: [
+          { word: "누구예요?", say: "[누구]예요?", means: "Who is it?" },
+          { word: "그려요", say: "[뭐] 해요?", means: "What are they doing?" },
+          { word: "뭐예요?", say: "[뭐]예요?", means: "What is it?" },
+          { word: "어디에 가요?", say: "[어디]에 가요?", means: "Where are they going?" },
+        ],
+      },
+    ],
+  },
   place: {
     name: "에, for where and when",
     letter: "에",
@@ -891,6 +1118,374 @@ const SENTENCE_LESSONS = {
       },
     ],
   },
+  have: {
+    name: "있어요 or 없어요",
+    letter: "있",
+    colour: "#8fe0d0",
+    group: "Adding details",
+    about: "강아지가 있어요",
+    pair: ["있어요", "없어요"],
+    labels: ["There is, or have", "There isn't, or don't have"],
+    choices: ["있어요", "없어요"],
+    hides: true,
+    steps: [
+      {
+        part: 0,
+        kind: "hear",
+        text: "Look at the glasses. Only one has water in it.",
+        sentences: [
+          { say: "컵에 물이 [있어요].", word: "컵", means: "There's water in the glass." },
+          { say: "컵에 물이 [없어요].", word: "컵", means: "There's no water in the glass." },
+        ],
+        ask: "Can you hear 있어요 and 없어요?",
+      },
+      {
+        part: 1,
+        kind: "english",
+        title: "What is it for?",
+        text: "있어요 says there is something, or that you have it. 없어요 says the opposite.",
+        sentence: { say: "저는 강아지가 [있어요].", word: "강아지" },
+        english: [
+          ["I", "person"],
+          ["have", "link"],
+          ["a puppy", "thing"],
+        ],
+        korean: [
+          ["저는", "person", "I"],
+          ["강아지가", "thing", "a puppy"],
+          ["[있어요]", "link", "have"],
+        ],
+        note: "있어요 goes last. The thing you have gets 이 or 가, not 을 or 를.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Why does Korean need it?",
+        text: "English has different words for these. Korean uses 있어요 for all of them.",
+        rows: [
+          { asks: "there is", answer: "a book", sentence: { say: "책이 [있어요]." } },
+          { asks: "I have", answer: "a puppy", sentence: { say: "저는 강아지가 [있어요]." } },
+          { asks: "it is in", answer: "the room", sentence: { say: "컴퓨터는 방에 [있어요]." } },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When do you use 없어요?",
+        text: "Ask “is it there?” or “do you have it?”. If the answer is no, it's 없어요.",
+        rows: [
+          { asks: "Is there any rice?", answer: "No, it's all gone.", sentence: { say: "그릇에 밥이 [없어요]." }, means: "There's no rice in the bowl." },
+          { asks: "Do you have a bike?", answer: "No, not yet.", sentence: { say: "저는 자전거가 [없어요]." }, means: "I don't have a bike." },
+          { asks: "Does it have legs?", answer: "No, it's a snake!", sentence: { say: "뱀은 다리가 [없어요]." }, means: "Snakes have no legs." },
+        ],
+        note: "없어요 is already the opposite of 있어요, so it never needs 안.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When don't you use them?",
+        text: "These need something else.",
+        rows: [
+          { asks: "Saying what it is?", answer: "Use 이에요 or 예요.", plain: "책이에요.", means: "It's a book." },
+          { asks: "Saying it isn't like that?", answer: "Use 안.", plain: "안 커요", means: "It isn't big." },
+          { asks: "Saying where Grandma is?", answer: "To show respect, it's 계세요.", plain: "할머니는 방에 계세요.", means: "Grandma is in the room." },
+        ],
+      },
+      {
+        part: 1,
+        kind: "sort",
+        plain: true,
+        title: "What doesn't a goldfish have?",
+        text: "Find the two that need 없어요.",
+        words: [
+          { word: "팔", yes: true, why: "Yes! Goldfish have no arms: 팔이 없어요." },
+          { word: "입", why: "Goldfish have a mouth, so it's 입이 있어요." },
+          { word: "눈", why: "Goldfish have eyes, so it's 눈이 있어요." },
+          { word: "다리", yes: true, why: "Yes! Goldfish have no legs: 다리가 없어요." },
+        ],
+      },
+      {
+        part: 2,
+        kind: "rule",
+        title: "So is it 있어요 or 없어요?",
+        text: "Ask “is it there?” or “do they have it?”.",
+        examples: ["물이 [있어요]", "물이 [없어요]"],
+        note: "Put 이 or 가 on the thing first: 물이, 의자가.",
+      },
+      { part: 2, kind: "fill", because: "You drank it all.", say: "컵에 물이 [없어요].", word: "컵", means: "There's no water in the glass.", why: "The glass is empty, so it's 없어요." },
+      { part: 2, kind: "fill", because: "You look in the room. There's a bed by the window!", say: "방에 침대가 [있어요].", word: "침대", means: "There's a bed in the room.", why: "The bed is there, so it's 있어요." },
+      { part: 2, kind: "order", text: "Start with 저는. 있어요 goes last.", say: "저는 강아지가 [있어요].", word: "강아지", means: "I have a puppy." },
+      { part: 3, kind: "fill", scored: true, because: "The bowl is empty.", say: "그릇에 밥이 [없어요].", word: "그릇", means: "There's no rice in the bowl.", why: "The rice is all gone, so it's 없어요." },
+      { part: 3, kind: "fill", scored: true, because: "You open the pencil case. You see a pencil!", say: "필통에 연필이 [있어요].", word: "필통", means: "There's a pencil in the pencil case.", why: "The pencil is there, so it's 있어요." },
+      { part: 3, kind: "fill", scored: true, because: "Look at the snake. Can you see any legs?", say: "뱀은 다리가 [없어요].", word: "뱀", means: "Snakes have no legs.", why: "Snakes don't have legs, so it's 없어요." },
+      { part: 3, kind: "fill", scored: true, because: "Look at the rabbit's tail.", say: "토끼는 꼬리가 [있어요].", word: "토끼", means: "Rabbits have a tail.", why: "Rabbits do have a tail, so it's 있어요." },
+      {
+        part: 3,
+        kind: "mine",
+        title: "Now you!",
+        text: "Tap one you have, or pretend to have. Then try saying it with 없어요.",
+        words: [
+          { word: "강아지", say: "저는 강아지가 [있어요].", means: "I have a puppy." },
+          { word: "고양이", say: "저는 고양이가 [있어요].", means: "I have a cat." },
+          { word: "자전거", say: "저는 자전거가 [있어요].", means: "I have a bike." },
+          { word: "퍼즐", say: "저는 퍼즐이 [있어요].", means: "I have a puzzle." },
+          { word: "로봇", say: "저는 로봇이 [있어요].", means: "I have a robot." },
+          { word: "인형", say: "저는 인형이 [있어요].", means: "I have a soft toy." },
+        ],
+      },
+    ],
+  },
+  isnt: {
+    name: "아니에요, for “it isn't”",
+    letter: "아",
+    colour: "#ffb3a7",
+    group: "Adding details",
+    about: "곰이 아니에요",
+    pair: ["이", "가"],
+    steps: [
+      {
+        part: 0,
+        kind: "hear",
+        text: "One says what it is. The other says what it isn't.",
+        sentences: [
+          { say: "토끼예요.", word: "토끼", means: "It's a rabbit." },
+          { word: "곰", pic: "토끼", rest: "아니에요.", means: "It isn't a bear." },
+        ],
+        ask: "Can you hear 아니에요?",
+      },
+      {
+        part: 1,
+        kind: "english",
+        title: "What is it for?",
+        text: "아니에요 says who or what something isn't.",
+        sentence: { word: "곰", pic: "토끼", rest: "아니에요." },
+        english: [
+          ["It", "person"],
+          ["isn't", "link"],
+          ["a bear", "thing"],
+        ],
+        korean: [
+          ["곰이", "thing", "a bear"],
+          ["아니에요", "action", "isn't"],
+        ],
+        note: "곰 gets 이, and 아니에요 is a word by itself.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Why does Korean need it?",
+        text: "English only adds “not”. Korean changes the whole ending, and puts 이 or 가 on the word before it.",
+        rows: [
+          { asks: "It is", answer: "a rabbit.", sentence: { say: "토끼[예요]." } },
+          { asks: "It isn't", answer: "a rabbit.", sentence: { say: "토끼[가 아니에요]." } },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When do you need it?",
+        text: "Use it when someone gets it wrong, and you want to put it right.",
+        rows: [
+          { asks: "“Is it a puppy?”", answer: "No, it's a cat!", sentence: { word: "강아지", rest: "아니에요." }, means: "It isn't a puppy." },
+          { asks: "“Are you a teacher?”", answer: "No, I'm a student!", sentence: { before: "저는", word: "선생님", rest: "아니에요." }, means: "I'm not a teacher." },
+          { asks: "“Happy birthday!”", answer: "No, that's tomorrow!", sentence: { before: "오늘은 제", word: "생일", rest: "아니에요." }, means: "Today isn't my birthday." },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When don't you use it?",
+        text: "English says “isn't” here too, but Korean has other words.",
+        rows: [
+          { asks: "Isn't there one?", answer: "Use 없어요.", plain: "책이 없어요.", means: "There isn't a book." },
+          { asks: "Isn't it big?", answer: "Use 안.", plain: "안 커요", means: "It isn't big." },
+          { asks: "Isn't it doing that?", answer: "Use 안 here too.", plain: "고양이가 안 자요.", means: "The cat isn't sleeping." },
+        ],
+        note: "아니요 looks almost the same, but it means “no”.",
+      },
+      {
+        part: 1,
+        kind: "sort",
+        plain: true,
+        title: "Which ones can have 아니에요?",
+        text: "Find the two that say what something is.",
+        words: [
+          { word: "작아요", why: "작아요 says what it's like, so it's 안 작아요." },
+          { word: "의자", yes: true, why: "Yes! It's a thing: 의자가 아니에요, “It isn't a chair.”" },
+          { word: "먹어요", why: "먹어요 is an action, so it's 안 먹어요." },
+          { word: "선생님", yes: true, why: "Yes! It's a person: 선생님이 아니에요, “It isn't a teacher.”" },
+        ],
+      },
+      {
+        part: 2,
+        kind: "rule",
+        title: "So is it 이 or 가?",
+        text: "Look at the last syllable. Does it have a bottom letter?",
+        examples: ["곰", "토끼"],
+        note: "Then add 아니에요. Write 아니에요, with 에 in the middle, not 예.",
+      },
+      { part: 2, kind: "watch", word: "곰", pic: "토끼", rest: "아니에요.", means: "It isn't a bear.", text: "곰 has a bottom letter, ㅁ. So it needs 이." },
+      { part: 2, kind: "watch", word: "사과", pic: "딸기", rest: "아니에요.", means: "It isn't an apple.", text: "The last syllable is 과. It has no bottom letter, so it needs 가." },
+      { part: 2, kind: "join", word: "공", pic: "달", rest: "아니에요.", means: "It isn't a ball." },
+      { part: 2, kind: "join", word: "기차", pic: "버스", rest: "아니에요.", means: "It isn't a train." },
+      { part: 2, kind: "join", word: "수박", pic: "공", rest: "아니에요.", means: "It isn't a watermelon." },
+      { part: 2, kind: "order", text: "Start with 저는. 아니에요 goes last.", before: "저는", word: "선생님", pic: "학생", rest: "아니에요.", means: "I'm not a teacher." },
+      { part: 3, kind: "ask", word: "말", pic: "소", rest: "아니에요.", means: "It isn't a horse." },
+      { part: 3, kind: "ask", word: "나비", pic: "벌", rest: "아니에요.", means: "It isn't a butterfly." },
+      { part: 3, kind: "ask", word: "코끼리", pic: "쥐", rest: "아니에요.", means: "It isn't an elephant." },
+      { part: 3, kind: "ask", word: "연필", pic: "붓", rest: "아니에요.", means: "It isn't a pencil." },
+      {
+        part: 3,
+        kind: "mine",
+        title: "Now you!",
+        text: "What aren't you? Tap one, then tell a friend.",
+        words: [
+          { before: "저는", word: "곰", rest: "아니에요.", means: "I'm not a bear." },
+          { before: "저는", word: "로봇", rest: "아니에요.", means: "I'm not a robot." },
+          { before: "저는", word: "아기", rest: "아니에요.", means: "I'm not a baby." },
+          { before: "저는", word: "요리사", rest: "아니에요.", means: "I'm not a chef." },
+          { before: "저는", word: "토끼", rest: "아니에요.", means: "I'm not a rabbit." },
+          { before: "저는", word: "용", rest: "아니에요.", means: "I'm not a dragon." },
+        ],
+      },
+    ],
+  },
+  too: {
+    name: "도, for “too”",
+    letter: "도",
+    colour: "#c9e265",
+    group: "Adding details",
+    about: "저도 가요",
+    pair: ["도", "에도"],
+    labels: ["Most words", "After 에"],
+    tagTitle: "Which word gets 도?",
+    tag: "Tap the one that's added.",
+    steps: [
+      {
+        part: 0,
+        kind: "hear",
+        text: "The puppy is sleeping. Then someone else joins in!",
+        sentences: [
+          { say: "강아지가 자요.", word: "강아지", means: "The puppy is sleeping." },
+          { say: "고양이[도] 자요.", word: "고양이", means: "The cat is sleeping too." },
+        ],
+        ask: "Can you hear 도?",
+      },
+      {
+        part: 1,
+        kind: "english",
+        title: "What is it for?",
+        text: "도 adds someone or something to what was already said. It's like “too”.",
+        sentence: { say: "저[도] 딸기를 좋아해요.", word: "딸기" },
+        english: [
+          ["I", "person"],
+          ["like", "action"],
+          ["strawberries", "thing"],
+          ["too", "link"],
+        ],
+        korean: [
+          ["저[도]", "person", "I, too"],
+          ["딸기를", "thing", "strawberries"],
+          ["좋아해요", "action", "like"],
+        ],
+        note: "English often says “too” at the end. In Korean, 도 joins the word that you're adding.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Why does Korean need it?",
+        text: "It shows which one you're adding. Move 도, and the sentence means something new.",
+        rows: [
+          { asks: "You like them.", answer: "And so do I!", sentence: { say: "저[도] 딸기를 좋아해요." }, means: "I like strawberries too." },
+          { asks: "I like apples.", answer: "And strawberries!", sentence: { say: "저는 딸기[도] 좋아해요." }, means: "I like strawberries too." },
+        ],
+        note: "In English, these look the same. In Korean, you can tell them apart.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When do you need it?",
+        text: "Ask “am I adding one more?”. That word gets 도.",
+        rows: [
+          { asks: "One more person?", answer: "Me!", sentence: { say: "저[도] 학교에 가요." }, means: "I go to school too." },
+          { asks: "One more thing?", answer: "Milk!", sentence: { say: "우유[도] 마셔요." }, means: "I drink milk too." },
+          { asks: "One more place?", answer: "The room!", sentence: { say: "방에[도] 시계가 있어요." }, means: "There's a clock in the room too." },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When don't you use it?",
+        text: "Leave it out if nothing is being added.",
+        rows: [
+          { asks: "Is it the first one?", answer: "Nothing came before it.", sentence: { say: "강아지가 자요." }, means: "The puppy is sleeping." },
+          { asks: "Saying two things together?", answer: "You can use 와 or 과. You'll learn those soon.", plain: "사과와 포도를 먹어요.", means: "I eat apples and grapes." },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "It takes their place",
+        text: "도 pushes some little words out. But 에 stays.",
+        rows: [
+          { asks: "저는, 고양이가, 우유를", answer: "→ 는, 가 and 를 go", plain: "저[도], 고양이[도], 우유[도]", means: "me too, the cat too, milk too" },
+          { asks: "방에", answer: "→ keep 에, then add 도", plain: "방에[도]", means: "in the room too" },
+          { asks: "집에서", answer: "→ 에서 stays too (it has its own lesson)", plain: "집에서[도]", means: "at home too" },
+        ],
+      },
+      {
+        part: 2,
+        kind: "tag",
+        because: "My older brother rides a bike.",
+        means: "My younger sister rides one too.",
+        say: "여동생[도] 자전거를 타요.",
+        word: "여동생",
+        other: "형",
+        wrong: "He was first. Who is being added?",
+        why: "My younger sister is being added. So 여동생 gets 도.",
+      },
+      {
+        part: 2,
+        kind: "rule",
+        title: "So where does 도 go?",
+        text: "Find the word you're adding. It doesn't matter if it has a bottom letter.",
+        examples: ["고양이[도]", "방에[도]"],
+        note: "도 takes the place of 은, 는, 이, 가, 을 and 를. But 에 stays, and 도 goes after it.",
+      },
+      { part: 2, kind: "fill", because: "I eat apples. And I eat bananas!", say: "바나나[도] 먹어요.", choices: ["를도", "도"], word: "바나나", means: "I eat bananas too.", why: "도 takes the place of 를, so it's 바나나도." },
+      { part: 2, kind: "fill", because: "There's a clock at school. And there's one in the room!", say: "방[에도] 시계가 있어요.", choices: ["에도", "도에"], word: "시계", means: "There's a clock in the room too.", why: "에 stays, and 도 goes after it: 방에도." },
+      { part: 2, kind: "order", text: "You're adding yourself, so start with 저도.", say: "저[도] 축구를 해요.", word: "축구", means: "I play soccer too." },
+      {
+        part: 3,
+        kind: "tag",
+        scored: true,
+        because: "I draw a flower.",
+        means: "I draw a tree too.",
+        say: "나무[도] 그려요.",
+        word: "나무",
+        other: "꽃",
+        wrong: "The flower was first. What is being added?",
+        why: "The tree is being added. So 나무 gets 도.",
+      },
+      { part: 3, kind: "fill", scored: true, because: "Mum drinks coffee. And so does Dad!", say: "아빠[도] 커피를 마셔요.", choices: ["는도", "도"], word: "아빠", means: "Dad drinks coffee too.", why: "도 takes the place of 는, so it's 아빠도." },
+      { part: 3, kind: "fill", scored: true, because: "There are trees at the park. And there are some at school!", say: "학교[에도] 나무가 있어요.", choices: ["도에", "에도"], word: "학교", means: "There are trees at school too.", why: "에 stays, and 도 goes after it: 학교에도." },
+      { part: 3, kind: "fill", scored: true, because: "I buy grapes. And I buy a watermelon!", say: "수박[도] 사요.", choices: ["도", "을도"], word: "수박", means: "I buy a watermelon too.", why: "도 takes the place of 을, so it's 수박도." },
+      {
+        part: 3,
+        kind: "mine",
+        title: "Now you!",
+        text: "Ask a friend what they like. Do you like it too? Tap it, then tell them.",
+        words: [
+          { word: "딸기", say: "저[도] 딸기를 좋아해요.", means: "I like strawberries too." },
+          { word: "축구", say: "저[도] 축구를 좋아해요.", means: "I like soccer too." },
+          { word: "고양이", say: "저[도] 고양이를 좋아해요.", means: "I like cats too." },
+          { word: "피자", say: "저[도] 피자를 좋아해요.", means: "I like pizza too." },
+          { word: "책", say: "저[도] 책을 좋아해요.", means: "I like books too." },
+          { word: "바다", say: "저[도] 바다를 좋아해요.", means: "I like the sea too." },
+        ],
+      },
+    ],
+  },
   count: {
     name: "개, 마리 or 명",
     letter: "개",
@@ -1002,6 +1597,382 @@ const SENTENCE_LESSONS = {
           { label: "5", say: "우리 가족은 다섯 [명]이에요.", means: "There are five people in my family." },
           { label: "6", say: "우리 가족은 여섯 [명]이에요.", means: "There are six people in my family." },
           { label: "7", say: "우리 가족은 일곱 [명]이에요.", means: "There are seven people in my family." },
+        ],
+      },
+    ],
+  },
+  with: {
+    name: "와 or 과",
+    letter: "와",
+    colour: "#d9c2ff",
+    group: "Adding details",
+    about: "친구와 놀아요",
+    pair: ["과", "와"],
+    tag: "Tap the one that gets the little word.",
+    steps: [
+      {
+        part: 0,
+        kind: "hear",
+        text: "Who is playing with you? Listen to the end of the first word.",
+        sentences: [
+          { word: "친구", rest: "놀아요.", means: "I play with my friend." },
+          { word: "남동생", rest: "놀아요.", means: "I play with my younger brother." },
+        ],
+        ask: "Can you hear 와 and 과?",
+      },
+      {
+        part: 1,
+        kind: "english",
+        title: "What is it for?",
+        text: "와 or 과 says who is with you. It also joins two things, like “and”.",
+        sentence: { word: "친구", rest: "놀아요." },
+        english: [
+          ["I play", "action"],
+          ["with", "link"],
+          ["my friend", "thing"],
+        ],
+        korean: [
+          ["친구와", "thing", "with my friend"],
+          ["놀아요", "action", "I play"],
+        ],
+        note: "English says “with” before the person. In Korean, 와 joins the end.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Why does Korean need it?",
+        text: "English has two words, “with” and “and”. Korean uses the same little word for both.",
+        rows: [
+          { asks: "with", answer: "my friend", sentence: { word: "친구", rest: "학교에 가요." } },
+          { asks: "and", answer: "an apple and grapes", sentence: { word: "사과", rest: "포도를 먹어요." } },
+        ],
+        note: "It goes on the first of the two things: 사과와 포도.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When do you need it?",
+        text: "Ask one of these questions.",
+        rows: [
+          { asks: "Who are you with?", answer: "My older brother!", sentence: { word: "형", rest: "축구를 해요." }, means: "I play soccer with my older brother." },
+          { asks: "Are there two things?", answer: "Bread and milk!", sentence: { word: "빵", rest: "우유를 사요." }, means: "I buy bread and milk." },
+        ],
+        note: "When people chat, they often say 하고. It never changes: 친구하고, 형하고.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When don't you use it?",
+        text: "It joins people and things. It doesn't do these jobs.",
+        rows: [
+          { asks: "“And” between two sentences?", answer: "Use 그리고.", plain: "밥을 먹어요. 그리고 물을 마셔요.", means: "I eat rice. And I drink water." },
+          { asks: "“With” a spoon?", answer: "That's 로 or 으로, in the next lesson.", plain: "숟가락으로 국을 먹어요.", means: "I eat soup with a spoon." },
+        ],
+      },
+      {
+        part: 1,
+        kind: "tag",
+        means: "I go to the sea with Grandma.",
+        word: "할머니",
+        rest: "바다에 가요.",
+        other: "바다",
+        wrong: "The sea is where you go. Who is with you?",
+        why: "Grandma is with you. So 할머니 gets 와.",
+      },
+      {
+        part: 1,
+        kind: "tag",
+        because: "You say the bread first.",
+        means: "I buy bread and milk.",
+        word: "빵",
+        rest: "우유를 사요.",
+        other: "우유",
+        wrong: "You say the bread first. The little word goes on the first one.",
+        why: "Bread is first, so 빵 gets 과.",
+      },
+      {
+        part: 2,
+        kind: "rule",
+        title: "So is it 와 or 과?",
+        text: "Look at the last syllable. Does it have a bottom letter?",
+        examples: ["남동생", "친구"],
+        note: "Be careful! For 은 and 는, the one that starts with ㅇ goes after a bottom letter. Here it's the other way round.",
+      },
+      { part: 2, kind: "watch", word: "친구", rest: "놀아요.", means: "I play with my friend.", text: "The last syllable is 구. It has no bottom letter, so it needs 와." },
+      { part: 2, kind: "watch", word: "남동생", rest: "놀아요.", means: "I play with my younger brother.", text: "The last syllable is 생. It has a bottom letter, ㅇ. So it needs 과." },
+      {
+        part: 2,
+        kind: "sort",
+        title: "Which ones need 과?",
+        text: "Find the two words with a bottom letter at the end.",
+        words: [
+          { word: "강아지", why: "강 has a bottom letter, but it isn't the last syllable. 지 has none, so it's 강아지와." },
+          { word: "가방", yes: true, why: "Yes! 방 has a bottom letter, ㅇ, so it's 가방과." },
+          { word: "언니", why: "니 has no bottom letter, so it's 언니와." },
+          { word: "연필", yes: true, why: "Yes! 필 has a bottom letter, ㄹ, so it's 연필과." },
+        ],
+      },
+      { part: 2, kind: "join", word: "엄마", rest: "시장에 가요.", means: "I go to the market with Mum." },
+      { part: 2, kind: "join", word: "형", rest: "축구를 해요.", means: "I play soccer with my older brother." },
+      { part: 2, kind: "join", word: "사과", rest: "포도를 먹어요.", means: "I eat apples and grapes." },
+      { part: 2, kind: "order", text: "Start with who is with you. The action goes last.", word: "아빠", rest: "공원에 가요.", means: "I go to the park with Dad." },
+      { part: 3, kind: "ask", word: "여동생", rest: "그림을 그려요.", means: "I draw with my younger sister." },
+      { part: 3, kind: "ask", word: "누나", rest: "노래를 해요.", means: "I sing with my older sister." },
+      { part: 3, kind: "ask", word: "책", rest: "공책을 사요.", means: "I buy a book and an exercise book." },
+      { part: 3, kind: "ask", word: "딸기", rest: "바나나를 먹어요.", means: "I eat strawberries and a banana." },
+      {
+        part: 3,
+        kind: "mine",
+        title: "Now you!",
+        text: "Who do you play with? Tap one, then tell a friend.",
+        words: [
+          { word: "친구", rest: "놀아요.", means: "I play with my friend." },
+          { word: "남동생", rest: "놀아요.", means: "I play with my younger brother." },
+          { word: "여동생", rest: "놀아요.", means: "I play with my younger sister." },
+          { word: "강아지", rest: "놀아요.", means: "I play with my puppy." },
+          { word: "고양이", rest: "놀아요.", means: "I play with my cat." },
+          { word: "아빠", rest: "놀아요.", means: "I play with Dad." },
+        ],
+      },
+    ],
+  },
+  by: {
+    name: "로 or 으로",
+    letter: "로",
+    colour: "#a9dcff",
+    group: "Adding details",
+    about: "기차로 가요",
+    pair: ["으로", "로"],
+    without: "ㄹ",
+    tagTitle: "Which word gets 로 or 으로?",
+    tag: "Tap the one that says how.",
+    steps: [
+      {
+        part: 0,
+        kind: "hear",
+        text: "One says how you go, and one says what you use.",
+        sentences: [
+          { word: "기차", rest: "가요.", means: "I go by train." },
+          { word: "숟가락", rest: "국을 먹어요.", means: "I eat soup with a spoon." },
+        ],
+        ask: "Can you hear 로 and 으로?",
+      },
+      {
+        part: 1,
+        kind: "english",
+        title: "What is it for?",
+        text: "로 or 으로 says how you do something, or what you use to do it.",
+        sentence: { word: "기차", rest: "가요." },
+        english: [
+          ["I go", "action"],
+          ["by", "link"],
+          ["train", "thing"],
+        ],
+        korean: [
+          ["기차로", "thing", "by train"],
+          ["가요", "action", "I go"],
+        ],
+        note: "English says “by” before the train. In Korean, 로 joins the end.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Why does Korean need it?",
+        text: "English has “by”, “with” and “in” for this. Korean uses 로 or 으로 for all of them.",
+        rows: [
+          { asks: "by", answer: "bus", sentence: { before: "지수는", word: "버스", rest: "가요." } },
+          { asks: "with", answer: "a pencil", sentence: { word: "연필", rest: "그림을 그려요." } },
+          { asks: "in", answer: "Korean", sentence: { before: "저는", word: "한국어", rest: "말해요." } },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When do you need it?",
+        text: "You can use 로 or 으로 to answer these.",
+        rows: [
+          { asks: "How do you get there?", answer: "By plane!", sentence: { before: "지수는", word: "비행기", rest: "가요." }, means: "Jisu goes by plane." },
+          { asks: "What do you use?", answer: "Blocks!", sentence: { word: "블록", rest: "집을 만들어요." }, means: "I make a house with blocks." },
+          { asks: "Which way?", answer: "Up!", sentence: { say: "위[로] 올라가요." }, means: "I go up." },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When don't you use it?",
+        text: "These need something else.",
+        rows: [
+          { asks: "“With” a person?", answer: "Use 와 or 과.", plain: "친구와 놀아요.", means: "I play with my friend." },
+          { asks: "Do you walk there?", answer: "걸어서 already means “on foot”.", sentence: { say: "걸어서 학교에 가요." }, means: "I walk to school." },
+          { asks: "Saying where something is?", answer: "Use 에.", plain: "컴퓨터는 방에 있어요.", means: "The computer is in the room." },
+        ],
+        note: "To go somewhere, both can be right: 집에 가요, 집으로 가요.",
+      },
+      {
+        part: 1,
+        kind: "tag",
+        means: "I go to school by bike.",
+        word: "자전거",
+        rest: "학교에 가요.",
+        other: "학교",
+        wrong: "School is where you go. How do you get there?",
+        why: "How? By bike! So 자전거 gets 로.",
+      },
+      {
+        part: 1,
+        kind: "tag",
+        means: "I eat instant noodles with chopsticks.",
+        word: "젓가락",
+        rest: "라면을 먹어요.",
+        other: "라면",
+        wrong: "The noodles are what you eat. What do you use?",
+        why: "What do you use? Chopsticks! So 젓가락 gets 으로.",
+      },
+      {
+        part: 2,
+        kind: "rule",
+        title: "So is it 로 or 으로?",
+        text: "Look at the last syllable. Does it have a bottom letter? Watch out for ㄹ!",
+        examples: ["숟가락", "기차"],
+        note: "If the bottom letter is ㄹ, it takes 로, like a word with no bottom letter: 연필로.",
+      },
+      { part: 2, kind: "watch", word: "손", rest: "만들어요.", means: "I make it with my hands.", text: "손 has a bottom letter, ㄴ. So it needs 으로." },
+      { part: 2, kind: "watch", word: "연필", rest: "그림을 그려요.", means: "I draw a picture with a pencil.", text: "필 has a bottom letter, but it's ㄹ. So it needs 로." },
+      {
+        part: 2,
+        kind: "sort",
+        title: "Which ones need 으로?",
+        text: "Find two words with a bottom letter that isn't ㄹ.",
+        words: [
+          { word: "택시", why: "시 has no bottom letter, so it's 택시로." },
+          { word: "붓", yes: true, why: "Yes! 붓 has a bottom letter, ㅅ, so it's 붓으로." },
+          { word: "풀", why: "풀 has a bottom letter, but it's ㄹ. So it's 풀로." },
+          { word: "젓가락", yes: true, why: "Yes! 락 has a bottom letter, ㄱ, so it's 젓가락으로." },
+        ],
+      },
+      { part: 2, kind: "join", before: "지수는", word: "버스", rest: "가요.", means: "Jisu goes by bus." },
+      { part: 2, kind: "join", word: "숟가락", rest: "국을 먹어요.", means: "I eat soup with a spoon." },
+      { part: 2, kind: "join", word: "풀", rest: "종이를 붙여요.", means: "I stick paper with glue.", why: "The bottom letter is ㄹ, so it's 풀로." },
+      { part: 2, kind: "order", text: "Start with who goes. The action goes last.", before: "지수는", word: "기차", rest: "가요.", means: "Jisu goes by train." },
+      { part: 3, kind: "ask", before: "지수는", word: "비행기", rest: "가요.", means: "Jisu goes by plane." },
+      { part: 3, kind: "ask", word: "블록", rest: "집을 만들어요.", means: "I make a house with blocks." },
+      { part: 3, kind: "ask", word: "색연필", rest: "그림을 그려요.", means: "I draw a picture with coloured pencils.", why: "The bottom letter is ㄹ, which takes 로. So it's 색연필로." },
+      { part: 3, kind: "ask", word: "포크", rest: "케이크를 먹어요.", means: "I eat cake with a fork." },
+      {
+        part: 3,
+        kind: "mine",
+        title: "Now you!",
+        text: "How do you get to school? Tap one, then tell a friend.",
+        words: [
+          { word: "버스", rest: "학교에 가요.", means: "I go to school by bus." },
+          { word: "기차", rest: "학교에 가요.", means: "I go to school by train." },
+          { word: "자동차", rest: "학교에 가요.", means: "I go to school by car." },
+          { word: "자전거", rest: "학교에 가요.", means: "I go to school by bike." },
+          { word: "킥보드", rest: "학교에 가요.", means: "I go to school by scooter." },
+          { word: "걷다", say: "걸어서 학교에 가요.", means: "I walk to school." },
+        ],
+      },
+    ],
+  },
+  how: {
+    name: "How? How much?",
+    letter: "빨",
+    colour: "#ffcf5c",
+    group: "Adding details",
+    about: "토끼가 빨리 뛰어요",
+    pair: ["빨리, 천천히", "아주, 조금", "많이"],
+    hides: true,
+    labels: ["How fast?", "How big? How cute?", "How much?"],
+    steps: [
+      {
+        part: 0,
+        kind: "hear",
+        text: "One animal is fast, and one is slow. Listen to the word in the middle.",
+        sentences: [
+          { say: "토끼가 [빨리] 뛰어요.", word: "토끼", means: "The rabbit runs fast." },
+          { say: "거북이가 [천천히] 걸어요.", word: "거북이", means: "The turtle walks slowly." },
+        ],
+        ask: "Which one means “slowly”?",
+      },
+      {
+        part: 1,
+        kind: "english",
+        title: "What is it for?",
+        text: "These words say how something happens, or how much.",
+        sentence: { say: "거북이가 [천천히] 걸어요.", word: "거북이" },
+        english: [
+          ["The turtle", "thing"],
+          ["walks", "action"],
+          ["slowly", "link"],
+        ],
+        korean: [
+          ["거북이가", "thing", "the turtle"],
+          ["[천천히]", "link", "slowly"],
+          ["걸어요", "action", "walks"],
+        ],
+        note: "In Korean, 천천히 goes before the action. The action still goes last.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Why use one?",
+        text: "The sentence is right without it. But one extra word says a lot more!",
+        rows: [
+          { asks: "Do you like them?", answer: "Yes!", sentence: { say: "저는 딸기를 좋아해요." }, means: "I like strawberries." },
+          { asks: "How much?", answer: "So much!", sentence: { say: "저는 딸기를 [아주] 좋아해요." }, means: "I really like strawberries." },
+          { asks: "How much?", answer: "Only a bit.", sentence: { say: "당근은 [조금] 좋아해요." }, means: "I like carrots a little." },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When do you use each one?",
+        text: "빨리 is “fast”, and 천천히 is “slowly”. 아주 is “very”, 조금 is “a little” and 많이 is “a lot”.",
+        rows: [
+          { asks: "How fast?", answer: "빨리 or 천천히", sentence: { say: "저는 학교에 [빨리] 가요." }, means: "I go to school quickly." },
+          { asks: "How big, or how cute?", answer: "아주 or 조금", sentence: { say: "코끼리는 [아주] 커요." }, means: "Elephants are very big." },
+          { asks: "How much?", answer: "많이 or 조금", sentence: { say: "눈이 [많이] 와요." }, means: "It's snowing a lot." },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Is it 아주 or 많이?",
+        text: "아주 is like “very”, and 많이 is like “a lot”. Think about what you mean.",
+        rows: [
+          { asks: "Very small?", answer: "Use 아주 here.", sentence: { say: "개미는 [아주] 작아요." }, means: "Ants are very small." },
+          { asks: "Sleep a lot?", answer: "Use 많이 here.", sentence: { say: "아기는 [많이] 자요." }, means: "Babies sleep a lot." },
+        ],
+        note: "Sometimes both work: 아주 좋아해요, 많이 좋아해요. You can even say 아주 많이!",
+      },
+      {
+        part: 2,
+        kind: "rule",
+        title: "So where does it go?",
+        text: "Put it just before the action, or what something's like.",
+        examples: ["[빨리] 가요", "[아주] 커요", "[많이] 자요"],
+        note: "These words never change, and they don't need a little word.",
+      },
+      { part: 2, kind: "fill", because: "It takes a whole minute to take one step.", say: "거북이가 [천천히] 걸어요.", choices: ["빨리", "천천히"], word: "거북이", means: "The turtle walks slowly.", why: "One step takes a long time, so it's 천천히." },
+      { part: 2, kind: "fill", because: "Look how big it is!", say: "코끼리는 [아주] 커요.", choices: ["아주", "조금"], word: "코끼리", means: "Elephants are very big.", why: "Elephants are really big, so it's 아주." },
+      { part: 2, kind: "fill", because: "So much snow is falling that you can hardly see!", say: "눈이 [많이] 와요.", choices: ["많이", "조금"], word: "눈이 와요", means: "It's snowing a lot.", why: "Lots of snow is falling, so it's 많이." },
+      { part: 2, kind: "order", text: "Start with who it is. The action goes last.", say: "토끼가 [빨리] 뛰어요.", word: "토끼", means: "The rabbit runs fast." },
+      { part: 3, kind: "fill", scored: true, because: "Three, two, one… whoosh!", say: "로켓이 [빨리] 날아요.", choices: ["빨리", "천천히"], word: "로켓", means: "The rocket flies fast.", why: "Rockets are fast, so it's 빨리." },
+      { part: 3, kind: "fill", scored: true, because: "It's smaller than a crumb!", say: "개미는 [아주] 작아요.", choices: ["조금", "아주"], word: "개미", means: "Ants are very small.", why: "Ants are really small, so it's 아주." },
+      { part: 3, kind: "fill", scored: true, because: "You only have one little sip.", say: "물을 [조금] 마셔요.", choices: ["많이", "조금"], word: "물", means: "I drink a little water.", why: "It's only one sip, so it's 조금." },
+      { part: 3, kind: "fill", scored: true, because: "It takes all day to cross the garden.", say: "달팽이가 [천천히] 가요.", choices: ["빨리", "천천히"], word: "달팽이", means: "The snail goes slowly.", why: "Snails are slow, so it's 천천히." },
+      {
+        part: 3,
+        kind: "mine",
+        title: "Now you!",
+        text: "Which animal can you act out? Tap one, then say it and do it!",
+        words: [
+          { word: "토끼", say: "토끼가 [빨리] 뛰어요.", means: "The rabbit runs fast." },
+          { word: "거북이", say: "거북이가 [천천히] 걸어요.", means: "The turtle walks slowly." },
+          { word: "곰", say: "곰이 [많이] 먹어요.", means: "The bear eats a lot." },
+          { word: "코끼리", say: "코끼리는 [아주] 커요.", means: "Elephants are very big." },
+          { word: "개미", say: "개미는 [아주] 작아요.", means: "Ants are very small." },
+          { word: "달팽이", say: "달팽이가 [천천히] 가요.", means: "The snail goes slowly." },
         ],
       },
     ],
@@ -1143,6 +2114,254 @@ const SENTENCE_LESSONS = {
       },
     ],
   },
+  please: {
+    name: "세요 or 으세요",
+    letter: "세",
+    colour: "#c9f2ab",
+    group: "Adding details",
+    about: "앉으세요",
+    pair: ["으세요", "세요"],
+    labels: ["Bottom letter, not ㄹ", "No bottom letter, or ㄹ"],
+    steps: [
+      {
+        part: 0,
+        kind: "hear",
+        text: "Your teacher says these a lot! Listen to how they end.",
+        sentences: [
+          { say: "앉[으세요]", word: "앉으세요", means: "Sit down, please" },
+          { say: "보[세요]", word: "보세요", means: "Look, please" },
+        ],
+        ask: "Can you hear 으세요 and 세요?",
+      },
+      {
+        part: 1,
+        kind: "english",
+        title: "What is it for?",
+        text: "세요 or 으세요 tells someone what to do, politely.",
+        sentence: { say: "문을 닫[으세요].", word: "닫다" },
+        english: [
+          ["Please", "link"],
+          ["close", "action"],
+          ["the door", "thing"],
+        ],
+        korean: [
+          ["문을", "thing", "the door"],
+          ["닫[으세요]", "action", "please close"],
+        ],
+        note: "English adds “please”. In Korean, the end of the action changes.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Why does Korean need it?",
+        text: "닫아요 usually says what someone does. 닫으세요 politely asks them to do it.",
+        rows: [
+          { asks: "Saying what you do", answer: "", sentence: { say: "문을 닫아요." }, means: "I close the door." },
+          { asks: "Telling someone to do it", answer: "", sentence: { say: "문을 닫[으세요]." }, means: "Please close the door." },
+        ],
+        note: "You'll also hear 세요 when people talk about someone they respect, like Grandma.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When do you need it?",
+        text: "Use it to be polite when you tell or invite someone to do something.",
+        rows: [
+          { asks: "A teacher, to the class", answer: "", sentence: { say: "책을 읽[으세요]." }, means: "Please read the book." },
+          { asks: "You, to a visitor", answer: "", sentence: { say: "여기 앉[으세요]." }, means: "Please sit here." },
+        ],
+        note: "You also hear it in 안녕히 가세요, “Goodbye”, to someone who's leaving.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When don't you use it?",
+        text: "These need something else.",
+        rows: [
+          { asks: "Talking about yourself?", answer: "Never use 세요 for yourself.", plain: "저는 책을 읽어요.", means: "I read a book." },
+          { asks: "Telling a friend?", answer: "Start with 앉아요, and take off 요.", plain: "여기 앉아.", means: "Sit here." },
+          { asks: "Asking for something?", answer: "That's 주세요, in the next lesson.", plain: "물 주세요.", means: "Water, please." },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "How do you make it?",
+        text: "Take 다 off the dictionary word. Does it have a bottom letter?",
+        rows: [
+          { asks: "Yes: 앉다", answer: "→ add 으세요", plain: "앉[으세요]", means: "please sit" },
+          { asks: "No: 보다", answer: "→ add 세요", plain: "보[세요]", means: "please look" },
+          { asks: "It's ㄹ: 만들다", answer: "→ take ㄹ off, then add 세요", plain: "만드[세요]", means: "please make" },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Some change a bit more",
+        text: "You can't tell by looking, so learn them one at a time.",
+        rows: [
+          { asks: "듣다, 걷다", answer: "→ ㄷ turns into ㄹ", plain: "들[으세요], 걸[으세요]", means: "please listen, please walk" },
+          { asks: "돕다, 줍다", answer: "→ ㅂ turns into 우", plain: "도우[세요], 주우[세요]", means: "please help, please pick it up" },
+          { asks: "짓다", answer: "→ ㅅ goes away", plain: "지[으세요]", means: "please build" },
+        ],
+        note: "Many ㄷ, ㅂ and ㅅ stay: 닫으세요, 입으세요, 씻으세요.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Eating and sleeping",
+        text: "Some actions have a respectful word of their own. Here are two.",
+        rows: [
+          { asks: "먹다 (to eat)", answer: "→ 드세요", sentence: { say: "많이 [드세요]." }, means: "Please eat a lot." },
+          { asks: "자다 (to sleep)", answer: "→ 주무세요", sentence: { say: "안녕히 [주무세요]" }, means: "Good night" },
+        ],
+        note: "손 드세요 isn't about eating! It comes from 들다, “to raise”, and the ㄹ goes away.",
+      },
+      {
+        part: 2,
+        kind: "rule",
+        title: "So is it 세요 or 으세요?",
+        text: "Take off 다, then look for a bottom letter.",
+        examples: ["앉다 → 앉[으세요]", "보다 → 보[세요]"],
+        note: "If it's ㄹ, take it off first: 만들다 → 만드세요.",
+      },
+      { part: 2, kind: "fill", because: "앉다 is “to sit”. A visitor needs a chair.", say: "여기 [앉으세요].", choices: ["앉으세요", "앉세요"], word: "앉다", means: "Please sit here.", why: "앉 has a bottom letter, so it's 앉으세요." },
+      { part: 2, kind: "fill", because: "보다 is “to look”. You want them to see the picture.", say: "그림을 [보세요].", choices: ["보으세요", "보세요"], word: "그림", means: "Please look at the picture.", why: "보 has no bottom letter, so it's 보세요." },
+      { part: 2, kind: "fill", because: "만들다 is “to make”. Without 다, it ends in ㄹ.", say: "쿠키를 [만드세요].", choices: ["만들으세요", "만드세요"], word: "쿠키", means: "Please make biscuits.", why: "Take ㄹ off, then add 세요: 만드세요." },
+      { part: 2, kind: "order", text: "Say who you're talking to first. The action goes last.", say: "선생님, 여기 앉[으세요].", word: "선생님", means: "Teacher, please sit here." },
+      { part: 3, kind: "fill", scored: true, because: "입다 is “to wear” or “to put on”.", say: "코트를 [입으세요].", choices: ["입으세요", "입세요"], word: "코트", means: "Please put on a coat.", why: "입 has a bottom letter, so it's 입으세요." },
+      { part: 3, kind: "fill", scored: true, because: "쓰다 is “to write”.", say: "이름을 [쓰세요].", choices: ["쓰으세요", "쓰세요"], word: "이름", means: "Please write your name.", why: "쓰 has no bottom letter, so it's 쓰세요." },
+      { part: 3, kind: "fill", scored: true, because: "신다 is “to put on” shoes.", say: "신발을 [신으세요].", choices: ["신세요", "신으세요"], word: "신어요", means: "Please put on your shoes.", why: "신 has a bottom letter, so it's 신으세요." },
+      { part: 3, kind: "fill", scored: true, because: "타다 is “to get on”.", say: "버스를 [타세요].", choices: ["타세요", "타으세요"], word: "버스", means: "Please get on the bus.", why: "타 has no bottom letter, so it's 타세요." },
+      {
+        part: 3,
+        kind: "mine",
+        title: "Now you!",
+        text: "You're the teacher! Tap one and say it. Does your friend do it?",
+        words: [
+          { word: "일어나세요", say: "일어나[세요]", means: "Stand up, please" },
+          { word: "앉으세요", say: "앉[으세요]", means: "Sit down, please" },
+          { word: "들으세요", say: "들[으세요]", means: "Listen, please" },
+          { word: "보세요", say: "보[세요]", means: "Look, please" },
+          { word: "줄 서세요", say: "줄 서[세요]", means: "Line up, please" },
+          { word: "손 드세요", say: "손 드[세요]", means: "Put your hand up, please" },
+        ],
+      },
+    ],
+  },
+  give: {
+    name: "주세요, to ask for something",
+    letter: "주",
+    colour: "#ffb8d2",
+    group: "Adding details",
+    about: "물 주세요",
+    pair: ["물 주세요", "열어 주세요"],
+    labels: ["A thing", "Some help"],
+    steps: [
+      {
+        part: 0,
+        kind: "hear",
+        text: "Listen to how they both end.",
+        sentences: [
+          { say: "물 [주세요].", word: "물", means: "Water, please." },
+          { say: "문을 열어 [주세요].", word: "문", means: "Please open the door." },
+        ],
+        ask: "Can you hear 주세요?",
+      },
+      {
+        part: 1,
+        kind: "english",
+        title: "What is it for?",
+        text: "주세요 asks someone to give you something, or to do something for you.",
+        sentence: { say: "문을 열어 [주세요].", word: "문" },
+        english: [
+          ["Please", "link"],
+          ["open", "action"],
+          ["the door", "thing"],
+        ],
+        korean: [
+          ["문을", "thing", "the door"],
+          ["열어", "action", "open"],
+          ["[주세요]", "link", "please, for me"],
+        ],
+        note: "주세요 comes from 주다, “to give”. When someone helps you, it's like they're giving you help.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Why does Korean need it?",
+        text: "Both are polite. But adding 주세요 shows that you want them to do it for you.",
+        rows: [
+          { asks: "Telling", answer: "", sentence: { say: "책을 읽으세요." }, means: "Please read the book." },
+          { asks: "Asking for help", answer: "", sentence: { say: "책을 읽어 [주세요]." }, means: "Please read the book to me." },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When do you need it?",
+        text: "Ask “do I want something from them?”.",
+        rows: [
+          { asks: "Do you want a thing?", answer: "Say what it is.", sentence: { say: "빵 [주세요]." }, means: "Bread, please." },
+          { asks: "How many?", answer: "Say that next.", sentence: { say: "만두 두 개 [주세요]." }, means: "Two dumplings, please." },
+          { asks: "Do you want help?", answer: "Say what they can do.", sentence: { say: "다시 말해 [주세요]" }, means: "Please say it again" },
+        ],
+        note: "You can say 물 주세요 or 물을 주세요. Both are right.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When don't you use it?",
+        text: "Leave it out if you aren't asking for anything.",
+        rows: [
+          { asks: "Only saying what you do?", answer: "", plain: "물을 마셔요.", means: "I drink water." },
+          { asks: "Talking to a friend?", answer: "You can say 줘.", sentence: { say: "물 [줘]." }, means: "Give me some water." },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "How do you ask for help?",
+        text: "Start with a word like 읽어요. Take 요 off, then add 주세요.",
+        rows: [
+          { asks: "읽어요", answer: "→ 읽어 + 주세요", plain: "읽어 [주세요]", means: "please read it for me" },
+          { asks: "그려요", answer: "→ 그려 + 주세요", plain: "그려 [주세요]", means: "please draw it for me" },
+          { asks: "해요", answer: "→ 해 + 주세요", plain: "해 [주세요]", means: "please do it for me" },
+        ],
+        note: "도와주세요 (“please help me”) is one word, with no space.",
+      },
+      {
+        part: 2,
+        kind: "rule",
+        title: "So what goes before 주세요?",
+        text: "Say what you want: a thing, or some help.",
+        examples: ["빵 [주세요]", "읽어 [주세요]"],
+        note: "For help, start with 읽어요, not 읽으세요. Take off 요: 읽어 주세요.",
+      },
+      { part: 2, kind: "fill", because: "You're thirsty. You ask for some water.", say: "물 [주세요].", choices: ["마셔요", "주세요"], word: "물", means: "Water, please.", why: "You want someone to give it to you, so it's 주세요." },
+      { part: 2, kind: "fill", because: "Your hands are full! You ask for help.", say: "문을 [열어 주세요].", choices: ["열어요 주세요", "열어 주세요"], word: "문", means: "Please open the door for me.", why: "Take 요 off 열어요, then add 주세요." },
+      { part: 2, kind: "fill", because: "You want to hear a story.", say: "책을 [읽어 주세요].", choices: ["읽어 주세요", "읽다 주세요"], word: "책", means: "Please read the book to me.", why: "읽어요 loses 요, so it's 읽어 주세요." },
+      { part: 2, kind: "order", text: "Say what you want, then the number, then 개.", say: "만두 두 개 [주세요].", word: "만두", means: "Two dumplings, please." },
+      { part: 3, kind: "fill", scored: true, because: "You want your friend's mum to draw for you.", say: "그림을 [그려 주세요].", choices: ["그려요 주세요", "그려 주세요"], word: "그림", means: "Please draw a picture for me.", why: "Take 요 off 그려요, then add 주세요." },
+      { part: 3, kind: "fill", scored: true, because: "You're at a bakery. You ask for some bread.", say: "빵 [주세요].", choices: ["주세요", "먹어요"], word: "빵", means: "Bread, please.", why: "You want them to give it to you, so it's 주세요." },
+      { part: 3, kind: "fill", scored: true, because: "You want someone to take your photo.", say: "사진을 [찍어 주세요].", choices: ["찍어 주세요", "찍다 주세요"], word: "사진", means: "Please take a photo for me.", why: "찍어요 loses 요, so it's 찍어 주세요." },
+      { part: 3, kind: "fill", scored: true, because: "Someone is speaking too fast!", say: "천천히 [말해 주세요].", choices: ["말해 주세요", "말해요 주세요"], word: "천천히 말해 주세요", means: "Please speak slowly.", why: "Take 요 off 말해요, then add 주세요." },
+      {
+        part: 3,
+        kind: "mine",
+        title: "Now you!",
+        text: "A friend has a pretend shop. What would you like? Tap it, then ask them.",
+        words: [
+          { word: "아이스크림", say: "아이스크림 [주세요].", means: "Ice cream, please." },
+          { word: "빵", say: "빵 [주세요].", means: "Bread, please." },
+          { word: "우유", say: "우유 [주세요].", means: "Milk, please." },
+          { word: "과자", say: "과자 [주세요].", means: "Biscuits, please." },
+          { word: "떡국", say: "떡국 [주세요].", means: "Rice cake soup, please." },
+          { word: "김치", say: "김치 [주세요].", means: "Kimchi, please." },
+        ],
+      },
+    ],
+  },
   time: {
     name: "Yesterday, now, tomorrow",
     letter: "ㅆ",
@@ -1244,6 +2463,250 @@ const SENTENCE_LESSONS = {
           { word: "먹을 거예요", say: "저는 내일 김밥을 먹[을 거예요].", means: "I will eat gimbap tomorrow." },
           { word: "그릴 거예요", say: "저는 내일 그림을 그[릴 거예요].", means: "I will draw a picture tomorrow." },
           { word: "만들 거예요", say: "저는 내일 눈사람을 만들 [거예요].", means: "I will make a snowman tomorrow." },
+        ],
+      },
+    ],
+  },
+  want: {
+    name: "고 싶어요, for “want to”",
+    letter: "싶",
+    colour: "#ffd166",
+    group: "Saying more",
+    about: "바다에 가고 싶어요",
+    pair: ["고 싶어요", "고 싶어 해요"],
+    labels: ["Me, or asking you", "Someone else"],
+    steps: [
+      {
+        part: 0,
+        kind: "hear",
+        text: "One says what I do. The other says what I want to do.",
+        sentences: [
+          { say: "저는 바다에 가요.", word: "바다", means: "I go to the sea." },
+          { say: "저는 바다에 가[고 싶어요].", word: "바다", means: "I want to go to the sea." },
+        ],
+        ask: "Can you hear 고 싶어요?",
+      },
+      {
+        part: 1,
+        kind: "english",
+        title: "What is it for?",
+        text: "고 싶어요 says what you want to do.",
+        sentence: { say: "저는 바다에 가[고 싶어요].", word: "바다" },
+        english: [
+          ["I", "person"],
+          ["want to go", "action"],
+          ["to the sea", "thing"],
+        ],
+        korean: [
+          ["저는", "person", "I"],
+          ["바다에", "thing", "to the sea"],
+          ["가[고 싶어요]", "action", "want to go"],
+        ],
+        note: "English says “want to” before the action. In Korean, it goes after the action.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Why does Korean need it?",
+        text: "먹어요 says that you eat it. If you're only wishing, people need to know!",
+        rows: [
+          { asks: "Doing it", answer: "", sentence: { say: "빵을 먹어요." }, means: "I'm eating bread." },
+          { asks: "Wishing for it", answer: "", sentence: { say: "빵을 먹[고 싶어요]." }, means: "I want to eat bread." },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When do you need it?",
+        text: "Use it for your own wishes, or to ask someone about theirs.",
+        rows: [
+          { asks: "What do you want to do?", answer: "Draw!", sentence: { say: "저는 그림을 그리[고 싶어요]." }, means: "I want to draw a picture." },
+          { asks: "What do you want to be?", answer: "Put 이 or 가 on it, then 되고 싶어요.", sentence: { say: "저는 요리사가 되[고 싶어요]." }, means: "I want to be a chef." },
+          { asks: "Asking a friend", answer: "뭐 is “what”.", sentence: { say: "뭐 하[고 싶어요]?" }, means: "What do you want to do?" },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "What if it's someone else?",
+        text: "When you tell people what someone else wants to do, 싶어요 changes to 싶어 해요.",
+        rows: [
+          { asks: "Me", answer: "", sentence: { say: "저는 기타를 배우[고 싶어요]." }, means: "I want to learn the guitar." },
+          { asks: "Jisu", answer: "", sentence: { say: "지수는 기타를 배우[고 싶어 해요]." }, means: "Jisu wants to learn the guitar." },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When don't you use it?",
+        text: "It goes on an action. These need something else.",
+        rows: [
+          { asks: "Do you want a thing?", answer: "Say what you'd do: buy it, or have it.", sentence: { say: "인형을 사[고 싶어요]." }, means: "I want to buy a soft toy." },
+          { asks: "Are you asking for it?", answer: "Use 주세요.", plain: "물 주세요.", means: "Water, please." },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "How do you make it?",
+        text: "Take 다 off the dictionary word, then add 고 싶어요.",
+        rows: [
+          { asks: "가다", answer: "→ 가 + 고 싶어요", plain: "가[고 싶어요]", means: "want to go" },
+          { asks: "먹다", answer: "→ 먹 + 고 싶어요", plain: "먹[고 싶어요]", means: "want to eat" },
+          { asks: "놀다", answer: "→ 놀 + 고 싶어요", plain: "놀[고 싶어요]", means: "want to play" },
+        ],
+        note: "The bottom letter doesn't matter, not even ㄹ.",
+      },
+      {
+        part: 2,
+        kind: "rule",
+        title: "So which one is it?",
+        text: "Ask “who wants it?”.",
+        examples: ["저는 가[고 싶어요]", "지수는 가[고 싶어 해요]"],
+        note: "Use the dictionary word without 다, not 가요 or 먹어요.",
+      },
+      { part: 2, kind: "fill", because: "타다 is “to ride”. You wish you could!", say: "저는 자전거를 [타고 싶어요].", choices: ["타요 싶어요", "타고 싶어요"], word: "자전거", means: "I want to ride a bike.", why: "Take 다 off 타다, then add 고 싶어요." },
+      { part: 2, kind: "fill", because: "You're telling a friend what Jisu wants.", say: "지수는 춤을 [추고 싶어 해요].", choices: ["추고 싶어요", "추고 싶어 해요"], word: "춤", means: "Jisu wants to dance.", why: "It's Jisu's wish, not yours. So it's 싶어 해요." },
+      { part: 2, kind: "order", text: "Start with 저는. 싶어요 goes last.", say: "저는 동물원에 가[고 싶어요].", word: "동물원", means: "I want to go to the zoo." },
+      { part: 3, kind: "fill", scored: true, because: "보다 is “to watch”.", say: "저는 영화를 [보고 싶어요].", choices: ["봐요 싶어요", "보고 싶어요"], word: "영화를 봐요", means: "I want to watch a movie.", why: "Take 다 off 보다, then add 고 싶어요." },
+      { part: 3, kind: "fill", scored: true, because: "You're telling a friend about your sister.", say: "언니는 반지를 [끼고 싶어 해요].", choices: ["끼고 싶어 해요", "끼고 싶어요"], word: "반지", means: "My older sister wants to wear a ring.", why: "It's her wish, not yours. So it's 싶어 해요." },
+      { part: 3, kind: "fill", scored: true, because: "It's your own wish.", say: "저는 장구를 [치고 싶어요].", choices: ["치고 싶어 해요", "치고 싶어요"], word: "장구", means: "I want to play the janggu, a Korean drum.", why: "It's your wish, so it's 싶어요." },
+      { part: 3, kind: "fill", scored: true, because: "읽다 is “to read”.", say: "저는 만화책을 [읽고 싶어요].", choices: ["읽고 싶어요", "읽어고 싶어요"], word: "만화책", means: "I want to read a comic book.", why: "Take 다 off 읽다, then add 고 싶어요." },
+      {
+        part: 3,
+        kind: "mine",
+        title: "Now you!",
+        text: "What do you want to be? Tap one, then tell a friend.",
+        words: [
+          { word: "요리사", say: "저는 요리사가 되[고 싶어요].", means: "I want to be a chef." },
+          { word: "의사", say: "저는 의사가 되[고 싶어요].", means: "I want to be a doctor." },
+          { word: "가수", say: "저는 가수가 되[고 싶어요].", means: "I want to be a singer." },
+          { word: "소방관", say: "저는 소방관이 되[고 싶어요].", means: "I want to be a firefighter." },
+          { word: "과학자", say: "저는 과학자가 되[고 싶어요].", means: "I want to be a scientist." },
+          { word: "선생님", say: "저는 선생님이 되[고 싶어요].", means: "I want to be a teacher." },
+        ],
+      },
+    ],
+  },
+  shall: {
+    name: "래요?, to invite someone",
+    letter: "래",
+    colour: "#ffb3a7",
+    group: "Saying more",
+    about: "같이 놀래요?",
+    pair: ["을래요?", "ㄹ래요?"],
+    labels: ["Bottom letter, not ㄹ", "No bottom letter, or ㄹ"],
+    steps: [
+      {
+        part: 0,
+        kind: "hear",
+        text: "Listen to how they end.",
+        sentences: [
+          { say: "김밥을 먹[을래요]?", word: "김밥", means: "Want to eat gimbap?" },
+          { say: "놀이공원에 같이 [갈래요]?", word: "놀이공원", means: "Want to go to the theme park together?" },
+        ],
+        ask: "Can you hear 래요?",
+      },
+      {
+        part: 1,
+        kind: "english",
+        title: "What is it for?",
+        text: "래요? invites someone, or offers something.",
+        sentence: { say: "같이 [놀래요]?", word: "같이 놀아요" },
+        english: [
+          ["Do you want to", "link"],
+          ["play", "action"],
+          ["together?", "person"],
+        ],
+        korean: [
+          ["같이", "person", "together"],
+          ["[놀래요]?", "action", "do you want to play?"],
+        ],
+        note: "놀래요 comes from 놀다, “to play”.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Why does Korean need it?",
+        text: "세요 tells someone what to do. 래요? lets them choose.",
+        rows: [
+          { asks: "Telling", answer: "", sentence: { say: "여기 앉으세요." }, means: "Please sit here." },
+          { asks: "Asking what they'd like", answer: "", sentence: { say: "여기 앉[을래요]?" }, means: "Do you want to sit here?" },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When do you need it?",
+        text: "Ask “am I giving them a choice?”.",
+        rows: [
+          { asks: "Do something together?", answer: "Add 같이.", sentence: { say: "같이 축구를 [할래요]?" }, means: "Do you want to play soccer together?" },
+          { asks: "Offer something?", answer: "Say what it is.", sentence: { say: "물 [마실래요]?" }, means: "Do you want some water?" },
+          { asks: "Let them choose?", answer: "Start with 뭐.", sentence: { say: "뭐 먹[을래요]?" }, means: "What do you want to eat?" },
+        ],
+        note: "With a friend, you can leave out 요: 같이 놀래?",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When don't you use it?",
+        text: "Use it when they can choose. For someone you respect, it changes.",
+        rows: [
+          { asks: "Only finding something out?", answer: "Just ask.", plain: "축구를 좋아해요?", means: "Do you like soccer?" },
+          { asks: "Asking a teacher or Grandpa?", answer: "Change 세요 to 실래요: 앉으세요 → 앉으실래요.", sentence: { say: "여기 앉[으실래요]?" }, means: "Would you like to sit here?" },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "How do you answer?",
+        text: "You can say yes or no. Both can be friendly!",
+        rows: [
+          { asks: "Yes!", answer: "", sentence: { say: "네, 좋아요." }, means: "Yes, sounds good." },
+          { asks: "No, thank you.", answer: "", sentence: { say: "아니요, 괜찮아요." }, means: "No, I'm okay." },
+        ],
+        note: "You can say what you choose too: 저는 물 마실래요, “I'll have water”.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "How do you make it?",
+        text: "Take 다 off the dictionary word. Does it have a bottom letter?",
+        rows: [
+          { asks: "Yes: 먹다", answer: "→ add 을래요?", plain: "먹[을래요]?", means: "do you want to eat?" },
+          { asks: "No: 가다", answer: "→ put ㄹ under 가, then add 래요?", plain: "[갈래요]?", means: "do you want to go?" },
+          { asks: "It's already ㄹ: 놀다", answer: "→ just add 래요?", plain: "놀[래요]?", means: "do you want to play?" },
+        ],
+        note: "Some change a bit more: 듣다 → 들을래요?, 돕다 → 도울래요?",
+      },
+      {
+        part: 2,
+        kind: "rule",
+        title: "So is it 을래요 or ㄹ래요?",
+        text: "Take off 다, then look for a bottom letter.",
+        examples: ["먹다 → 먹[을래요]?", "가다 → [갈래요]?"],
+        note: "If it's already ㄹ, just add 래요: 놀다 → 놀래요?",
+      },
+      { part: 2, kind: "fill", because: "읽다 is “to read”. You have a good book.", say: "이 책을 [읽을래요]?", choices: ["읽래요", "읽을래요"], word: "책", means: "Do you want to read this book?", why: "읽 has bottom letters, so it's 읽을래요." },
+      { part: 2, kind: "fill", because: "그리다 is “to draw”. You have some paper.", say: "그림을 [그릴래요]?", choices: ["그릴래요", "그리을래요"], word: "그림", means: "Do you want to draw a picture?", why: "리 has no bottom letter, so ㄹ goes under it: 그릴래요." },
+      { part: 2, kind: "fill", because: "놀다 is “to play”. Without 다, it ends in ㄹ.", say: "같이 [놀래요]?", choices: ["놀을래요", "놀래요"], word: "같이 놀아요", means: "Do you want to play together?", why: "It already has ㄹ, so just add 래요." },
+      { part: 2, kind: "order", text: "Start with 우리 같이, “we together”. The action goes last.", say: "우리 같이 영화를 [볼래요]?", word: "영화를 봐요", means: "Do you want to watch a movie together?" },
+      { part: 3, kind: "fill", scored: true, because: "먹다 is “to eat”. You offer some bread.", say: "빵을 [먹을래요]?", choices: ["먹래요", "먹을래요"], word: "빵", means: "Do you want to eat some bread?", why: "먹 has a bottom letter, so it's 먹을래요." },
+      { part: 3, kind: "fill", scored: true, because: "타다 is “to ride”. You have two bikes!", say: "같이 자전거를 [탈래요]?", choices: ["탈래요", "타을래요"], word: "자전거", means: "Do you want to ride bikes together?", why: "타 has no bottom letter, so ㄹ goes under it: 탈래요." },
+      { part: 3, kind: "fill", scored: true, because: "만들다 is “to make”. Without 다, it ends in ㄹ.", say: "같이 쿠키를 [만들래요]?", choices: ["만들을래요", "만들래요"], word: "쿠키", means: "Do you want to make biscuits together?", why: "It already has ㄹ, so just add 래요." },
+      { part: 3, kind: "fill", scored: true, because: "앉다 is “to sit”. There's a free seat.", say: "여기 [앉을래요]?", choices: ["앉을래요", "앉래요"], word: "앉다", means: "Do you want to sit here?", why: "앉 has bottom letters, so it's 앉을래요." },
+      {
+        part: 3,
+        kind: "mine",
+        title: "Now you!",
+        text: "Invite a friend! They can say 네, 좋아요 or 아니요, 괜찮아요.",
+        words: [
+          { word: "축구", say: "같이 축구를 [할래요]?", means: "Do you want to play soccer together?" },
+          { word: "그림", say: "같이 그림을 [그릴래요]?", means: "Do you want to draw together?" },
+          { word: "책", say: "같이 책을 [읽을래요]?", means: "Do you want to read a book together?" },
+          { word: "퍼즐", say: "같이 퍼즐을 [맞출래요]?", means: "Do you want to do a puzzle together?" },
+          { word: "피자", say: "같이 피자를 [먹을래요]?", means: "Do you want to eat pizza together?" },
+          { word: "춤", say: "같이 춤을 [출래요]?", means: "Do you want to dance together?" },
         ],
       },
     ],
@@ -1360,6 +2823,131 @@ const SENTENCE_LESSONS = {
           { word: "학교", say: "저는 학교[에서] 공부해요.", means: "I study at school." },
           { word: "책상", say: "책상[에서] 공부해요.", means: "I study at my desk." },
           { word: "부엌", say: "부엌[에서] 요리해요.", means: "I cook in the kitchen." },
+        ],
+      },
+    ],
+  },
+  describe: {
+    name: "큰 곰, for “a big bear”",
+    letter: "큰",
+    colour: "#a9dcff",
+    group: "Saying more",
+    about: "맛있는 사과",
+    pair: ["ㄴ", "은", "는"],
+    labels: ["No bottom letter, or ㄹ", "Bottom letter, not ㄹ", "있다 or 없다"],
+    steps: [
+      {
+        part: 0,
+        kind: "hear",
+        text: "Both say the bear is big. But the word for “big” isn't the same.",
+        sentences: [
+          { say: "곰이 커요.", word: "곰", means: "The bear is big." },
+          { say: "[큰] 곰이 자요.", word: "곰", means: "A big bear is sleeping." },
+        ],
+        ask: "Can you hear 커요 and 큰?",
+      },
+      {
+        part: 1,
+        kind: "english",
+        title: "What is it for?",
+        text: "It says what kind of thing you mean, like “big” in “a big bear”.",
+        sentence: { say: "[맛있는] 사과를 먹어요.", word: "사과" },
+        english: [
+          ["I eat", "action"],
+          ["a yummy", "link"],
+          ["apple", "thing"],
+        ],
+        korean: [
+          ["[맛있는]", "link", "yummy"],
+          ["사과를", "thing", "an apple"],
+          ["먹어요", "action", "I eat"],
+        ],
+        note: "Just like in English, it goes right before the thing.",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Why does it change?",
+        text: "English uses “big” in both places. In Korean, 커요 ends a sentence, so it can't go in front of 나무. It has to change to 큰.",
+        rows: [
+          { asks: "The tree is big.", answer: "", sentence: { say: "나무가 커요." } },
+          { asks: "I draw a big tree.", answer: "", sentence: { say: "[큰] 나무를 그려요." } },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When do you need it?",
+        text: "Ask “what kind?”. The answer goes right before the thing.",
+        rows: [
+          { asks: "What kind of bird?", answer: "A small one!", sentence: { say: "[작은] 새가 노래해요." }, means: "A small bird sings." },
+          { asks: "What kind of book?", answer: "A fun one!", sentence: { say: "[재미있는] 책을 읽어요." }, means: "I read a fun book." },
+          { asks: "What colour apple?", answer: "A red one!", sentence: { say: "[빨간] 사과가 있어요." }, means: "There's a red apple." },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "When don't you use it?",
+        text: "If it ends the sentence, keep the usual word.",
+        rows: [
+          { asks: "Does it come last?", answer: "Use 커요, not 큰.", plain: "곰이 커요.", means: "The bear is big." },
+          { asks: "Is it 새, “new”?", answer: "It never changes. It always goes before a thing.", plain: "새 책이 있어요.", means: "There's a new book." },
+          { asks: "Is it an action?", answer: "Actions change in another way.", plain: "자는 고양이", means: "a sleeping cat" },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "How do you make it?",
+        text: "Check for 있다 or 없다 first.",
+        rows: [
+          { asks: "있다 or 없다: 맛있다", answer: "→ add 는", plain: "맛있[는]", means: "yummy" },
+          { asks: "No bottom letter: 크다", answer: "→ put ㄴ under it", plain: "[큰]", means: "big" },
+          { asks: "Bottom letter: 작다", answer: "→ add 은", plain: "작[은]", means: "small" },
+        ],
+        note: "If the bottom letter is ㄹ, ㄴ takes its place: 길다 → 긴 (long).",
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Some change a bit more",
+        text: "Learn these one at a time.",
+        rows: [
+          { asks: "귀엽다", answer: "→ ㅂ turns into 우, then ㄴ goes under it", plain: "귀여[운]", means: "cute" },
+          { asks: "춥다", answer: "→ the same thing happens", plain: "추[운]", means: "cold" },
+          { asks: "빨갛다", answer: "→ ㅎ goes, and ㄴ takes its place", plain: "빨[간]", means: "red" },
+        ],
+        note: "Not every ㅂ or ㅎ does this: 좁다 → 좁은 (narrow), 좋다 → 좋은 (good).",
+      },
+      {
+        part: 2,
+        kind: "rule",
+        title: "So is it ㄴ, 은 or 는?",
+        text: "Check for 있다 or 없다 first. Then take off 다 and look for a bottom letter.",
+        examples: ["크다 → [큰]", "작다 → 작[은]", "맛있다 → 맛있[는]"],
+        note: "Some change a bit more: 길다 → 긴, 귀엽다 → 귀여운, 빨갛다 → 빨간.",
+      },
+      { part: 2, kind: "fill", because: "크다 is “big”. What kind of tree?", say: "[큰] 나무를 그려요.", choices: ["커요", "큰"], word: "큰 나무", means: "I draw a big tree.", why: "It goes before 나무, and 크 has no bottom letter. So it's 큰." },
+      { part: 2, kind: "fill", because: "작다 is “small”. What kind of bird?", say: "[작은] 새가 노래해요.", choices: ["작은", "작아요"], word: "작은 새", means: "A small bird sings.", why: "It goes before 새, and 작 has a bottom letter. So it's 작은." },
+      { part: 2, kind: "fill", because: "맛있다 is “yummy”. What kind of bread?", say: "[맛있는] 빵을 사요.", choices: ["맛있은", "맛있는"], word: "맛있는 빵", means: "I buy yummy bread.", why: "맛있다 ends in 있다, so it's 맛있는." },
+      { part: 2, kind: "order", text: "Start with 저는. The action goes last.", say: "저는 [재미있는] 책을 읽어요.", word: "재미있는 책", means: "I read a fun book." },
+      { part: 3, kind: "fill", scored: true, because: "예쁘다 is “pretty”. What kind of flower?", say: "[예쁜] 꽃을 그려요.", choices: ["예쁜", "예뻐요"], word: "꽃", means: "I draw a pretty flower.", why: "It goes before 꽃, and 쁘 has no bottom letter. So it's 예쁜." },
+      { part: 3, kind: "fill", scored: true, because: "높다 is “high”. What kind of mountain?", say: "[높은] 산에 가요.", choices: ["높아요", "높은"], word: "산", means: "I go to a high mountain.", why: "It goes before 산, and 높 has a bottom letter. So it's 높은." },
+      { part: 3, kind: "fill", scored: true, because: "귀엽다 is “cute”. It's one that changes a bit more.", say: "[귀여운] 강아지가 자요.", choices: ["귀엽은", "귀여운"], word: "강아지", means: "A cute puppy is sleeping.", why: "ㅂ turns into 우, then ㄴ goes under it: 귀여운." },
+      { part: 3, kind: "fill", scored: true, because: "재미있다 is “fun”. What kind of movie?", say: "[재미있는] 영화를 봐요.", choices: ["재미있는", "재미있은"], word: "영화를 봐요", means: "I watch a fun movie.", why: "재미있다 ends in 있다, so it's 재미있는." },
+      {
+        part: 3,
+        kind: "mine",
+        title: "Now you!",
+        text: "Which one do you like? Tap it, then tell a friend.",
+        words: [
+          { word: "강아지", say: "저는 [귀여운] 강아지를 좋아해요.", means: "I like cute puppies." },
+          { word: "재미있는 책", say: "저는 [재미있는] 책을 좋아해요.", means: "I like fun books." },
+          { word: "맛있는 빵", say: "저는 [맛있는] 빵을 좋아해요.", means: "I like yummy bread." },
+          { word: "꽃", say: "저는 [예쁜] 꽃을 좋아해요.", means: "I like pretty flowers." },
+          { word: "빨간 사과", say: "저는 [빨간] 사과를 좋아해요.", means: "I like red apples." },
+          { word: "큰 나무", say: "저는 [큰] 나무를 좋아해요.", means: "I like big trees." },
         ],
       },
     ],
@@ -1618,7 +3206,9 @@ const lessonAt = id => LESSONS[id] || STEP_LESSONS[id];
 
 // Whether a word ends in a bottom letter, and so which form it needs.
 const bottomOf = word => letters([...word].pop())[2];
-const littleWord = (lesson, word) => lesson.pair[bottomOf(word) ? 0 : 1];
+const needsFirst = (lesson, word) => !!bottomOf(word) && bottomOf(word) !== lesson.without;
+const littleWord = (lesson, word) => lesson.pair[needsFirst(lesson, word) ? 0 : 1];
+const formLabels = ({ without }) => (without ? [`Bottom letter, not ${without}`, `No bottom letter, or ${without}`] : ["Bottom letter", "No bottom letter"]);
 const sentenceWith = ({ before, word, rest }, little) => [before, word + little, rest].filter(Boolean).join(" ") + (rest ? "" : ".");
 // A sentence with brackets, without them, and in pieces: every second piece is what was in brackets.
 const noBrackets = say => say.replace(/[[\]]/g, "");
@@ -1693,20 +3283,23 @@ function sentenceButton(lesson, q) {
   return b;
 }
 // The rule as two boxes. A small one stays in sight while students try it.
-const littleRule = (lesson, examples) =>
-  el(
+const littleRule = (lesson, examples) => {
+  const labels = lesson.labels || formLabels(lesson),
+    long = Math.max(...lesson.pair.map((little, i) => (little.length > 3 ? labels[i].length + little.length * 3 : 0))) > 22; // too much for one line of a phone
+  return el(
     "div",
-    { class: "when-cards little-rule" + (examples ? "" : " small") + (lesson.pair.length > 2 ? " three" : "") },
+    { class: "when-cards little-rule" + (examples ? "" : " small") + (lesson.pair.length > 2 ? " three" : long ? " roomy" : "") + (lesson.without ? " tight" : "") },
     ...lesson.pair.map((little, i) =>
       el(
         "div",
         { class: "when-card pink" },
-        el("span", {}, (lesson.labels || ["Bottom letter", "No bottom letter"])[i]),
+        el("span", {}, labels[i]),
         el("b", { lang: "ko" }, little),
         ...(examples ? [el("span", { class: "example", lang: "ko" }, ...pinkIn(lesson.labels ? examples[i] : `${examples[i]} → ${examples[i]}[${little}]`))] : []),
       ),
     ),
   );
+};
 
 function hearSentences(box, { text, sentences, ask }, { lesson }) {
   box.append(
@@ -1717,7 +3310,7 @@ function hearSentences(box, { text, sentences, ask }, { lesson }) {
       ...sentences.map(q => {
         const b = el("button", { onclick: () => (speak(sentenceOf(lesson, q)), replay(b, "bounce")) }, el("b", { lang: "ko" }, sentenceOf(lesson, q)));
         b.prepend(...[pictureOf(q)].filter(Boolean));
-        if (sentenceOf(lesson, q).length > 11) b.classList.add("long");
+        if (sentenceOf(lesson, q).length > 9) b.classList.add("long");
         b.append(inEnglish(q.means));
         return b;
       }),
@@ -1801,7 +3394,7 @@ function whenNeeded(box, { title, text, rows, note }, { lesson }) {
   );
 }
 // Which word is the action done to? Each has its picture, so the sentence can be understood.
-function tagScreen(box, { means, wrong, why, scored, ...q }, { lesson, first, wait, done }) {
+function tagScreen(box, { because, means, wrong, why, scored, ...q }, { lesson, first, wait, done }) {
   const reason = el("p", { class: "lesson-text little-why", "aria-live": "polite" }),
     line = sentenceButton(lesson, q);
   let open = true;
@@ -1827,7 +3420,7 @@ function tagScreen(box, { means, wrong, why, scored, ...q }, { lesson, first, wa
   });
   line.style.visibility = "hidden";
   box.append(
-    ...lessonTitle(lesson.tagTitle || (lesson.tag ? `Which word gets ${lesson.name}?` : "Which word gets the tag?"), `“${means}” ${lesson.tag || "Tap the one the action is done to."}`),
+    ...lessonTitle(lesson.tagTitle || (lesson.tag ? `Which word gets ${lesson.name}?` : "Which word gets the tag?"), `${because ? because + " " : ""}“${means}” ${lesson.tag || "Tap the one the action is done to."}`),
     el("div", { class: "compare lesson-heard tags" }, ...tiles),
     line,
     reason,
@@ -1920,12 +3513,15 @@ function joinScreen(box, q, { lesson, wait, done }) {
   );
 }
 // The sentence, with a space to fill. The answers stay in the same order, so that they match the rule.
-function fillScreen(box, { because, scored, ...q }, { lesson, first, wait, done }) {
+function fillScreen(box, { because, scored, listen, ...q }, { lesson, first, wait, done }) {
   const [before, right, after] = inPieces(q.say),
     gap = el("span", { class: "gap" }),
     line = sentenceButton(lesson, q),
     why = el("p", { class: "lesson-text little-why", "aria-live": "polite" }),
-    choices = q.choices || lesson.choices;
+    choices = q.choices || lesson.choices,
+    meaning = inEnglish(q.means),
+    later = listen || lesson.hides, // the meaning would give the answer away
+    hear = () => speak(sentenceOf(lesson, q));
   let open = true;
   wait();
   const tiles = choices.map(text => {
@@ -1941,21 +3537,26 @@ function fillScreen(box, { because, scored, ...q }, { lesson, first, wait, done 
       }
       open = false;
       sentence.style.display = tray.style.display = "none"; // the whole sentence takes their place
+      if (later) (listen ? again : hidden).replaceWith(meaning);
       line.style.display = "";
       worked(box, line, sentenceOf(lesson, q), done);
     };
     return b;
   });
   const tray = el("div", { class: "choices" }, ...tiles),
-    sentence = el("p", { class: "gap-line", lang: "ko" }, before, gap, after);
+    sentence = el("p", { class: "gap-line", lang: "ko" }, before, gap, after),
+    again = el("button", { class: "btn listen-again", onclick: hear }, "Listen again");
+  const hidden = el("span");
+  again.prepend(speaker());
   line.style.display = "none";
   box.append(
-    ...lessonTitle(scored ? "Which one is right?" : "Your turn!", because || "What goes in the space?"),
-    ...picturedWith(q),
+    ...lessonTitle(listen ? "What do you hear?" : scored ? "Which one is right?" : "Your turn!", because || (listen ? "Listen to the end. Then tap what you hear." : "What goes in the space?")),
+    ...(later ? [pictureOf(q), listen ? again : hidden].filter(Boolean) : picturedWith(q)),
     ...(scored ? [] : [littleRule(lesson)]),
     el("div", { class: "lesson-tray fill" }, sentence, tray, line),
     why,
   );
+  if (listen) hear();
 }
 // Tapping the pieces of a sentence in order.
 function orderScreen(box, { text, ...q }, { lesson, wait, done }) {
@@ -1976,7 +3577,7 @@ function orderScreen(box, { text, ...q }, { lesson, wait, done }) {
       const b = el("button", { class: "order-piece", lang: "ko" }, piece);
       b.onclick = () => {
         if (piece !== pieces[at]) {
-          why.textContent = piece === pieces.at(-1) ? `${piece} ${q.say || q.rest ? "is the action" : "ends the sentence"}, so it goes last.` : `${piece} doesn't go there.`;
+          why.textContent = piece === pieces.at(-1) ? `${piece} ends the sentence, so it goes last.` : `Try another one first.`;
           shake(b);
           return snd.no();
         }
