@@ -35,6 +35,16 @@ body {
     overflow-y: scroll;
   }
 }
+/* The page behind a window stays still. On a computer, it still keeps the space for its scroll bar. */
+html:has(dialog[open]),
+html:has(#app:not([hidden])):has(dialog[open]) {
+  overflow: hidden;
+}
+@media (pointer: fine) {
+  html:has(#app:not([hidden])):has(dialog[open]) {
+    scrollbar-gutter: stable;
+  }
+}
 /* On a touch screen, holding a finger down doesn't highlight text or offer to save a picture. Text can still be copied with a mouse. */
 @media (pointer: coarse) {
   body,

@@ -91,11 +91,8 @@ function fillVersionLine(b) {
 }
 function showVersion() {
   const d = el("dialog", { class: "light version-panel" });
-  d.addEventListener("click", e => e.target === d && d.close());
-  d.addEventListener("close", () => d.remove());
   fillVersionPanel(d);
-  document.body.append(d);
-  d.showModal();
+  openWindow(d);
   lookForUpdate();
   checkOffline(); // games save files too as they're played
 }

@@ -165,9 +165,5 @@ function openPlace(s, group, place) {
     ),
     el("div", { class: "row" }, el("button", { class: "btn", onclick: () => d.close() }, "Back to the map")),
   );
-  // Tapping the map around it closes it too.
-  d.addEventListener("click", e => e.target === d && d.close());
-  d.addEventListener("close", () => d.remove());
-  document.body.append(d);
-  d.showModal();
+  openWindow(d);
 }

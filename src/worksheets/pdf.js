@@ -97,9 +97,7 @@ const homework = (id, status) =>
 function printList(title, groups, status) {
   const list = el("div", { class: "print-groups" }, ...groups.flatMap(([name, buttons]) => [name && el("h3", {}, name), el("div", { class: "print-tiles" }, ...buttons)])),
     d = el("dialog", { class: "light print-list" }, el("h2", {}, title), list, el("div", { class: "row" }, status, el("button", { class: "btn main", onclick: () => d.close() }, "Close")));
-  d.addEventListener("close", () => d.remove());
-  document.body.append(d);
-  d.showModal();
+  openWindow(d);
   list.scrollTop = 0; // it can start where the first button is, under the heading
   return d;
 }
@@ -169,9 +167,7 @@ function chooseSheet(set, back) {
       el("button", { class: "btn main", onclick: () => d.close() }, "Close"),
     ),
   );
-  d.addEventListener("close", () => d.remove());
-  document.body.append(d);
-  d.showModal();
+  openWindow(d);
 }
 // The homework for the lessons on one tab of Learn.
 function chooseHomework(work) {

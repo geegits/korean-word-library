@@ -78,6 +78,7 @@ This matters most when the site is opened as a home screen app, where it fills t
 - **Top, everywhere:** no more than 24 pixels of empty space above the first thing on a page.
 - **Bottom and sides:** every box and button stays at least 8 pixels from the edge, and from the curve of an iPhone's round corners. A box at the bottom of the screen uses `--foot` for the space under it, not a number.
 - **Nothing is wider than the screen.**
+- **Every window on top of a page closes with a tap around it, and the page behind it stays still.** The owner asked for this. Open a new one with `openWindow` in `src/core/helpers.js`, and add it to the list in `tests/screens.js`.
 - **On a computer, the scroll bar's space is always kept**, on pages that need one and pages that don't, so that nothing moves sideways between them. Games don't keep it, as they fill the window. `tests/scroll-bars.js` checks this.
 
 A new game or level is checked by itself. Add any other new kind of page to `tests/screens.js`, and a device with a different shape to `DEVICES`. If the check fails, fix the page: change a rule only if the owner agrees. It can't imitate the blur or the corners themselves, so ask the owner to look at a real iPad and iPhone after a change near the edges. If they send a screenshot, measure it.

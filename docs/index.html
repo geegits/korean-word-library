@@ -97,6 +97,16 @@ body {
     overflow-y: scroll;
   }
 }
+/* The page behind a window stays still. On a computer, it still keeps the space for its scroll bar. */
+html:has(dialog[open]),
+html:has(#app:not([hidden])):has(dialog[open]) {
+  overflow: hidden;
+}
+@media (pointer: fine) {
+  html:has(#app:not([hidden])):has(dialog[open]) {
+    scrollbar-gutter: stable;
+  }
+}
 /* On a touch screen, holding a finger down doesn't highlight text or offer to save a picture. Text can still be copied with a mouse. */
 @media (pointer: coarse) {
   body,
@@ -7304,6 +7314,20 @@ function el(tag, props = {}, ...kids) {
   e.append(...kids.filter(k => k != null));
   return e;
 }
+// Opens a window on top of the page. Tapping around it closes it, unless it's busy, when its Close button is off too.
+// The page behind it can't scroll: base.css sees to that.
+function openWindow(d) {
+  const isOutside = e => {
+    const { left, right, top, bottom } = d.getBoundingClientRect();
+    return e.target === d && (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom);
+  };
+  let began = false; // outside too, so that dragging out of it, as when highlighting words, doesn't close it
+  d.addEventListener("pointerdown", e => (began = isOutside(e)));
+  d.addEventListener("click", e => began && isOutside(e) && !d.querySelector(".row .btn:disabled") && d.close());
+  d.addEventListener("close", () => d.remove());
+  document.body.append(d);
+  d.showModal();
+}
 const svgEl = (html, cls) => {
   const d = el("div", { class: cls || "" });
   d.innerHTML = html;
@@ -7949,9 +7973,7 @@ function chooseStyle(then) {
     }, theme),
     el("div", { class: "row" }, el("button", { class: "btn", onclick: () => d.close() }, "Close")),
   );
-  d.addEventListener("close", () => d.remove());
-  document.body.append(d);
-  d.showModal();
+  openWindow(d);
 }
 // then: what to do once a style is picked, for pages that need drawing again.
 function styleButton(then) {
@@ -8626,11 +8648,7 @@ function openPlace(s, group, place) {
     ),
     el("div", { class: "row" }, el("button", { class: "btn", onclick: () => d.close() }, "Back to the map")),
   );
-  // Tapping the map around it closes it too.
-  d.addEventListener("click", e => e.target === d && d.close());
-  d.addEventListener("close", () => d.remove());
-  document.body.append(d);
-  d.showModal();
+  openWindow(d);
 }
 /* ---------- links in the home-screen app ---------- */
 // Opened from an iPad's home screen, or installed on another device. Newer versions may only answer the second question.
@@ -8781,10 +8799,7 @@ function showGuide() {
       note ? el("p", { class: "note" }, note) : null,
       el("div", { class: "row" }, el("button", { class: "btn main", onclick: () => d.close() }, "OK")),
     );
-  d.addEventListener("click", e => e.target === d && d.close());
-  d.addEventListener("close", () => d.remove());
-  document.body.append(d);
-  d.showModal();
+  openWindow(d);
 }
 /* ---------- addresses ---------- */
 // Each page has its own address, so the browser's back button works, refreshing stays put and any page can be shared:
@@ -8909,8 +8924,8 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "8194e5a87fd6",
-  RELEASED = "2026-12-29T13:55:00Z", // when this version was made
+const VERSION = "0cc88e1a4424",
+  RELEASED = "2026-12-29T14:09:00Z", // when this version was made
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -8999,11 +9014,8 @@ function fillVersionLine(b) {
 }
 function showVersion() {
   const d = el("dialog", { class: "light version-panel" });
-  d.addEventListener("click", e => e.target === d && d.close());
-  d.addEventListener("close", () => d.remove());
   fillVersionPanel(d);
-  document.body.append(d);
-  d.showModal();
+  openWindow(d);
   lookForUpdate();
   checkOffline(); // games save files too as they're played
 }
@@ -25928,9 +25940,7 @@ const homework = (id, status) =>
 function printList(title, groups, status) {
   const list = el("div", { class: "print-groups" }, ...groups.flatMap(([name, buttons]) => [name && el("h3", {}, name), el("div", { class: "print-tiles" }, ...buttons)])),
     d = el("dialog", { class: "light print-list" }, el("h2", {}, title), list, el("div", { class: "row" }, status, el("button", { class: "btn main", onclick: () => d.close() }, "Close")));
-  d.addEventListener("close", () => d.remove());
-  document.body.append(d);
-  d.showModal();
+  openWindow(d);
   list.scrollTop = 0; // it can start where the first button is, under the heading
   return d;
 }
@@ -26000,9 +26010,7 @@ function chooseSheet(set, back) {
       el("button", { class: "btn main", onclick: () => d.close() }, "Close"),
     ),
   );
-  d.addEventListener("close", () => d.remove());
-  document.body.append(d);
-  d.showModal();
+  openWindow(d);
 }
 // The homework for the lessons on one tab of Learn.
 function chooseHomework(work) {

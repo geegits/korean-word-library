@@ -84,8 +84,5 @@ function showGuide() {
       note ? el("p", { class: "note" }, note) : null,
       el("div", { class: "row" }, el("button", { class: "btn main", onclick: () => d.close() }, "OK")),
     );
-  d.addEventListener("click", e => e.target === d && d.close());
-  d.addEventListener("close", () => d.remove());
-  document.body.append(d);
-  d.showModal();
+  openWindow(d);
 }

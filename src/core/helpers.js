@@ -11,6 +11,20 @@ function el(tag, props = {}, ...kids) {
   e.append(...kids.filter(k => k != null));
   return e;
 }
+// Opens a window on top of the page. Tapping around it closes it, unless it's busy, when its Close button is off too.
+// The page behind it can't scroll: base.css sees to that.
+function openWindow(d) {
+  const isOutside = e => {
+    const { left, right, top, bottom } = d.getBoundingClientRect();
+    return e.target === d && (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom);
+  };
+  let began = false; // outside too, so that dragging out of it, as when highlighting words, doesn't close it
+  d.addEventListener("pointerdown", e => (began = isOutside(e)));
+  d.addEventListener("click", e => began && isOutside(e) && !d.querySelector(".row .btn:disabled") && d.close());
+  d.addEventListener("close", () => d.remove());
+  document.body.append(d);
+  d.showModal();
+}
 const svgEl = (html, cls) => {
   const d = el("div", { class: cls || "" });
   d.innerHTML = html;

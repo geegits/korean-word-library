@@ -2,10 +2,6 @@
 // test_screens.py runs this on the website and on the word lists.
 const problems = [];
 const root = document.documentElement;
-// A scroll bar that takes up space, as with a mouse.
-const style = document.createElement("style");
-style.textContent = "html::-webkit-scrollbar { width: 15px; }";
-document.head.append(style);
 const bar = () => innerWidth - root.clientWidth;
 const check = (page, keeps = true) => {
   if (bar() > 0 !== keeps) problems.push(`${page}: ${bar()} pixels kept for the scroll bar`);
@@ -30,6 +26,11 @@ if (location.pathname.includes("words")) {
   for (const [name, open] of Object.entries(pages)) {
     open();
     check(name);
+    // A window on top of the page doesn't move it.
+    const width = document.querySelector("#app").offsetWidth;
+    showVersion();
+    if (document.querySelector("#app").offsetWidth !== width) problems.push(`${name}: a window makes it ${document.querySelector("#app").offsetWidth} wide, not ${width}`);
+    document.querySelector("dialog[open]").close();
     fits.push(root.scrollHeight <= innerHeight);
   }
   if (new Set(fits).size < 2) problems.push("The window should be tall enough for some pages, but not all");

@@ -76,6 +76,37 @@ for (const group of GROUPS) {
   list.close();
 }
 
+// Every window closes with a tap around it, but not with one on its own edge, and the page behind it stays still.
+const tapAt = (e, clientX, clientY) => ["pointerdown", "click"].forEach(type => e.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX, clientY })));
+const windows = {
+  "the version": showVersion,
+  characters: () => chooseStyle(),
+  "Add to Home Screen": showGuide,
+  "a place": () => openPlace(sets[0], GROUPS[0], ""),
+  "sets to print": () => chooseSet(sets[0].level),
+  worksheets: () => chooseSheet(sets[0]),
+};
+for (const [name, open] of Object.entries(windows)) {
+  open();
+  const d = document.querySelector("dialog[open]"),
+    { left, top } = d.getBoundingClientRect(),
+    still = () => getComputedStyle(document.documentElement).overflowY === "hidden";
+  if (!still()) problems.push(`The page behind ${name} can scroll`);
+  tapAt(d, left + 6, top + 20);
+  if (!d.open) problems.push(`A tap on the edge of ${name} closes it`);
+  d.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: left + 6, clientY: top + 20 }));
+  d.dispatchEvent(new PointerEvent("click", { bubbles: true, clientX: left - 4, clientY: top + 20 }));
+  if (!d.open) problems.push(`Dragging out of ${name} closes it`);
+  const button = d.querySelector(".row .btn");
+  button.disabled = true;
+  tapAt(d, left - 4, top + 20);
+  if (!d.open) problems.push(`A tap around ${name} closes it while it's busy`);
+  button.disabled = false;
+  tapAt(d, left - 4, top + 20);
+  await until(() => !d.isConnected); // the browser says that it has closed a moment later
+  if (still()) problems.push(`The page can't scroll after closing ${name}`);
+}
+
 // What there is to print, from the one button on the page. groups: the names that should be under each heading.
 function checkPrintList(what, groups) {
   const buttons = document.querySelectorAll(".print-all");

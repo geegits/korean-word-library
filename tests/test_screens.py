@@ -103,10 +103,6 @@ class Unreliable(Quiet):
             pass  # the page stopped waiting
 
 
-# Without a mouse, a Mac hides its scroll bars, and they take up no space. This is only for the test's own window.
-SCROLL_BARS = ["-AppleShowScrollBars", "Always"]
-
-
 @unittest.skipUnless(sys.platform == "darwin" and shutil.which("swiftc"), "needs a Mac with Apple's command line tools")
 class ScreenTest(unittest.TestCase):
     maxDiff = None
@@ -131,12 +127,12 @@ class ScreenTest(unittest.TestCase):
         server.address = f"http://127.0.0.1:{server.server_port}/"
         return server
 
-    def run_on(self, device, *scripts, address="", site=None):
-        """Runs these scripts in one window, as one."""
+    def run_on(self, device, *scripts, address="", site=None, settings=()):
+        """Runs these scripts in one window, as one. settings: the Mac's own, for this window only."""
         with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as code:
             code.write("\n".join((PROJECT / "tests" / script).read_text(encoding="utf-8") for script in scripts))
             code.flush()
-            return subprocess.run([self.opener, (site or self.address) + address, code.name, json.dumps([device]), PROJECT / "tests" / "clock.js", *SCROLL_BARS], capture_output=True, encoding="utf-8", timeout=90)
+            return subprocess.run([self.opener, (site or self.address) + address, code.name, json.dumps([device]), PROJECT / "tests" / "clock.js", *settings], capture_output=True, encoding="utf-8", timeout=90)
 
     def run_parts(self, script, parts, sites=None):
         """Runs each part of a script at the same time, in a window of its own."""
@@ -164,9 +160,11 @@ class ScreenTest(unittest.TestCase):
 
     def test_scroll_bars_dont_move_the_page(self):
         """On a computer, in a window so tall that some pages have nothing to scroll."""
+        # Without a mouse, a Mac hides its scroll bars, and they take up no space.
+        bars = ("-AppleShowScrollBars", "Always")
         for address in ("", "words/"):
             with self.subTest(address=address):
-                result = self.run_on({"name": "browser", "app": False, "width": 1000, "height": 1300, "clock": 0, "corner": 0}, "scroll-bars.js", address=address)
+                result = self.run_on({"name": "browser", "app": False, "width": 1000, "height": 1300, "clock": 0, "corner": 0}, "scroll-bars.js", address=address, settings=bars)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(json.loads(result.stdout)["browser"], {"problems": []})
 

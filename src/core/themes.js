@@ -341,9 +341,7 @@ function chooseStyle(then) {
     }, theme),
     el("div", { class: "row" }, el("button", { class: "btn", onclick: () => d.close() }, "Close")),
   );
-  d.addEventListener("close", () => d.remove());
-  document.body.append(d);
-  d.showModal();
+  openWindow(d);
 }
 // then: what to do once a style is picked, for pages that need drawing again.
 function styleButton(then) {
