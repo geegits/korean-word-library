@@ -4,7 +4,6 @@ It edits sets/sets.json, sets/lessons.json, sets/levels.json, sets/site.json and
 """
 import base64
 import hashlib
-import http.client
 import http.server
 import json
 import os
@@ -14,7 +13,6 @@ import subprocess
 import sys
 import threading
 import time
-import urllib.request
 import webbrowser
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -26,7 +24,6 @@ import speech  # noqa: E402
 STORE, LESSONS, LEVELS, SITE, PICTURES = ROOT / "sets" / "sets.json", ROOT / "sets" / "lessons.json", ROOT / "sets" / "levels.json", ROOT / "sets" / "site.json", ROOT / "sets" / "pictures"
 MAX_TITLE = 40
 PORT = int(os.environ.get("EDITOR_PORT", 8799))
-LIVE = "https://www.missleesgames.com/"
 SHARED = {"hangul.js": "core", "pronounce.js": "core", "lessons.js": "learn", "sentences.js": "learn", "word-families.js": "learn", "challenge.js": "learn"}  # the website's own code that the editor uses too
 PAGE_TYPES = {".m4a": "audio/mp4", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".avif": "image/avif", ".webmanifest": "application/manifest+json", **builder.PICTURE_TYPES}
 PUBLISHED = ["sets", "docs"]  # the only folders publishing commits
@@ -318,14 +315,6 @@ def publish_sets():
     return {**status(), **published(), "audioProblem": audio_problem}
 
 
-def live():
-    try:
-        with urllib.request.urlopen(LIVE + "?" + os.urandom(4).hex(), timeout=15) as page:
-            return {"live": page.read() == (ROOT / "docs" / "index.html").read_bytes()}
-    except (OSError, http.client.HTTPException):
-        return {"live": False}
-
-
 class Handler(http.server.BaseHTTPRequestHandler):
     def reply(self, data, kind="application/json", code=200):
         data = data if isinstance(data, bytes) else json.dumps(data, ensure_ascii=False).encode()
@@ -372,8 +361,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self.reply(version())
         elif path == "/api/stage":  # without the lock, which publishing holds
             self.reply({"stage": stage})
-        elif path == "/api/live":
-            self.reply(live())
         elif path == "/preview/":
             with lock:
                 make_audio()

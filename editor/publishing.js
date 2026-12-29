@@ -1,10 +1,9 @@
 /* ---------- publishing ---------- */
-// Shows publishing in the middle of the screen, a line for each stage. It can only be closed once the words have been sent.
+// Shows publishing in the middle of the screen, a line for each stage. It can only be closed once that has finished.
 const STAGES = [
   ["audio", "Recording new words"],
   ["build", "Building the games"],
   ["send", "Sending to GitHub"],
-  ["live", "Updating the students' website"],
 ];
 function publishBox() {
   const title = el("h2", {}, "Publishing to students"),
@@ -26,10 +25,9 @@ function publishBox() {
       if (next <= at) return;
       at = next;
       rows.forEach((row, i) => mark(row, i < at ? "done" : i === at ? "now" : ""));
-      if (name === "live") closable("Keep editing");
     },
     warn: name => mark(rows[STAGES.findIndex(([id]) => id === name)], "warn"),
-    // state: "done", "warn" or "bad"
+    // state: "done" or "bad"
     finish(state, heading, text) {
       mark(rows[Math.max(at, 0)], state);
       title.textContent = heading;
@@ -37,9 +35,6 @@ function publishBox() {
       d.classList.add(state);
       closable(state === "bad" ? "Close" : "Done");
       if (d.open) button.focus();
-    },
-    get open() {
-      return d.open;
     },
   };
   closable("");
@@ -73,7 +68,7 @@ $("#publish").onclick = $("#changes").onclick = async () => {
   say("Publishing…");
   const box = publishBox();
   box.stage("audio");
-  box.note("This usually takes 1 to 3 minutes.");
+  box.note("New recordings can take a minute or two.");
   const watch = setInterval(
     () =>
       api("stage").then(
@@ -86,31 +81,10 @@ $("#publish").onclick = $("#changes").onclick = async () => {
     const sent = await api("publish", "").finally(() => clearInterval(watch));
     took(sent);
     const voice = sent.audioProblem ? ` New words will use each device's own voice for now. ${sent.audioProblem}` : "";
-    box.stage("live");
+    box.stage("send"); // a quick publish can finish before the last stage was asked about
     if (voice) box.warn("audio");
-    box.note(
-      "Your words have been sent. This last step usually takes a minute or two, and you can keep editing." + voice,
-    );
-    say("Sent. Waiting for the students' website to update…");
-    let live = false;
-    for (let i = 0; i < 24 && !live; i++) {
-      await new Promise(r => setTimeout(r, 8000));
-      if (changed || dirty) break;
-      live = await api("live").then(
-        r => r.live,
-        () => false, // the words have been sent, so a failed check isn't a failed publish
-      );
-    }
-    if (live) {
-      const text = "Students can see your latest words.";
-      if (!box.open) toast("Published. " + text);
-      box.finish("done", "Published!", text + voice);
-      say("Published. " + text);
-    } else if (!changed && !dirty) {
-      const text = "The students' website is taking longer than usual, so check it in a few minutes.";
-      box.finish("warn", "Sent to GitHub", text + voice);
-      say("Sent. Check the website in a few minutes.");
-    }
+    box.finish("done", "Sent!", "The students' website usually updates in a minute or two." + voice);
+    say("Sent. The students' website usually updates in a minute or two.");
   } catch (err) {
     say("Not published", true);
     $("#publish").disabled = false;

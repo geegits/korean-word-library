@@ -638,7 +638,7 @@ class TakesTest(StandInForGoogle, PublishedCopy):
         self.assertEqual(state["newSounds"], ["사과"], "so the editor can mark the word")
         sent = self.server.publish()
         self.assertEqual((sent["changed"], sent["newSounds"]), (False, []))
-        self.assertNotEqual(self.page(), before, "or the editor couldn't tell when it's live")
+        self.assertNotEqual(self.page(), before, "or devices couldn't tell there's something new")
         name = hashlib.sha256(chosen).hexdigest()[:32] + ".m4a"
         self.assertIn(f"docs/audio/{name}", self.published())
         self.server.publish()
