@@ -2133,6 +2133,7 @@
       {"id": "dkau2", "word": "호주", "asset": "4614f0a7ea0c57c9365a90eeb19e5bec", "english": "Australia", "sentence": "호주는 아주 넓어요."},
       {"id": "dkau4", "word": "서울", "asset": "794f68e17d4d4ccd12cd178a717ec6a4", "english": "Seoul (South Korea's capital)", "sentence": "한국의 수도는 서울이에요."},
       {"id": "dkau5", "word": "캔버라", "asset": "24eb5654ba3c043048c91293103282d8", "english": "Canberra (Australia's capital)", "sentence": "호주의 수도는 캔버라예요."},
+      {"id": "dkau12", "word": "시드니", "asset": "6be16549d7c2da0c6eca3fe162fce7d8", "english": "Sydney", "sentence": "시드니에는 오페라 하우스가 있어요."},
       {"id": "dkau6", "word": "국기", "asset": "3f54626eb21ddad501a5a4afe2c3dc7f", "english": "national flag", "sentence": "태극기는 한국의 국기예요."},
       {"id": "dkau7", "word": "계절", "asset": "81b2e546696b31a3201c0537e394c302", "english": "season", "sentence": "한국과 호주는 계절이 반대예요."},
       {"id": "dkau8", "word": "명절", "asset": "1f622d2e4ae8014baa59ceb37f24ae99", "english": "traditional holiday", "sentence": "설날은 한국의 큰 명절이에요."},
