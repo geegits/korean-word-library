@@ -176,83 +176,6 @@ const CHALLENGE_HOMEWORK = {
       { kind: "own", asks: ["배운 말 한 쌍을 골라 한 문장씩 써 보세요.", "Choose a pair of words. Write a sentence with each."], start: [], lines: 3 },
     ],
   },
-  "word-families": {
-    what: ["글자의 뜻을 알면 새 낱말의 뜻을 짐작할 수 있어요.", "Knowing what a syllable means helps you work out new words."],
-    page1: [
-      {
-        kind: "rows",
-        title: ["낱말 속에 뜻이 숨어 있어요", "Meanings hidden in words"],
-        text: ["한자로 만든 낱말이 많아요. 한자는 저마다 뜻이 있어요.", "Many words are made from Chinese characters. Each has a meaning."],
-        rows: [
-          [["[학] 學 배우다", "to learn"], ["[학]교, [학]생, 과[학]", "school, student, science"]],
-          [["[수] 水 물", "water"], ["[수]영, [수]영장, 생[수]", "swimming, pool, bottled water"]],
-          [["[식] 食 먹다", "to eat, food"], ["음[식], 간[식], [식]당", "food, snack, restaurant"]],
-          [["[차] 車 타는 차", "vehicle"], ["기[차], 소방[차], 자동[차]", "train, fire truck, car"]],
-        ],
-      },
-      {
-        kind: "rows",
-        title: ["소리가 같아도 뜻이 달라요", "Same sound, different meaning"],
-        text: ["소리가 같아도 다른 한자일 수 있어요. 낱말의 뜻을 생각해 보세요.", "The same sound can be a different character. Think about the whole word."],
-        rows: [
-          [["[수]학", "maths"], ["숫자 수(數)", "number"]],
-          [["가[수]", "singer"], ["손 수(手). 여기서는 그 일을 하는 사람", "hand. Here, someone who does that job"]],
-          [["[식]물", "plant"], ["심을 식(植)", "to plant"]],
-          [["녹[차]", "green tea"], ["마시는 차(茶)", "tea"]],
-        ],
-      },
-      {
-        kind: "rows",
-        title: ["뜻을 모아 봐요", "Put the clues together"],
-        rows: [[["[식] 먹다 + [수] 물", "eat + water"], ["[식수] 마실 수 있는 물", "drinking water"]]],
-        note: ["글자의 뜻은 힌트예요. 문장도 함께 살펴보세요.", "The parts are clues. Look at the sentence too."],
-      },
-    ],
-    page2: [
-      {
-        kind: "choose",
-        asks: ["알맞은 뜻에 동그라미 하세요.", "Circle the right meaning."],
-        items: [
-          {
-            say: "수온은 바다가 얼마나 따뜻한지 나타내요. 여기서 수의 뜻은? [물]",
-            choices: ["숫자", "물"],
-            means: "수온 tells you how warm the sea is. What does 수 mean?",
-            pic: "바다",
-          },
-          {
-            say: "식물원에는 나무와 꽃이 많아요. 여기서 식은 [심다]예요.",
-            choices: ["심다", "먹다"],
-            means: "A 식물원 has lots of trees and flowers. What does 식 mean?",
-            pic: "나무",
-          },
-          { say: "홍차는 컵에 따라 마셔요. 여기서 차는 [마시는 차]예요.", choices: ["타는 차", "마시는 차"], means: "You pour 홍차 into a cup. What does 차 mean?", pic: "컵" },
-          {
-            say: "선수는 경기에 나가는 사람이에요. 이 수는 [가수]의 수와 같아요.",
-            choices: ["가수", "생수"],
-            means: "A 선수 competes in sport. Which word has the same 수?",
-            pic: "축구공",
-          },
-        ],
-      },
-      {
-        kind: "fill",
-        asks: ["알맞은 글자를 골라 한 글자씩 쓰세요.", "Choose a syllable to finish each word."],
-        bank: ["식", "차", "수", "학"],
-        items: [
-          { say: "입은 들어간다는 뜻이에요. 학교에 들어가는 일은 입[학]이에요.", means: "입 means to enter. This is starting school." },
-          { say: "외는 바깥이에요. 밖에서 사 먹는 일은 외[식]이에요.", means: "외 means outside. This is going out for a meal." },
-          { say: "고는 넣어 두는 곳이에요. 버스를 넣어 두는 곳은 [차]고예요.", means: "고 is a place to keep things. This is a bus garage." },
-          { say: "조는 큰 통이에요. 물을 담는 통은 [수]조예요.", means: "조 is a big container. This is a tank." },
-        ],
-      },
-      {
-        kind: "own",
-        asks: ["첫 장에서 같은 한자가 든 낱말 두 개를 찾고, 그 한자의 뜻도 쓰세요.", "Find two words on page 1 that share a character. What does it mean?"],
-        start: ["두 낱말은 ", "그 한자의 뜻은 "],
-        lines: 2,
-      },
-    ],
-  },
   respect: {
     what: ["선생님이나 할머니처럼 높여야 하는 어른 이야기를 할 때 써요.", "Use these to talk about an adult you respect."],
     page1: [
@@ -436,6 +359,7 @@ const CHALLENGE_HOMEWORK = {
       },
     ],
   },
+  ...FAMILY_HOMEWORK, // from family-homework.js
 };
 
 // The pictures it needs.

@@ -19,7 +19,7 @@ function placeAt(address) {
   return q.get("set")
     ? { set: q.get("set"), game: q.get("game"), only: q.get("question") }
     : q.get("learn")
-      ? { learn: q.get("learn") }
+      ? { learn: OLD_LESSONS[q.get("learn")] || q.get("learn") }
       : { level: q.get("level"), levels: q.has("play") };
 }
 const depth = ({ levels, level, learn, set, game }) =>

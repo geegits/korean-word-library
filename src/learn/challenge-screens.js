@@ -276,7 +276,7 @@ function rootScreen(box, { root, hanja, words, means, not }, { wait, done }) {
     why = el("div", { class: "real-why", "aria-live": "polite" }),
     buttons = shuffle([means, ...not]).map(choice => lineButton(choice, "btn", null));
   pickOne(buttons, b => b.querySelector("b").textContent === means[0], { wait, done }, b => {
-    why.replaceChildren(inBoth([`${little} 한자로 ${hanja}예요. ‘${means[0]}’라는 뜻이에요.`.replace("물’라는", "물’이라는"), `This ${root} comes from ${hanja}, which means “${means[1]}”.`]));
+    why.replaceChildren(inBoth([`${little} 한자로 ${hanja}${bottomOf(root) ? "이에요" : "예요"}. ‘${means[0]}’${bottomOf(means[0]) ? "이라는" : "라는"} 뜻이에요.`, `This ${root} comes from ${hanja}, which means “${means[1]}”.`]));
     sayNext(box, means[0]);
     b.onclick = () => speak(means[0]);
   });

@@ -21,7 +21,7 @@
 //   gap: choosing what goes in the space. because: what's happening, if the sentence doesn't say. why: the reason, once they've answered.
 //     scored: it counts for the stars.
 //   sort: finding the words that fit (yes), with the reason. Each word has a picture, and its English comes from its set, or is means.
-//   root: words that share a syllable, and what it means. hanja: the character it comes from.
+//   root: words that share a syllable, and what it means. hanja: the character it comes from. Only the word families in word-families.js have it.
 //   word: working out what a new word means. These give the stars.
 //   mine: something to say or act out. There's no wrong answer.
 //   drawn: it has a picture of its own in sets/lessons.json, under the same words without the full stop
@@ -464,152 +464,6 @@ const CHALLENGE_LESSONS = {
       },
     ],
   },
-  "word-families": {
-    name: "Word families",
-    letter: "학",
-    colour: "#c9e265",
-    group: "Word power",
-    about: "학교, 학생, 수학",
-    steps: [
-      {
-        part: 0,
-        kind: "cards",
-        title: ["같은 글자를 찾아보세요", "Find the syllable they share"],
-        cards: [
-          { say: "[학]교", means: "school", pic: "학교" },
-          { say: "[학]생", means: "student", pic: "학생" },
-          { say: "수[학]", means: "maths", pic: "수학" },
-          { say: "과[학]", means: "science", pic: "과학" },
-        ],
-        ask: ["모두 학이 있어요. 학은 무슨 뜻일까요?", "They all have 학. What could it mean?"],
-      },
-      {
-        part: 1,
-        kind: "rule",
-        title: ["글자에 뜻이 있어요", "Syllables with a meaning"],
-        text: ["한자로 만든 낱말이 많아요. 한자의 뜻을 알면 낱말의 뜻을 짐작하기 쉬워요.", "Lots of words are made from Chinese characters. Knowing what those mean helps you work out a word."],
-        rows: [
-          [["[학] 學"], ["배우다", "to learn"]],
-          [["[학]교"], ["배우는 곳", "a place to learn"]],
-          [["[학]생"], ["배우는 사람", "a person who learns"]],
-        ],
-        note: ["소리가 같아도 뜻이 다를 수 있으니, 낱말의 뜻을 생각해 보세요.", "The same sound can have another meaning, so think about what the word means."],
-      },
-      {
-        part: 1,
-        kind: "root",
-        root: "수",
-        hanja: "水",
-        words: [
-          ["[수]영", "swimming"],
-          ["[수]영장", "swimming pool"],
-          ["생[수]", "bottled water"],
-        ],
-        means: ["물", "water"],
-        not: [
-          ["숫자", "number"],
-          ["손", "hand"],
-        ],
-      },
-      {
-        part: 2,
-        kind: "sort",
-        title: ["물이 숨어 있는 낱말은?", "Which ones have water in them?"],
-        text: ["두 개를 찾아보세요.", "Find two."],
-        words: [
-          { word: "수영복", yes: true, why: ["맞아요! 물에서 입는 옷이에요.", "Yes! You wear it in the water."] },
-          { word: "가수", why: ["이 수(手)는 원래 손이라는 뜻인데, 여기서는 그 일을 하는 사람이에요.", "This 수 first meant hand. Here it means someone who does that job."] },
-          { word: "음료수", yes: true, why: ["맞아요! 이 수(水)는 물이에요. 주스도 음료수예요.", "Yes! This 수 means water. Juice is a 음료수 too."] },
-          { word: "수학", why: ["수학은 숫자를 배우는 과목이에요. 이 수는 숫자예요.", "Maths is about numbers. This 수 means number."] },
-        ],
-      },
-      {
-        part: 2,
-        kind: "root",
-        root: "식",
-        hanja: "食",
-        words: [
-          ["음[식]", "food"],
-          ["간[식]", "snack"],
-          ["급[식]", "school lunch"],
-        ],
-        means: ["먹다", "to eat"],
-        not: [
-          ["씻다", "to wash"],
-          ["쉬다", "to rest"],
-        ],
-      },
-      {
-        part: 2,
-        kind: "sort",
-        title: ["먹을 식(食)이 들어 있는 낱말은?", "Which have the 식 that means to eat?"],
-        text: ["두 개를 찾아보세요.", "Find two."],
-        words: [
-          { word: "식당", yes: true, why: ["맞아요! 음식을 먹는 곳이에요.", "Yes! It's a place to eat."] },
-          { word: "식물", why: ["나무, 풀, 꽃은 모두 식물이에요. 이 식(植)은 심는다는 뜻이에요.", "Trees, grass and flowers are all plants. This 식 means to plant."] },
-          { word: "식탁", yes: true, why: ["맞아요! 음식을 먹는 상이에요.", "Yes! It's a table to eat at."] },
-        ],
-      },
-      {
-        part: 2,
-        kind: "sort",
-        title: ["타는 차는 어느 것일까요?", "Which 차 can you ride in?"],
-        text: ["차(車)는 바퀴로 움직이는 탈것이에요. 두 개를 찾아보세요.", "This 차 means something with wheels that you ride in. Find two."],
-        words: [
-          { word: "소방차", yes: true, why: ["맞아요! 불을 끄러 가는 차예요.", "Yes! It goes to put out fires."] },
-          { word: "녹차", means: "green tea", why: ["녹차는 마시는 차예요. 소리는 같지만 뜻이 달라요.", "Green tea is a drink. It sounds the same, but means something else."] },
-          { word: "기차", yes: true, why: ["맞아요! 철길 위를 달리는 차예요.", "Yes! It runs on rails."] },
-        ],
-      },
-      {
-        part: 3,
-        kind: "word",
-        word: "수족관",
-        drawn: true,
-        hint: ["수는 물이에요.", "수 means water."],
-        means: ["물고기를 볼 수 있는 곳", "a place to see fish"],
-        not: [
-          ["책을 빌리는 곳", "a place to borrow books"],
-          ["숫자를 배우는 곳", "a place to learn numbers"],
-        ],
-      },
-      {
-        part: 3,
-        kind: "word",
-        word: "학용품",
-        drawn: true,
-        hint: ["학은 배운다는 뜻이에요.", "학 means to learn."],
-        means: ["공부할 때 쓰는 물건", "things you use to study"],
-        not: [
-          ["요리할 때 쓰는 물건", "things you use to cook"],
-          ["청소할 때 쓰는 물건", "things you use to clean"],
-        ],
-      },
-      {
-        part: 3,
-        kind: "word",
-        word: "세차",
-        drawn: true,
-        hint: ["세는 씻는다는 뜻이고, 차는 타는 차예요.", "세 means to wash, and 차 is the kind you ride in."],
-        means: ["차를 씻는 일", "washing a car"],
-        not: [
-          ["차를 마시는 일", "drinking tea"],
-          ["손을 씻는 일", "washing your hands"],
-        ],
-      },
-      {
-        part: 3,
-        kind: "word",
-        word: "식수",
-        hint: ["식은 먹다, 수는 물이에요.", "식 means to eat, and 수 means water."],
-        means: ["마실 수 있는 물", "water you can drink"],
-        not: [
-          ["물에서 하는 운동", "a sport in the water"],
-          ["밥을 먹는 시간", "the time you eat"],
-        ],
-      },
-    ],
-  },
   respect: {
     name: "Words for respect",
     letter: "께",
@@ -1017,6 +871,7 @@ const CHALLENGE_LESSONS = {
       },
     ],
   },
+  ...FAMILY_LESSONS, // from word-families.js
 };
 
 const idiomSteps = ({ idioms, hear, real = [], finish = [], which, mine }) => [

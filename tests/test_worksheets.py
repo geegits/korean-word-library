@@ -74,7 +74,7 @@ class WorksheetTest(unittest.TestCase):
 
     def make(self, sets, times):
         """Makes each sheet for these sets and checks the rules. Returns the sheets that each set is offered."""
-        files = r"core/(?:helpers|hangul)\.js|worksheets/[\w-]+\.js"
+        files = r"core/(?:helpers|hangul)\.js|learn/(?:sentences|word-families|challenge)\.js|worksheets/[\w-]+\.js"
         given = [{"title": title, "words": words} for title, words in sets]
         report = self.run_rules(files, f"checkSheets(JSON.parse(readline()), {times})", given)
         self.assertGreaterEqual(report["made"], times * len(sets))
@@ -105,7 +105,7 @@ class WorksheetTest(unittest.TestCase):
         sets = builder.finished(json.loads((PROJECT / "sets" / "sets.json").read_text(encoding="utf-8")))
         extra = json.loads((PROJECT / "sets" / "lessons.json").read_text(encoding="utf-8"))["words"]
         words = [{"word": p["word"].strip(), "pronunciation": p.get("pronunciation")} for p in [*(p for s in sets for p in s["pairs"]), *extra] if p.get("asset")]
-        files = r"core/(?:helpers|hangul|pronounce|strokes)\.js|learn/(?:lessons|sentences|challenge)\.js|worksheets/[\w-]+\.js"
+        files = r"core/(?:helpers|hangul|pronounce|strokes)\.js|learn/(?:lessons|sentences|word-families|challenge)\.js|worksheets/[\w-]+\.js"
         self.run_rules(files, "checkHomework(JSON.parse(readline()))", words)
 
     def test_awkward_sets(self):
