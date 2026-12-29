@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Polite words: Korean words with pictures and sound | Miss Lee&#x27;s Games</title>
-<meta name="description" content="Learn 8 Korean words for kids, with pictures and sound: 안녕하세요, 안녕히 가세요, 안녕히 계세요, 고마워요, 미안해요 and more. Free games and printable worksheets.">
+<title>Polite words in Korean, with English and audio | Miss Lee&#x27;s Games</title>
+<meta name="description" content="8 Korean words and phrases for kids, with English, pictures and sound: 안녕하세요 (Hello), 안녕히 가세요, 안녕히 계세요 and more. Free games and worksheets.">
 <link rel="canonical" href="https://www.missleesgames.com/words/polite-words.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miss Lee&#x27;s Games">
-<meta property="og:title" content="Polite words: Korean words with pictures and sound">
-<meta property="og:description" content="Learn 8 Korean words for kids, with pictures and sound: 안녕하세요, 안녕히 가세요, 안녕히 계세요, 고마워요, 미안해요 and more. Free games and printable worksheets.">
+<meta property="og:title" content="Polite words in Korean, with English and audio">
+<meta property="og:description" content="8 Korean words and phrases for kids, with English, pictures and sound: 안녕하세요 (Hello), 안녕히 가세요, 안녕히 계세요 and more. Free games and worksheets.">
 <meta property="og:url" content="https://www.missleesgames.com/words/polite-words.html">
 <meta property="og:image" content="https://www.missleesgames.com/share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,32 +34,46 @@ h3 { margin: 20px 0 6px; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
 .words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
+.words img { font-size: 16px; line-height: 1.3; } /* its text, until it loads */
+[lang="ko"] { word-break: keep-all; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
 @media (prefers-reduced-motion: reduce) { .words img.loading { animation: none; } }
 .words b { font-size: 28px; line-height: 1.3; }
-.words p { margin: 0; }
-.words button { margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.words p, .words .english { margin: 0; }
+.words .english { color: #5f4a53; }
+.words .says { font-size: 20px; font-weight: 700; color: #a3195b; }
+.text { max-width: 720px; }
+.answer { padding: 16px 20px; border-radius: 16px; background: #fff; font-size: 20px; }
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lessons li { padding: 5px 0; }
+summary { cursor: pointer; font-weight: 700; color: #14558c; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+.words button { position: relative; margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .words button:hover { border-color: #35202c; }
 .lists { columns: 260px; margin: 0; padding: 0; list-style: none; }
 .lists li { padding: 5px 0; break-inside: avoid; }
 @media print { header, .go, .words button { display: none; } }
 </style>
+<noscript><style>.words button, .press { display: none; }</style></noscript>
 </head>
 <body>
-<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="../words/">All word lists</a><a href="../lessons/">All lessons</a></header>
 <main>
-<h1>Polite words <small>Korean words with pictures and sound</small></h1>
-<p>8 Korean words from Level 2. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
+<h1>Polite words in Korean</h1>
+<p>8 Korean words and phrases from Level 2, with English, pictures and sound. <span class="press">Press Play to hear each one.</span> Practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-y3-apol">Play games with these words</a><a href="../?set=set-y3-apol&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/c8ae6548093e618ecfbe1991dd4f297f.avif"><img src="../pictures/c8ae6548093e618ecfbe1991dd4f297f.jpg" alt="안녕하세요" width="130" height="130" loading="lazy"></picture><b lang="ko">안녕하세요</b><button data-clip="../audio/167610cc420962cce5e2d467563c3961.m4a" aria-label="Play 안녕하세요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/1a132d2f4c6abb8e291551d280f0a5e8.avif"><img src="../pictures/1a132d2f4c6abb8e291551d280f0a5e8.jpg" alt="안녕히 가세요" width="130" height="130" loading="lazy"></picture><b lang="ko">안녕히 가세요</b><button data-clip="../audio/e5148f9ca3f60ce6a320b48fe1d554cd.m4a" aria-label="Play 안녕히 가세요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/2595540dada72175087ca1198415bc48.avif"><img src="../pictures/2595540dada72175087ca1198415bc48.jpg" alt="안녕히 계세요" width="130" height="130" loading="lazy"></picture><b lang="ko">안녕히 계세요</b><button data-clip="../audio/8c272e099687fa00ea2a073dd9ba50d1.m4a" aria-label="Play 안녕히 계세요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/ac219544152238f968663a2f814f5045.avif"><img src="../pictures/ac219544152238f968663a2f814f5045.jpg" alt="고마워요" width="130" height="130" loading="lazy"></picture><b lang="ko">고마워요</b><button data-clip="../audio/a1e1edd22f97df1cb4f5724da6c44ad0.m4a" aria-label="Play 고마워요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/a34b8b72ec17fb5950b5cfdacf907d06.avif"><img src="../pictures/a34b8b72ec17fb5950b5cfdacf907d06.jpg" alt="미안해요" width="130" height="130" loading="lazy"></picture><b lang="ko">미안해요</b><button data-clip="../audio/cf8ffa3f9560460ae29e29991074bf06.m4a" aria-label="Play 미안해요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/e80c9447b4e8355940fc31bdffec393d.avif"><img src="../pictures/e80c9447b4e8355940fc31bdffec393d.jpg" alt="도와주세요" width="130" height="130" loading="lazy"></picture><b lang="ko">도와주세요</b><button data-clip="../audio/9e319a9e3e44419974552c6baf8dc09f.m4a" aria-label="Play 도와주세요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/783444ea5f27df3abec54ea9d5255bf2.avif"><img src="../pictures/783444ea5f27df3abec54ea9d5255bf2.jpg" alt="네" width="130" height="130" loading="lazy"></picture><b lang="ko">네</b><button data-clip="../audio/05acbd4b7420652cc9a025dc3a7d6504.m4a" aria-label="Play 네">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/ec7296f0d1a6c19beda0b7e5b75682cf.avif"><img src="../pictures/ec7296f0d1a6c19beda0b7e5b75682cf.jpg" alt="아니요" width="130" height="130" loading="lazy"></picture><b lang="ko">아니요</b><button data-clip="../audio/792928351e92ff59beaff501290afc9e.m4a" aria-label="Play 아니요">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/c8ae6548093e618ecfbe1991dd4f297f.avif"><img src="../pictures/c8ae6548093e618ecfbe1991dd4f297f.jpg" alt="Hello" width="130" height="130" loading="lazy"></picture><b lang="ko">안녕하세요</b><span class="english">Hello</span><button data-clip="../audio/167610cc420962cce5e2d467563c3961.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 안녕하세요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/1a132d2f4c6abb8e291551d280f0a5e8.avif"><img src="../pictures/1a132d2f4c6abb8e291551d280f0a5e8.jpg" alt="Goodbye (to someone leaving)" width="130" height="130" loading="lazy"></picture><b lang="ko">안녕히 가세요</b><span class="english">Goodbye (to someone leaving)</span><button data-clip="../audio/e5148f9ca3f60ce6a320b48fe1d554cd.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 안녕히 가세요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/2595540dada72175087ca1198415bc48.avif"><img src="../pictures/2595540dada72175087ca1198415bc48.jpg" alt="Goodbye (to someone staying)" width="130" height="130" loading="lazy"></picture><b lang="ko">안녕히 계세요</b><span class="english">Goodbye (to someone staying)</span><button data-clip="../audio/8c272e099687fa00ea2a073dd9ba50d1.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 안녕히 계세요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/ac219544152238f968663a2f814f5045.avif"><img src="../pictures/ac219544152238f968663a2f814f5045.jpg" alt="Thank you" width="130" height="130" loading="lazy"></picture><b lang="ko">고마워요</b><span class="english">Thank you</span><button data-clip="../audio/a1e1edd22f97df1cb4f5724da6c44ad0.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 고마워요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/a34b8b72ec17fb5950b5cfdacf907d06.avif"><img src="../pictures/a34b8b72ec17fb5950b5cfdacf907d06.jpg" alt="I&#x27;m sorry" width="130" height="130" loading="lazy"></picture><b lang="ko">미안해요</b><span class="english">I&#x27;m sorry</span><button data-clip="../audio/cf8ffa3f9560460ae29e29991074bf06.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 미안해요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/e80c9447b4e8355940fc31bdffec393d.avif"><img src="../pictures/e80c9447b4e8355940fc31bdffec393d.jpg" alt="Please help me" width="130" height="130" loading="lazy"></picture><b lang="ko">도와주세요</b><span class="english">Please help me</span><button data-clip="../audio/9e319a9e3e44419974552c6baf8dc09f.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 도와주세요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/783444ea5f27df3abec54ea9d5255bf2.avif"><img src="../pictures/783444ea5f27df3abec54ea9d5255bf2.jpg" alt="Yes" width="130" height="130" loading="lazy"></picture><b lang="ko">네</b><span class="english">Yes</span><button data-clip="../audio/05acbd4b7420652cc9a025dc3a7d6504.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 네</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/ec7296f0d1a6c19beda0b7e5b75682cf.avif"><img src="../pictures/ec7296f0d1a6c19beda0b7e5b75682cf.jpg" alt="No" width="130" height="130" loading="lazy"></picture><b lang="ko">아니요</b><span class="english">No</span><button data-clip="../audio/792928351e92ff59beaff501290afc9e.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 아니요</span></button></li></ul>
+<h2>Lessons to go with these words</h2><ul class="lessons"><li><a href="../lessons/polite-and-casual-korean.html">When should you put <span lang="ko">요</span> at the end of a sentence?</a> Choose how to speak to a teacher, a friend or your family.</li>
+<li><a href="../lessons/korean-proverbs-for-kids.html">What can Korean proverbs teach us about everyday life?</a> Four old sayings about mistakes, saving, helping and kindness.</li>
+<li><a href="../lessons/korean-honorifics.html">How do you show respect when speaking Korean?</a> Choose respectful words for eating, sleeping, giving and more.</li></ul>
 <h2>More Korean words from Level 2</h2><ul class="lists"><li><a href="my-feelings.html">My feelings</a></li>
 <li><a href="things-i-do.html">Things I do</a></li>
 <li><a href="weather-and-seasons.html">Weather and seasons</a></li>
@@ -68,10 +82,10 @@ h3 { margin: 20px 0 6px; }
 <li><a href="my-school.html">My school</a></li>
 <li><a href="lets-play-together.html">Let&#x27;s play together</a></li>
 <li><a href="likes-and-dislikes.html">Likes and dislikes</a></li>
-<li><a href="double-letters-kk-tt-pp.html">Double letters ㄲ ㄸ ㅃ</a></li>
-<li><a href="double-letters-ss-jj.html">Double letters ㅆ ㅉ</a></li>
-<li><a href="bottom-letters-g-n-r-s.html">Bottom letters ㄱ ㄴ ㄷ ㄹ ㅅ</a></li>
-<li><a href="combined-vowels-wa-oe-wi-ui.html">Combined vowels ㅘ ㅚ ㅟ ㅢ</a></li></ul>
+<li><a href="double-letters-kk-tt-pp.html">Double letters <span lang="ko">ㄲ ㄸ ㅃ</span></a></li>
+<li><a href="double-letters-ss-jj.html">Double letters <span lang="ko">ㅆ ㅉ</span></a></li>
+<li><a href="bottom-letters-g-n-r-s.html">Bottom letters <span lang="ko">ㄱ ㄴ ㄷ ㄹ ㅅ</span></a></li>
+<li><a href="combined-vowels-wa-oe-wi-ui.html">Combined vowels <span lang="ko">ㅘ ㅚ ㅟ ㅢ</span></a></li></ul>
 </main>
 <script>
 for (const im of document.querySelectorAll(".words img")) {
@@ -95,7 +109,7 @@ const emptyPlayer = () => {
 voice.addEventListener("ended", () => voice.ended && emptyPlayer());
 document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
-if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+if (/^\/(words|lessons)\//.test(location.pathname)) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
   if (navigator.connection?.saveData) return;
   for (const button of document.querySelectorAll("[data-clip]"))

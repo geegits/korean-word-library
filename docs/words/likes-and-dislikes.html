@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Likes and dislikes: Korean words with pictures and sound | Miss Lee&#x27;s Games</title>
-<meta name="description" content="Learn 8 Korean words for kids, with pictures and sound: 아주 좋아해요, 조금 좋아해요, 안 좋아해요, 재미있어요, 재미없어요 and more. Free games and printable worksheets.">
+<title>Likes and dislikes in Korean, with English and audio | Miss Lee&#x27;s Games</title>
+<meta name="description" content="8 Korean words and phrases for kids, with English, pictures and sound: 아주 좋아해요 (like a lot), 안 좋아해요 (don&#x27;t like) and more. Free games and worksheets.">
 <link rel="canonical" href="https://www.missleesgames.com/words/likes-and-dislikes.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miss Lee&#x27;s Games">
-<meta property="og:title" content="Likes and dislikes: Korean words with pictures and sound">
-<meta property="og:description" content="Learn 8 Korean words for kids, with pictures and sound: 아주 좋아해요, 조금 좋아해요, 안 좋아해요, 재미있어요, 재미없어요 and more. Free games and printable worksheets.">
+<meta property="og:title" content="Likes and dislikes in Korean, with English and audio">
+<meta property="og:description" content="8 Korean words and phrases for kids, with English, pictures and sound: 아주 좋아해요 (like a lot), 안 좋아해요 (don&#x27;t like) and more. Free games and worksheets.">
 <meta property="og:url" content="https://www.missleesgames.com/words/likes-and-dislikes.html">
 <meta property="og:image" content="https://www.missleesgames.com/share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,32 +34,49 @@ h3 { margin: 20px 0 6px; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
 .words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
+.words img { font-size: 16px; line-height: 1.3; } /* its text, until it loads */
+[lang="ko"] { word-break: keep-all; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
 @media (prefers-reduced-motion: reduce) { .words img.loading { animation: none; } }
 .words b { font-size: 28px; line-height: 1.3; }
-.words p { margin: 0; }
-.words button { margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.words p, .words .english { margin: 0; }
+.words .english { color: #5f4a53; }
+.words .says { font-size: 20px; font-weight: 700; color: #a3195b; }
+.text { max-width: 720px; }
+.answer { padding: 16px 20px; border-radius: 16px; background: #fff; font-size: 20px; }
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lessons li { padding: 5px 0; }
+summary { cursor: pointer; font-weight: 700; color: #14558c; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+.words button { position: relative; margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .words button:hover { border-color: #35202c; }
 .lists { columns: 260px; margin: 0; padding: 0; list-style: none; }
 .lists li { padding: 5px 0; break-inside: avoid; }
 @media print { header, .go, .words button { display: none; } }
 </style>
+<noscript><style>.words button, .press { display: none; }</style></noscript>
 </head>
 <body>
-<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="../words/">All word lists</a><a href="../lessons/">All lessons</a></header>
 <main>
-<h1>Likes and dislikes <small>Korean words with pictures and sound</small></h1>
-<p>8 Korean words from Level 2. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
+<h1>Likes and dislikes in Korean</h1>
+<p>8 Korean words and phrases from Level 2, with English, pictures and sound. <span class="press">Press Play to hear each one.</span> Practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-ylik">Play games with these words</a><a href="../?set=set-ylik&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/388a4cbeb5cec4d0e5955eb4acf8cf43.avif"><img src="../pictures/388a4cbeb5cec4d0e5955eb4acf8cf43.jpg" alt="아주 좋아해요" width="130" height="130" loading="lazy"></picture><b lang="ko">아주 좋아해요</b><p lang="ko">저는 딸기를 아주 좋아해요.</p><button data-clip="../audio/e154973bdf58caad4a882cd5d7ac0d12.m4a" aria-label="Play 아주 좋아해요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/756e6e877e55bcf98318803155c6ef9a.avif"><img src="../pictures/756e6e877e55bcf98318803155c6ef9a.jpg" alt="조금 좋아해요" width="130" height="130" loading="lazy"></picture><b lang="ko">조금 좋아해요</b><p lang="ko">저는 당근을 조금 좋아해요.</p><button data-clip="../audio/836c23ff379e9326e56f0c4173aaddd9.m4a" aria-label="Play 조금 좋아해요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/130d33b9cab018bd78f9913919397deb.avif"><img src="../pictures/130d33b9cab018bd78f9913919397deb.jpg" alt="안 좋아해요" width="130" height="130" loading="lazy"></picture><b lang="ko">안 좋아해요</b><p lang="ko">저는 오이를 안 좋아해요.</p><button data-clip="../audio/aaf7fc0106c7c0c5bafed0f6eab4082d.m4a" aria-label="Play 안 좋아해요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/6c980b0f8f7697fb101ada8c2c9c4359.avif"><img src="../pictures/6c980b0f8f7697fb101ada8c2c9c4359.jpg" alt="재미있어요" width="130" height="130" loading="lazy"></picture><b lang="ko">재미있어요</b><p lang="ko">미끄럼틀이 재미있어요.</p><button data-clip="../audio/22aad0cb80c7b89b126a1b16344116d5.m4a" aria-label="Play 재미있어요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/c5f5731500bee3f8180990454361558d.avif"><img src="../pictures/c5f5731500bee3f8180990454361558d.jpg" alt="재미없어요" width="130" height="130" loading="lazy"></picture><b lang="ko">재미없어요</b><p lang="ko">이 장난감은 재미없어요.</p><button data-clip="../audio/81f61bb280c38197e4546b37b5d8a4b4.m4a" aria-label="Play 재미없어요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/5259ef1cf4836ab64b4be9764b009e93.avif"><img src="../pictures/5259ef1cf4836ab64b4be9764b009e93.jpg" alt="맛있어요" width="130" height="130" loading="lazy"></picture><b lang="ko">맛있어요</b><p lang="ko">빵이 맛있어요.</p><button data-clip="../audio/8cd743a36f5d8cc7eb8e24707da3beb1.m4a" aria-label="Play 맛있어요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/8dac1d035c082c9f02d7100122c25219.avif"><img src="../pictures/8dac1d035c082c9f02d7100122c25219.jpg" alt="맛없어요" width="130" height="130" loading="lazy"></picture><b lang="ko">맛없어요</b><p lang="ko">이 우유는 맛없어요.</p><button data-clip="../audio/79099c7a95878d45e7ec5fe328648167.m4a" aria-label="Play 맛없어요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/34655ded1fa0347b4c77807a1ea0c4b2.avif"><img src="../pictures/34655ded1fa0347b4c77807a1ea0c4b2.jpg" alt="귀여워요" width="130" height="130" loading="lazy"></picture><b lang="ko">귀여워요</b><p lang="ko">고양이가 귀여워요.</p><button data-clip="../audio/08f64051d3a4602e0f0ab766d22ee31e.m4a" aria-label="Play 귀여워요">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/388a4cbeb5cec4d0e5955eb4acf8cf43.avif"><img src="../pictures/388a4cbeb5cec4d0e5955eb4acf8cf43.jpg" alt="like a lot" width="130" height="130" loading="lazy"></picture><b lang="ko">아주 좋아해요</b><span class="english">like a lot</span><p lang="ko">저는 딸기를 아주 좋아해요.</p><button data-clip="../audio/e154973bdf58caad4a882cd5d7ac0d12.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 아주 좋아해요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/756e6e877e55bcf98318803155c6ef9a.avif"><img src="../pictures/756e6e877e55bcf98318803155c6ef9a.jpg" alt="like a little" width="130" height="130" loading="lazy"></picture><b lang="ko">조금 좋아해요</b><span class="english">like a little</span><p lang="ko">저는 당근을 조금 좋아해요.</p><button data-clip="../audio/836c23ff379e9326e56f0c4173aaddd9.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 조금 좋아해요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/130d33b9cab018bd78f9913919397deb.avif"><img src="../pictures/130d33b9cab018bd78f9913919397deb.jpg" alt="don&#x27;t like" width="130" height="130" loading="lazy"></picture><b lang="ko">안 좋아해요</b><span class="english">don&#x27;t like</span><p lang="ko">저는 오이를 안 좋아해요.</p><button data-clip="../audio/aaf7fc0106c7c0c5bafed0f6eab4082d.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 안 좋아해요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/6c980b0f8f7697fb101ada8c2c9c4359.avif"><img src="../pictures/6c980b0f8f7697fb101ada8c2c9c4359.jpg" alt="fun" width="130" height="130" loading="lazy"></picture><b lang="ko">재미있어요</b><span class="english">fun</span><p lang="ko">미끄럼틀이 재미있어요.</p><button data-clip="../audio/22aad0cb80c7b89b126a1b16344116d5.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 재미있어요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/c5f5731500bee3f8180990454361558d.avif"><img src="../pictures/c5f5731500bee3f8180990454361558d.jpg" alt="not fun" width="130" height="130" loading="lazy"></picture><b lang="ko">재미없어요</b><span class="english">not fun</span><p lang="ko">이 장난감은 재미없어요.</p><button data-clip="../audio/81f61bb280c38197e4546b37b5d8a4b4.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 재미없어요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/5259ef1cf4836ab64b4be9764b009e93.avif"><img src="../pictures/5259ef1cf4836ab64b4be9764b009e93.jpg" alt="yummy" width="130" height="130" loading="lazy"></picture><b lang="ko">맛있어요</b><span class="english">yummy</span><p lang="ko">빵이 맛있어요.</p><button data-clip="../audio/8cd743a36f5d8cc7eb8e24707da3beb1.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 맛있어요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/8dac1d035c082c9f02d7100122c25219.avif"><img src="../pictures/8dac1d035c082c9f02d7100122c25219.jpg" alt="not yummy" width="130" height="130" loading="lazy"></picture><b lang="ko">맛없어요</b><span class="english">not yummy</span><p lang="ko">이 우유는 맛없어요.</p><button data-clip="../audio/79099c7a95878d45e7ec5fe328648167.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 맛없어요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/34655ded1fa0347b4c77807a1ea0c4b2.avif"><img src="../pictures/34655ded1fa0347b4c77807a1ea0c4b2.jpg" alt="cute" width="130" height="130" loading="lazy"></picture><b lang="ko">귀여워요</b><span class="english">cute</span><p lang="ko">고양이가 귀여워요.</p><button data-clip="../audio/08f64051d3a4602e0f0ab766d22ee31e.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 귀여워요</span></button></li></ul>
+<h2>Lessons to go with these words</h2><ul class="lessons"><li><a href="../lessons/korean-silent-h.html">When is the Korean letter <span lang="ko">ㅎ</span> silent?</a> Learn when <span lang="ko">ㅎ</span> goes silent and what happens to <span lang="ko">ㄶ</span> and <span lang="ko">ㅀ</span>.</li>
+<li><a href="../lessons/korean-adverbs-how-much.html">How do you say how fast or how much in Korean?</a> Add words like “slowly”, “very” and “a little” to a sentence.</li>
+<li><a href="../lessons/korean-adjectives-before-nouns.html">How does <span lang="ko">커요</span> become <span lang="ko">큰</span> in “a big bear”?</a> Change describing words to say things like “a big bear”.</li>
+<li><a href="../lessons/korean-an-or-mot.html">What&#x27;s the difference between <span lang="ko">안</span> and <span lang="ko">못</span>?</a> Say what you don&#x27;t do and what you can&#x27;t do.</li>
+<li><a href="../lessons/korean-because-seo.html">How do you give a reason in Korean?</a> Say why something happens or answer a friend&#x27;s “Why?”</li>
+<li><a href="../lessons/an-or-anh.html">When do you write <span lang="ko">안</span> and when do you write <span lang="ko">않</span>?</a> Two ways to say ‘not’ and a trick to check the spelling.</li></ul>
 <h2>More Korean words from Level 2</h2><ul class="lists"><li><a href="my-feelings.html">My feelings</a></li>
 <li><a href="things-i-do.html">Things I do</a></li>
 <li><a href="weather-and-seasons.html">Weather and seasons</a></li>
@@ -68,10 +85,10 @@ h3 { margin: 20px 0 6px; }
 <li><a href="pets.html">Pets</a></li>
 <li><a href="my-school.html">My school</a></li>
 <li><a href="lets-play-together.html">Let&#x27;s play together</a></li>
-<li><a href="double-letters-kk-tt-pp.html">Double letters ㄲ ㄸ ㅃ</a></li>
-<li><a href="double-letters-ss-jj.html">Double letters ㅆ ㅉ</a></li>
-<li><a href="bottom-letters-g-n-r-s.html">Bottom letters ㄱ ㄴ ㄷ ㄹ ㅅ</a></li>
-<li><a href="combined-vowels-wa-oe-wi-ui.html">Combined vowels ㅘ ㅚ ㅟ ㅢ</a></li></ul>
+<li><a href="double-letters-kk-tt-pp.html">Double letters <span lang="ko">ㄲ ㄸ ㅃ</span></a></li>
+<li><a href="double-letters-ss-jj.html">Double letters <span lang="ko">ㅆ ㅉ</span></a></li>
+<li><a href="bottom-letters-g-n-r-s.html">Bottom letters <span lang="ko">ㄱ ㄴ ㄷ ㄹ ㅅ</span></a></li>
+<li><a href="combined-vowels-wa-oe-wi-ui.html">Combined vowels <span lang="ko">ㅘ ㅚ ㅟ ㅢ</span></a></li></ul>
 </main>
 <script>
 for (const im of document.querySelectorAll(".words img")) {
@@ -95,7 +112,7 @@ const emptyPlayer = () => {
 voice.addEventListener("ended", () => voice.ended && emptyPlayer());
 document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
-if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+if (/^\/(words|lessons)\//.test(location.pathname)) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
   if (navigator.connection?.saveData) return;
   for (const button of document.querySelectorAll("[data-clip]"))

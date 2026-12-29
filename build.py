@@ -281,7 +281,7 @@ def build(root=ROOT):
     sounds = {text: file.read_bytes() for text, file in files.items() if file.exists()}
     names = {text: hashlib.sha256(data).hexdigest()[:32] + ".m4a" for text, data in sounds.items()}
     clips, docs = {text: f"audio/{name}" for text, name in names.items()}, root / "docs"
-    word_pages, sitemap = pages.make_pages(root, sets, levels, clips)
+    search_pages, sitemap = pages.make_pages(root, sets, levels, clips, lessons["pairs"])
     # Drawings are published under names that change when they do, so that they can be kept for a long time.
     drawings, art = {}, {}
     for kind in ("themes", "maps", "scenery", "games", "icons"):
@@ -291,7 +291,8 @@ def build(root=ROOT):
             art[f"{kind}/{file.stem}"] = mark = hashlib.sha256(data).hexdigest()[:8]
             drawings[kind][f"{file.stem}-{mark}.webp"] = data
     page = assemble(root, sets, [p for p in lessons["pairs"] if "img" in p], clips, levels, read_title(root), art)
-    sync_folder(docs / "words", word_pages)
+    for folder, made in search_pages.items():
+        sync_folder(docs / folder, made)
     (docs / "sitemap.xml").write_text(sitemap, encoding="utf-8")
     app_links = (root / "src" / "core" / "app-links.js").read_text(encoding="utf-8")
     (docs / "404.html").write_text(pages.missing_page(f"art/themes/moon-friend-{art['themes/moon-friend']}.webp", app_links), encoding="utf-8")

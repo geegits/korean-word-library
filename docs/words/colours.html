@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Colours: Korean words with pictures and sound | Miss Lee&#x27;s Games</title>
-<meta name="description" content="Learn 9 Korean words for kids, with pictures and sound: 빨강, 주황, 노랑, 초록, 파랑 and more. Free games and printable worksheets.">
+<title>Colours in Korean, with English and audio | Miss Lee&#x27;s Games</title>
+<meta name="description" content="9 Korean words for kids, with English, pictures and sound: 빨강 (red), 주황 (orange), 노랑 (yellow), 초록 (green) and more. Free games and worksheets.">
 <link rel="canonical" href="https://www.missleesgames.com/words/colours.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miss Lee&#x27;s Games">
-<meta property="og:title" content="Colours: Korean words with pictures and sound">
-<meta property="og:description" content="Learn 9 Korean words for kids, with pictures and sound: 빨강, 주황, 노랑, 초록, 파랑 and more. Free games and printable worksheets.">
+<meta property="og:title" content="Colours in Korean, with English and audio">
+<meta property="og:description" content="9 Korean words for kids, with English, pictures and sound: 빨강 (red), 주황 (orange), 노랑 (yellow), 초록 (green) and more. Free games and worksheets.">
 <meta property="og:url" content="https://www.missleesgames.com/words/colours.html">
 <meta property="og:image" content="https://www.missleesgames.com/share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,33 +34,44 @@ h3 { margin: 20px 0 6px; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
 .words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
+.words img { font-size: 16px; line-height: 1.3; } /* its text, until it loads */
+[lang="ko"] { word-break: keep-all; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
 @media (prefers-reduced-motion: reduce) { .words img.loading { animation: none; } }
 .words b { font-size: 28px; line-height: 1.3; }
-.words p { margin: 0; }
-.words button { margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.words p, .words .english { margin: 0; }
+.words .english { color: #5f4a53; }
+.words .says { font-size: 20px; font-weight: 700; color: #a3195b; }
+.text { max-width: 720px; }
+.answer { padding: 16px 20px; border-radius: 16px; background: #fff; font-size: 20px; }
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lessons li { padding: 5px 0; }
+summary { cursor: pointer; font-weight: 700; color: #14558c; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+.words button { position: relative; margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .words button:hover { border-color: #35202c; }
 .lists { columns: 260px; margin: 0; padding: 0; list-style: none; }
 .lists li { padding: 5px 0; break-inside: avoid; }
 @media print { header, .go, .words button { display: none; } }
 </style>
+<noscript><style>.words button, .press { display: none; }</style></noscript>
 </head>
 <body>
-<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="../words/">All word lists</a><a href="../lessons/">All lessons</a></header>
 <main>
-<h1>Colours <small>Korean words with pictures and sound</small></h1>
-<p>9 Korean words from Level 1. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
+<h1>Colours in Korean</h1>
+<p>9 Korean words from Level 1, with English, pictures and sound. <span class="press">Press Play to hear each one.</span> Practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-k-kcol">Play games with these words</a><a href="../?set=set-k-kcol&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/1bd71888748d694bf52b1e07afe5f9f4.avif"><img src="../pictures/1bd71888748d694bf52b1e07afe5f9f4.jpg" alt="빨강" width="130" height="130" loading="lazy"></picture><b lang="ko">빨강</b><p lang="ko">저는 빨강을 좋아해요.</p><button data-clip="../audio/da73139a4d485d67f65c80bb8b95c05e.m4a" aria-label="Play 빨강">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/c364b802ebea5bf1032d5d672355346e.avif"><img src="../pictures/c364b802ebea5bf1032d5d672355346e.jpg" alt="주황" width="130" height="130" loading="lazy"></picture><b lang="ko">주황</b><p lang="ko">저는 주황을 좋아해요.</p><button data-clip="../audio/8f3b356eb1e03b6d0810c05e5f045199.m4a" aria-label="Play 주황">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/a6c2064b161852e56dd9c37157b68141.avif"><img src="../pictures/a6c2064b161852e56dd9c37157b68141.jpg" alt="노랑" width="130" height="130" loading="lazy"></picture><b lang="ko">노랑</b><p lang="ko">저는 노랑을 좋아해요.</p><button data-clip="../audio/75f888a00ecce893c09f1bf56935317b.m4a" aria-label="Play 노랑">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/3a2337f688a4936a9a991cedebbaad4e.avif"><img src="../pictures/3a2337f688a4936a9a991cedebbaad4e.jpg" alt="초록" width="130" height="130" loading="lazy"></picture><b lang="ko">초록</b><p lang="ko">저는 초록을 좋아해요.</p><button data-clip="../audio/029c74b4509b5b8605381de54f566e89.m4a" aria-label="Play 초록">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/cfc00c96a7e81af1a9e84ecabdb24f74.avif"><img src="../pictures/cfc00c96a7e81af1a9e84ecabdb24f74.jpg" alt="파랑" width="130" height="130" loading="lazy"></picture><b lang="ko">파랑</b><p lang="ko">저는 파랑을 좋아해요.</p><button data-clip="../audio/636cf6e26158ea2479bea2154db9ca12.m4a" aria-label="Play 파랑">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/217757156d44cedb91251801dd5a1eff.avif"><img src="../pictures/217757156d44cedb91251801dd5a1eff.jpg" alt="보라" width="130" height="130" loading="lazy"></picture><b lang="ko">보라</b><p lang="ko">저는 보라를 좋아해요.</p><button data-clip="../audio/7e1c22b621013da80c5edae0e6f59f77.m4a" aria-label="Play 보라">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/e913040a18fa88c37d569b6a38ae4870.avif"><img src="../pictures/e913040a18fa88c37d569b6a38ae4870.jpg" alt="분홍" width="130" height="130" loading="lazy"></picture><b lang="ko">분홍</b><p lang="ko">저는 분홍을 좋아해요.</p><button data-clip="../audio/a3355c256bb9f2a4c51eabb431bacdf0.m4a" aria-label="Play 분홍">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/3e03cb37c749c0807f7b2a40e9828ab9.avif"><img src="../pictures/3e03cb37c749c0807f7b2a40e9828ab9.jpg" alt="검정" width="130" height="130" loading="lazy"></picture><b lang="ko">검정</b><p lang="ko">저는 검정을 좋아해요.</p><button data-clip="../audio/c9727a1725aa0767c6a7ba92d1ba661e.m4a" aria-label="Play 검정">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/715438cbd48468eed03858c89df1761a.avif"><img src="../pictures/715438cbd48468eed03858c89df1761a.jpg" alt="하양" width="130" height="130" loading="lazy"></picture><b lang="ko">하양</b><p lang="ko">저는 하양을 좋아해요.</p><button data-clip="../audio/207f466203c8f77dbcd4496aa528abf5.m4a" aria-label="Play 하양">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/1bd71888748d694bf52b1e07afe5f9f4.avif"><img src="../pictures/1bd71888748d694bf52b1e07afe5f9f4.jpg" alt="red" width="130" height="130" loading="lazy"></picture><b lang="ko">빨강</b><span class="english">red</span><p lang="ko">저는 빨강을 좋아해요.</p><button data-clip="../audio/da73139a4d485d67f65c80bb8b95c05e.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 빨강</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/c364b802ebea5bf1032d5d672355346e.avif"><img src="../pictures/c364b802ebea5bf1032d5d672355346e.jpg" alt="orange" width="130" height="130" loading="lazy"></picture><b lang="ko">주황</b><span class="english">orange</span><p lang="ko">저는 주황을 좋아해요.</p><button data-clip="../audio/8f3b356eb1e03b6d0810c05e5f045199.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 주황</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/a6c2064b161852e56dd9c37157b68141.avif"><img src="../pictures/a6c2064b161852e56dd9c37157b68141.jpg" alt="yellow" width="130" height="130" loading="lazy"></picture><b lang="ko">노랑</b><span class="english">yellow</span><p lang="ko">저는 노랑을 좋아해요.</p><button data-clip="../audio/75f888a00ecce893c09f1bf56935317b.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 노랑</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/3a2337f688a4936a9a991cedebbaad4e.avif"><img src="../pictures/3a2337f688a4936a9a991cedebbaad4e.jpg" alt="green" width="130" height="130" loading="lazy"></picture><b lang="ko">초록</b><span class="english">green</span><p lang="ko">저는 초록을 좋아해요.</p><button data-clip="../audio/029c74b4509b5b8605381de54f566e89.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 초록</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/cfc00c96a7e81af1a9e84ecabdb24f74.avif"><img src="../pictures/cfc00c96a7e81af1a9e84ecabdb24f74.jpg" alt="blue" width="130" height="130" loading="lazy"></picture><b lang="ko">파랑</b><span class="english">blue</span><p lang="ko">저는 파랑을 좋아해요.</p><button data-clip="../audio/636cf6e26158ea2479bea2154db9ca12.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 파랑</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/217757156d44cedb91251801dd5a1eff.avif"><img src="../pictures/217757156d44cedb91251801dd5a1eff.jpg" alt="purple" width="130" height="130" loading="lazy"></picture><b lang="ko">보라</b><span class="english">purple</span><p lang="ko">저는 보라를 좋아해요.</p><button data-clip="../audio/7e1c22b621013da80c5edae0e6f59f77.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 보라</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/e913040a18fa88c37d569b6a38ae4870.avif"><img src="../pictures/e913040a18fa88c37d569b6a38ae4870.jpg" alt="pink" width="130" height="130" loading="lazy"></picture><b lang="ko">분홍</b><span class="english">pink</span><p lang="ko">저는 분홍을 좋아해요.</p><button data-clip="../audio/a3355c256bb9f2a4c51eabb431bacdf0.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 분홍</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/3e03cb37c749c0807f7b2a40e9828ab9.avif"><img src="../pictures/3e03cb37c749c0807f7b2a40e9828ab9.jpg" alt="black" width="130" height="130" loading="lazy"></picture><b lang="ko">검정</b><span class="english">black</span><p lang="ko">저는 검정을 좋아해요.</p><button data-clip="../audio/c9727a1725aa0767c6a7ba92d1ba661e.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 검정</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/715438cbd48468eed03858c89df1761a.avif"><img src="../pictures/715438cbd48468eed03858c89df1761a.jpg" alt="white" width="130" height="130" loading="lazy"></picture><b lang="ko">하양</b><span class="english">white</span><p lang="ko">저는 하양을 좋아해요.</p><button data-clip="../audio/207f466203c8f77dbcd4496aa528abf5.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 하양</span></button></li></ul>
 <h2>More Korean words from Level 1</h2><ul class="lists"><li><a href="my-family-and-pets.html">My family and pets</a></li>
 <li><a href="in-the-classroom.html">In the classroom</a></li>
 <li><a href="numbers-1-to-10.html">Numbers 1 to 10</a></li>
@@ -72,16 +83,16 @@ h3 { margin: 20px 0 6px; }
 <li><a href="story-time.html">Story time</a></li>
 <li><a href="all-about-me.html">All about me</a></li>
 <li><a href="hello-and-goodbye.html">Hello and goodbye</a></li>
-<li><a href="vowels-a-o-u-i.html">Vowels ㅏ ㅗ ㅜ ㅣ</a></li>
-<li><a href="vowels-eo-eu-ae-e.html">Vowels ㅓ ㅡ ㅐ ㅔ</a></li>
-<li><a href="first-sounds-d-m-b.html">First sounds ㄷ ㅁ ㅂ</a></li>
-<li><a href="first-sounds-g-n-ng.html">First sounds ㄱ ㄴ ㅇ</a></li>
-<li><a href="first-sounds-r-s.html">First sounds ㄹ ㅅ</a></li>
-<li><a href="first-sounds-j-p-h.html">First sounds ㅈ ㅍ ㅎ</a></li>
-<li><a href="first-sounds-ch-k-t.html">First sounds ㅊ ㅋ ㅌ</a></li>
-<li><a href="vowels-ya-yeo-yo-yu.html">Vowels ㅑ ㅕ ㅛ ㅠ</a></li>
-<li><a href="vowels-yae-ye.html">Vowels ㅒ ㅖ</a></li>
-<li><a href="bottom-letters-ng-m-b.html">Bottom letters ㅇ ㅁ ㅂ</a></li></ul>
+<li><a href="vowels-a-o-u-i.html">Vowels <span lang="ko">ㅏ ㅗ ㅜ ㅣ</span></a></li>
+<li><a href="vowels-eo-eu-ae-e.html">Vowels <span lang="ko">ㅓ ㅡ ㅐ ㅔ</span></a></li>
+<li><a href="first-sounds-d-m-b.html">First sounds <span lang="ko">ㄷ ㅁ ㅂ</span></a></li>
+<li><a href="first-sounds-g-n-ng.html">First sounds <span lang="ko">ㄱ ㄴ ㅇ</span></a></li>
+<li><a href="first-sounds-r-s.html">First sounds <span lang="ko">ㄹ ㅅ</span></a></li>
+<li><a href="first-sounds-j-p-h.html">First sounds <span lang="ko">ㅈ ㅍ ㅎ</span></a></li>
+<li><a href="first-sounds-ch-k-t.html">First sounds <span lang="ko">ㅊ ㅋ ㅌ</span></a></li>
+<li><a href="vowels-ya-yeo-yo-yu.html">Vowels <span lang="ko">ㅑ ㅕ ㅛ ㅠ</span></a></li>
+<li><a href="vowels-yae-ye.html">Vowels <span lang="ko">ㅒ ㅖ</span></a></li>
+<li><a href="bottom-letters-ng-m-b.html">Bottom letters <span lang="ko">ㅇ ㅁ ㅂ</span></a></li></ul>
 </main>
 <script>
 for (const im of document.querySelectorAll(".words img")) {
@@ -105,7 +116,7 @@ const emptyPlayer = () => {
 voice.addEventListener("ended", () => voice.ended && emptyPlayer());
 document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
-if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+if (/^\/(words|lessons)\//.test(location.pathname)) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
   if (navigator.connection?.saveData) return;
   for (const button of document.querySelectorAll("[data-clip]"))

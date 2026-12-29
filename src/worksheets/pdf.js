@@ -169,8 +169,9 @@ function chooseSheet(set, back) {
   );
   openWindow(d);
 }
-// The homework for the lessons on one tab of Learn.
-function chooseHomework(work) {
+// The homework for the lessons on one tab of Learn. first: the lesson to start at, if there is one.
+function chooseHomework(work, first) {
+  let start;
   const groupOf = id => lessonAt(id).group,
     ids = Object.keys(work),
     status = el("p", { role: "status" });
@@ -178,7 +179,7 @@ function chooseHomework(work) {
     const { name, letter, colour } = lessonAt(id),
       tile = letterTile(letter);
     tile.style.setProperty("--c", colour);
-    return el(
+    const b = el(
       "button",
       {
         class: "btn",
@@ -192,7 +193,11 @@ function chooseHomework(work) {
       tile,
       el("span", {}, name),
     );
+    if (id === first) start = b;
+    return b;
   };
   const groups = [...new Set(ids.map(groupOf))].map(group => [group, ids.filter(id => groupOf(id) === group).map(sheet)]),
     d = printList("Homework to print", groups, status);
+  start?.scrollIntoView({ block: "center" });
+  start?.focus({ preventScroll: true });
 }

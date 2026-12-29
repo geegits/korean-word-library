@@ -1,7 +1,9 @@
-"""Makes a page for each word set in docs/words/, a list of them all, and the sitemap, so that search engines can find each set.
-Also makes the page shown for a mistyped address.
+"""Makes a page for each word set in docs/words/ and each lesson in docs/lessons/, a list of each, and the sitemap, so that search
+engines can find them. Also makes the page shown for a mistyped address.
 
-build.py calls this. A set keeps its page's address, saved in sets/pages.json, even when its title changes.
+build.py calls this. A set keeps its page's address, saved in sets/pages.json, even when its title changes. Its heading is in
+src/word-pages.json, under its title, in the words people search for. A set that isn't there uses its title. The text of the
+lessons' pages is in src/learn/lesson-pages.json, as this can't run the lessons themselves.
 """
 import html
 import json
@@ -35,12 +37,22 @@ h3 { margin: 20px 0 6px; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
 .words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
+.words img { font-size: 16px; line-height: 1.3; } /* its text, until it loads */
+[lang="ko"] { word-break: keep-all; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
 @media (prefers-reduced-motion: reduce) { .words img.loading { animation: none; } }
 .words b { font-size: 28px; line-height: 1.3; }
-.words p { margin: 0; }
-.words button { margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.words p, .words .english { margin: 0; }
+.words .english { color: #5f4a53; }
+.words .says { font-size: 20px; font-weight: 700; color: #a3195b; }
+.text { max-width: 720px; }
+.answer { padding: 16px 20px; border-radius: 16px; background: #fff; font-size: 20px; }
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lessons li { padding: 5px 0; }
+summary { cursor: pointer; font-weight: 700; color: #14558c; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+.words button { position: relative; margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .words button:hover { border-color: #35202c; }
 .lists { columns: 260px; margin: 0; padding: 0; list-style: none; }
 .lists li { padding: 5px 0; break-inside: avoid; }
@@ -70,7 +82,7 @@ const emptyPlayer = () => {
 voice.addEventListener("ended", () => voice.ended && emptyPlayer());
 document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
-if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+if (/^\\/(words|lessons)\\//.test(location.pathname)) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
   if (navigator.connection?.saveData) return;
   for (const button of document.querySelectorAll("[data-clip]"))
@@ -142,9 +154,10 @@ def page(address, title, description, body, shared, trail):
 <script type="application/ld+json">{script_json({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": crumbs})}</script>
 <link rel="icon" href="../icon.png?v=2">
 <style>{STYLE}</style>
+<noscript><style>.words button, .press {{ display: none; }}</style></noscript>
 </head>
 <body>
-<header><a href="../">‹ {e(SITE)}</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ {e(SITE)}</a><a href="../words/">All word lists</a><a href="../lessons/">All lessons</a></header>
 <main>
 {body}
 </main>
@@ -154,37 +167,52 @@ def page(address, title, description, body, shared, trail):
 """
 
 
-def word_card(pair, clips):
+def drawing(pair, alt):
     e = html.escape
-    word = pair["word"].strip()
+    if not pair.get("img"):
+        return f'<span class="emoji" aria-hidden="true">{e(pair.get("emoji", ""))}</span>'
     ending = "" if pair.get("light") == 1 else pair.get("light")
     light = f'<source type="image/avif" srcset="../{e(pair["img"].rsplit(".", 1)[0])}{ending}.avif">' if pair.get("light") else ""
-    picture = (
-        f'<picture>{light}<img src="../{e(pair["img"])}" alt="{e(word)}" width="130" height="130" loading="lazy"></picture>'
-        if pair.get("img")
-        else f'<span class="emoji" aria-hidden="true">{e(pair.get("emoji", ""))}</span>'
-    )
-    parts = [picture, f'<b lang="ko">{e(word)}</b>']
-    if pair.get("sentence", "").strip():
-        parts.append(f'<p lang="ko">{e(pair["sentence"].strip())}</p>')
-    if word in clips:
-        parts.append(f'<button data-clip="../{e(clips[word])}" aria-label="Play {e(word)}">🔊 Play</button>')
-    return "<li>" + "".join(parts) + "</li>"
+    return f'<picture>{light}<img src="../{e(pair["img"])}" alt="{e(alt)}" width="130" height="130" loading="lazy"></picture>'
 
 
-def set_page(s, sets, names, level, clips, shared):
+def play_button(text, clips):
+    e = html.escape
+    return f'<button data-clip="../{e(clips[text])}"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> {e(text)}</span></button>' if text in clips else ""
+
+
+def word_card(pair, clips):
+    e = html.escape
+    word, english, sentence = (pair.get(part, "").strip() for part in ("word", "english", "sentence"))
+    parts = [drawing(pair, english or word), f'<b lang="ko">{e(word)}</b>']
+    if english:
+        parts.append(f'<span class="english">{e(english)}</span>')
+    if sentence:
+        parts.append(f'<p lang="ko">{e(sentence)}</p>')
+    return "<li>" + "".join(parts) + play_button(word, clips) + "</li>"
+
+
+def set_page(s, sets, names, level, clips, shared, heading, lessons):
+    """lessons: the ones that suggest this set for practice."""
     e = html.escape
     title, count = s["title"].strip(), len(s["pairs"])
-    heading = title + (" " if title.endswith("?") else ": ") + "Korean words with pictures and sound"
-    named = [p["word"].strip() for p in s["pairs"]]
-    description = f"Learn {count} Korean words for kids, with pictures and sound: {', '.join(named[:5])} and more. Free games and printable worksheets."
-    if count <= 5:
-        description = description.replace(" and more.", ".")
+    spaces = sum(" " in p["word"].strip() for p in s["pairs"])
+    kind = "words" if not spaces else "phrases" if spaces == count else "words and phrases"
+    heading = heading or title + (" " if title.endswith("?") else ": ") + f"Korean {kind}"
+    in_english = all(p.get("english", "").strip() for p in s["pairs"])
+    extras = "English, pictures and sound" if in_english else "pictures and sound"
+    named = [p["word"].strip() + (f" ({p['english'].strip()})" if in_english and "(" not in p["english"] else "") for p in s["pairs"]]
+    description = f"{count} Korean {kind} for kids, with {extras}: "
+    shown = [named[0]]
+    for name in named[1:5]:
+        if len(description + ", ".join([*shown, name])) <= 115:
+            shown.append(name)
+    description += ", ".join(shown) + ("" if len(shown) == count else " and more") + ". Free games and worksheets."
     where = "" if s["level"] == "general" else " from " + e(level)
     play = e(f"../?set={s['id']}")
     body = [
-        f"<h1>{e(title)} <small>Korean words with pictures and sound</small></h1>",
-        f"<p>{count} Korean words{where}. Press Play to hear each word, then practise them in free games or print a worksheet.</p>",
+        f"<h1>{korean(heading)}</h1>",
+        f'<p>{count} Korean {kind}{where}, with {extras}. <span class="press">Press Play to hear each one.</span> Practise them in free games or print a worksheet.</p>',
         f'<div class="go"><a href="{play}">Play games with these words</a><a href="{play}&amp;worksheets">Print worksheets</a></div>',
         '<ul class="words">' + "\n".join(word_card(p, clips) for p in s["pairs"]) + "</ul>",
     ]
@@ -192,22 +220,81 @@ def set_page(s, sets, names, level, clips, shared):
         words = {p["id"]: p["word"].strip() for p in s["pairs"]}
         body.append("<h2>Sorted</h2>")
         for q in s["questions"]:
-            body.append(f'<h3>{e(q["clue"])}</h3><p lang="ko">{e(", ".join(words[i] for i in q["words"]))}</p>')
+            body.append(f'<h3>{korean(q["clue"])}</h3><p lang="ko">{e(", ".join(words[i] for i in q["words"]))}</p>')
+    if lessons:
+        body.append("<h2>Lessons to go with these words</h2>" + lesson_links(lessons))
     others = [o for o in sets if o["level"] == s["level"] and o is not s]
     if others:
         body.append(f"<h2>More Korean words{where}</h2>" + links(others, names))
     address = f"words/{names[s['id']]}.html"
-    return page(address, heading, description, "\n".join(body), shared, [(SITE, ""), ("Korean word lists", "words/"), (title, address)])
+    ending = ", with English and audio" if in_english else ", with audio"
+    page_title = heading if " with " in heading or len(heading + ending) > 60 else heading + ending
+    return page(address, page_title, description, "\n".join(body), shared, [(SITE, ""), ("Korean word lists", "words/"), (title, address)])
 
 
-def links(sets, names):
-    return '<ul class="lists">' + "\n".join(f'<li><a href="{names[s["id"]]}.html">{html.escape(s["title"].strip())}</a></li>' for s in sets) + "</ul>"
+def lesson_links(lessons):
+    """Links to lessons' pages, each with a line about it."""
+    return '<ul class="lessons">' + "\n".join(f'<li><a href="../lessons/{v["name"]}.html">{korean(v["heading"])}</a> {korean(v["short"])}</li>' for v in lessons) + "</ul>"
+
+
+def korean(text):
+    """Text for a page, with its Korean marked, so that a screen reader says it in Korean."""
+    return re.sub(r"[ㄱ-ㅣ가-힣一-鿿]+(?:[ ,.?!]+[ㄱ-ㅣ가-힣一-鿿]+)*", lambda found: f'<span lang="ko">{found[0]}</span>', html.escape(text))
+
+
+def example_card(example, pictures, clips):
+    said, english = example["korean"], example["english"]
+    pair = pictures.get((said, english.lower())) or pictures.get(said)
+    says = f'<span class="says" lang="ko">[{html.escape(example["says"])}]</span>' if example.get("says") else ""
+    return (
+        "<li>" + (drawing(pair, english) if pair else "") + f'<b lang="ko">{html.escape(said)}</b>{says}<span class="english">{html.escape(english)}</span>'
+        f"<p>{korean(example['why'])}</p>{play_button(said, clips)}</li>"
+    )
+
+
+def lesson_page(lesson, lessons, sets, names, pictures, clips, shared):
+    v, by_id = lesson, {other["id"]: other for other in lessons}
+    practise = [s for i in v["words"] for s in sets if s["id"] == i]
+    body = [f"<h1>{korean(v['heading'])}</h1>"]
+    if v.get("korean"):
+        body.append(f'<p class="text" lang="ko">{html.escape(v["korean"])}</p>')
+    body += [
+        f'<p class="text answer">{korean(v["answer"])}</p>',
+        f'<div class="go"><a href="../?learn={v["id"]}">Open the free lesson</a><a href="../?learn={v["tab"]}&amp;homework={v["id"]}">Print the homework</a></div>',
+        *(f'<h2>{korean(part["heading"])}</h2><p class="text">{korean(part["text"])}</p>' for part in v["parts"]),
+        '<h2>Examples</h2><ul class="words">' + "\n".join(example_card(x, pictures, clips) for x in v["examples"]) + "</ul>",
+        f'<h2>Watch out</h2><p class="text">{korean(v["careful"])}</p>',
+        f'<h2>Try it</h2><p class="text">{korean(v["question"])}</p><details class="text"><summary>Show the answer</summary><p>{korean(v["reply"])}</p></details>',
+        "<h2>Related lessons</h2>" + lesson_links([by_id[i] for i in v["next"]]),
+    ]
+    if practise:
+        body.append("<h2>Korean words to practise with</h2>" + links(practise, names, "../words/"))
+    address = f"lessons/{v['name']}.html"
+    return page(address, v["title"], v["description"], "\n".join(body), shared, [(SITE, ""), ("Korean lessons", "lessons/"), (v["heading"], address)])
+
+
+def lesson_list(tabs, shared):
+    count = sum(len(group["lessons"]) for tab in tabs for group in tab["groups"])
+    body = [
+        "<h1>Free Korean lessons for kids</h1>",
+        f'<p class="text">{count} short lessons on Hangul, pronunciation and grammar for primary school children, made by a teacher in Australia. Each page explains one thing, with examples to listen to. Each lesson is also free to play, with homework to print and no sign-up.</p>',
+        f'<p class="text">New to Korean? Start with {" and ".join(f"""<a href="{v["name"]}.html">{korean(v["heading"])}</a>""" for v in tabs[0]["groups"][0]["lessons"][:2])}</p>',
+    ]
+    for tab in tabs:
+        body.append(f'<h2>{html.escape(tab["title"])}</h2><p class="text">{korean(tab["text"])}</p>')
+        body += [f'<h3>{html.escape(group["name"])}</h3>' + lesson_links(group["lessons"]) for group in tab["groups"]]
+    description = f"{count} free Korean lessons for children: Hangul letters, pronunciation rules, particles and sentences, with sound, simple English and printable homework."
+    return page("lessons/", "Free Korean lessons for kids: Hangul and grammar", description, "\n".join(body), shared, [(SITE, ""), ("Korean lessons", "lessons/")])
+
+
+def links(sets, names, folder=""):
+    return '<ul class="lists">' + "\n".join(f'<li><a href="{folder}{names[s["id"]]}.html">{korean(s["title"].strip())}</a></li>' for s in sets) + "</ul>"
 
 
 def list_page(sets, names, levels, shared):
     body = [
         "<h1>Korean word lists for primary school</h1>",
-        "<p>Free Korean vocabulary for children, with pictures and sound. Each list has games to play and worksheets to print, with no sign-up.</p>",
+        "<p>Free Korean vocabulary for children, with English, pictures and sound. Each list has games to play and worksheets to print, with no sign-up.</p>",
     ]
     for level in levels:
         here = [s for s in sets if s["level"] == level["id"]]
@@ -219,8 +306,8 @@ def list_page(sets, names, levels, shared):
             if len(groups) > 1 or group:
                 body.append(f"<h3>{html.escape(group or 'Other sets')}</h3>")
             body.append(links([s for s in here if s.get("group", "") == group], names))
-    description = f"{len(sets)} free Korean word lists for primary school children, with pictures and sound, plus games and printable worksheets."
-    return page("words/", "Korean word lists for kids", description, "\n".join(body), shared, [(SITE, ""), ("Korean word lists", "words/")])
+    description = f"{len(sets)} free Korean word lists for primary school children, with English, pictures and sound, plus games and printable worksheets."
+    return page("words/", "Korean word lists for kids with English and audio", description, "\n".join(body), shared, [(SITE, ""), ("Korean word lists", "words/")])
 
 
 def missing_page(picture, script):
@@ -245,7 +332,7 @@ main img {{ height: min(40vh, 300px); margin-top: 20px; }}
 <img src="/{e(picture)}" alt="">
 <h1>Oops! We can't find that page</h1>
 <p>There may be a mistake in the link. You can still get to everything from here.</p>
-<div class="go"><a href="/">Play the games</a><a href="/words/">See all the word lists</a></div>
+<div class="go"><a href="/">Play the games</a><a href="/words/">See all the word lists</a><a href="/lessons/">See all the lessons</a></div>
 </main>
 <script>{script}</script>
 </body>
@@ -253,17 +340,38 @@ main img {{ height: min(40vh, 300px); margin-top: 20px; }}
 """
 
 
-def make_pages(root, sets, levels, clips):
-    """The files for docs/words/ and the sitemap. sets are the finished ones, with their pictures' addresses, and clips the audio for each text."""
+def make_pages(root, sets, levels, clips, extra=()):
+    """The files for docs/words/ and docs/lessons/, and the sitemap. sets are the finished ones, with their pictures' addresses, clips the
+    audio for each text, and extra the words that only the lessons use."""
     names = addresses(root, sets)
     shared = "".join((root / "src" / "core" / name).read_text(encoding="utf-8") for name in ("app-links.js", "visits.js"))
+    headings = json.loads((root / "src" / "word-pages.json").read_text(encoding="utf-8"))
+    tabs = json.loads((root / "src" / "learn" / "lesson-pages.json").read_text(encoding="utf-8"))
+    lessons = [lesson for tab in tabs for group in tab["groups"] for lesson in group["lessons"]]
+    for tab in tabs:
+        for lesson in (lesson for group in tab["groups"] for lesson in group["lessons"]):
+            lesson["tab"] = tab["id"]
+    # A lesson's example has a picture if its Korean has only one meaning in the sets, or the same one, as 배 is a pear, a boat and a tummy.
+    pictures, meanings = {}, {}
+    for p in [*extra, *(p for s in reversed(sets) for p in s["pairs"])]:
+        if p.get("img"):
+            word, english = p["word"].strip(), p.get("english", "").strip().lower()
+            pictures[word, english] = p
+            meanings.setdefault(word, set()).add(english)
+    pictures.update({word: pictures[word, next(iter(found))] for word, found in meanings.items() if len(found) == 1})
     level_names = {level["id"]: level["name"] for level in levels}
-    files = {f"{names[s['id']]}.html": set_page(s, sets, names, level_names[s["level"]], clips, shared) for s in sets}
-    files["index.html"] = list_page(sets, names, levels, shared)
-    places = ["", "words/", *(f"words/{names[s['id']]}.html" for s in sets)]
+    words = {
+        f"{names[s['id']]}.html": set_page(s, sets, names, level_names[s["level"]], clips, shared, headings.get(s["title"].strip()), [v for v in lessons if s["id"] in v["words"]])
+        for s in sets
+    }
+    words["index.html"] = list_page(sets, names, levels, shared)
+    learn = {f"{v['name']}.html": lesson_page(v, lessons, sets, names, pictures, clips, shared) for v in lessons}
+    learn["index.html"] = lesson_list(tabs, shared)
+    places = ["", "words/", *(f"words/{names[s['id']]}.html" for s in sets), "lessons/", *(f"lessons/{v['name']}.html" for v in lessons)]
     sitemap = (
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{HOME}{place}</loc></url>\n" for place in places)
         + "</urlset>\n"
     )
-    return {name: text.encode() for name, text in files.items()}, sitemap
+    folders = {"words": words, "lessons": learn}
+    return {folder: {name: text.encode() for name, text in files.items()} for folder, files in folders.items()}, sitemap

@@ -132,7 +132,7 @@ function drawVersion() {
   if (line) fillVersionLine(line);
   if (panel) fillVersionPanel(panel);
 }
-// Opens the page that was showing before an update, or the one in the address. A set's page in words/ can ask for its worksheets.
+// Opens the page that was showing before an update, or the one in the address. A page in words/ can ask for its set's worksheets, and one in lessons/ for its homework.
 function openFirst() {
   if (clearShared()) return show({}); // a shared device, after a break
   const asked = location.search,
@@ -142,6 +142,8 @@ function openFirst() {
   show(place);
   if (place.y != null) scrollTo(0, place.y);
   if (s && new URLSearchParams(asked).has("worksheets")) chooseSheet(s);
+  const homework = new URLSearchParams(asked).get("homework");
+  if (lessonAt(homework)) chooseHomework(LEARN_TABS.find(([id]) => id === tabOf(homework))[4](), homework);
 }
 history.scrollRestoration = "manual"; // or the browser scrolls to where the page before was
 document.addEventListener("visibilitychange", lookForUpdate);

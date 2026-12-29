@@ -182,6 +182,40 @@ class BuildTest(ProjectCopy):
         self.assertIn('href="vowels-a-o.html"', (folder / "index.html").read_text(encoding="utf-8"))
         self.assertIn("/words/vowels-a-o.html</loc>", (self.root / "docs" / "sitemap.xml").read_text(encoding="utf-8"))
 
+    def test_a_word_page_has_english_and_a_heading_people_search_for(self):
+        with_english = [{**word(1, "강아지"), "english": "puppy"}, {**word(2, "고양이"), "english": "cat"}]
+        self.write_sets([word_set(*with_english, title="Animals"), word_set(*with_english, title="My <own> set", id="s2")])
+        builder.build(self.root)
+        folder = self.root / "docs" / "words"
+        text = (folder / "animals.html").read_text(encoding="utf-8")
+        self.assertIn("<h1>Animals in Korean</h1>", text)
+        self.assertIn('<span class="english">puppy</span>', text)
+        self.assertIn("강아지 (puppy), 고양이 (cat).", text)
+        self.assertIn("<h1>My &lt;own&gt; set: Korean words</h1>", (folder / "my-own-set.html").read_text(encoding="utf-8"))
+
+    def test_each_lesson_has_a_page_for_search_engines(self):
+        tabs = json.loads((PROJECT / "src" / "learn" / "lesson-pages.json").read_text(encoding="utf-8"))
+        lessons = [lesson for tab in tabs for group in tab["groups"] for lesson in group["lessons"]]
+        ids, names = [v["id"] for v in lessons], [v["name"] for v in lessons]
+        self.assertEqual((len(set(ids)), len(set(names))), (len(ids), len(ids)))
+        sets = {s["id"] for s in json.loads((PROJECT / "sets" / "sets.json").read_text(encoding="utf-8"))}
+        folder = PROJECT / "docs" / "lessons"
+        self.assertEqual({f.stem for f in folder.iterdir()}, {"index", *names})
+        sitemap = (PROJECT / "docs" / "sitemap.xml").read_text(encoding="utf-8")
+        for v in lessons:
+            with self.subTest(lesson=v["id"]):
+                self.assertRegex(v["name"], r"^[a-z0-9]+(-[a-z0-9]+)*$")
+                self.assertLessEqual(len(v["title"]), 60, "search results cut off a longer one")
+                self.assertLessEqual(len(v["description"]), 165)
+                self.assertLessEqual({*v["next"]}, {*ids} - {v["id"]})
+                self.assertLessEqual({*v["words"]}, sets)
+                self.assertIn(f"/lessons/{v['name']}.html</loc>", sitemap)
+                text = (folder / f"{v['name']}.html").read_text(encoding="utf-8")
+                self.assertIn(f'href="../?learn={v["id"]}"', text)
+                self.assertGreaterEqual(len(re.findall("<button data-clip=", text)), 2, "most examples need a recording")
+                for place in re.findall(r'(?:href|src|data-clip)="(\.\./[^"?#]+|[a-z][a-z0-9-]*\.html)["?]', text):
+                    self.assertTrue((folder / place).exists(), place)
+
     def test_a_mistyped_address_leads_back_to_the_games(self):
         builder.build(self.root)
         docs = self.root / "docs"
@@ -196,7 +230,7 @@ class BuildTest(ProjectCopy):
         builder.build(self.root)
         docs = self.root / "docs"
         found = {page.relative_to(docs).as_posix(): page.read_text(encoding="utf-8") for page in docs.rglob("*.html")}
-        self.assertLessEqual({"index.html", "404.html", "words/index.html", "words/test.html"}, set(found))
+        self.assertLessEqual({"index.html", "404.html", "words/index.html", "words/test.html", "lessons/index.html", "lessons/eun-or-neun.html"}, set(found))
         # Every page there is, so that a new kind of page is checked too, even one put straight into the published folder.
         found |= {f"docs/{page.relative_to(PROJECT / 'docs').as_posix()}": page.read_text(encoding="utf-8") for page in (PROJECT / "docs").rglob("*.html")}
         for name, text in found.items():

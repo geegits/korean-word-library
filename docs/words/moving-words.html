@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moving words: Korean words with pictures and sound | Miss Lee&#x27;s Games</title>
-<meta name="description" content="Learn 8 Korean words for kids, with pictures and sound: 앞에, 아래로, 약해요, 강해요, 당겨요 and more. Free games and printable worksheets.">
+<title>Korean words for moving and directions | Miss Lee&#x27;s Games</title>
+<meta name="description" content="8 Korean words for kids, with English, pictures and sound: 앞에 (in front), 아래로 (down), 약해요 (weak), 강해요 (strong) and more. Free games and worksheets.">
 <link rel="canonical" href="https://www.missleesgames.com/words/moving-words.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miss Lee&#x27;s Games">
-<meta property="og:title" content="Moving words: Korean words with pictures and sound">
-<meta property="og:description" content="Learn 8 Korean words for kids, with pictures and sound: 앞에, 아래로, 약해요, 강해요, 당겨요 and more. Free games and printable worksheets.">
+<meta property="og:title" content="Korean words for moving and directions">
+<meta property="og:description" content="8 Korean words for kids, with English, pictures and sound: 앞에 (in front), 아래로 (down), 약해요 (weak), 강해요 (strong) and more. Free games and worksheets.">
 <meta property="og:url" content="https://www.missleesgames.com/words/moving-words.html">
 <meta property="og:image" content="https://www.missleesgames.com/share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,32 +34,44 @@ h3 { margin: 20px 0 6px; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
 .words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
+.words img { font-size: 16px; line-height: 1.3; } /* its text, until it loads */
+[lang="ko"] { word-break: keep-all; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
 @media (prefers-reduced-motion: reduce) { .words img.loading { animation: none; } }
 .words b { font-size: 28px; line-height: 1.3; }
-.words p { margin: 0; }
-.words button { margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.words p, .words .english { margin: 0; }
+.words .english { color: #5f4a53; }
+.words .says { font-size: 20px; font-weight: 700; color: #a3195b; }
+.text { max-width: 720px; }
+.answer { padding: 16px 20px; border-radius: 16px; background: #fff; font-size: 20px; }
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lessons li { padding: 5px 0; }
+summary { cursor: pointer; font-weight: 700; color: #14558c; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+.words button { position: relative; margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .words button:hover { border-color: #35202c; }
 .lists { columns: 260px; margin: 0; padding: 0; list-style: none; }
 .lists li { padding: 5px 0; break-inside: avoid; }
 @media print { header, .go, .words button { display: none; } }
 </style>
+<noscript><style>.words button, .press { display: none; }</style></noscript>
 </head>
 <body>
-<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="../words/">All word lists</a><a href="../lessons/">All lessons</a></header>
 <main>
-<h1>Moving words <small>Korean words with pictures and sound</small></h1>
-<p>8 Korean words. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
+<h1>Korean words for moving and directions</h1>
+<p>8 Korean words, with English, pictures and sound. <span class="press">Press Play to hear each one.</span> Practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=starter-moving">Play games with these words</a><a href="../?set=starter-moving&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/c1de711603ad2f13ec262ec8773e9896.avif"><img src="../pictures/c1de711603ad2f13ec262ec8773e9896.jpg" alt="앞에" width="130" height="130" loading="lazy"></picture><b lang="ko">앞에</b><p lang="ko">쥐가 상자 앞에 있어요.</p><button data-clip="../audio/6d7d973e75608daa7e3f6a13d814bdb3.m4a" aria-label="Play 앞에">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/b983eaa4e89aa83fbeae76a2a85e8779.avif"><img src="../pictures/b983eaa4e89aa83fbeae76a2a85e8779.jpg" alt="아래로" width="130" height="130" loading="lazy"></picture><b lang="ko">아래로</b><p lang="ko">아래로 내려가요.</p><button data-clip="../audio/c1bf6ac2aa1218f234aeb1f4a94fcc1e.m4a" aria-label="Play 아래로">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/9d3130cf242fdb9e3403eecba6e92a07.avif"><img src="../pictures/9d3130cf242fdb9e3403eecba6e92a07.jpg" alt="약해요" width="130" height="130" loading="lazy"></picture><b lang="ko">약해요</b><p lang="ko">저는 약해요.</p><button data-clip="../audio/337f6a82c8cb9806d78fdaacd6067a85.m4a" aria-label="Play 약해요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/e29f6b6c4a639251355291fcfe403b28.avif"><img src="../pictures/e29f6b6c4a639251355291fcfe403b28.jpg" alt="강해요" width="130" height="130" loading="lazy"></picture><b lang="ko">강해요</b><p lang="ko">저는 강해요.</p><button data-clip="../audio/f323e1f50614460c6b96dc7072565614.m4a" aria-label="Play 강해요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/56d50514c1cf40a38fd3f734cffa4634.avif"><img src="../pictures/56d50514c1cf40a38fd3f734cffa4634.jpg" alt="당겨요" width="130" height="130" loading="lazy"></picture><b lang="ko">당겨요</b><p lang="ko">상자를 당겨요.</p><button data-clip="../audio/4f437310625cba543dc5393f07a1c773.m4a" aria-label="Play 당겨요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/dc5a39d7f437a0b136da9f0a88466fcc.avif"><img src="../pictures/dc5a39d7f437a0b136da9f0a88466fcc.jpg" alt="위로" width="130" height="130" loading="lazy"></picture><b lang="ko">위로</b><p lang="ko">위로 올라가요.</p><button data-clip="../audio/f627914b65f7b572c39510a40a9f93ab.m4a" aria-label="Play 위로">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/9bc30488108bb2f431bfc00ca1f974dd.avif"><img src="../pictures/9bc30488108bb2f431bfc00ca1f974dd.jpg" alt="뒤에" width="130" height="130" loading="lazy"></picture><b lang="ko">뒤에</b><p lang="ko">쥐가 상자 뒤에 있어요.</p><button data-clip="../audio/279c2b010d16ca099125c1471f64559c.m4a" aria-label="Play 뒤에">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/c1e901a4d02f70f3721486169e69300b.avif"><img src="../pictures/c1e901a4d02f70f3721486169e69300b.jpg" alt="밀어요" width="130" height="130" loading="lazy"></picture><b lang="ko">밀어요</b><p lang="ko">상자를 밀어요.</p><button data-clip="../audio/194212c1de60b6b50975b361436dd62e.m4a" aria-label="Play 밀어요">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/c1de711603ad2f13ec262ec8773e9896.avif"><img src="../pictures/c1de711603ad2f13ec262ec8773e9896.jpg" alt="in front" width="130" height="130" loading="lazy"></picture><b lang="ko">앞에</b><span class="english">in front</span><p lang="ko">쥐가 상자 앞에 있어요.</p><button data-clip="../audio/6d7d973e75608daa7e3f6a13d814bdb3.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 앞에</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/b983eaa4e89aa83fbeae76a2a85e8779.avif"><img src="../pictures/b983eaa4e89aa83fbeae76a2a85e8779.jpg" alt="down" width="130" height="130" loading="lazy"></picture><b lang="ko">아래로</b><span class="english">down</span><p lang="ko">아래로 내려가요.</p><button data-clip="../audio/c1bf6ac2aa1218f234aeb1f4a94fcc1e.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 아래로</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/9d3130cf242fdb9e3403eecba6e92a07.avif"><img src="../pictures/9d3130cf242fdb9e3403eecba6e92a07.jpg" alt="weak" width="130" height="130" loading="lazy"></picture><b lang="ko">약해요</b><span class="english">weak</span><p lang="ko">저는 약해요.</p><button data-clip="../audio/337f6a82c8cb9806d78fdaacd6067a85.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 약해요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/e29f6b6c4a639251355291fcfe403b28.avif"><img src="../pictures/e29f6b6c4a639251355291fcfe403b28.jpg" alt="strong" width="130" height="130" loading="lazy"></picture><b lang="ko">강해요</b><span class="english">strong</span><p lang="ko">저는 강해요.</p><button data-clip="../audio/f323e1f50614460c6b96dc7072565614.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 강해요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/56d50514c1cf40a38fd3f734cffa4634.avif"><img src="../pictures/56d50514c1cf40a38fd3f734cffa4634.jpg" alt="pull" width="130" height="130" loading="lazy"></picture><b lang="ko">당겨요</b><span class="english">pull</span><p lang="ko">상자를 당겨요.</p><button data-clip="../audio/4f437310625cba543dc5393f07a1c773.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 당겨요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/dc5a39d7f437a0b136da9f0a88466fcc.avif"><img src="../pictures/dc5a39d7f437a0b136da9f0a88466fcc.jpg" alt="up" width="130" height="130" loading="lazy"></picture><b lang="ko">위로</b><span class="english">up</span><p lang="ko">위로 올라가요.</p><button data-clip="../audio/f627914b65f7b572c39510a40a9f93ab.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 위로</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/9bc30488108bb2f431bfc00ca1f974dd.avif"><img src="../pictures/9bc30488108bb2f431bfc00ca1f974dd.jpg" alt="behind" width="130" height="130" loading="lazy"></picture><b lang="ko">뒤에</b><span class="english">behind</span><p lang="ko">쥐가 상자 뒤에 있어요.</p><button data-clip="../audio/279c2b010d16ca099125c1471f64559c.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 뒤에</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/c1e901a4d02f70f3721486169e69300b.avif"><img src="../pictures/c1e901a4d02f70f3721486169e69300b.jpg" alt="push" width="130" height="130" loading="lazy"></picture><b lang="ko">밀어요</b><span class="english">push</span><p lang="ko">상자를 밀어요.</p><button data-clip="../audio/194212c1de60b6b50975b361436dd62e.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 밀어요</span></button></li></ul>
+<h2>Lessons to go with these words</h2><ul class="lessons"><li><a href="../lessons/korean-aspiration.html">How does <span lang="ko">ㅎ</span> give another Korean letter a puff of air?</a> Find out how <span lang="ko">ㅎ</span> joins another letter to make a puff of air.</li></ul>
 <h2>More Korean words</h2><ul class="lists"><li><a href="animals.html">Animals</a></li>
 <li><a href="fruit.html">Fruit</a></li>
 <li><a href="cafe-food.html">Cafe Food</a></li>
@@ -87,7 +99,7 @@ const emptyPlayer = () => {
 voice.addEventListener("ended", () => voice.ended && emptyPlayer());
 document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
-if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+if (/^\/(words|lessons)\//.test(location.pathname)) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
   if (navigator.connection?.saveData) return;
   for (const button of document.querySelectorAll("[data-clip]"))

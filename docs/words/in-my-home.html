@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>In my home: Korean words with pictures and sound | Miss Lee&#x27;s Games</title>
-<meta name="description" content="Learn 8 Korean words for kids, with pictures and sound: 침대, 컴퓨터, 텔레비전, 소파, 냉장고 and more. Free games and printable worksheets.">
+<title>Furniture and household items in Korean | Miss Lee&#x27;s Games</title>
+<meta name="description" content="8 Korean words for kids, with English, pictures and sound: 침대 (bed), 컴퓨터 (computer), 텔레비전 (television), 소파 (sofa) and more. Free games and worksheets.">
 <link rel="canonical" href="https://www.missleesgames.com/words/in-my-home.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miss Lee&#x27;s Games">
-<meta property="og:title" content="In my home: Korean words with pictures and sound">
-<meta property="og:description" content="Learn 8 Korean words for kids, with pictures and sound: 침대, 컴퓨터, 텔레비전, 소파, 냉장고 and more. Free games and printable worksheets.">
+<meta property="og:title" content="Furniture and household items in Korean">
+<meta property="og:description" content="8 Korean words for kids, with English, pictures and sound: 침대 (bed), 컴퓨터 (computer), 텔레비전 (television), 소파 (sofa) and more. Free games and worksheets.">
 <meta property="og:url" content="https://www.missleesgames.com/words/in-my-home.html">
 <meta property="og:image" content="https://www.missleesgames.com/share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,32 +34,45 @@ h3 { margin: 20px 0 6px; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
 .words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
+.words img { font-size: 16px; line-height: 1.3; } /* its text, until it loads */
+[lang="ko"] { word-break: keep-all; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
 @media (prefers-reduced-motion: reduce) { .words img.loading { animation: none; } }
 .words b { font-size: 28px; line-height: 1.3; }
-.words p { margin: 0; }
-.words button { margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.words p, .words .english { margin: 0; }
+.words .english { color: #5f4a53; }
+.words .says { font-size: 20px; font-weight: 700; color: #a3195b; }
+.text { max-width: 720px; }
+.answer { padding: 16px 20px; border-radius: 16px; background: #fff; font-size: 20px; }
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lessons li { padding: 5px 0; }
+summary { cursor: pointer; font-weight: 700; color: #14558c; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+.words button { position: relative; margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .words button:hover { border-color: #35202c; }
 .lists { columns: 260px; margin: 0; padding: 0; list-style: none; }
 .lists li { padding: 5px 0; break-inside: avoid; }
 @media print { header, .go, .words button { display: none; } }
 </style>
+<noscript><style>.words button, .press { display: none; }</style></noscript>
 </head>
 <body>
-<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="../words/">All word lists</a><a href="../lessons/">All lessons</a></header>
 <main>
-<h1>In my home <small>Korean words with pictures and sound</small></h1>
-<p>8 Korean words from Level 4. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
+<h1>Furniture and household items in Korean</h1>
+<p>8 Korean words from Level 4, with English, pictures and sound. <span class="press">Press Play to hear each one.</span> Practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-y3-ahom">Play games with these words</a><a href="../?set=set-y3-ahom&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/8ab8507dba37f2475964d77732745cd9.avif"><img src="../pictures/8ab8507dba37f2475964d77732745cd9.jpg" alt="침대" width="130" height="130" loading="lazy"></picture><b lang="ko">침대</b><p lang="ko">방에 침대가 있어요.</p><button data-clip="../audio/25ed42fd4d53cd363cbd73cf74016f51.m4a" aria-label="Play 침대">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/53b44d32d722d8ba4334ad45775753ee.avif"><img src="../pictures/53b44d32d722d8ba4334ad45775753ee.jpg" alt="컴퓨터" width="130" height="130" loading="lazy"></picture><b lang="ko">컴퓨터</b><p lang="ko">방에 컴퓨터가 있어요.</p><button data-clip="../audio/299b9bfeb1d17496c20387e1cc9f9c97.m4a" aria-label="Play 컴퓨터">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/e7283c2dcc0b3aa2731fb0cb59368b00.avif"><img src="../pictures/e7283c2dcc0b3aa2731fb0cb59368b00.jpg" alt="텔레비전" width="130" height="130" loading="lazy"></picture><b lang="ko">텔레비전</b><p lang="ko">우리 집에 텔레비전이 있어요.</p><button data-clip="../audio/40422b59e3aa47c20779c20ab5bd1de6.m4a" aria-label="Play 텔레비전">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/7b28de70c9d11d7701828f6f3dc9de2d.avif"><img src="../pictures/7b28de70c9d11d7701828f6f3dc9de2d.jpg" alt="소파" width="130" height="130" loading="lazy"></picture><b lang="ko">소파</b><p lang="ko">우리 집에 소파가 있어요.</p><button data-clip="../audio/ec31ccaad51189207dd8f689d2c42b05.m4a" aria-label="Play 소파">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/2fce127a882b2885d9796d81bf68b997.avif"><img src="../pictures/2fce127a882b2885d9796d81bf68b997.jpg" alt="냉장고" width="130" height="130" loading="lazy"></picture><b lang="ko">냉장고</b><p lang="ko">우리 집에 냉장고가 있어요.</p><button data-clip="../audio/9da5194b10b35d6d2c302b8c5d3a2bc1.m4a" aria-label="Play 냉장고">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/49f5520b71d3395e6eb6beb7960279fc.avif"><img src="../pictures/49f5520b71d3395e6eb6beb7960279fc.jpg" alt="시계" width="130" height="130" loading="lazy"></picture><b lang="ko">시계</b><p lang="ko">방에 시계가 있어요.</p><button data-clip="../audio/b427d792bfc2bf9f7cb99ddfebc6fef1.m4a" aria-label="Play 시계">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/29024ac84d763f1528ed57028e86892f.avif"><img src="../pictures/29024ac84d763f1528ed57028e86892f.jpg" alt="거울" width="130" height="130" loading="lazy"></picture><b lang="ko">거울</b><p lang="ko">방에 거울이 있어요.</p><button data-clip="../audio/7952bbd15dd52f4131f3831320fa4d47.m4a" aria-label="Play 거울">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/ae59d7e62eae93235d52b9b3e14469cc.avif"><img src="../pictures/ae59d7e62eae93235d52b9b3e14469cc.jpg" alt="부엌" width="130" height="130" loading="lazy"></picture><b lang="ko">부엌</b><p lang="ko">우리 집에 부엌이 있어요.</p><button data-clip="../audio/b6a046c3253d23befa2a9dcf3af87f0b.m4a" aria-label="Play 부엌">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/8ab8507dba37f2475964d77732745cd9.avif"><img src="../pictures/8ab8507dba37f2475964d77732745cd9.jpg" alt="bed" width="130" height="130" loading="lazy"></picture><b lang="ko">침대</b><span class="english">bed</span><p lang="ko">방에 침대가 있어요.</p><button data-clip="../audio/25ed42fd4d53cd363cbd73cf74016f51.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 침대</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/53b44d32d722d8ba4334ad45775753ee.avif"><img src="../pictures/53b44d32d722d8ba4334ad45775753ee.jpg" alt="computer" width="130" height="130" loading="lazy"></picture><b lang="ko">컴퓨터</b><span class="english">computer</span><p lang="ko">방에 컴퓨터가 있어요.</p><button data-clip="../audio/299b9bfeb1d17496c20387e1cc9f9c97.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 컴퓨터</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/e7283c2dcc0b3aa2731fb0cb59368b00.avif"><img src="../pictures/e7283c2dcc0b3aa2731fb0cb59368b00.jpg" alt="television" width="130" height="130" loading="lazy"></picture><b lang="ko">텔레비전</b><span class="english">television</span><p lang="ko">우리 집에 텔레비전이 있어요.</p><button data-clip="../audio/40422b59e3aa47c20779c20ab5bd1de6.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 텔레비전</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/7b28de70c9d11d7701828f6f3dc9de2d.avif"><img src="../pictures/7b28de70c9d11d7701828f6f3dc9de2d.jpg" alt="sofa" width="130" height="130" loading="lazy"></picture><b lang="ko">소파</b><span class="english">sofa</span><p lang="ko">우리 집에 소파가 있어요.</p><button data-clip="../audio/ec31ccaad51189207dd8f689d2c42b05.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 소파</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/2fce127a882b2885d9796d81bf68b997.avif"><img src="../pictures/2fce127a882b2885d9796d81bf68b997.jpg" alt="fridge" width="130" height="130" loading="lazy"></picture><b lang="ko">냉장고</b><span class="english">fridge</span><p lang="ko">우리 집에 냉장고가 있어요.</p><button data-clip="../audio/9da5194b10b35d6d2c302b8c5d3a2bc1.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 냉장고</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/49f5520b71d3395e6eb6beb7960279fc.avif"><img src="../pictures/49f5520b71d3395e6eb6beb7960279fc.jpg" alt="clock" width="130" height="130" loading="lazy"></picture><b lang="ko">시계</b><span class="english">clock</span><p lang="ko">방에 시계가 있어요.</p><button data-clip="../audio/b427d792bfc2bf9f7cb99ddfebc6fef1.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 시계</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/29024ac84d763f1528ed57028e86892f.avif"><img src="../pictures/29024ac84d763f1528ed57028e86892f.jpg" alt="mirror" width="130" height="130" loading="lazy"></picture><b lang="ko">거울</b><span class="english">mirror</span><p lang="ko">방에 거울이 있어요.</p><button data-clip="../audio/7952bbd15dd52f4131f3831320fa4d47.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 거울</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/ae59d7e62eae93235d52b9b3e14469cc.avif"><img src="../pictures/ae59d7e62eae93235d52b9b3e14469cc.jpg" alt="kitchen" width="130" height="130" loading="lazy"></picture><b lang="ko">부엌</b><span class="english">kitchen</span><p lang="ko">우리 집에 부엌이 있어요.</p><button data-clip="../audio/b6a046c3253d23befa2a9dcf3af87f0b.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 부엌</span></button></li></ul>
+<h2>Lessons to go with these words</h2><ul class="lessons"><li><a href="../lessons/korean-place-and-time-e.html">When do you use <span lang="ko">에</span> in Korean?</a> Say where you go, where things are and when things happen.</li>
+<li><a href="../lessons/isseoyo-or-eopseoyo.html">When do you use <span lang="ko">있어요</span> or <span lang="ko">없어요</span>?</a> Say what you have, what&#x27;s there and what&#x27;s missing.</li></ul>
 <h2>More Korean words from Level 4</h2><ul class="lists"><li><a href="how-many.html">How many?</a></li>
 <li><a href="sound-words.html">Sound words</a></li>
 <li><a href="telling-the-time.html">Telling the time</a></li>
@@ -67,8 +80,8 @@ h3 { margin: 20px 0 6px; }
 <li><a href="at-the-zoo.html">At the zoo</a></li>
 <li><a href="my-favourite-things.html">My favourite things</a></li>
 <li><a href="asking-for-help.html">Asking for help</a></li>
-<li><a href="final-sounds-g-n-d-r.html">Final sounds ㄱ ㄴ ㄷ ㄹ</a></li>
-<li><a href="final-sounds-m-b-ng.html">Final sounds ㅁ ㅂ ㅇ</a></li>
+<li><a href="final-sounds-g-n-d-r.html">Final sounds <span lang="ko">ㄱ ㄴ ㄷ ㄹ</span></a></li>
+<li><a href="final-sounds-m-b-ng.html">Final sounds <span lang="ko">ㅁ ㅂ ㅇ</span></a></li>
 <li><a href="school-sentences.html">School sentences</a></li></ul>
 </main>
 <script>
@@ -93,7 +106,7 @@ const emptyPlayer = () => {
 voice.addEventListener("ended", () => voice.ended && emptyPlayer());
 document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
-if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+if (/^\/(words|lessons)\//.test(location.pathname)) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
   if (navigator.connection?.saveData) return;
   for (const button of document.querySelectorAll("[data-clip]"))

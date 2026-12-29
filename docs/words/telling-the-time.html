@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Telling the time: Korean words with pictures and sound | Miss Lee&#x27;s Games</title>
-<meta name="description" content="Learn 12 Korean words for kids, with pictures and sound: 한 시, 두 시, 세 시, 네 시, 다섯 시 and more. Free games and printable worksheets.">
+<title>Telling the time in Korean, with English and audio | Miss Lee&#x27;s Games</title>
+<meta name="description" content="12 Korean phrases for kids, with English, pictures and sound: 한 시 (one o&#x27;clock), 두 시 (two o&#x27;clock) and more. Free games and worksheets.">
 <link rel="canonical" href="https://www.missleesgames.com/words/telling-the-time.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miss Lee&#x27;s Games">
-<meta property="og:title" content="Telling the time: Korean words with pictures and sound">
-<meta property="og:description" content="Learn 12 Korean words for kids, with pictures and sound: 한 시, 두 시, 세 시, 네 시, 다섯 시 and more. Free games and printable worksheets.">
+<meta property="og:title" content="Telling the time in Korean, with English and audio">
+<meta property="og:description" content="12 Korean phrases for kids, with English, pictures and sound: 한 시 (one o&#x27;clock), 두 시 (two o&#x27;clock) and more. Free games and worksheets.">
 <meta property="og:url" content="https://www.missleesgames.com/words/telling-the-time.html">
 <meta property="og:image" content="https://www.missleesgames.com/share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,36 +34,48 @@ h3 { margin: 20px 0 6px; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
 .words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
+.words img { font-size: 16px; line-height: 1.3; } /* its text, until it loads */
+[lang="ko"] { word-break: keep-all; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
 @media (prefers-reduced-motion: reduce) { .words img.loading { animation: none; } }
 .words b { font-size: 28px; line-height: 1.3; }
-.words p { margin: 0; }
-.words button { margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.words p, .words .english { margin: 0; }
+.words .english { color: #5f4a53; }
+.words .says { font-size: 20px; font-weight: 700; color: #a3195b; }
+.text { max-width: 720px; }
+.answer { padding: 16px 20px; border-radius: 16px; background: #fff; font-size: 20px; }
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lessons li { padding: 5px 0; }
+summary { cursor: pointer; font-weight: 700; color: #14558c; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+.words button { position: relative; margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .words button:hover { border-color: #35202c; }
 .lists { columns: 260px; margin: 0; padding: 0; list-style: none; }
 .lists li { padding: 5px 0; break-inside: avoid; }
 @media print { header, .go, .words button { display: none; } }
 </style>
+<noscript><style>.words button, .press { display: none; }</style></noscript>
 </head>
 <body>
-<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="../words/">All word lists</a><a href="../lessons/">All lessons</a></header>
 <main>
-<h1>Telling the time <small>Korean words with pictures and sound</small></h1>
-<p>12 Korean words from Level 4. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
+<h1>Telling the time in Korean</h1>
+<p>12 Korean phrases from Level 4, with English, pictures and sound. <span class="press">Press Play to hear each one.</span> Practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-stim">Play games with these words</a><a href="../?set=set-stim&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/7fdeeae00b1b5a05404ec972bff6b9c7.avif"><img src="../pictures/7fdeeae00b1b5a05404ec972bff6b9c7.jpg" alt="한 시" width="130" height="130" loading="lazy"></picture><b lang="ko">한 시</b><p lang="ko">한 시에 공부해요.</p><button data-clip="../audio/232bd1b704cb5dfa8aaa710fcfb23da3.m4a" aria-label="Play 한 시">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/90364100b81944a96a7ef825c5ce28b7.avif"><img src="../pictures/90364100b81944a96a7ef825c5ce28b7.jpg" alt="두 시" width="130" height="130" loading="lazy"></picture><b lang="ko">두 시</b><p lang="ko">두 시에 책을 읽어요.</p><button data-clip="../audio/cd516b1a083de8ac83dcc7df55167e7a.m4a" aria-label="Play 두 시">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/6acb67c6a96644a0d0c6ed331582bbd0.avif"><img src="../pictures/6acb67c6a96644a0d0c6ed331582bbd0.jpg" alt="세 시" width="130" height="130" loading="lazy"></picture><b lang="ko">세 시</b><p lang="ko">세 시에 집에 가요.</p><button data-clip="../audio/3062faf76788666851a29e73d95e3012.m4a" aria-label="Play 세 시">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/df7db82ff78b61c7cb7311b83511c75e.avif"><img src="../pictures/df7db82ff78b61c7cb7311b83511c75e.jpg" alt="네 시" width="130" height="130" loading="lazy"></picture><b lang="ko">네 시</b><p lang="ko">네 시에 친구와 놀아요.</p><button data-clip="../audio/d955ef1f68a3f22c98fe8873edf5e207.m4a" aria-label="Play 네 시">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/dd160b77f256bcaccf07ab766c7108c9.avif"><img src="../pictures/dd160b77f256bcaccf07ab766c7108c9.jpg" alt="다섯 시" width="130" height="130" loading="lazy"></picture><b lang="ko">다섯 시</b><p lang="ko">다섯 시에 숙제를 해요.</p><button data-clip="../audio/6cc242c636a61c0965d4cc20d3022e5d.m4a" aria-label="Play 다섯 시">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/ef18e13e4e7ad89596c058c914a5c0ce.avif"><img src="../pictures/ef18e13e4e7ad89596c058c914a5c0ce.jpg" alt="여섯 시" width="130" height="130" loading="lazy"></picture><b lang="ko">여섯 시</b><p lang="ko">여섯 시에 저녁을 먹어요.</p><button data-clip="../audio/3a1315e1e799438e96a230dbf6391e14.m4a" aria-label="Play 여섯 시">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/8415765882f9059e26d27ea4e2fdfb75.avif"><img src="../pictures/8415765882f9059e26d27ea4e2fdfb75.jpg" alt="일곱 시" width="130" height="130" loading="lazy"></picture><b lang="ko">일곱 시</b><p lang="ko">일곱 시에 일어나요.</p><button data-clip="../audio/7fdb00700046abf79916fed5a06fdb9a.m4a" aria-label="Play 일곱 시">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/1050d28133c19e022eb5fcab96771680.avif"><img src="../pictures/1050d28133c19e022eb5fcab96771680.jpg" alt="여덟 시" width="130" height="130" loading="lazy"></picture><b lang="ko">여덟 시</b><p lang="ko">여덟 시에 밥을 먹어요.</p><button data-clip="../audio/a82bfbd339787355bee083db3982e728.m4a" aria-label="Play 여덟 시">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/2dc2161d714fbfc34f3b398770034313.avif"><img src="../pictures/2dc2161d714fbfc34f3b398770034313.jpg" alt="아홉 시" width="130" height="130" loading="lazy"></picture><b lang="ko">아홉 시</b><p lang="ko">아홉 시에 학교에 가요.</p><button data-clip="../audio/dc8e0f6728212d7d6a827dc18660998c.m4a" aria-label="Play 아홉 시">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/55cc7b99ff9f64f4acdc9612267aec86.avif"><img src="../pictures/55cc7b99ff9f64f4acdc9612267aec86.jpg" alt="열 시" width="130" height="130" loading="lazy"></picture><b lang="ko">열 시</b><p lang="ko">열 시에 과자를 먹어요.</p><button data-clip="../audio/11a1a6ff036836a5309520491d45c9a2.m4a" aria-label="Play 열 시">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/03e4e01e785ca465c60732ad98b352fb.avif"><img src="../pictures/03e4e01e785ca465c60732ad98b352fb.jpg" alt="열한 시" width="130" height="130" loading="lazy"></picture><b lang="ko">열한 시</b><p lang="ko">열한 시에 그림을 그려요.</p><button data-clip="../audio/4ee3b0727b860960fb6b9b5adfbf6393.m4a" aria-label="Play 열한 시">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/e85058cd2aed60f301a596a8aff7c8c5.avif"><img src="../pictures/e85058cd2aed60f301a596a8aff7c8c5.jpg" alt="열두 시" width="130" height="130" loading="lazy"></picture><b lang="ko">열두 시</b><p lang="ko">열두 시에 점심을 먹어요.</p><button data-clip="../audio/c4372cf087c4f9a83a08b920cf540501.m4a" aria-label="Play 열두 시">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/7fdeeae00b1b5a05404ec972bff6b9c7.avif"><img src="../pictures/7fdeeae00b1b5a05404ec972bff6b9c7.jpg" alt="one o&#x27;clock" width="130" height="130" loading="lazy"></picture><b lang="ko">한 시</b><span class="english">one o&#x27;clock</span><p lang="ko">한 시에 공부해요.</p><button data-clip="../audio/232bd1b704cb5dfa8aaa710fcfb23da3.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 한 시</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/90364100b81944a96a7ef825c5ce28b7.avif"><img src="../pictures/90364100b81944a96a7ef825c5ce28b7.jpg" alt="two o&#x27;clock" width="130" height="130" loading="lazy"></picture><b lang="ko">두 시</b><span class="english">two o&#x27;clock</span><p lang="ko">두 시에 책을 읽어요.</p><button data-clip="../audio/cd516b1a083de8ac83dcc7df55167e7a.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 두 시</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/6acb67c6a96644a0d0c6ed331582bbd0.avif"><img src="../pictures/6acb67c6a96644a0d0c6ed331582bbd0.jpg" alt="three o&#x27;clock" width="130" height="130" loading="lazy"></picture><b lang="ko">세 시</b><span class="english">three o&#x27;clock</span><p lang="ko">세 시에 집에 가요.</p><button data-clip="../audio/3062faf76788666851a29e73d95e3012.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 세 시</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/df7db82ff78b61c7cb7311b83511c75e.avif"><img src="../pictures/df7db82ff78b61c7cb7311b83511c75e.jpg" alt="four o&#x27;clock" width="130" height="130" loading="lazy"></picture><b lang="ko">네 시</b><span class="english">four o&#x27;clock</span><p lang="ko">네 시에 친구와 놀아요.</p><button data-clip="../audio/d955ef1f68a3f22c98fe8873edf5e207.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 네 시</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/dd160b77f256bcaccf07ab766c7108c9.avif"><img src="../pictures/dd160b77f256bcaccf07ab766c7108c9.jpg" alt="five o&#x27;clock" width="130" height="130" loading="lazy"></picture><b lang="ko">다섯 시</b><span class="english">five o&#x27;clock</span><p lang="ko">다섯 시에 숙제를 해요.</p><button data-clip="../audio/6cc242c636a61c0965d4cc20d3022e5d.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 다섯 시</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/ef18e13e4e7ad89596c058c914a5c0ce.avif"><img src="../pictures/ef18e13e4e7ad89596c058c914a5c0ce.jpg" alt="six o&#x27;clock" width="130" height="130" loading="lazy"></picture><b lang="ko">여섯 시</b><span class="english">six o&#x27;clock</span><p lang="ko">여섯 시에 저녁을 먹어요.</p><button data-clip="../audio/3a1315e1e799438e96a230dbf6391e14.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 여섯 시</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/8415765882f9059e26d27ea4e2fdfb75.avif"><img src="../pictures/8415765882f9059e26d27ea4e2fdfb75.jpg" alt="seven o&#x27;clock" width="130" height="130" loading="lazy"></picture><b lang="ko">일곱 시</b><span class="english">seven o&#x27;clock</span><p lang="ko">일곱 시에 일어나요.</p><button data-clip="../audio/7fdb00700046abf79916fed5a06fdb9a.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 일곱 시</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/1050d28133c19e022eb5fcab96771680.avif"><img src="../pictures/1050d28133c19e022eb5fcab96771680.jpg" alt="eight o&#x27;clock" width="130" height="130" loading="lazy"></picture><b lang="ko">여덟 시</b><span class="english">eight o&#x27;clock</span><p lang="ko">여덟 시에 밥을 먹어요.</p><button data-clip="../audio/a82bfbd339787355bee083db3982e728.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 여덟 시</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/2dc2161d714fbfc34f3b398770034313.avif"><img src="../pictures/2dc2161d714fbfc34f3b398770034313.jpg" alt="nine o&#x27;clock" width="130" height="130" loading="lazy"></picture><b lang="ko">아홉 시</b><span class="english">nine o&#x27;clock</span><p lang="ko">아홉 시에 학교에 가요.</p><button data-clip="../audio/dc8e0f6728212d7d6a827dc18660998c.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 아홉 시</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/55cc7b99ff9f64f4acdc9612267aec86.avif"><img src="../pictures/55cc7b99ff9f64f4acdc9612267aec86.jpg" alt="ten o&#x27;clock" width="130" height="130" loading="lazy"></picture><b lang="ko">열 시</b><span class="english">ten o&#x27;clock</span><p lang="ko">열 시에 과자를 먹어요.</p><button data-clip="../audio/11a1a6ff036836a5309520491d45c9a2.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 열 시</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/03e4e01e785ca465c60732ad98b352fb.avif"><img src="../pictures/03e4e01e785ca465c60732ad98b352fb.jpg" alt="eleven o&#x27;clock" width="130" height="130" loading="lazy"></picture><b lang="ko">열한 시</b><span class="english">eleven o&#x27;clock</span><p lang="ko">열한 시에 그림을 그려요.</p><button data-clip="../audio/4ee3b0727b860960fb6b9b5adfbf6393.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 열한 시</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/e85058cd2aed60f301a596a8aff7c8c5.avif"><img src="../pictures/e85058cd2aed60f301a596a8aff7c8c5.jpg" alt="twelve o&#x27;clock" width="130" height="130" loading="lazy"></picture><b lang="ko">열두 시</b><span class="english">twelve o&#x27;clock</span><p lang="ko">열두 시에 점심을 먹어요.</p><button data-clip="../audio/c4372cf087c4f9a83a08b920cf540501.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 열두 시</span></button></li></ul>
+<h2>Lessons to go with these words</h2><ul class="lessons"><li><a href="../lessons/korean-place-and-time-e.html">When do you use <span lang="ko">에</span> in Korean?</a> Say where you go, where things are and when things happen.</li></ul>
 <h2>More Korean words from Level 4</h2><ul class="lists"><li><a href="in-my-home.html">In my home</a></li>
 <li><a href="how-many.html">How many?</a></li>
 <li><a href="sound-words.html">Sound words</a></li>
@@ -71,8 +83,8 @@ h3 { margin: 20px 0 6px; }
 <li><a href="at-the-zoo.html">At the zoo</a></li>
 <li><a href="my-favourite-things.html">My favourite things</a></li>
 <li><a href="asking-for-help.html">Asking for help</a></li>
-<li><a href="final-sounds-g-n-d-r.html">Final sounds ㄱ ㄴ ㄷ ㄹ</a></li>
-<li><a href="final-sounds-m-b-ng.html">Final sounds ㅁ ㅂ ㅇ</a></li>
+<li><a href="final-sounds-g-n-d-r.html">Final sounds <span lang="ko">ㄱ ㄴ ㄷ ㄹ</span></a></li>
+<li><a href="final-sounds-m-b-ng.html">Final sounds <span lang="ko">ㅁ ㅂ ㅇ</span></a></li>
 <li><a href="school-sentences.html">School sentences</a></li></ul>
 </main>
 <script>
@@ -97,7 +109,7 @@ const emptyPlayer = () => {
 voice.addEventListener("ended", () => voice.ended && emptyPlayer());
 document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
-if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+if (/^\/(words|lessons)\//.test(location.pathname)) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
   if (navigator.connection?.saveData) return;
   for (const button of document.querySelectorAll("[data-clip]"))

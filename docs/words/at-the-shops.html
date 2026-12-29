@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>At the shops: Korean words with pictures and sound | Miss Lee&#x27;s Games</title>
-<meta name="description" content="Learn 8 Korean words for kids, with pictures and sound: 어서 오세요, 얼마예요?, 오천 원이에요, 비싸요, 싸요 and more. Free games and printable worksheets.">
+<title>Shopping phrases in Korean, with English and audio | Miss Lee&#x27;s Games</title>
+<meta name="description" content="8 Korean words and phrases for kids, with English, pictures and sound: 어서 오세요 (Welcome), 얼마예요? (How much is it?) and more. Free games and worksheets.">
 <link rel="canonical" href="https://www.missleesgames.com/words/at-the-shops.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miss Lee&#x27;s Games">
-<meta property="og:title" content="At the shops: Korean words with pictures and sound">
-<meta property="og:description" content="Learn 8 Korean words for kids, with pictures and sound: 어서 오세요, 얼마예요?, 오천 원이에요, 비싸요, 싸요 and more. Free games and printable worksheets.">
+<meta property="og:title" content="Shopping phrases in Korean, with English and audio">
+<meta property="og:description" content="8 Korean words and phrases for kids, with English, pictures and sound: 어서 오세요 (Welcome), 얼마예요? (How much is it?) and more. Free games and worksheets.">
 <meta property="og:url" content="https://www.missleesgames.com/words/at-the-shops.html">
 <meta property="og:image" content="https://www.missleesgames.com/share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,32 +34,43 @@ h3 { margin: 20px 0 6px; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
 .words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
+.words img { font-size: 16px; line-height: 1.3; } /* its text, until it loads */
+[lang="ko"] { word-break: keep-all; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
 @media (prefers-reduced-motion: reduce) { .words img.loading { animation: none; } }
 .words b { font-size: 28px; line-height: 1.3; }
-.words p { margin: 0; }
-.words button { margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.words p, .words .english { margin: 0; }
+.words .english { color: #5f4a53; }
+.words .says { font-size: 20px; font-weight: 700; color: #a3195b; }
+.text { max-width: 720px; }
+.answer { padding: 16px 20px; border-radius: 16px; background: #fff; font-size: 20px; }
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lessons li { padding: 5px 0; }
+summary { cursor: pointer; font-weight: 700; color: #14558c; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+.words button { position: relative; margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .words button:hover { border-color: #35202c; }
 .lists { columns: 260px; margin: 0; padding: 0; list-style: none; }
 .lists li { padding: 5px 0; break-inside: avoid; }
 @media print { header, .go, .words button { display: none; } }
 </style>
+<noscript><style>.words button, .press { display: none; }</style></noscript>
 </head>
 <body>
-<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="../words/">All word lists</a><a href="../lessons/">All lessons</a></header>
 <main>
-<h1>At the shops <small>Korean words with pictures and sound</small></h1>
-<p>8 Korean words from Level 5. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
+<h1>Shopping phrases in Korean</h1>
+<p>8 Korean words and phrases from Level 5, with English, pictures and sound. <span class="press">Press Play to hear each one.</span> Practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-bshp">Play games with these words</a><a href="../?set=set-bshp&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/b721e3d88b46ead397b0e99c30e1982b.avif"><img src="../pictures/b721e3d88b46ead397b0e99c30e1982b.jpg" alt="어서 오세요" width="130" height="130" loading="lazy"></picture><b lang="ko">어서 오세요</b><button data-clip="../audio/0df13d362d109d87738e932064dd5875.m4a" aria-label="Play 어서 오세요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/02dcbbbe270ba435960fbff371085d28.avif"><img src="../pictures/02dcbbbe270ba435960fbff371085d28.jpg" alt="얼마예요?" width="130" height="130" loading="lazy"></picture><b lang="ko">얼마예요?</b><p lang="ko">이 운동화는 얼마예요?</p><button data-clip="../audio/78956a151f2a012a7688ee2d8331d91b.m4a" aria-label="Play 얼마예요?">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/aad78722bd752e2cc45581007a1813dc.avif"><img src="../pictures/aad78722bd752e2cc45581007a1813dc.jpg" alt="오천 원이에요" width="130" height="130" loading="lazy"></picture><b lang="ko">오천 원이에요</b><p lang="ko">이 양말은 오천 원이에요.</p><button data-clip="../audio/d36b74e9c1063d4ed19a010c7030af9a.m4a" aria-label="Play 오천 원이에요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/4ee2932565240e97a3b361e18f60f9bf.avif"><img src="../pictures/4ee2932565240e97a3b361e18f60f9bf.jpg" alt="비싸요" width="130" height="130" loading="lazy"></picture><b lang="ko">비싸요</b><p lang="ko">이 로봇은 너무 비싸요.</p><button data-clip="../audio/5d092251032f72a287b660eb9cf6b120.m4a" aria-label="Play 비싸요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/30d9b1a33e9c319367fedf7bb77056a7.avif"><img src="../pictures/30d9b1a33e9c319367fedf7bb77056a7.jpg" alt="싸요" width="130" height="130" loading="lazy"></picture><b lang="ko">싸요</b><p lang="ko">이 인형은 싸요.</p><button data-clip="../audio/2f8470c0c9b8e3d60f9a6dbfe7359940.m4a" aria-label="Play 싸요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/1a563bddf23327599c52bd6e4c9e2ab6.avif"><img src="../pictures/1a563bddf23327599c52bd6e4c9e2ab6.jpg" alt="다른 색 있어요?" width="130" height="130" loading="lazy"></picture><b lang="ko">다른 색 있어요?</b><p lang="ko">이 티셔츠는 다른 색 있어요?</p><button data-clip="../audio/6560bb42b746280daad3beb80fbfa1ae.m4a" aria-label="Play 다른 색 있어요?">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/e58703fffcd0edf003ebfb98ade971e8.avif"><img src="../pictures/e58703fffcd0edf003ebfb98ade971e8.jpg" alt="이거 주세요" width="130" height="130" loading="lazy"></picture><b lang="ko">이거 주세요</b><button data-clip="../audio/c383fad2bcb8215cacc4b1b1a8c3fcd5.m4a" aria-label="Play 이거 주세요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/92580b5a5ccbb995a0272c9daa32ecc6.avif"><img src="../pictures/92580b5a5ccbb995a0272c9daa32ecc6.jpg" alt="감사합니다" width="130" height="130" loading="lazy"></picture><b lang="ko">감사합니다</b><button data-clip="../audio/6c5133948240b4c2e814c54c8ceb5917.m4a" aria-label="Play 감사합니다">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/b721e3d88b46ead397b0e99c30e1982b.avif"><img src="../pictures/b721e3d88b46ead397b0e99c30e1982b.jpg" alt="Welcome" width="130" height="130" loading="lazy"></picture><b lang="ko">어서 오세요</b><span class="english">Welcome</span><button data-clip="../audio/0df13d362d109d87738e932064dd5875.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 어서 오세요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/02dcbbbe270ba435960fbff371085d28.avif"><img src="../pictures/02dcbbbe270ba435960fbff371085d28.jpg" alt="How much is it?" width="130" height="130" loading="lazy"></picture><b lang="ko">얼마예요?</b><span class="english">How much is it?</span><p lang="ko">이 운동화는 얼마예요?</p><button data-clip="../audio/78956a151f2a012a7688ee2d8331d91b.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 얼마예요?</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/aad78722bd752e2cc45581007a1813dc.avif"><img src="../pictures/aad78722bd752e2cc45581007a1813dc.jpg" alt="It&#x27;s 5,000 won" width="130" height="130" loading="lazy"></picture><b lang="ko">오천 원이에요</b><span class="english">It&#x27;s 5,000 won</span><p lang="ko">이 양말은 오천 원이에요.</p><button data-clip="../audio/d36b74e9c1063d4ed19a010c7030af9a.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 오천 원이에요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/4ee2932565240e97a3b361e18f60f9bf.avif"><img src="../pictures/4ee2932565240e97a3b361e18f60f9bf.jpg" alt="expensive" width="130" height="130" loading="lazy"></picture><b lang="ko">비싸요</b><span class="english">expensive</span><p lang="ko">이 로봇은 너무 비싸요.</p><button data-clip="../audio/5d092251032f72a287b660eb9cf6b120.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 비싸요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/30d9b1a33e9c319367fedf7bb77056a7.avif"><img src="../pictures/30d9b1a33e9c319367fedf7bb77056a7.jpg" alt="cheap" width="130" height="130" loading="lazy"></picture><b lang="ko">싸요</b><span class="english">cheap</span><p lang="ko">이 인형은 싸요.</p><button data-clip="../audio/2f8470c0c9b8e3d60f9a6dbfe7359940.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 싸요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/1a563bddf23327599c52bd6e4c9e2ab6.avif"><img src="../pictures/1a563bddf23327599c52bd6e4c9e2ab6.jpg" alt="Do you have another colour?" width="130" height="130" loading="lazy"></picture><b lang="ko">다른 색 있어요?</b><span class="english">Do you have another colour?</span><p lang="ko">이 티셔츠는 다른 색 있어요?</p><button data-clip="../audio/6560bb42b746280daad3beb80fbfa1ae.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 다른 색 있어요?</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/e58703fffcd0edf003ebfb98ade971e8.avif"><img src="../pictures/e58703fffcd0edf003ebfb98ade971e8.jpg" alt="This one, please" width="130" height="130" loading="lazy"></picture><b lang="ko">이거 주세요</b><span class="english">This one, please</span><button data-clip="../audio/c383fad2bcb8215cacc4b1b1a8c3fcd5.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 이거 주세요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/92580b5a5ccbb995a0272c9daa32ecc6.avif"><img src="../pictures/92580b5a5ccbb995a0272c9daa32ecc6.jpg" alt="Thank you" width="130" height="130" loading="lazy"></picture><b lang="ko">감사합니다</b><span class="english">Thank you</span><button data-clip="../audio/6c5133948240b4c2e814c54c8ceb5917.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 감사합니다</span></button></li></ul>
 <h2>More Korean words from Level 5</h2><ul class="lists"><li><a href="sports.html">Sports</a></li>
 <li><a href="my-day.html">My day</a></li>
 <li><a href="clothes-shopping.html">Clothes shopping</a></li>
@@ -69,7 +80,7 @@ h3 { margin: 20px 0 6px; }
 <li><a href="two-final-letters-1.html">Two final letters 1</a></li>
 <li><a href="two-final-letters-2.html">Two final letters 2</a></li>
 <li><a href="english-words-in-korean.html">English words in Korean</a></li>
-<li><a href="linking-sounds-chaekeul-kkoti.html">Linking sounds: 책을, 꽃이</a></li></ul>
+<li><a href="linking-sounds-chaekeul-kkoti.html">Linking sounds: <span lang="ko">책을, 꽃이</span></a></li></ul>
 </main>
 <script>
 for (const im of document.querySelectorAll(".words img")) {
@@ -93,7 +104,7 @@ const emptyPlayer = () => {
 voice.addEventListener("ended", () => voice.ended && emptyPlayer());
 document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
-if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+if (/^\/(words|lessons)\//.test(location.pathname)) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
   if (navigator.connection?.saveData) return;
   for (const button of document.querySelectorAll("[data-clip]"))

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Animals: Korean words with pictures and sound | Miss Lee&#x27;s Games</title>
-<meta name="description" content="Learn 8 Korean words for kids, with pictures and sound: 강아지, 고양이, 토끼, 곰, 돼지 and more. Free games and printable worksheets.">
+<title>Animals in Korean, with English and audio | Miss Lee&#x27;s Games</title>
+<meta name="description" content="8 Korean words for kids, with English, pictures and sound: 강아지 (puppy), 고양이 (cat), 토끼 (rabbit), 곰 (bear), 돼지 (pig) and more. Free games and worksheets.">
 <link rel="canonical" href="https://www.missleesgames.com/words/animals.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miss Lee&#x27;s Games">
-<meta property="og:title" content="Animals: Korean words with pictures and sound">
-<meta property="og:description" content="Learn 8 Korean words for kids, with pictures and sound: 강아지, 고양이, 토끼, 곰, 돼지 and more. Free games and printable worksheets.">
+<meta property="og:title" content="Animals in Korean, with English and audio">
+<meta property="og:description" content="8 Korean words for kids, with English, pictures and sound: 강아지 (puppy), 고양이 (cat), 토끼 (rabbit), 곰 (bear), 돼지 (pig) and more. Free games and worksheets.">
 <meta property="og:url" content="https://www.missleesgames.com/words/animals.html">
 <meta property="og:image" content="https://www.missleesgames.com/share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,32 +34,49 @@ h3 { margin: 20px 0 6px; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
 .words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
+.words img { font-size: 16px; line-height: 1.3; } /* its text, until it loads */
+[lang="ko"] { word-break: keep-all; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
 @media (prefers-reduced-motion: reduce) { .words img.loading { animation: none; } }
 .words b { font-size: 28px; line-height: 1.3; }
-.words p { margin: 0; }
-.words button { margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.words p, .words .english { margin: 0; }
+.words .english { color: #5f4a53; }
+.words .says { font-size: 20px; font-weight: 700; color: #a3195b; }
+.text { max-width: 720px; }
+.answer { padding: 16px 20px; border-radius: 16px; background: #fff; font-size: 20px; }
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lessons li { padding: 5px 0; }
+summary { cursor: pointer; font-weight: 700; color: #14558c; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+.words button { position: relative; margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .words button:hover { border-color: #35202c; }
 .lists { columns: 260px; margin: 0; padding: 0; list-style: none; }
 .lists li { padding: 5px 0; break-inside: avoid; }
 @media print { header, .go, .words button { display: none; } }
 </style>
+<noscript><style>.words button, .press { display: none; }</style></noscript>
 </head>
 <body>
-<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="../words/">All word lists</a><a href="../lessons/">All lessons</a></header>
 <main>
-<h1>Animals <small>Korean words with pictures and sound</small></h1>
-<p>8 Korean words. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
+<h1>Animals in Korean</h1>
+<p>8 Korean words, with English, pictures and sound. <span class="press">Press Play to hear each one.</span> Practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=starter-animals">Play games with these words</a><a href="../?set=starter-animals&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/5b4ee257b0105dbbb4d181911d26dfc0.avif"><img src="../pictures/5b4ee257b0105dbbb4d181911d26dfc0.jpg" alt="강아지" width="130" height="130" loading="lazy"></picture><b lang="ko">강아지</b><p lang="ko">강아지가 달려요.</p><button data-clip="../audio/24ab2767429de2a3d66419bcac4e0bfc.m4a" aria-label="Play 강아지">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/603fe7a76102b23450dad811aa04150e.avif"><img src="../pictures/603fe7a76102b23450dad811aa04150e.jpg" alt="고양이" width="130" height="130" loading="lazy"></picture><b lang="ko">고양이</b><p lang="ko">고양이가 자요.</p><button data-clip="../audio/0b176fd5f893a9d37a1bdb09143ee72e.m4a" aria-label="Play 고양이">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/63dad2a3b5d64c52ea8277baf8736976.avif"><img src="../pictures/63dad2a3b5d64c52ea8277baf8736976.jpg" alt="토끼" width="130" height="130" loading="lazy"></picture><b lang="ko">토끼</b><p lang="ko">토끼가 당근을 먹어요.</p><button data-clip="../audio/d68718c18aa41adc153284611dee8251.m4a" aria-label="Play 토끼">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/2d5bb2348b0e82d740d7dc5316dae527.avif"><img src="../pictures/2d5bb2348b0e82d740d7dc5316dae527.jpg" alt="곰" width="130" height="130" loading="lazy"></picture><b lang="ko">곰</b><p lang="ko">곰이 커요.</p><button data-clip="../audio/05ac9edb1f49331da23185c7c8c2a154.m4a" aria-label="Play 곰">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/960563f5b88d2c1689986692c151b335.avif"><img src="../pictures/960563f5b88d2c1689986692c151b335.jpg" alt="돼지" width="130" height="130" loading="lazy"></picture><b lang="ko">돼지</b><p lang="ko">돼지가 밥을 먹어요.</p><button data-clip="../audio/abc9d15e3301f41eb6c553622640466f.m4a" aria-label="Play 돼지">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/197938dac7ff4e4de73ae34d83cafd80.avif"><img src="../pictures/197938dac7ff4e4de73ae34d83cafd80.jpg" alt="호랑이" width="130" height="130" loading="lazy"></picture><b lang="ko">호랑이</b><p lang="ko">호랑이가 무서워요.</p><button data-clip="../audio/02502b5707c3a420247e2d602704de74.m4a" aria-label="Play 호랑이">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/b8df8df15780b2c456abad0c20f42065.avif"><img src="../pictures/b8df8df15780b2c456abad0c20f42065.jpg" alt="원숭이" width="130" height="130" loading="lazy"></picture><b lang="ko">원숭이</b><p lang="ko">원숭이가 바나나를 먹어요.</p><button data-clip="../audio/9db7be862df0c6b266795663bee17769.m4a" aria-label="Play 원숭이">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/77ec82e576e39b46972484f697d79e63.avif"><img src="../pictures/77ec82e576e39b46972484f697d79e63.jpg" alt="물고기" width="130" height="130" loading="lazy"></picture><b lang="ko">물고기</b><p lang="ko">물고기가 헤엄쳐요.</p><button data-clip="../audio/05dbb2ee260ff7597f9277ab6bec54ad.m4a" aria-label="Play 물고기">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/5b4ee257b0105dbbb4d181911d26dfc0.avif"><img src="../pictures/5b4ee257b0105dbbb4d181911d26dfc0.jpg" alt="puppy" width="130" height="130" loading="lazy"></picture><b lang="ko">강아지</b><span class="english">puppy</span><p lang="ko">강아지가 달려요.</p><button data-clip="../audio/24ab2767429de2a3d66419bcac4e0bfc.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 강아지</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/603fe7a76102b23450dad811aa04150e.avif"><img src="../pictures/603fe7a76102b23450dad811aa04150e.jpg" alt="cat" width="130" height="130" loading="lazy"></picture><b lang="ko">고양이</b><span class="english">cat</span><p lang="ko">고양이가 자요.</p><button data-clip="../audio/0b176fd5f893a9d37a1bdb09143ee72e.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 고양이</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/63dad2a3b5d64c52ea8277baf8736976.avif"><img src="../pictures/63dad2a3b5d64c52ea8277baf8736976.jpg" alt="rabbit" width="130" height="130" loading="lazy"></picture><b lang="ko">토끼</b><span class="english">rabbit</span><p lang="ko">토끼가 당근을 먹어요.</p><button data-clip="../audio/d68718c18aa41adc153284611dee8251.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 토끼</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/2d5bb2348b0e82d740d7dc5316dae527.avif"><img src="../pictures/2d5bb2348b0e82d740d7dc5316dae527.jpg" alt="bear" width="130" height="130" loading="lazy"></picture><b lang="ko">곰</b><span class="english">bear</span><p lang="ko">곰이 커요.</p><button data-clip="../audio/05ac9edb1f49331da23185c7c8c2a154.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 곰</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/960563f5b88d2c1689986692c151b335.avif"><img src="../pictures/960563f5b88d2c1689986692c151b335.jpg" alt="pig" width="130" height="130" loading="lazy"></picture><b lang="ko">돼지</b><span class="english">pig</span><p lang="ko">돼지가 밥을 먹어요.</p><button data-clip="../audio/abc9d15e3301f41eb6c553622640466f.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 돼지</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/197938dac7ff4e4de73ae34d83cafd80.avif"><img src="../pictures/197938dac7ff4e4de73ae34d83cafd80.jpg" alt="tiger" width="130" height="130" loading="lazy"></picture><b lang="ko">호랑이</b><span class="english">tiger</span><p lang="ko">호랑이가 무서워요.</p><button data-clip="../audio/02502b5707c3a420247e2d602704de74.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 호랑이</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/b8df8df15780b2c456abad0c20f42065.avif"><img src="../pictures/b8df8df15780b2c456abad0c20f42065.jpg" alt="monkey" width="130" height="130" loading="lazy"></picture><b lang="ko">원숭이</b><span class="english">monkey</span><p lang="ko">원숭이가 바나나를 먹어요.</p><button data-clip="../audio/9db7be862df0c6b266795663bee17769.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 원숭이</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/77ec82e576e39b46972484f697d79e63.avif"><img src="../pictures/77ec82e576e39b46972484f697d79e63.jpg" alt="fish" width="130" height="130" loading="lazy"></picture><b lang="ko">물고기</b><span class="english">fish</span><p lang="ko">물고기가 헤엄쳐요.</p><button data-clip="../audio/05dbb2ee260ff7597f9277ab6bec54ad.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 물고기</span></button></li></ul>
+<h2>Lessons to go with these words</h2><ul class="lessons"><li><a href="../lessons/i-or-ga.html">When do you use <span lang="ko">이</span> or <span lang="ko">가</span>?</a> Show who does something or what is there with <span lang="ko">이</span> or <span lang="ko">가</span>.</li>
+<li><a href="../lessons/korean-yes-no-questions.html">How do you ask a yes or no question in Korean?</a> Ask a question by letting your voice go up at the end.</li>
+<li><a href="../lessons/korean-is-not-anieyo.html">How do you say what something isn&#x27;t in Korean?</a> Say who or what something isn&#x27;t with <span lang="ko">이</span> or <span lang="ko">가</span> and <span lang="ko">아니에요</span>.</li>
+<li><a href="../lessons/korean-adjectives-before-nouns.html">How does <span lang="ko">커요</span> become <span lang="ko">큰</span> in “a big bear”?</a> Change describing words to say things like “a big bear”.</li>
+<li><a href="../lessons/korean-proverbs-for-kids.html">What can Korean proverbs teach us about everyday life?</a> Four old sayings about mistakes, saving, helping and kindness.</li>
+<li><a href="../lessons/korean-sound-words-and-vowels.html">How can a Korean vowel make a splash sound bigger?</a> Hear how a little hop becomes a big bound when a vowel changes.</li></ul>
 <h2>More Korean words</h2><ul class="lists"><li><a href="moving-words.html">Moving words</a></li>
 <li><a href="fruit.html">Fruit</a></li>
 <li><a href="cafe-food.html">Cafe Food</a></li>
@@ -87,7 +104,7 @@ const emptyPlayer = () => {
 voice.addEventListener("ended", () => voice.ended && emptyPlayer());
 document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
-if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+if (/^\/(words|lessons)\//.test(location.pathname)) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
   if (navigator.connection?.saveData) return;
   for (const button of document.querySelectorAll("[data-clip]"))

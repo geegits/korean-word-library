@@ -127,7 +127,7 @@ class ScreenTest(unittest.TestCase):
         server.address = f"http://127.0.0.1:{server.server_port}/"
         return server
 
-    def run_on(self, device, *scripts, address="", site=None, settings=()):
+    def run_on(self, device, *scripts, address="", site=None, settings=("-AppleShowScrollBars", "WhenScrolling")):
         """Runs these scripts in one window, as one. settings: the Mac's own, for this window only."""
         with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as code:
             code.write("\n".join((PROJECT / "tests" / script).read_text(encoding="utf-8") for script in scripts))

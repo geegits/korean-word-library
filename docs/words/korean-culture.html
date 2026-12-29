@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Korean culture: Korean words with pictures and sound | Miss Lee&#x27;s Games</title>
-<meta name="description" content="Learn 8 Korean words for kids, with pictures and sound: 태극기, 한글, 케이팝, 탈춤, 부채춤 and more. Free games and printable worksheets.">
+<title>Korean culture words, with English and audio | Miss Lee&#x27;s Games</title>
+<meta name="description" content="8 Korean words for kids, with English, pictures and sound: 태극기 (Korean flag), 한글, 케이팝 (K-pop), 탈춤 (mask dance) and more. Free games and worksheets.">
 <link rel="canonical" href="https://www.missleesgames.com/words/korean-culture.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miss Lee&#x27;s Games">
-<meta property="og:title" content="Korean culture: Korean words with pictures and sound">
-<meta property="og:description" content="Learn 8 Korean words for kids, with pictures and sound: 태극기, 한글, 케이팝, 탈춤, 부채춤 and more. Free games and printable worksheets.">
+<meta property="og:title" content="Korean culture words, with English and audio">
+<meta property="og:description" content="8 Korean words for kids, with English, pictures and sound: 태극기 (Korean flag), 한글, 케이팝 (K-pop), 탈춤 (mask dance) and more. Free games and worksheets.">
 <meta property="og:url" content="https://www.missleesgames.com/words/korean-culture.html">
 <meta property="og:image" content="https://www.missleesgames.com/share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,32 +34,44 @@ h3 { margin: 20px 0 6px; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
 .words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
+.words img { font-size: 16px; line-height: 1.3; } /* its text, until it loads */
+[lang="ko"] { word-break: keep-all; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
 @media (prefers-reduced-motion: reduce) { .words img.loading { animation: none; } }
 .words b { font-size: 28px; line-height: 1.3; }
-.words p { margin: 0; }
-.words button { margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.words p, .words .english { margin: 0; }
+.words .english { color: #5f4a53; }
+.words .says { font-size: 20px; font-weight: 700; color: #a3195b; }
+.text { max-width: 720px; }
+.answer { padding: 16px 20px; border-radius: 16px; background: #fff; font-size: 20px; }
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lessons li { padding: 5px 0; }
+summary { cursor: pointer; font-weight: 700; color: #14558c; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+.words button { position: relative; margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .words button:hover { border-color: #35202c; }
 .lists { columns: 260px; margin: 0; padding: 0; list-style: none; }
 .lists li { padding: 5px 0; break-inside: avoid; }
 @media print { header, .go, .words button { display: none; } }
 </style>
+<noscript><style>.words button, .press { display: none; }</style></noscript>
 </head>
 <body>
-<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="../words/">All word lists</a><a href="../lessons/">All lessons</a></header>
 <main>
-<h1>Korean culture <small>Korean words with pictures and sound</small></h1>
-<p>8 Korean words from Level 7. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
+<h1>Korean culture words</h1>
+<p>8 Korean words from Level 7, with English, pictures and sound. <span class="press">Press Play to hear each one.</span> Practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-y6-dcul">Play games with these words</a><a href="../?set=set-y6-dcul&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/06368d32c30191711538c4f5e0808ccf.avif"><img src="../pictures/06368d32c30191711538c4f5e0808ccf.jpg" alt="태극기" width="130" height="130" loading="lazy"></picture><b lang="ko">태극기</b><p lang="ko">저는 태극기를 그리고 싶어요.</p><button data-clip="../audio/4d3c067478ca5cc9cd1b0b58ad824fa9.m4a" aria-label="Play 태극기">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/0b1f71992d369bb92d2e12aa4ce3f711.avif"><img src="../pictures/0b1f71992d369bb92d2e12aa4ce3f711.jpg" alt="한글" width="130" height="130" loading="lazy"></picture><b lang="ko">한글</b><p lang="ko">저는 한글을 배우고 싶어요.</p><button data-clip="../audio/a34fc15804722a6c131f7f446445af49.m4a" aria-label="Play 한글">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/876d00d912c79b5bfd1a2df68aeaabf2.avif"><img src="../pictures/876d00d912c79b5bfd1a2df68aeaabf2.jpg" alt="케이팝" width="130" height="130" loading="lazy"></picture><b lang="ko">케이팝</b><p lang="ko">저는 케이팝을 듣고 싶어요.</p><button data-clip="../audio/2b65c05c3a33a750fdc63011bd32997f.m4a" aria-label="Play 케이팝">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/a10ae41beaf026b5b1a6f4e890a0c771.avif"><img src="../pictures/a10ae41beaf026b5b1a6f4e890a0c771.jpg" alt="탈춤" width="130" height="130" loading="lazy"></picture><b lang="ko">탈춤</b><p lang="ko">저는 탈춤을 추고 싶어요.</p><button data-clip="../audio/9d947f32fd2f401d7e67794f393f7a4d.m4a" aria-label="Play 탈춤">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/ba2a6ad4d9c5c48749088f5778eea80c.avif"><img src="../pictures/ba2a6ad4d9c5c48749088f5778eea80c.jpg" alt="부채춤" width="130" height="130" loading="lazy"></picture><b lang="ko">부채춤</b><p lang="ko">저는 부채춤을 추고 싶어요.</p><button data-clip="../audio/78c4dad79375ef25023be4b5d33563a0.m4a" aria-label="Play 부채춤">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/180cee8ee171e1e3bca37b456d7868d2.avif"><img src="../pictures/180cee8ee171e1e3bca37b456d7868d2.jpg" alt="장구" width="130" height="130" loading="lazy"></picture><b lang="ko">장구</b><p lang="ko">저는 장구를 치고 싶어요.</p><button data-clip="../audio/c980fb119c929458a4d71dbe3bc25be1.m4a" aria-label="Play 장구">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/e072e8eb83deefe68f35f98d62a26403.avif"><img src="../pictures/e072e8eb83deefe68f35f98d62a26403.jpg" alt="윷놀이" width="130" height="130" loading="lazy"></picture><b lang="ko">윷놀이</b><p lang="ko">저는 윷놀이를 하고 싶어요.</p><button data-clip="../audio/74c0ff8e07d095213535c507b39d1cf5.m4a" aria-label="Play 윷놀이">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/b0c887997e7f795f8dafd9daec778570.avif"><img src="../pictures/b0c887997e7f795f8dafd9daec778570.jpg" alt="씨름" width="130" height="130" loading="lazy"></picture><b lang="ko">씨름</b><p lang="ko">저는 씨름을 하고 싶어요.</p><button data-clip="../audio/41e9d6092d8d2a56e7299aba468af858.m4a" aria-label="Play 씨름">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/06368d32c30191711538c4f5e0808ccf.avif"><img src="../pictures/06368d32c30191711538c4f5e0808ccf.jpg" alt="Korean flag" width="130" height="130" loading="lazy"></picture><b lang="ko">태극기</b><span class="english">Korean flag</span><p lang="ko">저는 태극기를 그리고 싶어요.</p><button data-clip="../audio/4d3c067478ca5cc9cd1b0b58ad824fa9.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 태극기</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/0b1f71992d369bb92d2e12aa4ce3f711.avif"><img src="../pictures/0b1f71992d369bb92d2e12aa4ce3f711.jpg" alt="Hangeul (Korean alphabet)" width="130" height="130" loading="lazy"></picture><b lang="ko">한글</b><span class="english">Hangeul (Korean alphabet)</span><p lang="ko">저는 한글을 배우고 싶어요.</p><button data-clip="../audio/a34fc15804722a6c131f7f446445af49.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 한글</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/876d00d912c79b5bfd1a2df68aeaabf2.avif"><img src="../pictures/876d00d912c79b5bfd1a2df68aeaabf2.jpg" alt="K-pop" width="130" height="130" loading="lazy"></picture><b lang="ko">케이팝</b><span class="english">K-pop</span><p lang="ko">저는 케이팝을 듣고 싶어요.</p><button data-clip="../audio/2b65c05c3a33a750fdc63011bd32997f.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 케이팝</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/a10ae41beaf026b5b1a6f4e890a0c771.avif"><img src="../pictures/a10ae41beaf026b5b1a6f4e890a0c771.jpg" alt="mask dance" width="130" height="130" loading="lazy"></picture><b lang="ko">탈춤</b><span class="english">mask dance</span><p lang="ko">저는 탈춤을 추고 싶어요.</p><button data-clip="../audio/9d947f32fd2f401d7e67794f393f7a4d.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 탈춤</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/ba2a6ad4d9c5c48749088f5778eea80c.avif"><img src="../pictures/ba2a6ad4d9c5c48749088f5778eea80c.jpg" alt="fan dance" width="130" height="130" loading="lazy"></picture><b lang="ko">부채춤</b><span class="english">fan dance</span><p lang="ko">저는 부채춤을 추고 싶어요.</p><button data-clip="../audio/78c4dad79375ef25023be4b5d33563a0.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 부채춤</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/180cee8ee171e1e3bca37b456d7868d2.avif"><img src="../pictures/180cee8ee171e1e3bca37b456d7868d2.jpg" alt="janggu (drum)" width="130" height="130" loading="lazy"></picture><b lang="ko">장구</b><span class="english">janggu (drum)</span><p lang="ko">저는 장구를 치고 싶어요.</p><button data-clip="../audio/c980fb119c929458a4d71dbe3bc25be1.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 장구</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/e072e8eb83deefe68f35f98d62a26403.avif"><img src="../pictures/e072e8eb83deefe68f35f98d62a26403.jpg" alt="yunnori (board game)" width="130" height="130" loading="lazy"></picture><b lang="ko">윷놀이</b><span class="english">yunnori (board game)</span><p lang="ko">저는 윷놀이를 하고 싶어요.</p><button data-clip="../audio/74c0ff8e07d095213535c507b39d1cf5.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 윷놀이</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/b0c887997e7f795f8dafd9daec778570.avif"><img src="../pictures/b0c887997e7f795f8dafd9daec778570.jpg" alt="Korean wrestling" width="130" height="130" loading="lazy"></picture><b lang="ko">씨름</b><span class="english">Korean wrestling</span><p lang="ko">저는 씨름을 하고 싶어요.</p><button data-clip="../audio/41e9d6092d8d2a56e7299aba468af858.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 씨름</span></button></li></ul>
+<h2>Lessons to go with these words</h2><ul class="lessons"><li><a href="../lessons/korean-nasal-sounds.html">Why does <span lang="ko">국물</span> sound like <span lang="ko">궁물</span>?</a> Find out why <span lang="ko">ㄱ, ㄷ</span> and <span lang="ko">ㅂ</span> can sound like <span lang="ko">ㅇ, ㄴ</span> and <span lang="ko">ㅁ</span>.</li></ul>
 <h2>More Korean words from Level 7</h2><ul class="lists"><li><a href="useful-phrases.html">Useful phrases</a></li>
 <li><a href="travel-plans.html">Travel plans</a></li>
 <li><a href="yesterday-now-tomorrow.html">Yesterday, now, tomorrow</a></li>
@@ -92,7 +104,7 @@ const emptyPlayer = () => {
 voice.addEventListener("ended", () => voice.ended && emptyPlayer());
 document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
-if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+if (/^\/(words|lessons)\//.test(location.pathname)) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
   if (navigator.connection?.saveData) return;
   for (const button of document.querySelectorAll("[data-clip]"))

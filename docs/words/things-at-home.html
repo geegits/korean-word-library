@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Things at home: Korean words with pictures and sound | Miss Lee&#x27;s Games</title>
-<meta name="description" content="Learn 8 Korean words for kids, with pictures and sound: 숟가락, 젓가락, 그릇, 컵, 접시 and more. Free games and printable worksheets.">
+<title>Things at home in Korean, with English and audio | Miss Lee&#x27;s Games</title>
+<meta name="description" content="8 Korean words for kids, with English, pictures and sound: 숟가락 (spoon), 젓가락 (chopsticks), 그릇 (bowl), 컵 (cup) and more. Free games and worksheets.">
 <link rel="canonical" href="https://www.missleesgames.com/words/things-at-home.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miss Lee&#x27;s Games">
-<meta property="og:title" content="Things at home: Korean words with pictures and sound">
-<meta property="og:description" content="Learn 8 Korean words for kids, with pictures and sound: 숟가락, 젓가락, 그릇, 컵, 접시 and more. Free games and printable worksheets.">
+<meta property="og:title" content="Things at home in Korean, with English and audio">
+<meta property="og:description" content="8 Korean words for kids, with English, pictures and sound: 숟가락 (spoon), 젓가락 (chopsticks), 그릇 (bowl), 컵 (cup) and more. Free games and worksheets.">
 <meta property="og:url" content="https://www.missleesgames.com/words/things-at-home.html">
 <meta property="og:image" content="https://www.missleesgames.com/share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,38 +34,52 @@ h3 { margin: 20px 0 6px; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
 .words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
+.words img { font-size: 16px; line-height: 1.3; } /* its text, until it loads */
+[lang="ko"] { word-break: keep-all; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
 @media (prefers-reduced-motion: reduce) { .words img.loading { animation: none; } }
 .words b { font-size: 28px; line-height: 1.3; }
-.words p { margin: 0; }
-.words button { margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.words p, .words .english { margin: 0; }
+.words .english { color: #5f4a53; }
+.words .says { font-size: 20px; font-weight: 700; color: #a3195b; }
+.text { max-width: 720px; }
+.answer { padding: 16px 20px; border-radius: 16px; background: #fff; font-size: 20px; }
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lessons li { padding: 5px 0; }
+summary { cursor: pointer; font-weight: 700; color: #14558c; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+.words button { position: relative; margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .words button:hover { border-color: #35202c; }
 .lists { columns: 260px; margin: 0; padding: 0; list-style: none; }
 .lists li { padding: 5px 0; break-inside: avoid; }
 @media print { header, .go, .words button { display: none; } }
 </style>
+<noscript><style>.words button, .press { display: none; }</style></noscript>
 </head>
 <body>
-<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="../words/">All word lists</a><a href="../lessons/">All lessons</a></header>
 <main>
-<h1>Things at home <small>Korean words with pictures and sound</small></h1>
-<p>8 Korean words from Level 3. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
+<h1>Things at home in Korean</h1>
+<p>8 Korean words from Level 3, with English, pictures and sound. <span class="press">Press Play to hear each one.</span> Practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-zhom">Play games with these words</a><a href="../?set=set-zhom&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/738c4e7967f37bf75838ccafa8721bc9.avif"><img src="../pictures/738c4e7967f37bf75838ccafa8721bc9.jpg" alt="숟가락" width="130" height="130" loading="lazy"></picture><b lang="ko">숟가락</b><p lang="ko">숟가락으로 국을 먹어요.</p><button data-clip="../audio/8cefd21475fd54438194c9e769171acd.m4a" aria-label="Play 숟가락">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/fb74e355a83b190226e955a3939fcc03.avif"><img src="../pictures/fb74e355a83b190226e955a3939fcc03.jpg" alt="젓가락" width="130" height="130" loading="lazy"></picture><b lang="ko">젓가락</b><p lang="ko">젓가락으로 라면을 먹어요.</p><button data-clip="../audio/0c23c3a2a7ab1dbef314de724184f578.m4a" aria-label="Play 젓가락">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/e73fc8d756b939acc670fd68719a41d6.avif"><img src="../pictures/e73fc8d756b939acc670fd68719a41d6.jpg" alt="그릇" width="130" height="130" loading="lazy"></picture><b lang="ko">그릇</b><p lang="ko">그릇에 밥이 있어요.</p><button data-clip="../audio/9d379818634f84f37072d32b6fcda8ca.m4a" aria-label="Play 그릇">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/7a95a02fd98c4ad05120552ffe42e767.avif"><img src="../pictures/7a95a02fd98c4ad05120552ffe42e767.jpg" alt="컵" width="130" height="130" loading="lazy"></picture><b lang="ko">컵</b><p lang="ko">컵에 물이 있어요.</p><button data-clip="../audio/bac6db2d6828b08a60b72d05e25a94f6.m4a" aria-label="Play 컵">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/261bd9ad343d3ddce1adde5dc4c3a6b6.avif"><img src="../pictures/261bd9ad343d3ddce1adde5dc4c3a6b6.jpg" alt="접시" width="130" height="130" loading="lazy"></picture><b lang="ko">접시</b><p lang="ko">접시에 과자가 있어요.</p><button data-clip="../audio/dd02c07d35f950fa3489b3ab7530f865.m4a" aria-label="Play 접시">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/9126cb7567a42e9996dd5613d3a13e62.avif"><img src="../pictures/9126cb7567a42e9996dd5613d3a13e62.jpg" alt="식탁" width="130" height="130" loading="lazy"></picture><b lang="ko">식탁</b><p lang="ko">식탁에서 밥을 먹어요.</p><button data-clip="../audio/5412fcd759f860cacb6fbfd6b8b1da2e.m4a" aria-label="Play 식탁">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/61dd56f25793c1bfd0e6b70563df62cc.avif"><img src="../pictures/61dd56f25793c1bfd0e6b70563df62cc.jpg" alt="베개" width="130" height="130" loading="lazy"></picture><b lang="ko">베개</b><p lang="ko">베개가 부드러워요.</p><button data-clip="../audio/f4d8fad9f1aa79d52884a7366f02c71c.m4a" aria-label="Play 베개">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/1c9a67d0b0bd5caddb12da20a8d62db9.avif"><img src="../pictures/1c9a67d0b0bd5caddb12da20a8d62db9.jpg" alt="이불" width="130" height="130" loading="lazy"></picture><b lang="ko">이불</b><p lang="ko">이불이 따뜻해요.</p><button data-clip="../audio/15a081288d3556a85cf68d8744506029.m4a" aria-label="Play 이불">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/738c4e7967f37bf75838ccafa8721bc9.avif"><img src="../pictures/738c4e7967f37bf75838ccafa8721bc9.jpg" alt="spoon" width="130" height="130" loading="lazy"></picture><b lang="ko">숟가락</b><span class="english">spoon</span><p lang="ko">숟가락으로 국을 먹어요.</p><button data-clip="../audio/8cefd21475fd54438194c9e769171acd.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 숟가락</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/fb74e355a83b190226e955a3939fcc03.avif"><img src="../pictures/fb74e355a83b190226e955a3939fcc03.jpg" alt="chopsticks" width="130" height="130" loading="lazy"></picture><b lang="ko">젓가락</b><span class="english">chopsticks</span><p lang="ko">젓가락으로 라면을 먹어요.</p><button data-clip="../audio/0c23c3a2a7ab1dbef314de724184f578.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 젓가락</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/e73fc8d756b939acc670fd68719a41d6.avif"><img src="../pictures/e73fc8d756b939acc670fd68719a41d6.jpg" alt="bowl" width="130" height="130" loading="lazy"></picture><b lang="ko">그릇</b><span class="english">bowl</span><p lang="ko">그릇에 밥이 있어요.</p><button data-clip="../audio/9d379818634f84f37072d32b6fcda8ca.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 그릇</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/7a95a02fd98c4ad05120552ffe42e767.avif"><img src="../pictures/7a95a02fd98c4ad05120552ffe42e767.jpg" alt="cup" width="130" height="130" loading="lazy"></picture><b lang="ko">컵</b><span class="english">cup</span><p lang="ko">컵에 물이 있어요.</p><button data-clip="../audio/bac6db2d6828b08a60b72d05e25a94f6.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 컵</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/261bd9ad343d3ddce1adde5dc4c3a6b6.avif"><img src="../pictures/261bd9ad343d3ddce1adde5dc4c3a6b6.jpg" alt="plate" width="130" height="130" loading="lazy"></picture><b lang="ko">접시</b><span class="english">plate</span><p lang="ko">접시에 과자가 있어요.</p><button data-clip="../audio/dd02c07d35f950fa3489b3ab7530f865.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 접시</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/9126cb7567a42e9996dd5613d3a13e62.avif"><img src="../pictures/9126cb7567a42e9996dd5613d3a13e62.jpg" alt="dining table" width="130" height="130" loading="lazy"></picture><b lang="ko">식탁</b><span class="english">dining table</span><p lang="ko">식탁에서 밥을 먹어요.</p><button data-clip="../audio/5412fcd759f860cacb6fbfd6b8b1da2e.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 식탁</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/61dd56f25793c1bfd0e6b70563df62cc.avif"><img src="../pictures/61dd56f25793c1bfd0e6b70563df62cc.jpg" alt="pillow" width="130" height="130" loading="lazy"></picture><b lang="ko">베개</b><span class="english">pillow</span><p lang="ko">베개가 부드러워요.</p><button data-clip="../audio/f4d8fad9f1aa79d52884a7366f02c71c.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 베개</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/1c9a67d0b0bd5caddb12da20a8d62db9.avif"><img src="../pictures/1c9a67d0b0bd5caddb12da20a8d62db9.jpg" alt="blanket" width="130" height="130" loading="lazy"></picture><b lang="ko">이불</b><span class="english">blanket</span><p lang="ko">이불이 따뜻해요.</p><button data-clip="../audio/15a081288d3556a85cf68d8744506029.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 이불</span></button></li></ul>
+<h2>Lessons to go with these words</h2><ul class="lessons"><li><a href="../lessons/isseoyo-or-eopseoyo.html">When do you use <span lang="ko">있어요</span> or <span lang="ko">없어요</span>?</a> Say what you have, what&#x27;s there and what&#x27;s missing.</li>
+<li><a href="../lessons/ro-or-euro.html">How do you choose between <span lang="ko">로</span> and <span lang="ko">으로</span>?</a> Say how you travel, what you use or which way you go.</li>
+<li><a href="../lessons/korean-words-for-food-and-eating.html">When does <span lang="ko">식</span> mean eating in Korean?</a> Use <span lang="ko">식</span> to work out words for meals, snacks and eating out.</li></ul>
 <h2>More Korean words from Level 3</h2><ul class="lists"><li><a href="getting-around.html">Getting around</a></li>
 <li><a href="places-i-go.html">Places I go</a></li>
 <li><a href="food-i-like.html">Food I like</a></li>
 <li><a href="animal-sounds.html">Animal sounds</a></li>
 <li><a href="numbers-11-to-20.html">Numbers 11 to 20</a></li>
-<li><a href="numbers-il-to-sip.html">Numbers 일 to 십</a></li>
+<li><a href="numbers-il-to-sip.html">Numbers <span lang="ko">일</span> to <span lang="ko">십</span></a></li>
 <li><a href="counting-people-and-animals.html">Counting people and animals</a></li>
 <li><a href="celebrations.html">Celebrations</a></li>
 <li><a href="school-holidays.html">School holidays</a></li>
@@ -75,10 +89,10 @@ h3 { margin: 20px 0 6px; }
 <li><a href="where-is-it.html">Where is it?</a></li>
 <li><a href="i-cant-do-it.html">I can&#x27;t do it</a></li>
 <li><a href="one-sound-different.html">One sound different</a></li>
-<li><a href="vowels-oe-wi.html">Vowels ㅚ ㅟ</a></li>
-<li><a href="vowels-wa-wo.html">Vowels ㅘ ㅝ</a></li>
-<li><a href="vowels-wae-we-ui.html">Vowels ㅙ ㅞ ㅢ</a></li>
-<li><a href="final-sound-d.html">Final sound ㄷ</a></li>
+<li><a href="vowels-oe-wi.html">Vowels <span lang="ko">ㅚ ㅟ</span></a></li>
+<li><a href="vowels-wa-wo.html">Vowels <span lang="ko">ㅘ ㅝ</span></a></li>
+<li><a href="vowels-wae-we-ui.html">Vowels <span lang="ko">ㅙ ㅞ ㅢ</span></a></li>
+<li><a href="final-sound-d.html">Final sound <span lang="ko">ㄷ</span></a></li>
 <li><a href="words-in-sentences.html">Words in sentences</a></li></ul>
 </main>
 <script>
@@ -103,7 +117,7 @@ const emptyPlayer = () => {
 voice.addEventListener("ended", () => voice.ended && emptyPlayer());
 document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
-if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+if (/^\/(words|lessons)\//.test(location.pathname)) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
   if (navigator.connection?.saveData) return;
   for (const button of document.querySelectorAll("[data-clip]"))

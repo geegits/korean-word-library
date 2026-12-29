@@ -10,7 +10,7 @@ function inGroups(list) {
   return names.map(name => ({ name, sets: list.filter(s => (s.group || "") === name) }));
 }
 // For parents, teachers and search engines, so it's left out of the home screen app.
-const wordLists = () => (isApp() ? null : el("a", { href: "words/" }, "See all the word lists"));
+const wordLists = () => (isApp() ? [] : [el("a", { href: "words/" }, "See all the word lists"), " or ", el("a", { href: "lessons/" }, "all the lessons"), "."]);
 // Students choose to learn sounds or play with words. The first time on a device, they pick a character before that, which sets the style.
 function home() {
   if (visit({})) return;
@@ -54,8 +54,8 @@ function home() {
         : el(
             "p",
             { class: "site" },
-            "Miss Lee's Games: free Korean word games and printable worksheets for primary school children. ",
-            wordLists(),
+            "Miss Lee's Games: free Korean word games, lessons and printable worksheets for primary school children. ",
+            ...wordLists(),
           ),
     ),
   );
@@ -102,7 +102,7 @@ function pickFriend() {
       el("p", { class: "brand" }, "Miss Lee's Games"),
       el("h1", {}, "Who do you want to play with?"),
       friendTiles(home),
-      el("p", {}, "You can change this at any time. ", wordLists()),
+      el("p", {}, "You can change this at any time. ", ...wordLists()),
     ),
   );
   scrollTo(0, 0);

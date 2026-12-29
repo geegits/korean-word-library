@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>One sound different: Korean words with pictures and sound | Miss Lee&#x27;s Games</title>
-<meta name="description" content="Learn 8 Korean words for kids, with pictures and sound: 소, 손, 사, 삼, 파 and more. Free games and printable worksheets.">
+<title>Korean words with one sound different | Miss Lee&#x27;s Games</title>
+<meta name="description" content="8 Korean words for kids, with English, pictures and sound: 소 (cow), 손 (hand), 사 (four), 삼 (three), 파 (spring onion) and more. Free games and worksheets.">
 <link rel="canonical" href="https://www.missleesgames.com/words/one-sound-different.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miss Lee&#x27;s Games">
-<meta property="og:title" content="One sound different: Korean words with pictures and sound">
-<meta property="og:description" content="Learn 8 Korean words for kids, with pictures and sound: 소, 손, 사, 삼, 파 and more. Free games and printable worksheets.">
+<meta property="og:title" content="Korean words with one sound different">
+<meta property="og:description" content="8 Korean words for kids, with English, pictures and sound: 소 (cow), 손 (hand), 사 (four), 삼 (three), 파 (spring onion) and more. Free games and worksheets.">
 <meta property="og:url" content="https://www.missleesgames.com/words/one-sound-different.html">
 <meta property="og:image" content="https://www.missleesgames.com/share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,38 +34,50 @@ h3 { margin: 20px 0 6px; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
 .words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
+.words img { font-size: 16px; line-height: 1.3; } /* its text, until it loads */
+[lang="ko"] { word-break: keep-all; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
 @media (prefers-reduced-motion: reduce) { .words img.loading { animation: none; } }
 .words b { font-size: 28px; line-height: 1.3; }
-.words p { margin: 0; }
-.words button { margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.words p, .words .english { margin: 0; }
+.words .english { color: #5f4a53; }
+.words .says { font-size: 20px; font-weight: 700; color: #a3195b; }
+.text { max-width: 720px; }
+.answer { padding: 16px 20px; border-radius: 16px; background: #fff; font-size: 20px; }
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lessons li { padding: 5px 0; }
+summary { cursor: pointer; font-weight: 700; color: #14558c; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+.words button { position: relative; margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .words button:hover { border-color: #35202c; }
 .lists { columns: 260px; margin: 0; padding: 0; list-style: none; }
 .lists li { padding: 5px 0; break-inside: avoid; }
 @media print { header, .go, .words button { display: none; } }
 </style>
+<noscript><style>.words button, .press { display: none; }</style></noscript>
 </head>
 <body>
-<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="../words/">All word lists</a><a href="../lessons/">All lessons</a></header>
 <main>
-<h1>One sound different <small>Korean words with pictures and sound</small></h1>
-<p>8 Korean words from Level 3. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
+<h1>Korean words with one sound different</h1>
+<p>8 Korean words from Level 3, with English, pictures and sound. <span class="press">Press Play to hear each one.</span> Practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-y2-zpa">Play games with these words</a><a href="../?set=set-y2-zpa&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/6eacffe42d790f798daaf3db82944ad6.avif"><img src="../pictures/6eacffe42d790f798daaf3db82944ad6.jpg" alt="소" width="130" height="130" loading="lazy"></picture><b lang="ko">소</b><button data-clip="../audio/1299c7f7e2ecccbf73a426bd5ef6f69d.m4a" aria-label="Play 소">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/43ac6f0fb373569db81810f62b0413b3.avif"><img src="../pictures/43ac6f0fb373569db81810f62b0413b3.jpg" alt="손" width="130" height="130" loading="lazy"></picture><b lang="ko">손</b><button data-clip="../audio/bde599e10712772e329f7dd367fe302b.m4a" aria-label="Play 손">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/9d41507de3d7efd5be5ecac5d4bc2b24.avif"><img src="../pictures/9d41507de3d7efd5be5ecac5d4bc2b24.jpg" alt="사" width="130" height="130" loading="lazy"></picture><b lang="ko">사</b><button data-clip="../audio/0090a53b13b5eb8712dc73ece255fa45.m4a" aria-label="Play 사">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/bb36e0a33dc411b33898f81adc1e5ba3.avif"><img src="../pictures/bb36e0a33dc411b33898f81adc1e5ba3.jpg" alt="삼" width="130" height="130" loading="lazy"></picture><b lang="ko">삼</b><button data-clip="../audio/4ada410ea05e3faff8e2c240ac8816a2.m4a" aria-label="Play 삼">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/f0a62705bcca40a7ed48cbee07a0bbc3.avif"><img src="../pictures/f0a62705bcca40a7ed48cbee07a0bbc3.jpg" alt="파" width="130" height="130" loading="lazy"></picture><b lang="ko">파</b><button data-clip="../audio/924fa6fa210a198c26f79d854f70724b.m4a" aria-label="Play 파">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/1de940b17ceea49fa6308b34ad18b75f.avif"><img src="../pictures/1de940b17ceea49fa6308b34ad18b75f.jpg" alt="팔" width="130" height="130" loading="lazy"></picture><b lang="ko">팔</b><button data-clip="../audio/ee3436e2ebcf7d6bee956eae1de407dd.m4a" aria-label="Play 팔">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/8110947809ea392b304c6407cff74e6a.avif"><img src="../pictures/8110947809ea392b304c6407cff74e6a.jpg" alt="코" width="130" height="130" loading="lazy"></picture><b lang="ko">코</b><button data-clip="../audio/4b30e7920b77cf35272fbd7c6264d55f.m4a" aria-label="Play 코">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/83474eb9b193a7e09abf9a7050c939a9.avif"><img src="../pictures/83474eb9b193a7e09abf9a7050c939a9.jpg" alt="콩" width="130" height="130" loading="lazy"></picture><b lang="ko">콩</b><button data-clip="../audio/048ed41f4166e4532965e1e53a076a5e.m4a" aria-label="Play 콩">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/6eacffe42d790f798daaf3db82944ad6.avif"><img src="../pictures/6eacffe42d790f798daaf3db82944ad6.jpg" alt="cow" width="130" height="130" loading="lazy"></picture><b lang="ko">소</b><span class="english">cow</span><button data-clip="../audio/1299c7f7e2ecccbf73a426bd5ef6f69d.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 소</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/43ac6f0fb373569db81810f62b0413b3.avif"><img src="../pictures/43ac6f0fb373569db81810f62b0413b3.jpg" alt="hand" width="130" height="130" loading="lazy"></picture><b lang="ko">손</b><span class="english">hand</span><button data-clip="../audio/bde599e10712772e329f7dd367fe302b.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 손</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/9d41507de3d7efd5be5ecac5d4bc2b24.avif"><img src="../pictures/9d41507de3d7efd5be5ecac5d4bc2b24.jpg" alt="four" width="130" height="130" loading="lazy"></picture><b lang="ko">사</b><span class="english">four</span><button data-clip="../audio/0090a53b13b5eb8712dc73ece255fa45.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 사</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/bb36e0a33dc411b33898f81adc1e5ba3.avif"><img src="../pictures/bb36e0a33dc411b33898f81adc1e5ba3.jpg" alt="three" width="130" height="130" loading="lazy"></picture><b lang="ko">삼</b><span class="english">three</span><button data-clip="../audio/4ada410ea05e3faff8e2c240ac8816a2.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 삼</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/f0a62705bcca40a7ed48cbee07a0bbc3.avif"><img src="../pictures/f0a62705bcca40a7ed48cbee07a0bbc3.jpg" alt="spring onion" width="130" height="130" loading="lazy"></picture><b lang="ko">파</b><span class="english">spring onion</span><button data-clip="../audio/924fa6fa210a198c26f79d854f70724b.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 파</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/1de940b17ceea49fa6308b34ad18b75f.avif"><img src="../pictures/1de940b17ceea49fa6308b34ad18b75f.jpg" alt="arm" width="130" height="130" loading="lazy"></picture><b lang="ko">팔</b><span class="english">arm</span><button data-clip="../audio/ee3436e2ebcf7d6bee956eae1de407dd.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 팔</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/8110947809ea392b304c6407cff74e6a.avif"><img src="../pictures/8110947809ea392b304c6407cff74e6a.jpg" alt="nose" width="130" height="130" loading="lazy"></picture><b lang="ko">코</b><span class="english">nose</span><button data-clip="../audio/4b30e7920b77cf35272fbd7c6264d55f.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 코</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/83474eb9b193a7e09abf9a7050c939a9.avif"><img src="../pictures/83474eb9b193a7e09abf9a7050c939a9.jpg" alt="beans" width="130" height="130" loading="lazy"></picture><b lang="ko">콩</b><span class="english">beans</span><button data-clip="../audio/048ed41f4166e4532965e1e53a076a5e.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 콩</span></button></li></ul>
+<h2>Lessons to go with these words</h2><ul class="lessons"><li><a href="../lessons/korean-bottom-letters.html">What does a bottom letter do in a Korean block?</a> Put a consonant at the bottom of a block and listen to how it ends.</li></ul>
 <h2>More Korean words from Level 3</h2><ul class="lists"><li><a href="getting-around.html">Getting around</a></li>
 <li><a href="places-i-go.html">Places I go</a></li>
 <li><a href="food-i-like.html">Food I like</a></li>
 <li><a href="animal-sounds.html">Animal sounds</a></li>
 <li><a href="numbers-11-to-20.html">Numbers 11 to 20</a></li>
-<li><a href="numbers-il-to-sip.html">Numbers 일 to 십</a></li>
+<li><a href="numbers-il-to-sip.html">Numbers <span lang="ko">일</span> to <span lang="ko">십</span></a></li>
 <li><a href="counting-people-and-animals.html">Counting people and animals</a></li>
 <li><a href="celebrations.html">Celebrations</a></li>
 <li><a href="things-at-home.html">Things at home</a></li>
@@ -75,10 +87,10 @@ h3 { margin: 20px 0 6px; }
 <li><a href="months-of-the-year.html">Months of the year</a></li>
 <li><a href="where-is-it.html">Where is it?</a></li>
 <li><a href="i-cant-do-it.html">I can&#x27;t do it</a></li>
-<li><a href="vowels-oe-wi.html">Vowels ㅚ ㅟ</a></li>
-<li><a href="vowels-wa-wo.html">Vowels ㅘ ㅝ</a></li>
-<li><a href="vowels-wae-we-ui.html">Vowels ㅙ ㅞ ㅢ</a></li>
-<li><a href="final-sound-d.html">Final sound ㄷ</a></li>
+<li><a href="vowels-oe-wi.html">Vowels <span lang="ko">ㅚ ㅟ</span></a></li>
+<li><a href="vowels-wa-wo.html">Vowels <span lang="ko">ㅘ ㅝ</span></a></li>
+<li><a href="vowels-wae-we-ui.html">Vowels <span lang="ko">ㅙ ㅞ ㅢ</span></a></li>
+<li><a href="final-sound-d.html">Final sound <span lang="ko">ㄷ</span></a></li>
 <li><a href="words-in-sentences.html">Words in sentences</a></li></ul>
 </main>
 <script>
@@ -103,7 +115,7 @@ const emptyPlayer = () => {
 voice.addEventListener("ended", () => voice.ended && emptyPlayer());
 document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
-if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+if (/^\/(words|lessons)\//.test(location.pathname)) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
   if (navigator.connection?.saveData) return;
   for (const button of document.querySelectorAll("[data-clip]"))

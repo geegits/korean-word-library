@@ -9,6 +9,12 @@ window.setTimeout = (does, ms) => setTimer(does, ms / 5);
 window.matchMedia = q => (q.includes("reduced-motion") ? { matches: true } : media(q));
 learnPage();
 await checkPage("Learn");
+// Each lesson has a page for search engines, in the same place in the list. pages.py makes them from src/learn/lesson-pages.json.
+const listed = new DOMParser().parseFromString(await (await fetch("lessons/")).text(), "text/html"),
+  linked = [...listed.querySelectorAll(".lessons a")].map(a => a.getAttribute("href").split("/").pop()),
+  written = await Promise.all(linked.map(async name => new URL(new DOMParser().parseFromString(await (await fetch("lessons/" + name)).text(), "text/html").querySelector(".go a").getAttribute("href"), location.href).searchParams.get("learn"))),
+  inOrder = LEARN_TABS.flatMap(([, , , lessons]) => [...new Set(Object.values(lessons).map(l => l.group))].flatMap(group => Object.keys(lessons).filter(id => lessons[id].group === group)));
+if (written.join() !== inOrder.join()) problems.push(`lesson-pages.json has ${written.join()}, but the lessons are ${inOrder.join()}`);
 for (const [id, lesson] of Object.entries(LESSONS)) {
   const { name } = lesson;
   for (const word of wordsOf(lesson)) {

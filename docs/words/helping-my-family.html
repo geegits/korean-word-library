@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Helping my family: Korean words with pictures and sound | Miss Lee&#x27;s Games</title>
-<meta name="description" content="Learn 8 Korean words for kids, with pictures and sound: 요리해요, 설거지해요, 청소해요, 빨래해요, 상을 차려요 and more. Free games and printable worksheets.">
+<title>Chores and helping at home in Korean, with English and audio | Miss Lee&#x27;s Games</title>
+<meta name="description" content="8 Korean words and phrases for kids, with English, pictures and sound: 요리해요 (cook), 설거지해요 (wash the dishes) and more. Free games and worksheets.">
 <link rel="canonical" href="https://www.missleesgames.com/words/helping-my-family.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miss Lee&#x27;s Games">
-<meta property="og:title" content="Helping my family: Korean words with pictures and sound">
-<meta property="og:description" content="Learn 8 Korean words for kids, with pictures and sound: 요리해요, 설거지해요, 청소해요, 빨래해요, 상을 차려요 and more. Free games and printable worksheets.">
+<meta property="og:title" content="Chores and helping at home in Korean, with English and audio">
+<meta property="og:description" content="8 Korean words and phrases for kids, with English, pictures and sound: 요리해요 (cook), 설거지해요 (wash the dishes) and more. Free games and worksheets.">
 <meta property="og:url" content="https://www.missleesgames.com/words/helping-my-family.html">
 <meta property="og:image" content="https://www.missleesgames.com/share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,32 +34,44 @@ h3 { margin: 20px 0 6px; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
 .words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
+.words img { font-size: 16px; line-height: 1.3; } /* its text, until it loads */
+[lang="ko"] { word-break: keep-all; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
 @media (prefers-reduced-motion: reduce) { .words img.loading { animation: none; } }
 .words b { font-size: 28px; line-height: 1.3; }
-.words p { margin: 0; }
-.words button { margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.words p, .words .english { margin: 0; }
+.words .english { color: #5f4a53; }
+.words .says { font-size: 20px; font-weight: 700; color: #a3195b; }
+.text { max-width: 720px; }
+.answer { padding: 16px 20px; border-radius: 16px; background: #fff; font-size: 20px; }
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lessons li { padding: 5px 0; }
+summary { cursor: pointer; font-weight: 700; color: #14558c; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+.words button { position: relative; margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .words button:hover { border-color: #35202c; }
 .lists { columns: 260px; margin: 0; padding: 0; list-style: none; }
 .lists li { padding: 5px 0; break-inside: avoid; }
 @media print { header, .go, .words button { display: none; } }
 </style>
+<noscript><style>.words button, .press { display: none; }</style></noscript>
 </head>
 <body>
-<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="../words/">All word lists</a><a href="../lessons/">All lessons</a></header>
 <main>
-<h1>Helping my family <small>Korean words with pictures and sound</small></h1>
-<p>8 Korean words from Level 5. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
+<h1>Chores and helping at home in Korean</h1>
+<p>8 Korean words and phrases from Level 5, with English, pictures and sound. <span class="press">Press Play to hear each one.</span> Practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-bhel">Play games with these words</a><a href="../?set=set-bhel&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/dd5b1c3ede0efa657f6981ce25d9fd51.avif"><img src="../pictures/dd5b1c3ede0efa657f6981ce25d9fd51.jpg" alt="요리해요" width="130" height="130" loading="lazy"></picture><b lang="ko">요리해요</b><p lang="ko">아빠는 부엌에서 요리해요.</p><button data-clip="../audio/20f8527fee2b925b2e2a1e6cd67d90b6.m4a" aria-label="Play 요리해요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/8f83e52579fac26b57ea7497c11d81ca.avif"><img src="../pictures/8f83e52579fac26b57ea7497c11d81ca.jpg" alt="설거지해요" width="130" height="130" loading="lazy"></picture><b lang="ko">설거지해요</b><p lang="ko">형은 저녁에 설거지해요.</p><button data-clip="../audio/6635cf1e4bf696cc3e484f8e01e16adc.m4a" aria-label="Play 설거지해요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/b1bce7bd5fc4fa27495566cf91b36f14.avif"><img src="../pictures/b1bce7bd5fc4fa27495566cf91b36f14.jpg" alt="청소해요" width="130" height="130" loading="lazy"></picture><b lang="ko">청소해요</b><p lang="ko">저는 제 방을 청소해요.</p><button data-clip="../audio/b69257e69834bf6f40ac8b1c3906dc02.m4a" aria-label="Play 청소해요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/52e46713ef10ac079f9c805bebcd2365.avif"><img src="../pictures/52e46713ef10ac079f9c805bebcd2365.jpg" alt="빨래해요" width="130" height="130" loading="lazy"></picture><b lang="ko">빨래해요</b><p lang="ko">할아버지는 아침에 빨래해요.</p><button data-clip="../audio/4bedd120b8883133c4de6343d2bc1501.m4a" aria-label="Play 빨래해요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/b3c2f0bd51a763cb6f9f9745e543afa3.avif"><img src="../pictures/b3c2f0bd51a763cb6f9f9745e543afa3.jpg" alt="상을 차려요" width="130" height="130" loading="lazy"></picture><b lang="ko">상을 차려요</b><p lang="ko">우리는 같이 상을 차려요.</p><button data-clip="../audio/3da42c2c1d39ef9af6e52f0868e3ea28.m4a" aria-label="Play 상을 차려요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/fad305d38a25333aa4a3b1806ff9b8be.avif"><img src="../pictures/fad305d38a25333aa4a3b1806ff9b8be.jpg" alt="꽃에 물을 줘요" width="130" height="130" loading="lazy"></picture><b lang="ko">꽃에 물을 줘요</b><p lang="ko">할머니는 꽃에 물을 줘요.</p><button data-clip="../audio/0ece5b360f199d6f8eec60932069e4af.m4a" aria-label="Play 꽃에 물을 줘요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/8deede7f87bae0b6deeac7480be2d6f5.avif"><img src="../pictures/8deede7f87bae0b6deeac7480be2d6f5.jpg" alt="쓰레기를 버려요" width="130" height="130" loading="lazy"></picture><b lang="ko">쓰레기를 버려요</b><p lang="ko">오빠는 쓰레기를 버려요.</p><button data-clip="../audio/c1af9308f1014ea9091c49d3c1f87689.m4a" aria-label="Play 쓰레기를 버려요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/ad683eae08731a51f9322e807646c373.avif"><img src="../pictures/ad683eae08731a51f9322e807646c373.jpg" alt="아기를 돌봐요" width="130" height="130" loading="lazy"></picture><b lang="ko">아기를 돌봐요</b><p lang="ko">누나는 아기를 돌봐요.</p><button data-clip="../audio/40f4c1b0c2cc93613c532f76804b616f.m4a" aria-label="Play 아기를 돌봐요">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/dd5b1c3ede0efa657f6981ce25d9fd51.avif"><img src="../pictures/dd5b1c3ede0efa657f6981ce25d9fd51.jpg" alt="cook" width="130" height="130" loading="lazy"></picture><b lang="ko">요리해요</b><span class="english">cook</span><p lang="ko">아빠는 부엌에서 요리해요.</p><button data-clip="../audio/20f8527fee2b925b2e2a1e6cd67d90b6.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 요리해요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/8f83e52579fac26b57ea7497c11d81ca.avif"><img src="../pictures/8f83e52579fac26b57ea7497c11d81ca.jpg" alt="wash the dishes" width="130" height="130" loading="lazy"></picture><b lang="ko">설거지해요</b><span class="english">wash the dishes</span><p lang="ko">형은 저녁에 설거지해요.</p><button data-clip="../audio/6635cf1e4bf696cc3e484f8e01e16adc.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 설거지해요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/b1bce7bd5fc4fa27495566cf91b36f14.avif"><img src="../pictures/b1bce7bd5fc4fa27495566cf91b36f14.jpg" alt="clean" width="130" height="130" loading="lazy"></picture><b lang="ko">청소해요</b><span class="english">clean</span><p lang="ko">저는 제 방을 청소해요.</p><button data-clip="../audio/b69257e69834bf6f40ac8b1c3906dc02.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 청소해요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/52e46713ef10ac079f9c805bebcd2365.avif"><img src="../pictures/52e46713ef10ac079f9c805bebcd2365.jpg" alt="do the washing" width="130" height="130" loading="lazy"></picture><b lang="ko">빨래해요</b><span class="english">do the washing</span><p lang="ko">할아버지는 아침에 빨래해요.</p><button data-clip="../audio/4bedd120b8883133c4de6343d2bc1501.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 빨래해요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/b3c2f0bd51a763cb6f9f9745e543afa3.avif"><img src="../pictures/b3c2f0bd51a763cb6f9f9745e543afa3.jpg" alt="set the table" width="130" height="130" loading="lazy"></picture><b lang="ko">상을 차려요</b><span class="english">set the table</span><p lang="ko">우리는 같이 상을 차려요.</p><button data-clip="../audio/3da42c2c1d39ef9af6e52f0868e3ea28.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 상을 차려요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/fad305d38a25333aa4a3b1806ff9b8be.avif"><img src="../pictures/fad305d38a25333aa4a3b1806ff9b8be.jpg" alt="water the flowers" width="130" height="130" loading="lazy"></picture><b lang="ko">꽃에 물을 줘요</b><span class="english">water the flowers</span><p lang="ko">할머니는 꽃에 물을 줘요.</p><button data-clip="../audio/0ece5b360f199d6f8eec60932069e4af.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 꽃에 물을 줘요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/8deede7f87bae0b6deeac7480be2d6f5.avif"><img src="../pictures/8deede7f87bae0b6deeac7480be2d6f5.jpg" alt="take out the rubbish" width="130" height="130" loading="lazy"></picture><b lang="ko">쓰레기를 버려요</b><span class="english">take out the rubbish</span><p lang="ko">오빠는 쓰레기를 버려요.</p><button data-clip="../audio/c1af9308f1014ea9091c49d3c1f87689.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 쓰레기를 버려요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/ad683eae08731a51f9322e807646c373.avif"><img src="../pictures/ad683eae08731a51f9322e807646c373.jpg" alt="look after the baby" width="130" height="130" loading="lazy"></picture><b lang="ko">아기를 돌봐요</b><span class="english">look after the baby</span><p lang="ko">누나는 아기를 돌봐요.</p><button data-clip="../audio/40f4c1b0c2cc93613c532f76804b616f.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 아기를 돌봐요</span></button></li></ul>
+<h2>Lessons to go with these words</h2><ul class="lessons"><li><a href="../lessons/korean-proverbs-for-kids.html">What can Korean proverbs teach us about everyday life?</a> Four old sayings about mistakes, saving, helping and kindness.</li></ul>
 <h2>More Korean words from Level 5</h2><ul class="lists"><li><a href="sports.html">Sports</a></li>
 <li><a href="my-day.html">My day</a></li>
 <li><a href="clothes-shopping.html">Clothes shopping</a></li>
@@ -69,7 +81,7 @@ h3 { margin: 20px 0 6px; }
 <li><a href="two-final-letters-1.html">Two final letters 1</a></li>
 <li><a href="two-final-letters-2.html">Two final letters 2</a></li>
 <li><a href="english-words-in-korean.html">English words in Korean</a></li>
-<li><a href="linking-sounds-chaekeul-kkoti.html">Linking sounds: 책을, 꽃이</a></li></ul>
+<li><a href="linking-sounds-chaekeul-kkoti.html">Linking sounds: <span lang="ko">책을, 꽃이</span></a></li></ul>
 </main>
 <script>
 for (const im of document.querySelectorAll(".words img")) {
@@ -93,7 +105,7 @@ const emptyPlayer = () => {
 voice.addEventListener("ended", () => voice.ended && emptyPlayer());
 document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
-if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+if (/^\/(words|lessons)\//.test(location.pathname)) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
   if (navigator.connection?.saveData) return;
   for (const button of document.querySelectorAll("[data-clip]"))

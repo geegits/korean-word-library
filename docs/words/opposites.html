@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Opposites: Korean words with pictures and sound | Miss Lee&#x27;s Games</title>
-<meta name="description" content="Learn 8 Korean words for kids, with pictures and sound: 커요, 작아요, 빨라요, 느려요, 더워요 and more. Free games and printable worksheets.">
+<title>Opposites in Korean, with English and audio | Miss Lee&#x27;s Games</title>
+<meta name="description" content="8 Korean words for kids, with English, pictures and sound: 커요 (big), 작아요 (small), 빨라요 (fast), 느려요 (slow), 더워요 (hot) and more. Free games and worksheets.">
 <link rel="canonical" href="https://www.missleesgames.com/words/opposites.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miss Lee&#x27;s Games">
-<meta property="og:title" content="Opposites: Korean words with pictures and sound">
-<meta property="og:description" content="Learn 8 Korean words for kids, with pictures and sound: 커요, 작아요, 빨라요, 느려요, 더워요 and more. Free games and printable worksheets.">
+<meta property="og:title" content="Opposites in Korean, with English and audio">
+<meta property="og:description" content="8 Korean words for kids, with English, pictures and sound: 커요 (big), 작아요 (small), 빨라요 (fast), 느려요 (slow), 더워요 (hot) and more. Free games and worksheets.">
 <meta property="og:url" content="https://www.missleesgames.com/words/opposites.html">
 <meta property="og:image" content="https://www.missleesgames.com/share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,32 +34,47 @@ h3 { margin: 20px 0 6px; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
 .words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
+.words img { font-size: 16px; line-height: 1.3; } /* its text, until it loads */
+[lang="ko"] { word-break: keep-all; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
 @media (prefers-reduced-motion: reduce) { .words img.loading { animation: none; } }
 .words b { font-size: 28px; line-height: 1.3; }
-.words p { margin: 0; }
-.words button { margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.words p, .words .english { margin: 0; }
+.words .english { color: #5f4a53; }
+.words .says { font-size: 20px; font-weight: 700; color: #a3195b; }
+.text { max-width: 720px; }
+.answer { padding: 16px 20px; border-radius: 16px; background: #fff; font-size: 20px; }
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lessons li { padding: 5px 0; }
+summary { cursor: pointer; font-weight: 700; color: #14558c; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+.words button { position: relative; margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .words button:hover { border-color: #35202c; }
 .lists { columns: 260px; margin: 0; padding: 0; list-style: none; }
 .lists li { padding: 5px 0; break-inside: avoid; }
 @media print { header, .go, .words button { display: none; } }
 </style>
+<noscript><style>.words button, .press { display: none; }</style></noscript>
 </head>
 <body>
-<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="../words/">All word lists</a><a href="../lessons/">All lessons</a></header>
 <main>
-<h1>Opposites <small>Korean words with pictures and sound</small></h1>
-<p>8 Korean words from Level 6. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
+<h1>Opposites in Korean</h1>
+<p>8 Korean words from Level 6, with English, pictures and sound. <span class="press">Press Play to hear each one.</span> Practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-y5-copp">Play games with these words</a><a href="../?set=set-y5-copp&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/e1711007fb2f2e407021d71447a37826.avif"><img src="../pictures/e1711007fb2f2e407021d71447a37826.jpg" alt="커요" width="130" height="130" loading="lazy"></picture><b lang="ko">커요</b><p lang="ko">코끼리는 쥐보다 커요.</p><button data-clip="../audio/1030790dddc31159c94a53a6012dd403.m4a" aria-label="Play 커요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/2ed61eaf2a2c996a7a37b656c61872cd.avif"><img src="../pictures/2ed61eaf2a2c996a7a37b656c61872cd.jpg" alt="작아요" width="130" height="130" loading="lazy"></picture><b lang="ko">작아요</b><p lang="ko">개미는 사과보다 작아요.</p><button data-clip="../audio/6f0cc2a63999e351c4e4c7802398b7cb.m4a" aria-label="Play 작아요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/acf9bff673cca93e2d4fbf0cb93408ce.avif"><img src="../pictures/acf9bff673cca93e2d4fbf0cb93408ce.jpg" alt="빨라요" width="130" height="130" loading="lazy"></picture><b lang="ko">빨라요</b><p lang="ko">치타는 사자보다 빨라요.</p><button data-clip="../audio/d3d6ec31b896216f41c305b0f8eb5cc1.m4a" aria-label="Play 빨라요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/51a739b163899c1ae5d707af3dabbb83.avif"><img src="../pictures/51a739b163899c1ae5d707af3dabbb83.jpg" alt="느려요" width="130" height="130" loading="lazy"></picture><b lang="ko">느려요</b><p lang="ko">거북이는 토끼보다 느려요.</p><button data-clip="../audio/82eb77e62a2100756d943c924872bd48.m4a" aria-label="Play 느려요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/2795b4fb773d90b9f1d4c849b9e98d3c.avif"><img src="../pictures/2795b4fb773d90b9f1d4c849b9e98d3c.jpg" alt="더워요" width="130" height="130" loading="lazy"></picture><b lang="ko">더워요</b><p lang="ko">오늘은 어제보다 더워요.</p><button data-clip="../audio/44613b5af9c25ca71214693099ece931.m4a" aria-label="Play 더워요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/8d731c04f03cab8b29559ac2e5cea637.avif"><img src="../pictures/8d731c04f03cab8b29559ac2e5cea637.jpg" alt="추워요" width="130" height="130" loading="lazy"></picture><b lang="ko">추워요</b><p lang="ko">한국 겨울은 호주 겨울보다 추워요.</p><button data-clip="../audio/8460a4866763b4b007672eb782a2902a.m4a" aria-label="Play 추워요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/58cffbb8a2b8cb8dff6e80e2f592fbb4.avif"><img src="../pictures/58cffbb8a2b8cb8dff6e80e2f592fbb4.jpg" alt="무거워요" width="130" height="130" loading="lazy"></picture><b lang="ko">무거워요</b><p lang="ko">돌은 무거워요.</p><button data-clip="../audio/663410ba53823aabda4871b19575209e.m4a" aria-label="Play 무거워요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/7db7bb19e8d00b2cd0c8f0604c6d3764.avif"><img src="../pictures/7db7bb19e8d00b2cd0c8f0604c6d3764.jpg" alt="가벼워요" width="130" height="130" loading="lazy"></picture><b lang="ko">가벼워요</b><p lang="ko">깃털은 가벼워요.</p><button data-clip="../audio/f1a7946870d9b1e387e1cf835c842003.m4a" aria-label="Play 가벼워요">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/e1711007fb2f2e407021d71447a37826.avif"><img src="../pictures/e1711007fb2f2e407021d71447a37826.jpg" alt="big" width="130" height="130" loading="lazy"></picture><b lang="ko">커요</b><span class="english">big</span><p lang="ko">코끼리는 쥐보다 커요.</p><button data-clip="../audio/1030790dddc31159c94a53a6012dd403.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 커요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/2ed61eaf2a2c996a7a37b656c61872cd.avif"><img src="../pictures/2ed61eaf2a2c996a7a37b656c61872cd.jpg" alt="small" width="130" height="130" loading="lazy"></picture><b lang="ko">작아요</b><span class="english">small</span><p lang="ko">개미는 사과보다 작아요.</p><button data-clip="../audio/6f0cc2a63999e351c4e4c7802398b7cb.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 작아요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/acf9bff673cca93e2d4fbf0cb93408ce.avif"><img src="../pictures/acf9bff673cca93e2d4fbf0cb93408ce.jpg" alt="fast" width="130" height="130" loading="lazy"></picture><b lang="ko">빨라요</b><span class="english">fast</span><p lang="ko">치타는 사자보다 빨라요.</p><button data-clip="../audio/d3d6ec31b896216f41c305b0f8eb5cc1.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 빨라요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/51a739b163899c1ae5d707af3dabbb83.avif"><img src="../pictures/51a739b163899c1ae5d707af3dabbb83.jpg" alt="slow" width="130" height="130" loading="lazy"></picture><b lang="ko">느려요</b><span class="english">slow</span><p lang="ko">거북이는 토끼보다 느려요.</p><button data-clip="../audio/82eb77e62a2100756d943c924872bd48.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 느려요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/2795b4fb773d90b9f1d4c849b9e98d3c.avif"><img src="../pictures/2795b4fb773d90b9f1d4c849b9e98d3c.jpg" alt="hot" width="130" height="130" loading="lazy"></picture><b lang="ko">더워요</b><span class="english">hot</span><p lang="ko">오늘은 어제보다 더워요.</p><button data-clip="../audio/44613b5af9c25ca71214693099ece931.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 더워요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/8d731c04f03cab8b29559ac2e5cea637.avif"><img src="../pictures/8d731c04f03cab8b29559ac2e5cea637.jpg" alt="cold" width="130" height="130" loading="lazy"></picture><b lang="ko">추워요</b><span class="english">cold</span><p lang="ko">한국 겨울은 호주 겨울보다 추워요.</p><button data-clip="../audio/8460a4866763b4b007672eb782a2902a.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 추워요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/58cffbb8a2b8cb8dff6e80e2f592fbb4.avif"><img src="../pictures/58cffbb8a2b8cb8dff6e80e2f592fbb4.jpg" alt="heavy" width="130" height="130" loading="lazy"></picture><b lang="ko">무거워요</b><span class="english">heavy</span><p lang="ko">돌은 무거워요.</p><button data-clip="../audio/663410ba53823aabda4871b19575209e.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 무거워요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/7db7bb19e8d00b2cd0c8f0604c6d3764.avif"><img src="../pictures/7db7bb19e8d00b2cd0c8f0604c6d3764.jpg" alt="light (not heavy)" width="130" height="130" loading="lazy"></picture><b lang="ko">가벼워요</b><span class="english">light (not heavy)</span><p lang="ko">깃털은 가벼워요.</p><button data-clip="../audio/f1a7946870d9b1e387e1cf835c842003.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 가벼워요</span></button></li></ul>
+<h2>Lessons to go with these words</h2><ul class="lessons"><li><a href="../lessons/korean-adjectives-before-nouns.html">How does <span lang="ko">커요</span> become <span lang="ko">큰</span> in “a big bear”?</a> Change describing words to say things like “a big bear”.</li>
+<li><a href="../lessons/korean-because-seo.html">How do you give a reason in Korean?</a> Say why something happens or answer a friend&#x27;s “Why?”</li>
+<li><a href="../lessons/korean-body-idioms.html">What do Korean idioms about hands, feet, ears and mouths mean?</a> What wide feet, big hands, thin ears and a heavy mouth mean.</li>
+<li><a href="../lessons/an-or-anh.html">When do you write <span lang="ko">안</span> and when do you write <span lang="ko">않</span>?</a> Two ways to say ‘not’ and a trick to check the spelling.</li></ul>
 <h2>More Korean words from Level 6</h2><ul class="lists"><li><a href="school-subjects.html">School subjects</a></li>
 <li><a href="korean-food.html">Korean food</a></li>
 <li><a href="words-from-english.html">Words from English</a></li>
@@ -72,7 +87,7 @@ h3 { margin: 20px 0 6px; }
 <li><a href="at-a-korean-restaurant.html">At a Korean restaurant</a></li>
 <li><a href="can-you-help-me.html">Can you help me?</a></li>
 <li><a href="words-that-sound-alike.html">Words that sound alike</a></li>
-<li><a href="linking-sounds-ikeoyo-anayo.html">Linking sounds: 읽어요, 앉아요</a></li>
+<li><a href="linking-sounds-ikeoyo-anayo.html">Linking sounds: <span lang="ko">읽어요, 앉아요</span></a></li>
 <li><a href="words-with-a-space.html">Words with a space</a></li></ul>
 </main>
 <script>
@@ -97,7 +112,7 @@ const emptyPlayer = () => {
 voice.addEventListener("ended", () => voice.ended && emptyPlayer());
 document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
-if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+if (/^\/(words|lessons)\//.test(location.pathname)) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
   if (navigator.connection?.saveData) return;
   for (const button of document.querySelectorAll("[data-clip]"))

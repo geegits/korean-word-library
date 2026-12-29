@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Let&#x27;s play together: Korean words with pictures and sound | Miss Lee&#x27;s Games</title>
-<meta name="description" content="Learn 10 Korean words for kids, with pictures and sound: 시작해요, 누구 차례예요?, 제 차례예요, 기다려요, 이겼어요 and more. Free games and printable worksheets.">
+<title>Playing games together in Korean, with English and audio | Miss Lee&#x27;s Games</title>
+<meta name="description" content="10 Korean words and phrases for kids, with English, pictures and sound: 시작해요 (start), 누구 차례예요? (Whose turn is it?) and more. Free games and worksheets.">
 <link rel="canonical" href="https://www.missleesgames.com/words/lets-play-together.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miss Lee&#x27;s Games">
-<meta property="og:title" content="Let&#x27;s play together: Korean words with pictures and sound">
-<meta property="og:description" content="Learn 10 Korean words for kids, with pictures and sound: 시작해요, 누구 차례예요?, 제 차례예요, 기다려요, 이겼어요 and more. Free games and printable worksheets.">
+<meta property="og:title" content="Playing games together in Korean, with English and audio">
+<meta property="og:description" content="10 Korean words and phrases for kids, with English, pictures and sound: 시작해요 (start), 누구 차례예요? (Whose turn is it?) and more. Free games and worksheets.">
 <meta property="og:url" content="https://www.missleesgames.com/words/lets-play-together.html">
 <meta property="og:image" content="https://www.missleesgames.com/share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,34 +34,48 @@ h3 { margin: 20px 0 6px; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
 .words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
+.words img { font-size: 16px; line-height: 1.3; } /* its text, until it loads */
+[lang="ko"] { word-break: keep-all; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
 @media (prefers-reduced-motion: reduce) { .words img.loading { animation: none; } }
 .words b { font-size: 28px; line-height: 1.3; }
-.words p { margin: 0; }
-.words button { margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.words p, .words .english { margin: 0; }
+.words .english { color: #5f4a53; }
+.words .says { font-size: 20px; font-weight: 700; color: #a3195b; }
+.text { max-width: 720px; }
+.answer { padding: 16px 20px; border-radius: 16px; background: #fff; font-size: 20px; }
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lessons li { padding: 5px 0; }
+summary { cursor: pointer; font-weight: 700; color: #14558c; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+.words button { position: relative; margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .words button:hover { border-color: #35202c; }
 .lists { columns: 260px; margin: 0; padding: 0; list-style: none; }
 .lists li { padding: 5px 0; break-inside: avoid; }
 @media print { header, .go, .words button { display: none; } }
 </style>
+<noscript><style>.words button, .press { display: none; }</style></noscript>
 </head>
 <body>
-<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="../words/">All word lists</a><a href="../lessons/">All lessons</a></header>
 <main>
-<h1>Let&#x27;s play together <small>Korean words with pictures and sound</small></h1>
-<p>10 Korean words from Level 2. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
+<h1>Playing games together in Korean</h1>
+<p>10 Korean words and phrases from Level 2, with English, pictures and sound. <span class="press">Press Play to hear each one.</span> Practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-yply">Play games with these words</a><a href="../?set=set-yply&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/4741f981014c5d0cd5b00a5845da4c88.avif"><img src="../pictures/4741f981014c5d0cd5b00a5845da4c88.jpg" alt="시작해요" width="130" height="130" loading="lazy"></picture><b lang="ko">시작해요</b><p lang="ko">게임을 시작해요.</p><button data-clip="../audio/b4a0247aee92a6c3e7f615c0be91d9e1.m4a" aria-label="Play 시작해요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/f990c16281797778bf13af2be734e6ad.avif"><img src="../pictures/f990c16281797778bf13af2be734e6ad.jpg" alt="누구 차례예요?" width="130" height="130" loading="lazy"></picture><b lang="ko">누구 차례예요?</b><button data-clip="../audio/78375334f6c74a195f406f72ea9d4e67.m4a" aria-label="Play 누구 차례예요?">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/13c729878dfe3b6fcbeaf2b7071b0334.avif"><img src="../pictures/13c729878dfe3b6fcbeaf2b7071b0334.jpg" alt="제 차례예요" width="130" height="130" loading="lazy"></picture><b lang="ko">제 차례예요</b><p lang="ko">이제 제 차례예요.</p><button data-clip="../audio/0325b4404f8feae2658678c73678ba18.m4a" aria-label="Play 제 차례예요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/338e3a15b0d53bd603133f67a9f9d2e0.avif"><img src="../pictures/338e3a15b0d53bd603133f67a9f9d2e0.jpg" alt="기다려요" width="130" height="130" loading="lazy"></picture><b lang="ko">기다려요</b><p lang="ko">친구를 기다려요.</p><button data-clip="../audio/946ad2fdbec064ed6455e415e13f8a9f.m4a" aria-label="Play 기다려요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/7a850813581eba3df3fbfa532869dbc4.avif"><img src="../pictures/7a850813581eba3df3fbfa532869dbc4.jpg" alt="이겼어요" width="130" height="130" loading="lazy"></picture><b lang="ko">이겼어요</b><p lang="ko">우리 팀이 이겼어요.</p><button data-clip="../audio/e5de0c54b5960182055e83f57d4d7297.m4a" aria-label="Play 이겼어요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/2cfee928085f6ff05788bde240f0e9a6.avif"><img src="../pictures/2cfee928085f6ff05788bde240f0e9a6.jpg" alt="졌어요" width="130" height="130" loading="lazy"></picture><b lang="ko">졌어요</b><p lang="ko">이번에는 졌어요.</p><button data-clip="../audio/6c461e66297b53b0d02298a66f6de33d.m4a" aria-label="Play 졌어요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/dfc71eb8c73cf858de8101aca9f86cfd.avif"><img src="../pictures/dfc71eb8c73cf858de8101aca9f86cfd.jpg" alt="또 해요" width="130" height="130" loading="lazy"></picture><b lang="ko">또 해요</b><p lang="ko">게임을 또 해요.</p><button data-clip="../audio/3d4c8471c8bb9d874f118e33e16d5cbd.m4a" aria-label="Play 또 해요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/ec6ecd36ab16cf992cf3dbcc191410e9.avif"><img src="../pictures/ec6ecd36ab16cf992cf3dbcc191410e9.jpg" alt="잘했어요" width="130" height="130" loading="lazy"></picture><b lang="ko">잘했어요</b><p lang="ko">정말 잘했어요.</p><button data-clip="../audio/6eeb09d6e4f67a9eb9c03d13cab40d9e.m4a" aria-label="Play 잘했어요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/22abd5f40f8cdc87c9bf3fbf0153d545.avif"><img src="../pictures/22abd5f40f8cdc87c9bf3fbf0153d545.jpg" alt="끝났어요" width="130" height="130" loading="lazy"></picture><b lang="ko">끝났어요</b><p lang="ko">게임이 끝났어요.</p><button data-clip="../audio/959d685488d57817925e8b4f089ee426.m4a" aria-label="Play 끝났어요">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/0ea7da73c6095bbe19a8cb3a63ded285.avif"><img src="../pictures/0ea7da73c6095bbe19a8cb3a63ded285.jpg" alt="같이 놀아요" width="130" height="130" loading="lazy"></picture><b lang="ko">같이 놀아요</b><p lang="ko">친구하고 같이 놀아요.</p><button data-clip="../audio/d73e208535bf4819da351175a7c97096.m4a" aria-label="Play 같이 놀아요">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/4741f981014c5d0cd5b00a5845da4c88.avif"><img src="../pictures/4741f981014c5d0cd5b00a5845da4c88.jpg" alt="start" width="130" height="130" loading="lazy"></picture><b lang="ko">시작해요</b><span class="english">start</span><p lang="ko">게임을 시작해요.</p><button data-clip="../audio/b4a0247aee92a6c3e7f615c0be91d9e1.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 시작해요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/f990c16281797778bf13af2be734e6ad.avif"><img src="../pictures/f990c16281797778bf13af2be734e6ad.jpg" alt="Whose turn is it?" width="130" height="130" loading="lazy"></picture><b lang="ko">누구 차례예요?</b><span class="english">Whose turn is it?</span><button data-clip="../audio/78375334f6c74a195f406f72ea9d4e67.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 누구 차례예요?</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/13c729878dfe3b6fcbeaf2b7071b0334.avif"><img src="../pictures/13c729878dfe3b6fcbeaf2b7071b0334.jpg" alt="It&#x27;s my turn" width="130" height="130" loading="lazy"></picture><b lang="ko">제 차례예요</b><span class="english">It&#x27;s my turn</span><p lang="ko">이제 제 차례예요.</p><button data-clip="../audio/0325b4404f8feae2658678c73678ba18.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 제 차례예요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/338e3a15b0d53bd603133f67a9f9d2e0.avif"><img src="../pictures/338e3a15b0d53bd603133f67a9f9d2e0.jpg" alt="wait" width="130" height="130" loading="lazy"></picture><b lang="ko">기다려요</b><span class="english">wait</span><p lang="ko">친구를 기다려요.</p><button data-clip="../audio/946ad2fdbec064ed6455e415e13f8a9f.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 기다려요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/7a850813581eba3df3fbfa532869dbc4.avif"><img src="../pictures/7a850813581eba3df3fbfa532869dbc4.jpg" alt="won" width="130" height="130" loading="lazy"></picture><b lang="ko">이겼어요</b><span class="english">won</span><p lang="ko">우리 팀이 이겼어요.</p><button data-clip="../audio/e5de0c54b5960182055e83f57d4d7297.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 이겼어요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/2cfee928085f6ff05788bde240f0e9a6.avif"><img src="../pictures/2cfee928085f6ff05788bde240f0e9a6.jpg" alt="lost" width="130" height="130" loading="lazy"></picture><b lang="ko">졌어요</b><span class="english">lost</span><p lang="ko">이번에는 졌어요.</p><button data-clip="../audio/6c461e66297b53b0d02298a66f6de33d.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 졌어요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/dfc71eb8c73cf858de8101aca9f86cfd.avif"><img src="../pictures/dfc71eb8c73cf858de8101aca9f86cfd.jpg" alt="do it again" width="130" height="130" loading="lazy"></picture><b lang="ko">또 해요</b><span class="english">do it again</span><p lang="ko">게임을 또 해요.</p><button data-clip="../audio/3d4c8471c8bb9d874f118e33e16d5cbd.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 또 해요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/ec6ecd36ab16cf992cf3dbcc191410e9.avif"><img src="../pictures/ec6ecd36ab16cf992cf3dbcc191410e9.jpg" alt="well done" width="130" height="130" loading="lazy"></picture><b lang="ko">잘했어요</b><span class="english">well done</span><p lang="ko">정말 잘했어요.</p><button data-clip="../audio/6eeb09d6e4f67a9eb9c03d13cab40d9e.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 잘했어요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/22abd5f40f8cdc87c9bf3fbf0153d545.avif"><img src="../pictures/22abd5f40f8cdc87c9bf3fbf0153d545.jpg" alt="finished" width="130" height="130" loading="lazy"></picture><b lang="ko">끝났어요</b><span class="english">finished</span><p lang="ko">게임이 끝났어요.</p><button data-clip="../audio/959d685488d57817925e8b4f089ee426.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 끝났어요</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/0ea7da73c6095bbe19a8cb3a63ded285.avif"><img src="../pictures/0ea7da73c6095bbe19a8cb3a63ded285.jpg" alt="play together" width="130" height="130" loading="lazy"></picture><b lang="ko">같이 놀아요</b><span class="english">play together</span><p lang="ko">친구하고 같이 놀아요.</p><button data-clip="../audio/d73e208535bf4819da351175a7c97096.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 같이 놀아요</span></button></li></ul>
+<h2>Lessons to go with these words</h2><ul class="lessons"><li><a href="../lessons/korean-palatalisation.html">Why does <span lang="ko">같이</span> sound like <span lang="ko">가치</span>?</a> Learn when <span lang="ko">ㄷ</span> and <span lang="ko">ㅌ</span> turn into <span lang="ko">ㅈ</span> and <span lang="ko">ㅊ</span> sounds.</li>
+<li><a href="../lessons/korean-invitations-eullaeyo.html">How do you ask “Would you like to?” in Korean?</a> Invite a friend, offer something and answer yes or no.</li>
+<li><a href="../lessons/korean-words-for-vehicles.html">Why do the Korean words for a car and a train both have <span lang="ko">차</span>?</a> Find the vehicle in words for cars, trains and fire trucks.</li></ul>
 <h2>More Korean words from Level 2</h2><ul class="lists"><li><a href="my-feelings.html">My feelings</a></li>
 <li><a href="things-i-do.html">Things I do</a></li>
 <li><a href="weather-and-seasons.html">Weather and seasons</a></li>
@@ -70,10 +84,10 @@ h3 { margin: 20px 0 6px; }
 <li><a href="pets.html">Pets</a></li>
 <li><a href="my-school.html">My school</a></li>
 <li><a href="likes-and-dislikes.html">Likes and dislikes</a></li>
-<li><a href="double-letters-kk-tt-pp.html">Double letters ㄲ ㄸ ㅃ</a></li>
-<li><a href="double-letters-ss-jj.html">Double letters ㅆ ㅉ</a></li>
-<li><a href="bottom-letters-g-n-r-s.html">Bottom letters ㄱ ㄴ ㄷ ㄹ ㅅ</a></li>
-<li><a href="combined-vowels-wa-oe-wi-ui.html">Combined vowels ㅘ ㅚ ㅟ ㅢ</a></li></ul>
+<li><a href="double-letters-kk-tt-pp.html">Double letters <span lang="ko">ㄲ ㄸ ㅃ</span></a></li>
+<li><a href="double-letters-ss-jj.html">Double letters <span lang="ko">ㅆ ㅉ</span></a></li>
+<li><a href="bottom-letters-g-n-r-s.html">Bottom letters <span lang="ko">ㄱ ㄴ ㄷ ㄹ ㅅ</span></a></li>
+<li><a href="combined-vowels-wa-oe-wi-ui.html">Combined vowels <span lang="ko">ㅘ ㅚ ㅟ ㅢ</span></a></li></ul>
 </main>
 <script>
 for (const im of document.querySelectorAll(".words img")) {
@@ -97,7 +111,7 @@ const emptyPlayer = () => {
 voice.addEventListener("ended", () => voice.ended && emptyPlayer());
 document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
-if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+if (/^\/(words|lessons)\//.test(location.pathname)) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
   if (navigator.connection?.saveData) return;
   for (const button of document.querySelectorAll("[data-clip]"))

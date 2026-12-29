@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>School subjects: Korean words with pictures and sound | Miss Lee&#x27;s Games</title>
-<meta name="description" content="Learn 8 Korean words for kids, with pictures and sound: 영어, 한국어, 수학, 과학, 사회 and more. Free games and printable worksheets.">
+<title>School subjects in Korean, with English and audio | Miss Lee&#x27;s Games</title>
+<meta name="description" content="8 Korean words for kids, with English, pictures and sound: 영어 (English), 한국어 (Korean language), 수학 (maths) and more. Free games and worksheets.">
 <link rel="canonical" href="https://www.missleesgames.com/words/school-subjects.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miss Lee&#x27;s Games">
-<meta property="og:title" content="School subjects: Korean words with pictures and sound">
-<meta property="og:description" content="Learn 8 Korean words for kids, with pictures and sound: 영어, 한국어, 수학, 과학, 사회 and more. Free games and printable worksheets.">
+<meta property="og:title" content="School subjects in Korean, with English and audio">
+<meta property="og:description" content="8 Korean words for kids, with English, pictures and sound: 영어 (English), 한국어 (Korean language), 수학 (maths) and more. Free games and worksheets.">
 <meta property="og:url" content="https://www.missleesgames.com/words/school-subjects.html">
 <meta property="og:image" content="https://www.missleesgames.com/share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,32 +34,46 @@ h3 { margin: 20px 0 6px; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
 .words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
+.words img { font-size: 16px; line-height: 1.3; } /* its text, until it loads */
+[lang="ko"] { word-break: keep-all; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
 @media (prefers-reduced-motion: reduce) { .words img.loading { animation: none; } }
 .words b { font-size: 28px; line-height: 1.3; }
-.words p { margin: 0; }
-.words button { margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.words p, .words .english { margin: 0; }
+.words .english { color: #5f4a53; }
+.words .says { font-size: 20px; font-weight: 700; color: #a3195b; }
+.text { max-width: 720px; }
+.answer { padding: 16px 20px; border-radius: 16px; background: #fff; font-size: 20px; }
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lessons li { padding: 5px 0; }
+summary { cursor: pointer; font-weight: 700; color: #14558c; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+.words button { position: relative; margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .words button:hover { border-color: #35202c; }
 .lists { columns: 260px; margin: 0; padding: 0; list-style: none; }
 .lists li { padding: 5px 0; break-inside: avoid; }
 @media print { header, .go, .words button { display: none; } }
 </style>
+<noscript><style>.words button, .press { display: none; }</style></noscript>
 </head>
 <body>
-<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="../words/">All word lists</a><a href="../lessons/">All lessons</a></header>
 <main>
-<h1>School subjects <small>Korean words with pictures and sound</small></h1>
-<p>8 Korean words from Level 6. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
+<h1>School subjects in Korean</h1>
+<p>8 Korean words from Level 6, with English, pictures and sound. <span class="press">Press Play to hear each one.</span> Practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-y5-csub">Play games with these words</a><a href="../?set=set-y5-csub&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/6705374da4d5412dffb598d043cd8a1a.avif"><img src="../pictures/6705374da4d5412dffb598d043cd8a1a.jpg" alt="영어" width="130" height="130" loading="lazy"></picture><b lang="ko">영어</b><p lang="ko">영어로 편지를 써요.</p><button data-clip="../audio/fcd422c2f7f2c6aa836c2ce14bfeeefd.m4a" aria-label="Play 영어">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/450dd0176590561b7b950c6ff3f02ecf.avif"><img src="../pictures/450dd0176590561b7b950c6ff3f02ecf.jpg" alt="한국어" width="130" height="130" loading="lazy"></picture><b lang="ko">한국어</b><p lang="ko">한국어는 재미있어요.</p><button data-clip="../audio/45fffb09d7f50491bb9d7e339e66000a.m4a" aria-label="Play 한국어">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/0bf61aa538e9c2d12587c003d25c2f53.avif"><img src="../pictures/0bf61aa538e9c2d12587c003d25c2f53.jpg" alt="수학" width="130" height="130" loading="lazy"></picture><b lang="ko">수학</b><p lang="ko">수학은 어려워요. 하지만 재미있어요.</p><button data-clip="../audio/055af2eac36bbe62cd4568b54226c473.m4a" aria-label="Play 수학">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/2b07467bc2517c82c25566cf40f08c3f.avif"><img src="../pictures/2b07467bc2517c82c25566cf40f08c3f.jpg" alt="과학" width="130" height="130" loading="lazy"></picture><b lang="ko">과학</b><p lang="ko">과학 시간에 실험을 해요.</p><button data-clip="../audio/b2dd1907348364f7a3fdc024a2d2d9b1.m4a" aria-label="Play 과학">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/e9564dade65e7c9ee85a904831c9a02f.avif"><img src="../pictures/e9564dade65e7c9ee85a904831c9a02f.jpg" alt="사회" width="130" height="130" loading="lazy"></picture><b lang="ko">사회</b><p lang="ko">사회 시간에 지도를 봐요.</p><button data-clip="../audio/04679690ac936655fd617d8c0c0f0091.m4a" aria-label="Play 사회">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/29fd85ab7d5e146fdf688f0724e14adb.avif"><img src="../pictures/29fd85ab7d5e146fdf688f0724e14adb.jpg" alt="미술" width="130" height="130" loading="lazy"></picture><b lang="ko">미술</b><p lang="ko">저는 미술을 제일 좋아해요.</p><button data-clip="../audio/779ab584c378c7f38ce4e9b1c7797833.m4a" aria-label="Play 미술">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/a813fe95aa918a02024b09b18c3d457c.avif"><img src="../pictures/a813fe95aa918a02024b09b18c3d457c.jpg" alt="음악" width="130" height="130" loading="lazy"></picture><b lang="ko">음악</b><p lang="ko">음악 시간에 노래를 불러요.</p><button data-clip="../audio/5f40ed6914d21ca5c570276f5d375e50.m4a" aria-label="Play 음악">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/0af89f340ac7217c17e0b118bf0be4d7.avif"><img src="../pictures/0af89f340ac7217c17e0b118bf0be4d7.jpg" alt="체육" width="130" height="130" loading="lazy"></picture><b lang="ko">체육</b><p lang="ko">왜 체육을 좋아해요? 재미있어서요.</p><button data-clip="../audio/5737dadd1d96f06a36e8a36f9467f63f.m4a" aria-label="Play 체육">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/6705374da4d5412dffb598d043cd8a1a.avif"><img src="../pictures/6705374da4d5412dffb598d043cd8a1a.jpg" alt="English" width="130" height="130" loading="lazy"></picture><b lang="ko">영어</b><span class="english">English</span><p lang="ko">영어로 편지를 써요.</p><button data-clip="../audio/fcd422c2f7f2c6aa836c2ce14bfeeefd.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 영어</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/450dd0176590561b7b950c6ff3f02ecf.avif"><img src="../pictures/450dd0176590561b7b950c6ff3f02ecf.jpg" alt="Korean language" width="130" height="130" loading="lazy"></picture><b lang="ko">한국어</b><span class="english">Korean language</span><p lang="ko">한국어는 재미있어요.</p><button data-clip="../audio/45fffb09d7f50491bb9d7e339e66000a.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 한국어</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/0bf61aa538e9c2d12587c003d25c2f53.avif"><img src="../pictures/0bf61aa538e9c2d12587c003d25c2f53.jpg" alt="maths" width="130" height="130" loading="lazy"></picture><b lang="ko">수학</b><span class="english">maths</span><p lang="ko">수학은 어려워요. 하지만 재미있어요.</p><button data-clip="../audio/055af2eac36bbe62cd4568b54226c473.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 수학</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/2b07467bc2517c82c25566cf40f08c3f.avif"><img src="../pictures/2b07467bc2517c82c25566cf40f08c3f.jpg" alt="science" width="130" height="130" loading="lazy"></picture><b lang="ko">과학</b><span class="english">science</span><p lang="ko">과학 시간에 실험을 해요.</p><button data-clip="../audio/b2dd1907348364f7a3fdc024a2d2d9b1.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 과학</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/e9564dade65e7c9ee85a904831c9a02f.avif"><img src="../pictures/e9564dade65e7c9ee85a904831c9a02f.jpg" alt="social studies" width="130" height="130" loading="lazy"></picture><b lang="ko">사회</b><span class="english">social studies</span><p lang="ko">사회 시간에 지도를 봐요.</p><button data-clip="../audio/04679690ac936655fd617d8c0c0f0091.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 사회</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/29fd85ab7d5e146fdf688f0724e14adb.avif"><img src="../pictures/29fd85ab7d5e146fdf688f0724e14adb.jpg" alt="art" width="130" height="130" loading="lazy"></picture><b lang="ko">미술</b><span class="english">art</span><p lang="ko">저는 미술을 제일 좋아해요.</p><button data-clip="../audio/779ab584c378c7f38ce4e9b1c7797833.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 미술</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/a813fe95aa918a02024b09b18c3d457c.avif"><img src="../pictures/a813fe95aa918a02024b09b18c3d457c.jpg" alt="music" width="130" height="130" loading="lazy"></picture><b lang="ko">음악</b><span class="english">music</span><p lang="ko">음악 시간에 노래를 불러요.</p><button data-clip="../audio/5f40ed6914d21ca5c570276f5d375e50.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 음악</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/0af89f340ac7217c17e0b118bf0be4d7.avif"><img src="../pictures/0af89f340ac7217c17e0b118bf0be4d7.jpg" alt="PE" width="130" height="130" loading="lazy"></picture><b lang="ko">체육</b><span class="english">PE</span><p lang="ko">왜 체육을 좋아해요? 재미있어서요.</p><button data-clip="../audio/5737dadd1d96f06a36e8a36f9467f63f.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 체육</span></button></li></ul>
+<h2>Lessons to go with these words</h2><ul class="lessons"><li><a href="../lessons/korean-words-for-water.html">When does <span lang="ko">수</span> mean water in Korean?</a> Find water in words for swimming, spring water and more.</li>
+<li><a href="../lessons/korean-words-for-school-and-learning.html">What connects the Korean words for school, student and maths?</a> Find the part that means learning in school words.</li>
+<li><a href="../lessons/korean-words-for-countries.html">How can you tell whether <span lang="ko">국</span> means a country or soup?</a> Tell the <span lang="ko">국</span> in country names apart from the soup you eat.</li></ul>
 <h2>More Korean words from Level 6</h2><ul class="lists"><li><a href="korean-food.html">Korean food</a></li>
 <li><a href="opposites.html">Opposites</a></li>
 <li><a href="words-from-english.html">Words from English</a></li>
@@ -72,7 +86,7 @@ h3 { margin: 20px 0 6px; }
 <li><a href="at-a-korean-restaurant.html">At a Korean restaurant</a></li>
 <li><a href="can-you-help-me.html">Can you help me?</a></li>
 <li><a href="words-that-sound-alike.html">Words that sound alike</a></li>
-<li><a href="linking-sounds-ikeoyo-anayo.html">Linking sounds: 읽어요, 앉아요</a></li>
+<li><a href="linking-sounds-ikeoyo-anayo.html">Linking sounds: <span lang="ko">읽어요, 앉아요</span></a></li>
 <li><a href="words-with-a-space.html">Words with a space</a></li></ul>
 </main>
 <script>
@@ -97,7 +111,7 @@ const emptyPlayer = () => {
 voice.addEventListener("ended", () => voice.ended && emptyPlayer());
 document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
-if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+if (/^\/(words|lessons)\//.test(location.pathname)) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
   if (navigator.connection?.saveData) return;
   for (const button of document.querySelectorAll("[data-clip]"))

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Questions and answers: Korean words with pictures and sound | Miss Lee&#x27;s Games</title>
-<meta name="description" content="Learn 9 Korean words for kids, with pictures and sound: 누구예요?, 뭐예요?, 어디에 가요?, 언제 가요?, 어떻게 가요? and more. Free games and printable worksheets.">
+<title>Question words in Korean, with answers | Miss Lee&#x27;s Games</title>
+<meta name="description" content="9 Korean words and phrases for kids, with English, pictures and sound: 누구예요? (Who is it?), 뭐예요? (What is it?) and more. Free games and worksheets.">
 <link rel="canonical" href="https://www.missleesgames.com/words/questions-and-answers.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miss Lee&#x27;s Games">
-<meta property="og:title" content="Questions and answers: Korean words with pictures and sound">
-<meta property="og:description" content="Learn 9 Korean words for kids, with pictures and sound: 누구예요?, 뭐예요?, 어디에 가요?, 언제 가요?, 어떻게 가요? and more. Free games and printable worksheets.">
+<meta property="og:title" content="Question words in Korean, with answers">
+<meta property="og:description" content="9 Korean words and phrases for kids, with English, pictures and sound: 누구예요? (Who is it?), 뭐예요? (What is it?) and more. Free games and worksheets.">
 <meta property="og:url" content="https://www.missleesgames.com/words/questions-and-answers.html">
 <meta property="og:image" content="https://www.missleesgames.com/share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,39 +34,52 @@ h3 { margin: 20px 0 6px; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
 .words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
+.words img { font-size: 16px; line-height: 1.3; } /* its text, until it loads */
+[lang="ko"] { word-break: keep-all; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
 @media (prefers-reduced-motion: reduce) { .words img.loading { animation: none; } }
 .words b { font-size: 28px; line-height: 1.3; }
-.words p { margin: 0; }
-.words button { margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.words p, .words .english { margin: 0; }
+.words .english { color: #5f4a53; }
+.words .says { font-size: 20px; font-weight: 700; color: #a3195b; }
+.text { max-width: 720px; }
+.answer { padding: 16px 20px; border-radius: 16px; background: #fff; font-size: 20px; }
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lessons li { padding: 5px 0; }
+summary { cursor: pointer; font-weight: 700; color: #14558c; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+.words button { position: relative; margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .words button:hover { border-color: #35202c; }
 .lists { columns: 260px; margin: 0; padding: 0; list-style: none; }
 .lists li { padding: 5px 0; break-inside: avoid; }
 @media print { header, .go, .words button { display: none; } }
 </style>
+<noscript><style>.words button, .press { display: none; }</style></noscript>
 </head>
 <body>
-<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="../words/">All word lists</a><a href="../lessons/">All lessons</a></header>
 <main>
-<h1>Questions and answers <small>Korean words with pictures and sound</small></h1>
-<p>9 Korean words from Level 3. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
+<h1>Question words in Korean, with answers</h1>
+<p>9 Korean words and phrases from Level 3, with English, pictures and sound. <span class="press">Press Play to hear each one.</span> Practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-zqst">Play games with these words</a><a href="../?set=set-zqst&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/6b32a5adc16aa31949ade1d8b35678ba.avif"><img src="../pictures/6b32a5adc16aa31949ade1d8b35678ba.jpg" alt="누구예요?" width="130" height="130" loading="lazy"></picture><b lang="ko">누구예요?</b><p lang="ko">누구예요? 우리 할머니예요.</p><button data-clip="../audio/118ea88e64b3e2bcd9991a6894a5b0bf.m4a" aria-label="Play 누구예요?">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/c65dd2e0baa3605e5e4f618857749f93.avif"><img src="../pictures/c65dd2e0baa3605e5e4f618857749f93.jpg" alt="뭐예요?" width="130" height="130" loading="lazy"></picture><b lang="ko">뭐예요?</b><p lang="ko">뭐예요? 선물이에요.</p><button data-clip="../audio/3f481da52ec3c8cce798eb23b418a2d7.m4a" aria-label="Play 뭐예요?">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/db6276e5bc9af6573e60260c38b4d12e.avif"><img src="../pictures/db6276e5bc9af6573e60260c38b4d12e.jpg" alt="어디에 가요?" width="130" height="130" loading="lazy"></picture><b lang="ko">어디에 가요?</b><p lang="ko">어디에 가요? 학교에 가요.</p><button data-clip="../audio/6b7a54eebd4b759337efac9566fd49c5.m4a" aria-label="Play 어디에 가요?">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/43405009cba0b242968a2cc0a7f1701e.avif"><img src="../pictures/43405009cba0b242968a2cc0a7f1701e.jpg" alt="언제 가요?" width="130" height="130" loading="lazy"></picture><b lang="ko">언제 가요?</b><p lang="ko">언제 가요? 세 시에 가요.</p><button data-clip="../audio/33e1d3d21ccc467d06034a37d36e1c69.m4a" aria-label="Play 언제 가요?">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/9004c112ac99968fe568a0ed5bee6a2b.avif"><img src="../pictures/9004c112ac99968fe568a0ed5bee6a2b.jpg" alt="어떻게 가요?" width="130" height="130" loading="lazy"></picture><b lang="ko">어떻게 가요?</b><p lang="ko">어떻게 가요? 버스로 가요.</p><button data-clip="../audio/8e25602b1c7cccf026ff4b89dd01d4fd.m4a" aria-label="Play 어떻게 가요?">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/6f4a112be409f2de86ee3ec041a0d7eb.avif"><img src="../pictures/6f4a112be409f2de86ee3ec041a0d7eb.jpg" alt="몇 살이에요?" width="130" height="130" loading="lazy"></picture><b lang="ko">몇 살이에요?</b><p lang="ko">몇 살이에요? 세 살이에요.</p><button data-clip="../audio/cba9d73cef261df47efbed8b041ed117.m4a" aria-label="Play 몇 살이에요?">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/329b81340f16eb6e1115ac3571113967.avif"><img src="../pictures/329b81340f16eb6e1115ac3571113967.jpg" alt="몇 명이에요?" width="130" height="130" loading="lazy"></picture><b lang="ko">몇 명이에요?</b><p lang="ko">몇 명이에요? 네 명이에요.</p><button data-clip="../audio/6c0f5e1104403994b8a1d3927f73484c.m4a" aria-label="Play 몇 명이에요?">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/021ba10e96855e45cd7bd121c5b71673.avif"><img src="../pictures/021ba10e96855e45cd7bd121c5b71673.jpg" alt="왜 울어요?" width="130" height="130" loading="lazy"></picture><b lang="ko">왜 울어요?</b><p lang="ko">왜 울어요? 무서워요.</p><button data-clip="../audio/b9600c2a0be66ae8ddabb06504b5d814.m4a" aria-label="Play 왜 울어요?">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/05b9f8d65457527017ce2d291e93c953.avif"><img src="../pictures/05b9f8d65457527017ce2d291e93c953.jpg" alt="며칠이에요?" width="130" height="130" loading="lazy"></picture><b lang="ko">며칠이에요?</b><p lang="ko">며칠이에요? 유월 삼일이에요.</p><button data-clip="../audio/d75ac87f15121368f162f779334a2ddd.m4a" aria-label="Play 며칠이에요?">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/6b32a5adc16aa31949ade1d8b35678ba.avif"><img src="../pictures/6b32a5adc16aa31949ade1d8b35678ba.jpg" alt="Who is it?" width="130" height="130" loading="lazy"></picture><b lang="ko">누구예요?</b><span class="english">Who is it?</span><p lang="ko">누구예요? 우리 할머니예요.</p><button data-clip="../audio/118ea88e64b3e2bcd9991a6894a5b0bf.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 누구예요?</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/c65dd2e0baa3605e5e4f618857749f93.avif"><img src="../pictures/c65dd2e0baa3605e5e4f618857749f93.jpg" alt="What is it?" width="130" height="130" loading="lazy"></picture><b lang="ko">뭐예요?</b><span class="english">What is it?</span><p lang="ko">뭐예요? 선물이에요.</p><button data-clip="../audio/3f481da52ec3c8cce798eb23b418a2d7.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 뭐예요?</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/db6276e5bc9af6573e60260c38b4d12e.avif"><img src="../pictures/db6276e5bc9af6573e60260c38b4d12e.jpg" alt="Where are you going?" width="130" height="130" loading="lazy"></picture><b lang="ko">어디에 가요?</b><span class="english">Where are you going?</span><p lang="ko">어디에 가요? 학교에 가요.</p><button data-clip="../audio/6b7a54eebd4b759337efac9566fd49c5.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 어디에 가요?</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/43405009cba0b242968a2cc0a7f1701e.avif"><img src="../pictures/43405009cba0b242968a2cc0a7f1701e.jpg" alt="When are you going?" width="130" height="130" loading="lazy"></picture><b lang="ko">언제 가요?</b><span class="english">When are you going?</span><p lang="ko">언제 가요? 세 시에 가요.</p><button data-clip="../audio/33e1d3d21ccc467d06034a37d36e1c69.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 언제 가요?</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/9004c112ac99968fe568a0ed5bee6a2b.avif"><img src="../pictures/9004c112ac99968fe568a0ed5bee6a2b.jpg" alt="How do you get there?" width="130" height="130" loading="lazy"></picture><b lang="ko">어떻게 가요?</b><span class="english">How do you get there?</span><p lang="ko">어떻게 가요? 버스로 가요.</p><button data-clip="../audio/8e25602b1c7cccf026ff4b89dd01d4fd.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 어떻게 가요?</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/6f4a112be409f2de86ee3ec041a0d7eb.avif"><img src="../pictures/6f4a112be409f2de86ee3ec041a0d7eb.jpg" alt="How old are you?" width="130" height="130" loading="lazy"></picture><b lang="ko">몇 살이에요?</b><span class="english">How old are you?</span><p lang="ko">몇 살이에요? 세 살이에요.</p><button data-clip="../audio/cba9d73cef261df47efbed8b041ed117.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 몇 살이에요?</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/329b81340f16eb6e1115ac3571113967.avif"><img src="../pictures/329b81340f16eb6e1115ac3571113967.jpg" alt="How many people?" width="130" height="130" loading="lazy"></picture><b lang="ko">몇 명이에요?</b><span class="english">How many people?</span><p lang="ko">몇 명이에요? 네 명이에요.</p><button data-clip="../audio/6c0f5e1104403994b8a1d3927f73484c.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 몇 명이에요?</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/021ba10e96855e45cd7bd121c5b71673.avif"><img src="../pictures/021ba10e96855e45cd7bd121c5b71673.jpg" alt="Why are you crying?" width="130" height="130" loading="lazy"></picture><b lang="ko">왜 울어요?</b><span class="english">Why are you crying?</span><p lang="ko">왜 울어요? 무서워요.</p><button data-clip="../audio/b9600c2a0be66ae8ddabb06504b5d814.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 왜 울어요?</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/05b9f8d65457527017ce2d291e93c953.avif"><img src="../pictures/05b9f8d65457527017ce2d291e93c953.jpg" alt="What&#x27;s the date?" width="130" height="130" loading="lazy"></picture><b lang="ko">며칠이에요?</b><span class="english">What&#x27;s the date?</span><p lang="ko">며칠이에요? 유월 삼일이에요.</p><button data-clip="../audio/d75ac87f15121368f162f779334a2ddd.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 며칠이에요?</span></button></li></ul>
+<h2>Lessons to go with these words</h2><ul class="lessons"><li><a href="../lessons/korean-who-what-where.html">How do you ask who, what and where in Korean?</a> Ask about people, things and places with <span lang="ko">누구, 뭐</span> and <span lang="ko">어디</span>.</li>
+<li><a href="../lessons/eotteoke-or-eotteokhae.html">What&#x27;s the difference between <span lang="ko">어떻게</span> and <span lang="ko">어떡해</span>?</a> Ask how to do something or what to do when you&#x27;re stuck.</li></ul>
 <h2>More Korean words from Level 3</h2><ul class="lists"><li><a href="getting-around.html">Getting around</a></li>
 <li><a href="places-i-go.html">Places I go</a></li>
 <li><a href="food-i-like.html">Food I like</a></li>
 <li><a href="animal-sounds.html">Animal sounds</a></li>
 <li><a href="numbers-11-to-20.html">Numbers 11 to 20</a></li>
-<li><a href="numbers-il-to-sip.html">Numbers 일 to 십</a></li>
+<li><a href="numbers-il-to-sip.html">Numbers <span lang="ko">일</span> to <span lang="ko">십</span></a></li>
 <li><a href="counting-people-and-animals.html">Counting people and animals</a></li>
 <li><a href="celebrations.html">Celebrations</a></li>
 <li><a href="things-at-home.html">Things at home</a></li>
@@ -76,10 +89,10 @@ h3 { margin: 20px 0 6px; }
 <li><a href="where-is-it.html">Where is it?</a></li>
 <li><a href="i-cant-do-it.html">I can&#x27;t do it</a></li>
 <li><a href="one-sound-different.html">One sound different</a></li>
-<li><a href="vowels-oe-wi.html">Vowels ㅚ ㅟ</a></li>
-<li><a href="vowels-wa-wo.html">Vowels ㅘ ㅝ</a></li>
-<li><a href="vowels-wae-we-ui.html">Vowels ㅙ ㅞ ㅢ</a></li>
-<li><a href="final-sound-d.html">Final sound ㄷ</a></li>
+<li><a href="vowels-oe-wi.html">Vowels <span lang="ko">ㅚ ㅟ</span></a></li>
+<li><a href="vowels-wa-wo.html">Vowels <span lang="ko">ㅘ ㅝ</span></a></li>
+<li><a href="vowels-wae-we-ui.html">Vowels <span lang="ko">ㅙ ㅞ ㅢ</span></a></li>
+<li><a href="final-sound-d.html">Final sound <span lang="ko">ㄷ</span></a></li>
 <li><a href="words-in-sentences.html">Words in sentences</a></li></ul>
 </main>
 <script>
@@ -104,7 +117,7 @@ const emptyPlayer = () => {
 voice.addEventListener("ended", () => voice.ended && emptyPlayer());
 document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
-if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+if (/^\/(words|lessons)\//.test(location.pathname)) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
   if (navigator.connection?.saveData) return;
   for (const button of document.querySelectorAll("[data-clip]"))

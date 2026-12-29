@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Story time: Korean words with pictures and sound | Miss Lee&#x27;s Games</title>
-<meta name="description" content="Learn 8 Korean words for kids, with pictures and sound: 성, 왕, 공주, 용, 늑대 and more. Free games and printable worksheets.">
+<title>Fairy tale words in Korean, with English and audio | Miss Lee&#x27;s Games</title>
+<meta name="description" content="8 Korean words for kids, with English, pictures and sound: 성 (castle), 왕 (king), 공주 (princess), 용 (dragon) and more. Free games and worksheets.">
 <link rel="canonical" href="https://www.missleesgames.com/words/story-time.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miss Lee&#x27;s Games">
-<meta property="og:title" content="Story time: Korean words with pictures and sound">
-<meta property="og:description" content="Learn 8 Korean words for kids, with pictures and sound: 성, 왕, 공주, 용, 늑대 and more. Free games and printable worksheets.">
+<meta property="og:title" content="Fairy tale words in Korean, with English and audio">
+<meta property="og:description" content="8 Korean words for kids, with English, pictures and sound: 성 (castle), 왕 (king), 공주 (princess), 용 (dragon) and more. Free games and worksheets.">
 <meta property="og:url" content="https://www.missleesgames.com/words/story-time.html">
 <meta property="og:image" content="https://www.missleesgames.com/share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,32 +34,45 @@ h3 { margin: 20px 0 6px; }
 .words li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; text-align: center; }
 .words picture { display: contents; }
 .words img, .words .emoji { width: 130px; height: 130px; object-fit: contain; font-size: 90px; line-height: 130px; }
+.words img { font-size: 16px; line-height: 1.3; } /* its text, until it loads */
+[lang="ko"] { word-break: keep-all; }
 .words img.loading { border-radius: 12px; background: linear-gradient(100deg, #e9e5dc 35%, #faf8f3 50%, #e9e5dc 65%) 0 0 / 250% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -67% 0; } }
 @media (prefers-reduced-motion: reduce) { .words img.loading { animation: none; } }
 .words b { font-size: 28px; line-height: 1.3; }
-.words p { margin: 0; }
-.words button { margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.words p, .words .english { margin: 0; }
+.words .english { color: #5f4a53; }
+.words .says { font-size: 20px; font-weight: 700; color: #a3195b; }
+.text { max-width: 720px; }
+.answer { padding: 16px 20px; border-radius: 16px; background: #fff; font-size: 20px; }
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lessons li { padding: 5px 0; }
+summary { cursor: pointer; font-weight: 700; color: #14558c; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+.words button { position: relative; margin-top: auto; padding: 8px 18px; border: 2px solid #d8d2c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .words button:hover { border-color: #35202c; }
 .lists { columns: 260px; margin: 0; padding: 0; list-style: none; }
 .lists li { padding: 5px 0; break-inside: avoid; }
 @media print { header, .go, .words button { display: none; } }
 </style>
+<noscript><style>.words button, .press { display: none; }</style></noscript>
 </head>
 <body>
-<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="./">All word lists</a></header>
+<header><a href="../">‹ Miss Lee&#x27;s Games</a><a href="../words/">All word lists</a><a href="../lessons/">All lessons</a></header>
 <main>
-<h1>Story time <small>Korean words with pictures and sound</small></h1>
-<p>8 Korean words from Level 1. Press Play to hear each word, then practise them in free games or print a worksheet.</p>
+<h1>Fairy tale words in Korean</h1>
+<p>8 Korean words from Level 1, with English, pictures and sound. <span class="press">Press Play to hear each one.</span> Practise them in free games or print a worksheet.</p>
 <div class="go"><a href="../?set=set-ksto">Play games with these words</a><a href="../?set=set-ksto&amp;worksheets">Print worksheets</a></div>
-<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/76547c07c1e1b48e4657415672102a47.avif"><img src="../pictures/76547c07c1e1b48e4657415672102a47.jpg" alt="성" width="130" height="130" loading="lazy"></picture><b lang="ko">성</b><p lang="ko">큰 성이 있어요.</p><button data-clip="../audio/c3a8e79fc2aa3b20b1c330367b322744.m4a" aria-label="Play 성">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/ec4a0d28212d8df95cf310fb65343994.avif"><img src="../pictures/ec4a0d28212d8df95cf310fb65343994.jpg" alt="왕" width="130" height="130" loading="lazy"></picture><b lang="ko">왕</b><p lang="ko">왕이 성에 살아요.</p><button data-clip="../audio/75bb7c2a1fa72487a2e29d69394a0d94.m4a" aria-label="Play 왕">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/ab060db5736ff3f15ff42e8e8cdd5255.avif"><img src="../pictures/ab060db5736ff3f15ff42e8e8cdd5255.jpg" alt="공주" width="130" height="130" loading="lazy"></picture><b lang="ko">공주</b><p lang="ko">공주가 노래를 해요.</p><button data-clip="../audio/8ee63158f0d1358e3c0ecd2287d0b641.m4a" aria-label="Play 공주">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/ecc561d6fbb0800dbd7660e7e0c15a66.avif"><img src="../pictures/ecc561d6fbb0800dbd7660e7e0c15a66.jpg" alt="용" width="130" height="130" loading="lazy"></picture><b lang="ko">용</b><p lang="ko">용이 노래를 들어요.</p><button data-clip="../audio/cb600a4a7269275c7235104802d7dfb3.m4a" aria-label="Play 용">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/a8d2afe7c0d53610eec049d45efdb1e9.avif"><img src="../pictures/a8d2afe7c0d53610eec049d45efdb1e9.jpg" alt="늑대" width="130" height="130" loading="lazy"></picture><b lang="ko">늑대</b><p lang="ko">늑대도 노래를 들어요.</p><button data-clip="../audio/4ba22e3773c74641f50196a156177b28.m4a" aria-label="Play 늑대">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/2ee42b54b5d880f041cfa58686e0fd57.avif"><img src="../pictures/2ee42b54b5d880f041cfa58686e0fd57.jpg" alt="도깨비" width="130" height="130" loading="lazy"></picture><b lang="ko">도깨비</b><p lang="ko">도깨비가 춤을 춰요.</p><button data-clip="../audio/f000356cd761892cd11fecc3a1f51908.m4a" aria-label="Play 도깨비">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/b8c9871366a5a8d4e1b07e573ead8dac.avif"><img src="../pictures/b8c9871366a5a8d4e1b07e573ead8dac.jpg" alt="요정" width="130" height="130" loading="lazy"></picture><b lang="ko">요정</b><p lang="ko">요정도 춤을 춰요.</p><button data-clip="../audio/399b3de15c1c8d40bba3194658a23443.m4a" aria-label="Play 요정">🔊 Play</button></li>
-<li><picture><source type="image/avif" srcset="../pictures/82752979292972845ae5ae4842be6068.avif"><img src="../pictures/82752979292972845ae5ae4842be6068.jpg" alt="왕자" width="130" height="130" loading="lazy"></picture><b lang="ko">왕자</b><p lang="ko">왕자가 크게 웃어요.</p><button data-clip="../audio/4b336dc812816749454ae789cc6c1631.m4a" aria-label="Play 왕자">🔊 Play</button></li></ul>
+<ul class="words"><li><picture><source type="image/avif" srcset="../pictures/76547c07c1e1b48e4657415672102a47.avif"><img src="../pictures/76547c07c1e1b48e4657415672102a47.jpg" alt="castle" width="130" height="130" loading="lazy"></picture><b lang="ko">성</b><span class="english">castle</span><p lang="ko">큰 성이 있어요.</p><button data-clip="../audio/c3a8e79fc2aa3b20b1c330367b322744.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 성</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/ec4a0d28212d8df95cf310fb65343994.avif"><img src="../pictures/ec4a0d28212d8df95cf310fb65343994.jpg" alt="king" width="130" height="130" loading="lazy"></picture><b lang="ko">왕</b><span class="english">king</span><p lang="ko">왕이 성에 살아요.</p><button data-clip="../audio/75bb7c2a1fa72487a2e29d69394a0d94.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 왕</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/ab060db5736ff3f15ff42e8e8cdd5255.avif"><img src="../pictures/ab060db5736ff3f15ff42e8e8cdd5255.jpg" alt="princess" width="130" height="130" loading="lazy"></picture><b lang="ko">공주</b><span class="english">princess</span><p lang="ko">공주가 노래를 해요.</p><button data-clip="../audio/8ee63158f0d1358e3c0ecd2287d0b641.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 공주</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/ecc561d6fbb0800dbd7660e7e0c15a66.avif"><img src="../pictures/ecc561d6fbb0800dbd7660e7e0c15a66.jpg" alt="dragon" width="130" height="130" loading="lazy"></picture><b lang="ko">용</b><span class="english">dragon</span><p lang="ko">용이 노래를 들어요.</p><button data-clip="../audio/cb600a4a7269275c7235104802d7dfb3.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 용</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/a8d2afe7c0d53610eec049d45efdb1e9.avif"><img src="../pictures/a8d2afe7c0d53610eec049d45efdb1e9.jpg" alt="wolf" width="130" height="130" loading="lazy"></picture><b lang="ko">늑대</b><span class="english">wolf</span><p lang="ko">늑대도 노래를 들어요.</p><button data-clip="../audio/4ba22e3773c74641f50196a156177b28.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 늑대</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/2ee42b54b5d880f041cfa58686e0fd57.avif"><img src="../pictures/2ee42b54b5d880f041cfa58686e0fd57.jpg" alt="goblin" width="130" height="130" loading="lazy"></picture><b lang="ko">도깨비</b><span class="english">goblin</span><p lang="ko">도깨비가 춤을 춰요.</p><button data-clip="../audio/f000356cd761892cd11fecc3a1f51908.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 도깨비</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/b8c9871366a5a8d4e1b07e573ead8dac.avif"><img src="../pictures/b8c9871366a5a8d4e1b07e573ead8dac.jpg" alt="fairy" width="130" height="130" loading="lazy"></picture><b lang="ko">요정</b><span class="english">fairy</span><p lang="ko">요정도 춤을 춰요.</p><button data-clip="../audio/399b3de15c1c8d40bba3194658a23443.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 요정</span></button></li>
+<li><picture><source type="image/avif" srcset="../pictures/82752979292972845ae5ae4842be6068.avif"><img src="../pictures/82752979292972845ae5ae4842be6068.jpg" alt="prince" width="130" height="130" loading="lazy"></picture><b lang="ko">왕자</b><span class="english">prince</span><p lang="ko">왕자가 크게 웃어요.</p><button data-clip="../audio/4b336dc812816749454ae789cc6c1631.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 왕자</span></button></li></ul>
+<h2>Lessons to go with these words</h2><ul class="lessons"><li><a href="../lessons/korean-tense-consonants.html">Why does the second <span lang="ko">ㄱ</span> in <span lang="ko">학교</span> sound like <span lang="ko">ㄲ</span>?</a> Hear when <span lang="ko">ㄱ, ㄷ, ㅂ, ㅅ</span> and <span lang="ko">ㅈ</span> sound like double letters.</li>
+<li><a href="../lessons/korean-too-do.html">Where does <span lang="ko">도</span> go when you mean “too”?</a> Use <span lang="ko">도</span> to add another person, thing or place.</li></ul>
 <h2>More Korean words from Level 1</h2><ul class="lists"><li><a href="my-family-and-pets.html">My family and pets</a></li>
 <li><a href="in-the-classroom.html">In the classroom</a></li>
 <li><a href="numbers-1-to-10.html">Numbers 1 to 10</a></li>
@@ -71,16 +84,16 @@ h3 { margin: 20px 0 6px; }
 <li><a href="at-the-beach.html">At the beach</a></li>
 <li><a href="all-about-me.html">All about me</a></li>
 <li><a href="hello-and-goodbye.html">Hello and goodbye</a></li>
-<li><a href="vowels-a-o-u-i.html">Vowels ㅏ ㅗ ㅜ ㅣ</a></li>
-<li><a href="vowels-eo-eu-ae-e.html">Vowels ㅓ ㅡ ㅐ ㅔ</a></li>
-<li><a href="first-sounds-d-m-b.html">First sounds ㄷ ㅁ ㅂ</a></li>
-<li><a href="first-sounds-g-n-ng.html">First sounds ㄱ ㄴ ㅇ</a></li>
-<li><a href="first-sounds-r-s.html">First sounds ㄹ ㅅ</a></li>
-<li><a href="first-sounds-j-p-h.html">First sounds ㅈ ㅍ ㅎ</a></li>
-<li><a href="first-sounds-ch-k-t.html">First sounds ㅊ ㅋ ㅌ</a></li>
-<li><a href="vowels-ya-yeo-yo-yu.html">Vowels ㅑ ㅕ ㅛ ㅠ</a></li>
-<li><a href="vowels-yae-ye.html">Vowels ㅒ ㅖ</a></li>
-<li><a href="bottom-letters-ng-m-b.html">Bottom letters ㅇ ㅁ ㅂ</a></li></ul>
+<li><a href="vowels-a-o-u-i.html">Vowels <span lang="ko">ㅏ ㅗ ㅜ ㅣ</span></a></li>
+<li><a href="vowels-eo-eu-ae-e.html">Vowels <span lang="ko">ㅓ ㅡ ㅐ ㅔ</span></a></li>
+<li><a href="first-sounds-d-m-b.html">First sounds <span lang="ko">ㄷ ㅁ ㅂ</span></a></li>
+<li><a href="first-sounds-g-n-ng.html">First sounds <span lang="ko">ㄱ ㄴ ㅇ</span></a></li>
+<li><a href="first-sounds-r-s.html">First sounds <span lang="ko">ㄹ ㅅ</span></a></li>
+<li><a href="first-sounds-j-p-h.html">First sounds <span lang="ko">ㅈ ㅍ ㅎ</span></a></li>
+<li><a href="first-sounds-ch-k-t.html">First sounds <span lang="ko">ㅊ ㅋ ㅌ</span></a></li>
+<li><a href="vowels-ya-yeo-yo-yu.html">Vowels <span lang="ko">ㅑ ㅕ ㅛ ㅠ</span></a></li>
+<li><a href="vowels-yae-ye.html">Vowels <span lang="ko">ㅒ ㅖ</span></a></li>
+<li><a href="bottom-letters-ng-m-b.html">Bottom letters <span lang="ko">ㅇ ㅁ ㅂ</span></a></li></ul>
 </main>
 <script>
 for (const im of document.querySelectorAll(".words img")) {
@@ -104,7 +117,7 @@ const emptyPlayer = () => {
 voice.addEventListener("ended", () => voice.ended && emptyPlayer());
 document.addEventListener("visibilitychange", () => document.hidden && emptyPlayer());
 // Fetches the clips once the page has loaded, so that they play at once. src/sw.js keeps them, but only when they're fetched whole.
-if (location.pathname.startsWith("/words/")) navigator.serviceWorker?.register("../sw.js").catch(() => {});
+if (/^\/(words|lessons)\//.test(location.pathname)) navigator.serviceWorker?.register("../sw.js").catch(() => {});
 addEventListener("load", () => {
   if (navigator.connection?.saveData) return;
   for (const button of document.querySelectorAll("[data-clip]"))
