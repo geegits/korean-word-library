@@ -30,6 +30,8 @@ LEVELS = [{"id": str(n), "name": f"Level {n}"} for n in range(1, 8)] + [{"id": "
 # The title on the first page. It's kept in sets/site.json.
 TITLE = "Korean Word Library"
 LIGHT = 60  # the quality of the lighter copies of the pictures. They are made only once, so to change it, delete the .avif files in docs/ too, and give them a new name.
+AVIF = ("-s", "format", "avif", "-s", "formatOptions", str(LIGHT))
+IN_ONE_PIECE = "-1000"  # the ending for a light copy that had to be made smaller, which is also its longest side
 COVER = 192  # pixels: the size of the small copies in the list of sets, sharp enough for any screen
 MAX_LEVELS = 12  # so that each can have its own colour
 KEEP_PAGE = True  # devices keep a copy of the page, for when the internet is slow or missing. False publishes the reset, which deletes it: see README.md.
@@ -148,9 +150,22 @@ def small_copy(picture, made):
     return converted(picture, made / picture.name, "-Z", str(COVER), "-s", "formatOptions", "65")
 
 
+def lighter(root, name):
+    """The light copy of an uploaded picture, as (ending of its name, data), or None. sips saves a picture of 1024 pixels or more in tiles,
+    which Firefox can't show, so those get a slightly smaller copy, in one piece. Its name is different, as devices keep the files they have."""
+    picture, made = root / "sets" / "pictures" / name, root / "docs" / "pictures"
+    resized = made / f"{picture.stem}{IN_ONE_PIECE}.avif"
+    if not resized.exists():
+        data = light_copy(picture, made)
+        if not data or b"grid" not in data[:1000]:
+            return data and ("", data)
+    data = converted(picture, resized, "-Z", IN_ONE_PIECE[1:], *AVIF)
+    return data and (IN_ONE_PIECE, data)
+
+
 def light_copy(picture, made, *options):
     """The same picture in AVIF, which is about a third of the size, or None. iPads need iPadOS 16 for it, so the picture itself is published too."""
-    return converted(picture, made / (picture.stem + ".avif"), *options, "-s", "format", "avif", "-s", "formatOptions", str(LIGHT))
+    return converted(picture, made / (picture.stem + ".avif"), *options, *AVIF)
 
 
 def converted(picture, made, *options):
@@ -240,25 +255,25 @@ def build(root=ROOT):
 
     # Each picture also has a lighter copy, for the devices that can show it.
     with ThreadPoolExecutor(8) as pool:
-        found = list(pool.map(lambda name: light_copy(root / "sets" / "pictures" / name, root / "docs" / "pictures"), pictures))
+        found = list(pool.map(lambda name: lighter(root, name), pictures))
     light = {name: data for name, data in zip(pictures, found) if data}
     for word_set in [*sets, lessons]:
         for item in word_set["pairs"] + word_set.get("distractors", []) + ([word_set["diagram"]] if "diagram" in word_set else []):
-            if item.get("img", "").removeprefix("pictures/") in light:
-                item["light"] = 1
-    pictures.update({pathlib.Path(name).stem + ".avif": data for name, data in light.items()})
+            if copy := light.get(item.get("img", "").removeprefix("pictures/")):
+                item["light"] = copy[0] or 1
+    pictures.update({f"{pathlib.Path(name).stem}{ending}.avif": data for name, (ending, data) in light.items()})
 
     # The list of sets shows a picture for each, from a small copy.
     covers = {set_id: root / "sets" / img for set_id, img in choose_covers(sets).items()}
     with ThreadPoolExecutor(8) as pool:
         copies = dict(zip(covers, pool.map(lambda picture: small_copy(picture, root / "docs" / "small"), covers.values())))
-        lighter = dict(zip(covers, pool.map(lambda picture: light_copy(picture, root / "docs" / "small", "-Z", str(COVER)), covers.values())))
+        light_covers = dict(zip(covers, pool.map(lambda picture: light_copy(picture, root / "docs" / "small", "-Z", str(COVER)), covers.values())))
     small = {covers[i].name: data for i, data in copies.items() if data}
-    small.update({covers[i].stem + ".avif": data for i, data in lighter.items() if data and copies[i]})
+    small.update({covers[i].stem + ".avif": data for i, data in light_covers.items() if data and copies[i]})
     for word_set in sets:
         if copies.get(word_set["id"]):
             word_set["cover"] = "small/" + covers[word_set["id"]].name
-            if lighter[word_set["id"]]:
+            if light_covers[word_set["id"]]:
                 word_set["lightCover"] = 1
 
     # A clip is published under a name made from its sound, so that devices fetch it again when another take is chosen.

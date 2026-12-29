@@ -16,10 +16,10 @@ function choosePictures() {
     const im = new Image();
     im.onerror = done;
     im.onload = () => {
-      const avif = file => file.replace(/\.\w+$/, ".avif");
+      const avif = (file, ending = "") => file.replace(/\.\w+$/, ending + ".avif");
       for (const s of sets) {
         if (s.lightCover) s.cover = avif(s.cover);
-        for (const p of [...s.pairs, ...(s.distractors || []), s.diagram || {}]) if (p.light) p.img = avif(p.img);
+        for (const p of [...s.pairs, ...(s.distractors || []), s.diagram || {}]) if (p.light) p.img = avif(p.img, p.light === 1 ? "" : p.light);
       }
       done();
     };

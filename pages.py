@@ -157,7 +157,8 @@ def page(address, title, description, body, shared, trail):
 def word_card(pair, clips):
     e = html.escape
     word = pair["word"].strip()
-    light = f'<source type="image/avif" srcset="../{e(pair["img"].rsplit(".", 1)[0])}.avif">' if pair.get("light") else ""
+    ending = "" if pair.get("light") == 1 else pair.get("light")
+    light = f'<source type="image/avif" srcset="../{e(pair["img"].rsplit(".", 1)[0])}{ending}.avif">' if pair.get("light") else ""
     picture = (
         f'<picture>{light}<img src="../{e(pair["img"])}" alt="{e(word)}" width="130" height="130" loading="lazy"></picture>'
         if pair.get("img")

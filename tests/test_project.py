@@ -437,6 +437,19 @@ class BuildTest(ProjectCopy):
         self.assertEqual(self.page().count('"img":"pictures/real.jpg","light":1'), 1)
         self.assertNotIn('"img":"pictures/broken.jpg","light"', self.page())
 
+    def test_no_light_copy_is_in_tiles(self):
+        """Firefox can't show a picture that's saved in tiles, so a big one gets a smaller copy."""
+        drawing = next(PROJECT / "sets" / "pictures" / f"{s['diagram']['asset']}.jpg" for s in json.loads((PROJECT / "sets" / "sets.json").read_text(encoding="utf-8")) if s["title"] == "Animals")
+        shutil.copy(drawing, self.root / "sets" / "pictures" / "big.jpg")
+        self.write_sets([word_set(word(1, "사과", asset="big"), word(2, "포도"))])
+        for _ in range(2):  # the second time, it's used again
+            builder.build(self.root)
+            self.assertEqual({f.name for f in (self.root / "docs" / "pictures").iterdir()}, {"big.jpg", "big-1000.avif"})
+            self.assertIn('"img":"pictures/big.jpg","light":"-1000"', self.page())
+        for folder in (self.root, PROJECT):
+            tiled = [f.name for f in (folder / "docs").rglob("*.avif") if b"grid" in f.read_bytes()[:1000]]
+            self.assertEqual(tiled, [])
+
     def test_a_changed_drawing_gets_a_new_address(self):
         def address():
             builder.build(self.root)
@@ -454,8 +467,11 @@ class BuildTest(ProjectCopy):
         docs = PROJECT / "docs"
         page = (docs / "index.html").read_text(encoding="utf-8")
         size = sum(file.stat().st_size for file in (docs / "art").rglob("*.webp"))
-        for name, light in dict(re.findall(r'"((?:pictures|small|audio)/[\w.]+\.\w+)"(?:,"(light\w*)":1)?', page)).items():
-            size += (docs / name).with_suffix(".avif" if light else pathlib.Path(name).suffix).stat().st_size
+        for name, light in dict(re.findall(r'"((?:pictures|small|audio)/[\w.]+\.\w+)"(?:,"light\w*":(1|"-\d+"))?', page)).items():
+            file = docs / name
+            if light:
+                file = file.with_name(file.stem + ("" if light == "1" else light.strip('"')) + ".avif")
+            size += file.stat().st_size
         says = int(re.search(r"ALL_FILES = (\d+)", page)[1])
         self.assertLess(abs(size / 1e6 - says), 8)
 
