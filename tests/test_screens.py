@@ -201,6 +201,11 @@ class ScreenTest(unittest.TestCase):
     def test_only_words_right_first_time_score(self):
         self.run_parts("scores.js", ["shootout", "balloon", "diagram", "letters", "app"])
 
+    def test_a_tapped_character_is_always_used(self):
+        result = self.run_on({"name": "browser", "app": False, "width": 1000, "height": 700, "clock": 0, "corner": 0}, "styles.js")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout)["browser"], {"problems": []})
+
     def test_word_train_can_be_finished(self):
         result = self.run_on({"name": "browser", "app": False, "width": 1000, "height": 700, "clock": 0, "corner": 0}, "train.js")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

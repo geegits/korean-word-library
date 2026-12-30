@@ -89,6 +89,21 @@
 .friends button[aria-pressed="true"] {
   box-shadow: 0 0 0 5px var(--gold);
 }
+/* A character was tapped, and its pictures are on their way. If they're here already, there's no time for this to show. */
+.friends button {
+  transition: opacity 0.2s 0.1s;
+}
+.friends[aria-busy="true"] button[aria-pressed="false"] {
+  opacity: 0.35;
+}
+.friends[aria-busy="true"] button[aria-pressed="true"] i {
+  animation: hop 0.5s 0.1s infinite alternate ease-out;
+}
+@keyframes hop {
+  to {
+    transform: translateY(-9px) scale(1.06);
+  }
+}
 .friends i {
   flex: 1;
   display: block;

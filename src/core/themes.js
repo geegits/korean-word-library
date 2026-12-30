@@ -243,20 +243,26 @@ const stylePictures = id => [
   smallFriend(id), // on the style button
   ...($(".map") ? mapPictures(id) : [friendPicture(id)]).map(src => readyArt(src)),
 ];
+// The style that was tapped, while its pictures are on their way.
+let waiting = null;
+// Changes to that style, if there is one, without waiting any longer. The page still has to be drawn again.
+function useStyle() {
+  if (!waiting) return false;
+  chosen = waiting.id;
+  waiting = null;
+  prefs.set("theme", chosen);
+  dress();
+  return true;
+}
 // Changes to a style, then calls done, which draws the page again. It first waits a moment for the style's pictures, so that the
-// page doesn't change bit by bit, then fades from one to the other if the browser can.
-let picked;
-async function pickStyle(id, tile, done) {
-  picked = tile;
+// page doesn't change bit by bit, then fades from one to the other if the browser can. Closing the window or going back in the
+// meantime uses the style at once, so a tap on a character always counts.
+async function pickStyle(id, done) {
+  const mine = (waiting = { id });
   const loaded = Promise.allSettled(stylePictures(id).map(im => im.decode()));
   await Promise.race([loaded, new Promise(late => setTimeout(late, 1500))]);
-  if (picked !== tile || !tile.isConnected) return; // another one was tapped in the meantime, or the page was left
-  const change = () => {
-    chosen = id;
-    prefs.set("theme", id);
-    dress();
-    done();
-  };
+  if (waiting !== mine) return; // another one was tapped in the meantime, or it's in use already
+  const change = () => waiting === mine && useStyle() && done();
   if (document.startViewTransition) document.startViewTransition(change).ready.catch(() => {});
   else change();
 }
@@ -269,7 +275,8 @@ const styleTile = (id, done, ...inside) =>
       onclick: e => {
         const tile = e.currentTarget;
         for (const b of tile.parentNode.children) b.setAttribute("aria-pressed", String(b === tile));
-        pickStyle(id, tile, done);
+        tile.parentNode.setAttribute("aria-busy", "true"); // home.css shows that it's on its way
+        pickStyle(id, done);
       },
     },
     ...inside,
@@ -298,6 +305,7 @@ function chooseStyle(then) {
     }, theme),
     el("div", { class: "row" }, el("button", { class: "btn", onclick: () => d.close() }, "Close")),
   );
+  d.addEventListener("close", () => useStyle() && then?.());
   openWindow(d);
 }
 // then: what to do once a style is picked, for pages that need drawing again.

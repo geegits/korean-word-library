@@ -455,6 +455,21 @@ dialog {
 .friends button[aria-pressed="true"] {
   box-shadow: 0 0 0 5px var(--gold);
 }
+/* A character was tapped, and its pictures are on their way. If they're here already, there's no time for this to show. */
+.friends button {
+  transition: opacity 0.2s 0.1s;
+}
+.friends[aria-busy="true"] button[aria-pressed="false"] {
+  opacity: 0.35;
+}
+.friends[aria-busy="true"] button[aria-pressed="true"] i {
+  animation: hop 0.5s 0.1s infinite alternate ease-out;
+}
+@keyframes hop {
+  to {
+    transform: translateY(-9px) scale(1.06);
+  }
+}
 .friends i {
   flex: 1;
   display: block;
@@ -6665,6 +6680,7 @@ dialog.guide {
   .half,
   .mark path,
   .loading::before,
+  .friends[aria-busy="true"] button[aria-pressed="true"] i,
   .map .building {
     animation: none;
   }
@@ -7996,20 +8012,26 @@ const stylePictures = id => [
   smallFriend(id), // on the style button
   ...($(".map") ? mapPictures(id) : [friendPicture(id)]).map(src => readyArt(src)),
 ];
+// The style that was tapped, while its pictures are on their way.
+let waiting = null;
+// Changes to that style, if there is one, without waiting any longer. The page still has to be drawn again.
+function useStyle() {
+  if (!waiting) return false;
+  chosen = waiting.id;
+  waiting = null;
+  prefs.set("theme", chosen);
+  dress();
+  return true;
+}
 // Changes to a style, then calls done, which draws the page again. It first waits a moment for the style's pictures, so that the
-// page doesn't change bit by bit, then fades from one to the other if the browser can.
-let picked;
-async function pickStyle(id, tile, done) {
-  picked = tile;
+// page doesn't change bit by bit, then fades from one to the other if the browser can. Closing the window or going back in the
+// meantime uses the style at once, so a tap on a character always counts.
+async function pickStyle(id, done) {
+  const mine = (waiting = { id });
   const loaded = Promise.allSettled(stylePictures(id).map(im => im.decode()));
   await Promise.race([loaded, new Promise(late => setTimeout(late, 1500))]);
-  if (picked !== tile || !tile.isConnected) return; // another one was tapped in the meantime, or the page was left
-  const change = () => {
-    chosen = id;
-    prefs.set("theme", id);
-    dress();
-    done();
-  };
+  if (waiting !== mine) return; // another one was tapped in the meantime, or it's in use already
+  const change = () => waiting === mine && useStyle() && done();
   if (document.startViewTransition) document.startViewTransition(change).ready.catch(() => {});
   else change();
 }
@@ -8022,7 +8044,8 @@ const styleTile = (id, done, ...inside) =>
       onclick: e => {
         const tile = e.currentTarget;
         for (const b of tile.parentNode.children) b.setAttribute("aria-pressed", String(b === tile));
-        pickStyle(id, tile, done);
+        tile.parentNode.setAttribute("aria-busy", "true"); // home.css shows that it's on its way
+        pickStyle(id, done);
       },
     },
     ...inside,
@@ -8051,6 +8074,7 @@ function chooseStyle(then) {
     }, theme),
     el("div", { class: "row" }, el("button", { class: "btn", onclick: () => d.close() }, "Close")),
   );
+  d.addEventListener("close", () => useStyle() && then?.());
   openWindow(d);
 }
 // then: what to do once a style is picked, for pages that need drawing again.
@@ -13064,13 +13088,14 @@ addEventListener("popstate", () => {
     return;
   }
   for (const d of document.querySelectorAll("dialog[open]")) d.close();
+  useStyle(); // if a character was tapped just before
   show({ ...placeAt(location.search), last: here.set });
 });
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "427688b32d09",
-  RELEASED = "2026-12-30T11:49:00Z", // when this version was made
+const VERSION = "b5f86943ba2e",
+  RELEASED = "2026-12-30T14:13:00Z", // when this version was made
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";

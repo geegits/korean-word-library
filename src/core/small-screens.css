@@ -12,6 +12,7 @@
   .half,
   .mark path,
   .loading::before,
+  .friends[aria-busy="true"] button[aria-pressed="true"] i,
   .map .building {
     animation: none;
   }

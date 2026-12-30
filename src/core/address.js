@@ -136,5 +136,6 @@ addEventListener("popstate", () => {
     return;
   }
   for (const d of document.querySelectorAll("dialog[open]")) d.close();
+  useStyle(); // if a character was tapped just before
   show({ ...placeAt(location.search), last: here.set });
 });
