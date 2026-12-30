@@ -27,13 +27,17 @@ const start = async (id = "hanok") => {
 };
 // How many times it's drawn, and what was drawn last.
 let drawings = 0,
+  furthest = 0, // the longest step it takes between two drawings
   last;
 const watch = () => {
   const { draw } = village.stage;
-  drawings = 0;
+  drawings = furthest = 0;
+  last = null;
   village.stage.draw = (...all) => {
     drawings++;
+    const from = last && walker();
     last = all;
+    if (from) furthest = Math.max(furthest, apart(from, walker()));
     draw(...all);
   };
 };
@@ -41,6 +45,26 @@ const watch = () => {
 const walker = () => {
   const { at } = last[4].find(t => t.thing === village.friend.body.thing);
   return [at[12], at[14]];
+};
+// Every building is on the screen, from the top of its roof to its door, and not only its label.
+const checkPlaces = when => {
+  const [c] = last,
+    { width, height } = document.querySelector(".stage").getBoundingClientRect();
+  villagePlan(width < height).places.forEach(([x, z], i) => {
+    for (const [px, py, pz] of [[x, VILLAGES[village.id].tops[i], z], [x - 3.5, 1, z], [x + 3.5, 1, z], [x, 0, z + 5]]) {
+      const [across, down, , far] = [0, 1, 2, 3].map(n => c[n] * px + c[n + 4] * py + c[n + 8] * pz + c[n + 12]);
+      if (Math.abs(across / far) > 1 || Math.abs(down / far) > 1) return problems.push(`${GROUPS[i]} is partly off the screen: ${when}`);
+    }
+  });
+};
+// Whether it stops drawing, once anything that was still moving has finished.
+const rests = async () => {
+  for (let i = 0; i < 40; i++) {
+    drawings = 0;
+    await frames(10);
+    if (!drawings) return true;
+  }
+  return false;
 };
 const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const point = (type, x, y, on = document.querySelector(".stage")) =>
@@ -71,6 +95,7 @@ const PARTS = {
   async routes() {
     sets[0].last = "quiz"; // which makes that place's label bigger
     await start();
+    watch();
     race(3);
     for (const i of [0, 1, 2, 3, 0, 2, 1, 3, 2, 0, 3, 1, 0]) {
       press(places()[i]);
@@ -78,6 +103,8 @@ const PARTS = {
       check(`Can't walk to ${GROUPS[i]}`, await soon(open));
       check(`${title()} opened, not ${GROUPS[i]}`, title() === GROUPS[i]);
       checkLabels(GROUPS[i]);
+      checkPlaces(GROUPS[i]);
+      check(`It jumps ${furthest.toFixed(1)} on the way to ${GROUPS[i]}`, furthest < 4);
       await close();
       check(`${GROUPS[i]} opens again by itself`, !open());
     }
@@ -93,6 +120,7 @@ const PARTS = {
         press(places()[i]);
         check(`Can't walk to ${GROUPS[i]} in ${id}`, (await soon(open)) && title() === GROUPS[i]);
         checkLabels(`${GROUPS[i]} in ${id}`);
+        checkPlaces(`${GROUPS[i]} in ${id}`);
         await close();
       }
       // The whole village is drawn for every step, so its shapes can't have too many corners. A triangle has three.
@@ -260,6 +288,53 @@ const PARTS = {
     check("The drawn map doesn't take over", document.querySelectorAll(".map .building").length === 4);
   },
   // A device without WebGL never sees it.
+  // Nobody can walk behind a building, where it would hide them, and there's a way to every place from beside one.
+  async behind() {
+    await start();
+    watch();
+    const old = changedAt;
+    press(places()[0], 0);
+    check("A quick extra tap can start a game", changedAt > old);
+    await close();
+    const go = async (name, there) => {
+      key("keydown", name);
+      await soon(there);
+      key("keyup", name);
+    };
+    await go("ArrowRight", () => walker()[0] > -3.2);
+    await go("ArrowUp", () => walker()[1] < -14.5);
+    check("It can't walk beside the school", walker()[1] < -14);
+    key("keydown", "ArrowLeft");
+    await frames(80);
+    key("keyup", "ArrowLeft");
+    check(`It's behind the school, at ${walker()}`, walker()[0] > -4.8);
+    furthest = 0;
+    press(places()[3]);
+    check("Can't walk from beside the school", (await soon(open)) && title() === GROUPS[3]);
+    check(`It jumps ${furthest.toFixed(1)} from beside the school`, furthest < 2);
+    await close();
+    // A finger that stays in the middle after dragging has nothing to draw.
+    const [x, y] = middle();
+    point("pointerdown", x, y);
+    point("pointermove", x + 45, y);
+    await frames(5);
+    point("pointermove", x, y);
+    check("It's drawn all the time while a finger stays still", await rests());
+    drawings = 0;
+    point("pointermove", x + 45, y);
+    await frames(10);
+    check("It doesn't walk on when the finger moves again", drawings > 3);
+    point("pointerup", x + 45, y);
+  },
+  async throws() {
+    HTMLCanvasElement.prototype.getContext = () => {
+      throw new Error("The device's own fault");
+    };
+    for (let again = 0; again < 2; again++) {
+      await start();
+      check("The drawn map doesn't take over from an error", await soon(() => document.querySelectorAll(".map .building").length === 4));
+    }
+  },
   async without() {
     HTMLCanvasElement.prototype.getContext = () => null;
     await start();

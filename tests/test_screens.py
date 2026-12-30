@@ -208,7 +208,7 @@ class ScreenTest(unittest.TestCase):
 
     def test_the_village_can_be_walked_around(self):
         """The map in 3D, and the drawn one that takes over if a device can't show it."""
-        self.run_parts("village.js", ["controls", "changes", "lost", "slow", "without", "styles"])
+        self.run_parts("village.js", ["controls", "changes", "lost", "slow", "without", "throws", "behind", "styles"])
 
     def test_every_place_in_the_village_can_be_reached(self):
         """The village is laid out differently on an upright screen, and a phone on its side has the least room for the labels."""

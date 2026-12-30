@@ -23,7 +23,9 @@ function readyVillage(id = theme) {
       await new Promise(next => setTimeout(next));
       if (v.stage.lost) throw new Error("The device took the drawing away");
     };
-  v.stage = openStage(() => v.lost?.());
+  try {
+    v.stage = openStage(() => v.lost?.());
+  } catch {} // the same as a device that can't show 3D, so the drawn map shows instead
   if (!v.stage) return (v.made = Promise.reject(new Error("WebGL doesn't work here")));
   const keep = solid => v.stage.keep(solid.pack());
   v.close = () => {
@@ -110,6 +112,18 @@ function layVillage(tall) {
     plants.push({ thing: village.plants[kind], at: placed([x, 0, z], [0, random() - 0.5, 0], size) });
     blocks.push({ x, z, r: room * size });
   }
+  // Nobody can walk where a building would hide them, but the path stays open. If that reaches the edge of the land, there's no way out at the back.
+  plan.places.forEach((_, i) => {
+    const b = blocks[i],
+      back = b.z - b.d;
+    let hidden = Math.max(0, look.tops[i] - 1.8) / Math.tan(tall ? 0.78 : 0.68);
+    const isInTheWay = ([x, , z]) => Math.abs(x - b.x) < b.w + WALKER + 0.2 && z < back && z > back - hidden - WALKER - 0.2;
+    while (hidden > 0 && [...road, ...doors].some(isInTheWay)) hidden -= 0.2;
+    hidden = Math.max(0, hidden);
+    b.d += hidden / 2;
+    b.z -= hidden / 2;
+    b.closed = outOnLand(land, b.x, b.z - b.d - WALKER) > 0.9;
+  });
   return { ...plan, doors, road, blocks, plants, ground: village.stage.keep(ground.pack()), around: village.stage.keep(around.pack()) };
 }
 
@@ -166,13 +180,38 @@ function walkMap(map, places, started, arrive, failed) {
     }
     return true;
   };
+  // The way to the path from anywhere on the land, around whatever's between: small steps in every direction, until one gets there.
+  function wayOut() {
+    const step = 0.7,
+      came = new Map([["0,0", null]]),
+      next = [[0, 0]],
+      spot = ([i, j]) => [pos[0] + i * step, 0, pos[2] + j * step];
+    for (const at of next) {
+      const here = spot(at);
+      if (town.road.some(q => apart(q, here) < 0.9 && isClear(here, q))) {
+        const way = [];
+        for (let k = at; came.get(k + ""); k = came.get(k + "")) way.unshift(spot(k));
+        return way;
+      }
+      for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const to = [at[0] + i, at[1] + j],
+          [x, , z] = spot(to);
+        if (came.has(to + "") || isBlocked(x, z, WALKER + 0.01) || outOnLand(town.land, x, z) > 0.98) continue;
+        came.set(to + "", at);
+        next.push(to);
+      }
+    }
+    return [];
+  }
   // Straight there if nothing's in the way, or else along the path, cutting every corner it can. It runs if it's far, so that it never takes long.
   function route(to) {
     let list = [to];
     if (!isClear(pos, to)) {
       const nearest = p => town.road.reduce((best, q, i) => (apart(q, p) < apart(town.road[best], p) ? i : best), 0),
-        [a, b] = [nearest(pos), nearest(to)],
+        toRoad = wayOut(),
+        [a, b] = [nearest(toRoad.at(-1) || pos), nearest(to)],
         way = a < b ? town.road.slice(a, b + 1) : town.road.slice(b, a + 1).reverse();
+      way.unshift(...toRoad);
       way.push(to);
       list = [];
       for (let from = pos, i = 0; i < way.length; ) {
@@ -276,7 +315,7 @@ function walkMap(map, places, started, arrive, failed) {
         if (far < least) [x, z] = [b.x + (dx / far) * least, b.z + (dz / far) * least];
       } else {
         const [ox, oz] = [b.w + WALKER - Math.abs(dx), b.d + WALKER - Math.abs(dz)];
-        if (ox > 0 && oz > 0) ox < oz ? (x += Math.sign(dx) * ox) : (z += Math.sign(dz) * oz);
+        if (ox > 0 && oz > 0) ox < oz || (b.closed && dz < 0) ? (x += Math.sign(dx) * ox) : (z += Math.sign(dz) * oz);
       }
     }
     const out = outOnLand(town.land, x, z) / 0.95;
@@ -285,19 +324,52 @@ function walkMap(map, places, started, arrive, failed) {
   }
 
   /* the camera */
+  let stand = null; // worked out again when the map changes size
   let camera, eye, pitch, lens; // lens: half of how much it sees up and down. A wide map is seen from further away, so that nothing leans.
   // follow: how much of the way to where it should be, so that it glides there. Says whether it's still moving.
+  // How far back the camera is, and how far down the map it can look, so that every place stays in sight.
+  function standBack() {
+    const shape = w / h,
+      [s, c] = [Math.sin(pitch), Math.cos(pitch)],
+      label = Math.max(...places.map(b => b.size?.height || 0)),
+      [top, bottom] = [1 - (2 * (label + 6)) / h, 1 - 12 / h];
+    // From here, a point is on the screen while the camera looks at a z between these two.
+    const latest = ([, y, z], far) => (top * lens * (far - (y - 1.5) * s - z * c) - (y - 1.5) * c + z * s) / (s - top * lens * c),
+      earliest = ([, y, z], far) => (-bottom * lens * (far - (y - 1.5) * s - z * c) - (y - 1.5) * c + z * s) / (s + bottom * lens * c);
+    const roofs = town.places.map(([x, z], i) => [x, tops[i], z]),
+      steps = town.doors.map(([x, , z]) => [x, 0, z + 1]);
+    let far = Math.max((tall ? 22.5 : 41) / (2 * lens * shape), (tall ? 26 : 22) / (2 * lens)),
+      from,
+      to;
+    for (let n = 0; n < 40; n++, far *= 1.02) {
+      from = Math.max(...steps.map(p => earliest(p, far)));
+      to = Math.min(...roofs.map(p => latest(p, far)));
+      const wide = roofs.every(([x, y, z]) => Math.abs(x) + 4.6 < lens * shape * (far - (y - 1.5) * s - (z - from) * c));
+      if (from <= to && wide) break;
+    }
+    return { far, from, to, latest, earliest };
+  }
   function look(follow) {
     const shape = w / h;
+    pitch = tall ? 0.78 : 0.68;
     lens = Math.min(0.27, 0.34 / shape);
-    const far = Math.max((tall ? 22.5 : 41) / (2 * lens * shape), (tall ? 26 : 22) / (2 * lens)),
+    stand ||= standBack();
+    const { far } = stand,
       seen = 2 * far * lens,
       // The more of the land that's already on the screen, the less the camera has to follow.
       share = Math.max(0.25, Math.min(tall ? 0.95 : 0.5, 1 - (seen - 14) / 40)),
       middle = town.land[2],
-      to = [pos[0] * (tall ? 0.12 : 0.3), 1.5, middle + (pos[2] - middle) * share + (tall ? 1.5 : 0)];
+      within = (z, from, to) => Math.max(Math.min(z, to), from),
+      places = within(middle + (pos[2] - middle) * share + (tall ? 1.5 : 0), stand.from, stand.to),
+      // How far to each side a point can be from the middle of the screen.
+      side = ([, y, z], a) => lens * shape * (far - (y - 1.5) * Math.sin(pitch) - (z - a) * Math.cos(pitch)),
+      // The character matters most, if it's walking near the edge of the land.
+      down = within(places, stand.earliest([0, 0, pos[2] + 0.8], far), stand.latest([0, 3.2, pos[2]], far)),
+      rooms = town.places.map(([x, z], i) => [x, side([x, tops[i], z], down) - 4.4]),
+      across = within(pos[0] * (tall ? 0.12 : 0.3), Math.max(...rooms.map(([x, r]) => x - r)), Math.min(...rooms.map(([x, r]) => x + r))),
+      own = side(pos, down) - 1.2,
+      to = [within(across, pos[0] - own, pos[0] + own), 1.5, down];
     aim = aim && !calm() ? partWay(aim, to, Math.min(1, follow)) : to;
-    pitch = tall ? 0.78 : 0.68;
     const [s, c] = [Math.sin(pitch), Math.cos(pitch)];
     eye = [aim[0], aim[1] + s * far, aim[2] + c * far];
     const near = Math.max(4, far - 45),
@@ -395,7 +467,7 @@ function walkMap(map, places, started, arrive, failed) {
     const busy = step(dt),
       follows = look(dt * 4);
     draw();
-    if (busy || follows || drag?.on || isPaused()) raf = requestAnimationFrame(frame);
+    if (busy || follows || isPaused()) raf = requestAnimationFrame(frame);
   }
   // Looks at how long the drawing takes while the character walks, a second at a time. Two slow seconds make the picture less sharp, twice
   // at most. Says so if it's still far too slow after that. A device that's saving power draws every 33 ms, which is fine.
@@ -430,7 +502,7 @@ function walkMap(map, places, started, arrive, failed) {
       armed = started < 0;
       if (again) facing = 0;
     }
-    aim = null;
+    aim = stand = null;
     look(1);
     draw();
   }
@@ -483,8 +555,8 @@ function walkMap(map, places, started, arrive, failed) {
       [s, c] = [Math.sin(pitch), Math.cos(pitch)],
       ray = [a, b * c - s, -b * s - c];
     // How far along the ray it goes into the box around a place, or Infinity if it misses.
-    const into = ([px, pz]) => {
-      const sides = [[px, 4.3], [3.5, 3.5], [pz, 3]].map(([mid, half], i) => [-1, 1].map(k => (mid + k * half - eye[i]) / ray[i]).sort((p, q) => p - q)),
+    const into = ([px, pz], place) => {
+      const sides = [[px, 4.3], [tops[place] / 2, tops[place] / 2], [pz, 3]].map(([mid, half], i) => [-1, 1].map(k => (mid + k * half - eye[i]) / ray[i]).sort((p, q) => p - q)),
         enters = Math.max(...sides.map(t => t[0]));
       return enters < Math.min(...sides.map(t => t[1])) ? enters : Infinity;
     };

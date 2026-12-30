@@ -179,5 +179,6 @@ function openPlace(s, group, place) {
     ),
     el("div", { class: "row" }, el("button", { class: "btn", onclick: () => d.close() }, "Back to the map")),
   );
+  screenChanged(); // so that a quick extra tap on a place doesn't start a game
   openWindow(d);
 }
