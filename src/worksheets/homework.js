@@ -340,7 +340,7 @@ function homeworkPages(id, pics) {
             alone = MIXED[letter] ? inPlace.filter(s => s.part === 1) : letterStrokes(letter, [27, 27, 48, 48]);
           rounded(14, y, S, S, 0.5, "#f0f0f0", "#222");
           strokes(spread(letter, alone), 14, y, S, "#222", S * 0.115, true);
-          const said = hint.split(/(?<=,) /);
+          const said = hint.replace(/, /g, ",\n").split("\n");
           said.forEach((line, i) => hintText(line, (16 + S + 53) / 2, y + S / 2 + (i - (said.length - 1) / 2) * 5.5, 39 - S));
           for (let i = 0; i < times; i++)
             for (const [left, list, width] of [

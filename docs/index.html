@@ -12930,8 +12930,8 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "ea88ce14973e",
-  RELEASED = "2026-12-30T00:45:00Z", // when this version was made
+const VERSION = "58f1c11b89ef",
+  RELEASED = "2026-12-30T02:40:00Z", // when this version was made
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -27019,7 +27019,7 @@ function homeworkPages(id, pics) {
             alone = MIXED[letter] ? inPlace.filter(s => s.part === 1) : letterStrokes(letter, [27, 27, 48, 48]);
           rounded(14, y, S, S, 0.5, "#f0f0f0", "#222");
           strokes(spread(letter, alone), 14, y, S, "#222", S * 0.115, true);
-          const said = hint.split(/(?<=,) /);
+          const said = hint.replace(/, /g, ",\n").split("\n");
           said.forEach((line, i) => hintText(line, (16 + S + 53) / 2, y + S / 2 + (i - (said.length - 1) / 2) * 5.5, 39 - S));
           for (let i = 0; i < times; i++)
             for (const [left, list, width] of [

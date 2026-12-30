@@ -237,6 +237,15 @@ class BuildTest(ProjectCopy):
             for rule in ("-webkit-touch-callout: none", "-webkit-user-select: none", '"contextmenu", "selectstart", "dragstart"', "touch-action: pan-x pan-y", "overscroll-behavior: none", "user-scalable=no", '"gesturestart"', 'listen("touchstart"'):
                 self.assertIn(rule, text, f"{name} needs src/core/app-links.js, so that nothing can be highlighted, saved, zoomed, magnified or dragged past its edges in the home screen app")
 
+    def test_older_ipads_can_read_the_code(self):
+        """Safari before 16.4 can't read a look-behind, (?<= or (?<!, and then none of the page's code runs. Some iPads can't be updated past 15."""
+        pages = [*(PROJECT / "docs").rglob("*.html"), *(PROJECT / "docs").glob("*.js")]
+        self.assertGreater(len(pages), 100)
+        for page in pages:
+            text = page.read_text(encoding="utf-8")
+            for newer in ("(?<=", "(?<!"):
+                self.assertNotIn(newer, text, f"{page.name}: write this another way, as it stops the whole website on older iPads")
+
     def test_a_strip_at_the_top_stops_the_blur_under_the_clock(self):
         self.write_sets([word_set(word(1, "사과"), word(2, "포도"))])
         builder.build(self.root)
