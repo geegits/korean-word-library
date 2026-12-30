@@ -11,6 +11,15 @@
     inset 0 -8px 0 #dbe6f5,
     0 4px 12px #0006;
 }
+/* The first one starts on the screen, so it fades in. */
+.cloud {
+  animation: cloud-in 0.3s;
+}
+@keyframes cloud-in {
+  from {
+    opacity: 0;
+  }
+}
 .cloud.ok {
   background: var(--good);
 }

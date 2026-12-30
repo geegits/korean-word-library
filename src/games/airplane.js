@@ -1,4 +1,9 @@
 /* ---------- Airplane ---------- */
+// Clouds with words glide towards the plane, one after another, and the student steers into the right one. Any that get past come
+// round again behind the others. Distances across are in arena widths.
+const CLOUD_SPEED = 0.2, // a second
+  CLOUD_GAP = 0.34, // from one cloud to the next
+  FIRST_CLOUD = 0.8; // where the first one starts, so there's a word to read at once
 function planeGame(g) {
   g.lives = HEARTS;
   let py = 0.5,
@@ -10,7 +15,7 @@ function planeGame(g) {
       words = pickWords(g, p, 4),
       n = words.length,
       { now, move, halt } = glider(g),
-      speed = (pace(g) * 0.15) / 1000; // arena widths in a thousandth of a second
+      speed = (pace(g) * CLOUD_SPEED) / 1000; // arena widths in a thousandth of a second
     let W,
       H,
       lane,
@@ -21,6 +26,7 @@ function planeGame(g) {
     const remove = c => {
       halt(c.e);
       c.e.remove();
+      clouds = clouds.filter(o => o !== c);
     };
     // Where the left edge of a cloud is, from 0 to 1. It was at c.x when it was last sent off.
     const across = c => c.x - speed * (now() - c.sent),
@@ -32,15 +38,17 @@ function planeGame(g) {
       Object.assign(c, { x, sent: now() });
       move(c.e, [spot(x), spot(end)], c.sent, { duration: (x - end) / speed, fill: "forwards" });
     };
-    const wave = () => {
-      clouds.forEach(remove);
-      const order = shuffle(words.map((_, i) => i));
-      clouds = shuffle(words).map((w, i) => {
-        const e = el("div", { class: "cloud" }, el("b", {}, w));
-        arena.append(e);
-        return { e, word: w, lane: i, x: 1.02 + order[i] * 0.34, sent: now() };
-      });
-      size();
+    // The clouds are in a random order, each in a row of its own.
+    const order = shuffle(words.map((_, i) => i));
+    clouds = shuffle(words).map((w, i) => {
+      const e = el("div", { class: "cloud" }, el("b", {}, w));
+      arena.append(e);
+      return { e, word: w, lane: i, x: FIRST_CLOUD + order[i] * CLOUD_GAP, sent: now() };
+    });
+    // Sends a cloud round again, out of sight behind the last one.
+    const again = c => {
+      Object.assign(c, { x: Math.max(1.02, ...clouds.filter(o => o !== c && !o.gone).map(o => across(o) + CLOUD_GAP)), sent: now() });
+      send(c);
     };
     const size = () => {
       W = arena.clientWidth;
@@ -59,7 +67,7 @@ function planeGame(g) {
     };
     g.layout = size;
     arena.append(plane);
-    wave();
+    size();
     const aim = e => {
       const r = arena.getBoundingClientRect();
       target = Math.max(0.06, Math.min(0.94, (e.clientY - r.y) / r.height));
@@ -86,7 +94,7 @@ function planeGame(g) {
         if (c.gone) continue;
         const left = across(c) * W;
         if (left + cw < 0) {
-          c.gone = true;
+          again(c);
           continue;
         }
         if (left > px + pw * 0.9 || left + cw < px + pw * 0.2 || Math.abs(middle(c) - py * H) > lane * 0.4) continue;
@@ -107,7 +115,6 @@ function planeGame(g) {
         g.after(350, () => remove(c));
         if (miss(g, p, EFFECT)) return;
       }
-      if (clouds.every(c => c.gone)) wave(); // the right word got past, so they all come round again
     };
     steer(0);
   });

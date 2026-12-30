@@ -60,6 +60,7 @@ Start with "Changing the code" in `README.md`, which also has the checks to run 
 - **Word train:** students hear two words, then three, then four, and tap the pictures in that order. The train is a KTX, and the student's own character drives it. There are no hearts and no time limit, and listening again costs nothing. The words are shown only once everyone is aboard.
 - **Double taps and locked iPads:** for 0.4 seconds after a page, a lesson's step or a game opens, taps do nothing, so that a double tap doesn't press what appears under the finger (`screenChanged` in `src/core/address.js`). Games pause when the iPad locks.
 - **Alien escape:** the running never stops. The word is at the top and the pictures are on the airlock doors. Tapping a door sends the character through at once. The background is the space station.
+- **Airplane:** a word takes about 7 seconds, like Whack-a-mole and Picture ninja, as the owner found it slow at 11. The first cloud starts on the screen, and any that get past come round again behind the others.
 - **Word miner:** the student's own character does the mining.
 - Instructions are one short sentence, with no button to read them aloud.
 
