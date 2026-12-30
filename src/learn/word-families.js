@@ -401,7 +401,7 @@ const WORD_FAMILIES = {
     words: [
       { word: "공[원]", means: "park", parts: ["모두 함께 + [동산]", "everyone + garden"] },
       { word: "동물[원]", means: "zoo", parts: ["동물 + [동산]", "animals + garden"] },
-      { word: "유치[원]", means: "kindergarten", parts: ["어린아이 + [동산]", "young children + garden"] },
+      { word: "유치[원]", means: "preschool", parts: ["어린아이 + [동산]", "young children + garden"] },
     ],
     note: ["영어 낱말 kindergarten도 아이들의 동산이라는 뜻이에요.", "The word “kindergarten” means “children's garden”, too."],
     other: {
@@ -514,7 +514,7 @@ const WORD_FAMILIES = {
     ],
     other: {
       rows: [
-        ["[전]화", "phone", ["전기로 말을 전하는 것", "talking by electricity"]],
+        ["[전]화", "phone", ["전기로 말을 주고받는 것", "talking by electricity"]],
         ["자[전]거", "bike", ["바퀴가 굴러가는 것", "something with rolling wheels"]],
       ],
       note: ["자전거의 전(轉)은 구른다는 뜻이에요. 전기가 없어도 달려요.", "The 전 in 자전거 means to roll. A bike goes without electricity."],
@@ -572,11 +572,11 @@ const WORD_FAMILIES = {
         ["생[일]", "birthday", ["태어난 날", "the day you were born"]],
         ["[일]", "one", ["숫자 1", "the number 1"]],
       ],
-      note: ["숫자 일(一)은 하나라는 뜻이에요.", "The number 일 means one."],
+      note: ["숫자 일(一)은 하나라는 뜻이에요. 일하다의 일은 한자로 만든 말이 아니에요.", "The number 일 means one. The 일 in 일하다 (to work) doesn't come from Chinese characters."],
     },
     sort: {
       yes: [
-        { word: "일기장", why: ["맞아요! 그날 있었던 일을 적어요.", "Yes! You write about your day in it."] },
+        { word: "일기장", why: ["맞아요! 하루하루를 적는 공책이에요.", "Yes! It's a notebook for writing about each day."] },
         { word: "내일", why: ["맞아요! 오늘 다음에 오는 날이에요.", "Yes! It's the day after today."] },
       ],
       no: [
@@ -670,7 +670,7 @@ const familySteps = q => [
     kind: "cards",
     title: ["같은 글자를 찾아보세요", "Find the syllable they share"],
     cards: q.words.map(({ word, means }) => ({ say: word, means, pic: noBrackets(word) })),
-    ask: [`모두 ${q.root}${bottomOf(q.root) ? "이" : "가"} 있어요. 무슨 뜻일까요?`, `They all have ${q.root}. What could it mean?`],
+    ask: [`모두 ‘${q.root}’${bottomOf(q.root) ? "이" : "가"} 들어 있어요. 무슨 뜻일까요?`, `They all have ${q.root}. What could it mean?`],
   },
   { part: 1, kind: "root", root: q.root, hanja: q.hanja, words: q.words.map(({ word, means }) => [word, means]), means: q.means, not: q.not },
   {

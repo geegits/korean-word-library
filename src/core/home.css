@@ -260,7 +260,12 @@
   container-type: size;
 }
 .doorway-art {
-  --art: clamp(56px, min(14vh, 14vw, (100cqh - 130px) / 2.25), 120px);
+  --art: clamp(56px, min(14vh, 14vw), 100px); /* before iPadOS 16, which can't measure the door */
+}
+@supports (height: 1cqh) {
+  .doorway-art {
+    --art: clamp(56px, min(14vh, 14vw, (100cqh - 130px) / 2.25), 120px);
+  }
 }
 @container (max-height: 290px) {
   .doorway .doorway-art {
@@ -647,6 +652,7 @@ dialog .row .back {
 }
 dialog .list {
   display: grid;
+  grid-auto-rows: max-content;
   gap: 8px;
   margin-bottom: 16px;
 }

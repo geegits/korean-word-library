@@ -223,7 +223,7 @@ const SENTENCE_HOMEWORK = {
     examples: [
       ["밥", "Eat what?", "Rice!", { word: "밥", rest: "먹어요." }],
       ["친구", "Meet who?", "A friend!", { word: "친구", rest: "만나요." }],
-      ["자요", "Sleep what?", "No answer, so no tag.", "자요."],
+      ["자요", "Sleep what?", "It makes sense by itself.", "자요."],
     ],
     except: "Places and times use 에, and 있어요 uses 이 or 가.",
     which: "Look at the last syllable of the word.",
@@ -389,7 +389,7 @@ const SENTENCE_HOMEWORK = {
     asks: {
       circle: "Circle the one that needs 에.",
       write: "Write the word with 에.",
-      order: "Write the words in order. The action goes last.",
+      order: "Write the words in order. Start with 저는, then 방에.",
       mine: "Where do you go? Choose one, then add the little word.",
     },
     circle: [
@@ -972,7 +972,7 @@ const SENTENCE_HOMEWORK = {
     asks: {
       circle: "Circle the right one.",
       write: "Now it's finished! Change the action in brackets.",
-      order: "Write the words in order. The action goes last.",
+      order: "Write the words in order. Start with 저는, then 내일.",
       mine: "What did you do yesterday? Choose one, or write your own.",
     },
     circle: [
@@ -1116,7 +1116,7 @@ const SENTENCE_HOMEWORK = {
     said: [
       "Read where? In the library! 에서 joins the end of the place.",
       "에 is for going to a place, or for what is there.",
-      "에서 is for doing something there.",
+      "에서 is for doing something there. But 앉아요 (sit) uses 에: 의자에 앉아요.",
       "에서 can also mean “from”: 호주에서 왔어요 (I'm from Australia).",
     ],
     when: ["Look at the action, and ask “do what there?”.", "If there's an answer, the place needs 에서."],
@@ -1135,7 +1135,7 @@ const SENTENCE_HOMEWORK = {
     asks: {
       circle: "Circle the right one.",
       write: "Write 에 or 에서 in each box.",
-      order: "Write the words in order. The action goes last.",
+      order: "Write the words in order. Start with 책상에서, then 저는.",
       mine: "Where do you play? Choose one, or write your own.",
     },
     circle: [
@@ -1235,7 +1235,7 @@ const SENTENCE_HOMEWORK = {
       ["커요", "What is it like?", "It can only be 안.", "[안] 커요."],
     ],
     except: [
-      "안 goes just before 해요: 축구를 안 해요.",
+      "안 goes just before 해요: 축구를 안 해요. But 좋아해요 stays in one piece: 안 좋아해요.",
       "못 can do that too, if something stops you: 축구를 못 해요.",
       "If you don't know how, it's one word: 축구를 못해요. They sound the same.",
     ],

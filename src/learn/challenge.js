@@ -84,6 +84,7 @@ const CHALLENGE_LESSONS = {
         word: "입이 무겁다",
         says: "“mouth is heavy”",
         means: ["비밀을 잘 지켜요.", "Is good at keeping secrets."],
+        homework: ["걱정되는 일은 어른에게 꼭 말하세요.", "If something worries you, always tell an adult."], // for the printed page
         not: [
           ["밥을 많이 먹어요.", "Eats a lot."],
           ["노래를 못해요.", "Can't sing."],
@@ -549,7 +550,7 @@ const CHALLENGE_LESSONS = {
         part: 1,
         kind: "rule",
         title: ["이럴 때는 쓰지 않아요", "When not to use them"],
-        text: ["내가 먹거나 자는 이야기, 물건이 어디에 있는지 말할 때는 쓰지 않아요.", "Don't use them when you eat or sleep yourself, or to say where a thing is."],
+        text: ["내가 먹거나 자는 이야기를 할 때나 물건이 어디에 있는지 말할 때는 쓰지 않아요.", "Don't use them when you eat or sleep yourself, or to say where a thing is."],
         rows: [
           [["나", "me"], ["제가 [먹어요].", "not 제가 드세요"]],
           [["물건", "a thing"], ["책이 [있어요].", "not 책이 계세요"]],
@@ -657,7 +658,7 @@ const CHALLENGE_LESSONS = {
         part: 1,
         kind: "rule",
         title: ["하와 해를 넣어 보세요", "Swap in 하 or 해"],
-        text: ["그 낱말만 보세요. 되 자리에 하를, 돼 자리에 해를 넣어 보세요. 진짜 있는 말을 고르세요.", "Look at just that word. Try 하 for 되, and 해 for 돼. Choose the one that's a real word."],
+        text: ["그 낱말만 보세요. 되 자리에 하를, 돼 자리에 해를 넣어 보세요. 어느 쪽이 맞는지 보세요.", "Look at just that word. Try 하 for 되, and 해 for 돼. See which one fits."],
         rows: [
           [["[해]가 맞으면", "if 해 sounds right"], ["[돼]"]],
           [["[하]가 맞으면", "if 하 sounds right"], ["[되]"]],

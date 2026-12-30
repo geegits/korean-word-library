@@ -508,7 +508,7 @@ const LESSONS = {
           ["ㄴ", "ㅇ", "ㄴ"],
           ["ㅅ", "ㅇ", "ㅅ"],
         ],
-        note: "Other letters do this too, but ㅇ says ng and never moves, and ㅎ is silent. ㄷ and ㅌ change before 이, as “The 이 trick” shows.",
+        note: "Other letters do this too, but ㅇ says ng and never moves, and ㅎ is silent. ㄷ and ㅌ change before 이, as “The 이 trick” shows. Some words made from two words are different too: 맛없어요 (맛 + 없어요) is 마덥써요.",
       },
       {
         name: "Two letters",
@@ -826,7 +826,7 @@ const LESSONS = {
         ["ㄳ ㄵ ㄶ ㄼ ㄾ ㅀ ㅄ", "first"],
         ["ㄺ ㄻ ㄿ", "second"],
       ],
-      note: "Just remember ㄺ, ㄻ and ㄿ. If silent ㅇ comes next, you say both. Two surprises: ㄺ says ㄹ before ㄱ (읽고 is 일꼬), and 밟다 is 밥따.",
+      note: "Just remember ㄺ, ㄻ and ㄿ. If silent ㅇ comes next, you say both. Two surprises: an action or describing word with ㄺ says ㄹ before ㄱ (읽고 is 일꼬), and 밟다 is 밥따.",
     },
     watch: { text: "ㄺ says the second letter, ㄱ.", word: "닭", at: 0 },
     sort: {

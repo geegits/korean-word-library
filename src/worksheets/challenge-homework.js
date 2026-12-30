@@ -640,7 +640,7 @@ function challengeTools(x, pics, gap) {
       return y + h + space(4);
     },
     // An idiom: its picture, what it says, what it means and how people use it.
-    idiom({ word, says, means, talk }, y) {
+    idiom({ word, says, means, talk, homework }, y) {
       drawing(word, 14, y, 30);
       const after = 49 + widthOf(word, 6.6, 700) + 7,
         beside = widthOf(says, EN, 500) < 196 - after;
@@ -649,6 +649,7 @@ function challengeTools(x, pics, gap) {
       else end = flow(says, 49, end + 0.3, EN, 147, { weight: 500, color: GREY });
       end = both([`뜻: ${means[0]}`, means[1]], 49, end + 0.8, 147, { weight: 700 });
       for (const [i, line] of talk.entries()) end = both([`${"가나"[i]}: ${line[0]}`, line[1]], 49, end + 0.8, y > 200 ? 125 : 147, { size: 5 });
+      if (homework) end = both(homework, 49, end + 0.8, 147, { weight: 700 });
       return Math.max(y + 30, end) + space(1);
     },
     rows({ title: name, text, rows, note }, y) {

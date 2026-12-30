@@ -30,8 +30,25 @@ function nameTab({ learn, set, game }) {
   const s = learn ? { title: lessonAt(learn)?.name || (LEARN_TABS.find(([id]) => id === learn) || LEARN_TABS[0])[2] } : sets.find(s => s.id === set);
   document.title = s ? [s.title, GAMES[game]?.name, "Miss Lee's Games"].filter(Boolean).join(" | ") : TAB_TITLE;
 }
+// A double tap would press whatever has just appeared under the finger: an answer, a level or the next step. So for a moment after the
+// screen changes, taps do nothing. This goes by when the finger touched, not when the page got to it, as a slow device can be late.
+const SETTLING = 400;
+let changedAt = -SETTLING;
+const screenChanged = () => (changedAt = performance.now());
+const tooSoon = e => e.timeStamp - changedAt < SETTLING;
+for (const kind of ["pointerdown", "click"])
+  addEventListener(
+    kind,
+    e => {
+      if (!e.isTrusted || !tooSoon(e)) return;
+      e.stopPropagation();
+      e.preventDefault();
+    },
+    true,
+  );
 // Each page calls this first, saying what it shows. True means the new version is loading instead.
 function visit(place) {
+  screenChanged();
   setAddress(place, newer);
   return update(backTo);
 }

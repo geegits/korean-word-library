@@ -10,6 +10,8 @@ const lastSound = last => {
 const BREATHY = { ㄱ: "ㅋ", ㄲ: "ㅋ", ㅋ: "ㅋ", ㄷ: "ㅌ", ㅌ: "ㅌ", ㅅ: "ㅌ", ㅆ: "ㅌ", ㅈ: "ㅊ", ㅊ: "ㅊ", ㅂ: "ㅍ", ㅍ: "ㅍ" };
 const NASAL = { ㄱ: "ㅇ", ㄷ: "ㄴ", ㅂ: "ㅁ" };
 const STRONG = { ㄱ: "ㄲ", ㄷ: "ㄸ", ㅂ: "ㅃ", ㅅ: "ㅆ", ㅈ: "ㅉ" };
+// The starts of the action and describing words with ㄺ: 읽, 맑, 밝, 늙, 굵, 긁, 묽 and 붉.
+const RG_STEMS = ["ㅇㅣ", "ㅁㅏ", "ㅂㅏ", "ㄴㅡ", "ㄱㅜ", "ㄱㅡ", "ㅁㅜ", "ㅂㅜ"];
 // Changes the end of one syllable and the start of the next to how they're said together. Each is [first, vowel, last].
 function joinSounds(a, b) {
   const last = a[2],
@@ -34,8 +36,8 @@ function joinSounds(a, b) {
     [a[2], b[0]] = [stay, move === "ㄷ" && !b[2] && "ㅣㅕ".includes(b[1]) ? "ㅊ" : BREATHY[move]];
     return;
   }
-  // 읽고 and 맑게
-  a[2] = last === "ㄺ" && b[0] === "ㄱ" && "ㅗㅔㅣㅓ".includes(b[1]) ? "ㄹ" : lastSound(last);
+  // 읽고 and 맑게, but not 닭고기, which is a noun
+  a[2] = last === "ㄺ" && b[0] === "ㄱ" && "ㅗㅔㅣㅓ".includes(b[1]) && RG_STEMS.includes(a[0] + a[1]) ? "ㄹ" : lastSound(last);
   if (STRONG[b[0]] && (NASAL[a[2]] || "ㄵㄺㄻㄼㄾ".includes(last))) b[0] = STRONG[b[0]];
   softenSounds(a, b);
 }
@@ -46,7 +48,7 @@ function softenSounds(a, b) {
   else if (b[0] === "ㄴ" && a[2] === "ㄹ") b[0] = "ㄹ";
 }
 // Words with a space between them are said separately, apart from two kinds that always run together.
-const NUMBER = /(다섯|여섯|일곱|아홉)$/;
+const NUMBER = /(다섯|여섯|일곱|여덟|아홉)$/;
 function joinWords(before, after, a, b) {
   if (NUMBER.test(before)) {
     // 여섯 시 and 여섯 마리

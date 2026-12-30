@@ -83,7 +83,8 @@ $("#publish").onclick = $("#changes").onclick = async () => {
   );
   try {
     const sent = await api("publish", "").finally(() => clearInterval(watch));
-    took(sent);
+    // With another computer's words added, this page's are out of date. Keeping its old rev makes lookForChanges load them.
+    took({ ...sent, rev });
     const voice = sent.audioProblem ? ` New words will use each device's own voice for now. ${sent.audioProblem}` : "";
     box.stage("send"); // a quick publish can finish before the last stage was asked about
     if (voice) box.warn("audio");

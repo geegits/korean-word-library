@@ -52,7 +52,7 @@
   },
   {
     "id": "set-mxzrytf3ifua4",
-    "title": "Cafe Food",
+    "title": "Cafe food",
     "level": "general",
     "perRound": 8,
     "speed": "slow",
@@ -685,7 +685,7 @@
     "speed": "slow",
     "diagram": {"asset": "2920362b0027f76e0a29b0bcadb2df6f", "points": [{"x": 0.175, "y": 0.365, "word": "공책"}, {"x": 0.49, "y": 0.29, "word": "필통"}, {"x": 0.82, "y": 0.14, "word": "도시락"}, {"x": 0.2, "y": 0.8, "word": "색연필"}, {"x": 0.465, "y": 0.765, "word": "풀"}, {"x": 0.81, "y": 0.765, "word": "지우개"}]},
     "pairs": [
-      {"id": "yscl1", "word": "선생님", "asset": "281b00d43c397df399f3edac8fea2067", "english": "teacher", "sentence": "우리 선생님은 친절해요."},
+      {"id": "yscl1", "word": "선생님", "asset": "281b00d43c397df399f3edac8fea2067", "english": "teacher", "sentence": "우리 선생님은 친절하세요."},
       {"id": "yscl2", "word": "운동장", "asset": "db3c54051929f8cf3490a40f3bbd8826", "english": "sports field", "sentence": "운동장에서 놀아요."},
       {"id": "yscl3", "word": "공책", "asset": "99549b32dff9148630ae13f7969b7761", "english": "notebook", "sentence": "공책에 이름을 써요."},
       {"id": "yscl4", "word": "필통", "asset": "b3b42fcd157f21b022ca6c9c0bed00f7", "english": "pencil case", "sentence": "필통에 연필이 있어요."},
@@ -1262,7 +1262,7 @@
       {"id": "rsen4", "word": "나무", "asset": "bcd9a523192590cfeb0ef0e00f20ada1", "english": "tree", "sentence": "나무가 커요."},
       {"id": "rsen5", "word": "바다", "asset": "4701cdcd8613ef2995934cb973468ef1", "english": "sea", "sentence": "바다에 가요."},
       {"id": "rsen6", "word": "가족", "asset": "c0ea9527a3a1d7e25e22eded4e2d86c8", "english": "family", "sentence": "우리 가족이에요."},
-      {"id": "rsen7", "word": "선생님", "asset": "281b00d43c397df399f3edac8fea2067", "english": "teacher", "sentence": "선생님이 책을 읽어요."},
+      {"id": "rsen7", "word": "선생님", "asset": "281b00d43c397df399f3edac8fea2067", "english": "teacher", "sentence": "선생님이 책을 읽으세요."},
       {"id": "rsen8", "word": "연필", "asset": "82d69780098fb62e1e7a10f0d7a1e38b", "english": "pencil", "sentence": "연필로 글을 써요."}
     ]
   },
@@ -1484,7 +1484,7 @@
       {"id": "ssen3", "word": "봄", "asset": "4930add31f816aedf601bb7fc0004239", "english": "spring", "sentence": "봄에 꽃이 펴요."},
       {"id": "ssen4", "word": "운동장", "asset": "db3c54051929f8cf3490a40f3bbd8826", "english": "sports field", "sentence": "운동장에서 놀아요."},
       {"id": "ssen5", "word": "책상", "asset": "e8f45a22a7e0fdb1e39d4d87034f4f8b", "english": "desk", "sentence": "책상에서 공부해요."},
-      {"id": "ssen6", "word": "선생님", "asset": "281b00d43c397df399f3edac8fea2067", "english": "teacher", "sentence": "선생님이 책을 읽어요."},
+      {"id": "ssen6", "word": "선생님", "asset": "281b00d43c397df399f3edac8fea2067", "english": "teacher", "sentence": "선생님이 책을 읽으세요."},
       {"id": "ssen7", "word": "도서관", "asset": "bf898934faf4b7d9ab277fe024d1ac58", "english": "library", "sentence": "도서관에서 책을 읽어요."},
       {"id": "ssen8", "word": "연필", "asset": "82d69780098fb62e1e7a10f0d7a1e38b", "english": "pencil", "sentence": "연필로 그림을 그려요."}
     ]
@@ -1558,9 +1558,9 @@
       {"id": "bhel1", "word": "요리해요", "asset": "dd5b1c3ede0efa657f6981ce25d9fd51", "english": "cook", "sentence": "아빠는 부엌에서 요리해요."},
       {"id": "bhel2", "word": "설거지해요", "asset": "8f83e52579fac26b57ea7497c11d81ca", "english": "wash the dishes", "sentence": "형은 저녁에 설거지해요."},
       {"id": "bhel3", "word": "청소해요", "asset": "b1bce7bd5fc4fa27495566cf91b36f14", "english": "clean", "sentence": "저는 제 방을 청소해요."},
-      {"id": "bhel4", "word": "빨래해요", "asset": "52e46713ef10ac079f9c805bebcd2365", "english": "do the washing", "sentence": "할아버지는 아침에 빨래해요."},
+      {"id": "bhel4", "word": "빨래해요", "asset": "52e46713ef10ac079f9c805bebcd2365", "english": "do the washing", "sentence": "저는 할아버지와 빨래해요."},
       {"id": "bhel5", "word": "상을 차려요", "asset": "b3c2f0bd51a763cb6f9f9745e543afa3", "english": "set the table", "sentence": "우리는 같이 상을 차려요."},
-      {"id": "bhel6", "word": "꽃에 물을 줘요", "asset": "fad305d38a25333aa4a3b1806ff9b8be", "english": "water the flowers", "sentence": "할머니는 꽃에 물을 줘요."},
+      {"id": "bhel6", "word": "꽃에 물을 줘요", "asset": "fad305d38a25333aa4a3b1806ff9b8be", "english": "water the flowers", "sentence": "저는 할머니와 꽃에 물을 줘요."},
       {"id": "bhel7", "word": "쓰레기를 버려요", "asset": "8deede7f87bae0b6deeac7480be2d6f5", "english": "take out the rubbish", "sentence": "오빠는 쓰레기를 버려요."},
       {"id": "bhel8", "word": "아기를 돌봐요", "asset": "ad683eae08731a51f9322e807646c373", "english": "look after the baby", "sentence": "누나는 아기를 돌봐요."}
     ]
@@ -1690,7 +1690,7 @@
       {"id": "tloa3", "word": "포크", "asset": "1d6d9cda9fc47533915c12192d4bd3d2", "english": "fork"},
       {"id": "tloa4", "word": "비디오", "asset": "0d57d96577ecc951c0ed29b53289c25c", "english": "video"},
       {"id": "tloa5", "word": "바이올린", "asset": "5d84c0bd3cdd979feb488408c157f773", "english": "violin"},
-      {"id": "tloa6", "word": "지퍼", "asset": "f47fe41a6d36141231313c3943a1a1b2", "english": "zipper"},
+      {"id": "tloa6", "word": "지퍼", "asset": "f47fe41a6d36141231313c3943a1a1b2", "english": "zip"},
       {"id": "tloa7", "word": "제로", "asset": "1971d95103a0f030ca7c1597126e2b61", "english": "zero"},
       {"id": "tloa8", "word": "라디오", "asset": "8528e3fc9cc1932706326ded8e12cd4d", "english": "radio"},
       {"id": "tloa9", "word": "레몬", "asset": "3ac07a3d81d35fe86f6760789681cc2f", "english": "lemon"},
@@ -2131,7 +2131,7 @@
       {"id": "dfas2", "word": "청바지", "asset": "239392435ea43f4bd7f11314ed216b49", "english": "jeans", "sentence": "지수는 어제 청바지를 입었어요."},
       {"id": "dfas3", "word": "구두", "asset": "9d13c0148a0a6e576b42e06c47c26bf2", "english": "dress shoes", "sentence": "아빠는 까만 구두를 신었어요."},
       {"id": "dfas4", "word": "목도리", "asset": "110b8843e6e804c64ea0cba97e1785e3", "english": "scarf", "sentence": "겨울에는 목도리를 해요."},
-      {"id": "dfas5", "word": "목걸이", "asset": "58ad84da6ceee00fea65ea3fb8b717ac", "english": "necklace", "sentence": "할머니는 예쁜 목걸이를 했어요."},
+      {"id": "dfas5", "word": "목걸이", "asset": "58ad84da6ceee00fea65ea3fb8b717ac", "english": "necklace", "sentence": "할머니는 예쁜 목걸이를 하셨어요."},
       {"id": "dfas6", "word": "반지", "asset": "22dd50d94ad33445400b72135fd9966a", "english": "ring", "sentence": "언니는 반지를 끼고 싶어 해요."},
       {"id": "dfas7", "word": "머리띠", "asset": "0825315497ebba319650ba68e6ab2bb4", "english": "headband", "sentence": "저는 내일 머리띠를 할 거예요."},
       {"id": "dfas8", "word": "선글라스", "asset": "3013647e89b793d22d0a7f0c237a8556", "english": "sunglasses", "sentence": "여름에는 선글라스를 써요."}

@@ -42,7 +42,7 @@ function diagramGame(g) {
   function put(t, d) {
     if (g.paused || d.done) return;
     if (t.word !== d.pair.word) {
-      miss(g, d.pair);
+      miss(g, g.all.find(p => p.word === t.word)); // the word in the wrong place, not the one that belongs there
       g.msg.textContent = "Try another place.";
       return shake(t);
     }

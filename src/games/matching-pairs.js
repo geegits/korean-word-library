@@ -15,7 +15,7 @@ function pairsRound(g) {
   ).map(([p, isWord], i) => {
     const back = el("div");
     back.innerHTML = I.star;
-    const c = flipCard(back, el("div", {}, isWord ? el("b", {}, p.word) : pic(p)));
+    const c = flipCard(back, el("div", {}, isWord ? el("b", { lang: "ko" }, p.word) : pic(p)));
     c.style.setProperty("--c", COLORS[g.round % 2 ? 5 : 3]);
     const label = () =>
       c.setAttribute(

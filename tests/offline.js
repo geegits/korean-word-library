@@ -81,12 +81,13 @@ if (DEVICE.part === "offline") {
   expect("Without internet, saving stops", offline.state, "stopped");
   await pretend({ internet: "on" });
   prefs.set("offline", "started");
-  const before = (await savedFiles()).size;
+  const before = await savedFiles();
   dispatchEvent(new Event("online"));
   document.dispatchEvent(new Event("visibilitychange"));
   await checkOffline();
   await wait(500);
-  expect("Files fetched without a tap", (await savedFiles()).size - before, 0);
+  // Not how many there are, as the clean-up may have deleted some that this shorter list doesn't have.
+  expect("Files fetched without a tap", [...(await savedFiles())].filter(url => !before.has(url)).length, 0);
   expect("Before a second tap", offline.state, "stopped");
   await saveEverything();
   expect("After it", offline.state, "saved");

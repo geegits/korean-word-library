@@ -199,7 +199,7 @@ class ScreenTest(unittest.TestCase):
         self.run_parts("offline.js", list(sites), sites)
 
     def test_only_words_right_first_time_score(self):
-        self.run_parts("scores.js", ["shootout", "balloon"])
+        self.run_parts("scores.js", ["shootout", "balloon", "diagram"])
 
     def test_word_train_can_be_finished(self):
         result = self.run_on({"name": "browser", "app": False, "width": 1000, "height": 700, "clock": 0, "corner": 0}, "train.js")

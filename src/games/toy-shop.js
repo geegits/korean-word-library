@@ -83,7 +83,7 @@ function toyShopGame(g) {
       y = wide ? counter - tall * 0.92 : counter - tall * 0.94 - h - 18;
     order.classList.toggle("above", !wide);
     Object.assign(order.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
-    fitWord($("b", order), order.word, w * 0.84, h * 0.76, 90);
+    fitWord($("b", order), order.word, w * 0.84, (h - 10) * 0.8, 90);
     Object.assign(wait.style, { width: w + "px", left: x + "px", top: (wide ? y + h + 7 : y - 28) + "px" });
     toys.classList.toggle("low", H < 300);
     toys.style.top = counter + "px";

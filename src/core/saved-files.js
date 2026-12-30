@@ -22,7 +22,8 @@ async function dropOldFiles() {
 /* ---------- making everything available offline ---------- */
 // A button in the version panel, in updates.js, saves every file in advance. Nothing is ever fetched without a tap, not even new files or the
 // rest after an interruption, as the device could be using someone's mobile data by then. The owner chose this.
-const ALL_FILES = 47; // about how many megabytes that is. A test says when it's out of date.
+const ALL_FILES = 49, // about how many megabytes that is. A test says when it's out of date.
+  ALL_FILES_OLDER = 104; // on a device that can't show the lighter pictures
 // state: "unknown", "no", "saving", "stopped" part of the way, "full" if the device has no space left, "saved", or
 // "new" if there are more files since then. size: how many bytes the new ones are, once that's known.
 const offline = { state: "unknown", done: 0, total: 1, size: 0 };
@@ -118,7 +119,7 @@ function fillOffline(box) {
       unknown: () => [],
       no: () => [
         button("Make available offline"),
-        el("p", {}, `Saves every word set and lesson on this device, so they work without the internet. It's about ${ALL_FILES} MB, so use wifi.`),
+        el("p", {}, `Saves every word set and lesson on this device, so they work without the internet. It's about ${showsAvif ? ALL_FILES : ALL_FILES_OLDER} MB, so use wifi.`),
       ],
       saving: () => [
         el("progress", { max: 100, value: percent, "aria-label": "Saving" }),

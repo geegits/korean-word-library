@@ -141,6 +141,7 @@ function openLesson(id) {
   prev.innerHTML = I.prev;
   function go(to) {
     hush();
+    screenChanged();
     at = to;
     if (at >= screens.length) return finishLesson(id, stage, dots, foot, asks.filter(q => first[q.word]).length / asks.length);
     foot.replaceChildren(prev, next); // the end of the lesson has other buttons, and no dots
@@ -269,13 +270,15 @@ function inColour(syllable, which, rgb = PINK_INK) {
       for (let x = 0; x < BOX; x++) if (data[(y * BOX + x) * 4 + 3] > 127) n++;
       return n;
     },
-    // The line where the ink suddenly gets wider.
+    // The line where the ink suddenly gets wider. With ㅗ or ㅛ, whose thin strokes are under the letter, the last one where it gets narrower.
     widens = (from, to) => {
       let cut = 0,
         most = 0;
       for (let y = Math.round(BOX * from); y < BOX * to; y++) {
         const more = wide(y + 2) - wide(y);
-        if (more > most) [most, cut] = [more, y + 1];
+        if ("ㅗㅛ".includes(vowel)) {
+          if (more < -BOX * 0.08) cut = y + 1;
+        } else if (more > most) [most, cut] = [more, y + 1];
       }
       return cut;
     };
@@ -283,7 +286,7 @@ function inColour(syllable, which, rgb = PINK_INK) {
   if (which === "all") chosen = () => true;
   else if (PAIRS[bottom]) {
     // Two letters side by side.
-    const under = parts.filter(q => q.top > BOX * 0.42),
+    const under = parts.filter(q => q.top > BOX * 0.42 && !(below && q.right - q.left > BOX * 0.46)), // not the bar of ㅡ
       middle = (Math.min(...under.map(q => q.left)) + Math.max(...under.map(q => q.right))) / 2,
       ids = under.filter(q => which !== "second" || (q.left + q.right) / 2 > middle).map(q => q.id);
     if (isLast) chosen = i => ids.includes(part[i]);
@@ -292,11 +295,13 @@ function inColour(syllable, which, rgb = PINK_INK) {
   } else if (isLast) {
     const p = parts.reduce((a, b) => (b.bottom > a.bottom ? b : a)),
       // ㅊ, ㅍ and ㅎ are often in pieces, one above the other.
-      more = { ㅊ: 1, ㅍ: 1, ㅎ: 2 }[bottom] || 0,
-      others = parts.filter(q => q !== p && q.top > BOX * 0.46).sort((a, b) => b.top - a.top),
+      more = { ㅊ: 1, ㅍ: 1, ㅎ: 2, ㄲ: 1 }[bottom] || 0,
+      others = parts.filter(q => q !== p && q.top > BOX * 0.45).sort((a, b) => b.top - a.top),
       ids = [p, ...others.slice(0, more)].map(q => q.id);
     let cut = 0;
-    if (p.top < BOX * 0.42) {
+    // The stroke of ㅜ often touches the letter under it, or only the top of ㅍ.
+    const touches = below && (bottom === "ㅍ" ? parts : [p]).some(q => q.top < BOX * 0.5 && q.bottom > BOX * 0.55 && q.right - q.left > BOX * 0.4);
+    if (p.top < BOX * 0.42 || touches) {
       // Down the thin stroke above the letter, until it gets wider.
       cut = Math.round(BOX * 0.47);
       let thin = wide(cut);
@@ -573,8 +578,9 @@ function whenScreen(box, { first, next, text, note, turns }, { lesson }) {
   );
 }
 // The rule as a formula, to look back at.
-const ruleLine = lesson => {
-  const { first, next, result } = lesson.when,
+// full: says what each letter turns into, instead of only that it changes.
+const ruleLine = (lesson, full) => {
+  const { first, next, result, turns = lesson.partners?.pairs } = lesson.when,
     [ends, starts] = meetingColours(lesson);
   const part = (letters, where, side) =>
     el("div", { class: side }, el("b", { lang: "ko" }, letters), el("span", {}, where));
@@ -584,7 +590,7 @@ const ruleLine = lesson => {
     part(first.letters, "at the end", ends),
     el("i", {}, "+"),
     part(next.letters, "next", starts),
-    el("p", {}, el("i", {}, "="), el("strong", {}, result)),
+    el("p", {}, el("i", {}, "="), full && turns ? el("strong", { class: "turns", lang: "ko" }, ...turns.map(([from, to]) => el("span", {}, `${from}→${to}`))) : el("strong", {}, result)),
   );
 };
 // Each row of a rule as a little sum, with its answer in pink.
@@ -1090,11 +1096,21 @@ function listenScreen(box, { word, wrong }, { first, wait, done }) {
     el("div", { class: "choices lesson-heard" }, ...tiles),
   );
 }
-function askScreen(box, { word, wrong }, { first, wait, done }) {
+function askScreen(box, { word, wrong }, { lesson, first, wait, done }) {
   const right = pronounce(word),
-    picture = lessonPicture(word);
+    picture = lessonPicture(word),
+    hint = el("div", { class: "ask-rule", role: "status" }, picture);
   let open = true;
   wait();
+  // After a wrong answer, the rule takes the picture's place. The answers stay where they are, so a quick second tap can't hit another one.
+  const showRule = () => {
+    if (hint.querySelector(".rule-card, .rule-line")) return;
+    const top = () => buttons[0].getBoundingClientRect().top,
+      before = top();
+    hint.style.minHeight = hint.offsetHeight + "px";
+    hint.replaceChildren(el("p", { class: "lesson-text" }, "Here's the rule to help you."), lesson.rule ? ruleReminder(lesson) : ruleLine(lesson, true));
+    scrollBy(0, top() - before);
+  };
   const buttons = shuffle([right, ...wrong]).map(text => {
     const b = el("button", { class: "btn", lang: "ko" }, `[${text}]`);
     b.onclick = () => {
@@ -1103,6 +1119,7 @@ function askScreen(box, { word, wrong }, { first, wait, done }) {
       if (text !== right) {
         b.disabled = true;
         shake(b);
+        showRule();
         return snd.no();
       }
       open = false;
@@ -1117,7 +1134,7 @@ function askScreen(box, { word, wrong }, { first, wait, done }) {
   });
   box.append(
     ...lessonTitle("How is it said?"),
-    ...[picture].filter(Boolean),
+    hint,
     el("p", { class: "ask-word", lang: "ko" }, word),
     el("div", { class: "ways-said" }, ...buttons),
   );

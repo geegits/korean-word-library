@@ -1,6 +1,6 @@
 /* ---------- Random wheel ---------- */
 function reveal(g, p, next) {
-  const word = el("b", {}, p.word),
+  const word = el("b", { lang: "ko" }, p.word),
     said = pronunciation(p),
     a = el("div", {}, word, said),
     b = el("div", { class: "both" }, pic(p), meaning(p)),

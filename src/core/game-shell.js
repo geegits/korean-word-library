@@ -137,6 +137,7 @@ function play(set, mode, only) {
     class: "go",
     onclick: () => {
       v.remove();
+      screenChanged();
       unlockSpeech(set);
       g.run();
       set.last = mode; // the map shows it, until the page is closed
@@ -221,6 +222,8 @@ function pause() {
     ),
   );
 }
+// When an iPad locks, or someone goes to another app, the game waits for them. The ones for looking at words have nothing to miss.
+document.addEventListener("visibilitychange", () => document.hidden && G && !GAMES[G.mode].cards && pause());
 // The best result on this device, if it was with the same number of words. The oldest ones have no score, as only perfect games were kept.
 const bestKey = g => g.mode + (g.only ? ":" + g.only : "");
 function bestOf(g) {
@@ -307,6 +310,7 @@ const answers = (g, back) =>
             "button",
             {
               class: g.all.some(q => q.word === p.word && g.missed.has(q.id)) ? "miss" : "",
+              lang: "ko",
               onclick: () => speak(p.word),
             },
             hasPic(p) ? pic(p) : null,

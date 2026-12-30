@@ -244,6 +244,7 @@
 /* On the corner of the box, which is 0.9 times as wide as it's high, in the middle of its button. */
 .toy .mark {
   top: -8px;
+  right: 0; /* before iPadOS 16, which can't measure the button */
   right: calc(50cqw - 45cqh - 10px);
 }
 .toy-box::before {
@@ -251,7 +252,9 @@
   position: absolute;
   inset: 0 0 auto;
   color: #fff;
+  font-size: 14px;
   font-size: 11cqh;
+  line-height: 18px;
   line-height: 14cqh;
   text-align: center;
 }
@@ -270,8 +273,8 @@
 [data-theme] #stage .toy .pic {
   position: absolute;
   left: 50%;
-  bottom: 4cqh;
-  height: 82cqh;
+  bottom: 4%;
+  height: 82%;
   aspect-ratio: 1;
   translate: -50%;
   border: 3px solid #111;

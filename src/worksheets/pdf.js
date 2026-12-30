@@ -65,7 +65,7 @@ async function savePdf(title, kind, status, pages) {
     setTimeout(() => URL.revokeObjectURL(a.href), 600000); // iPads ask before saving, so keep it available
   } catch (e) {
     console.error(e);
-    status.textContent = "The worksheet couldn't be made. Check your connection, then reload the page and try again.";
+    status.textContent = "The worksheet couldn't be made. Check your connection, then try again.";
   }
 }
 function worksheet(set, kind, status) {
@@ -184,7 +184,7 @@ function chooseHomework(work, first) {
       {
         class: "btn",
         onclick: async () => {
-          const buttons = [...d.querySelectorAll("button")];
+          const buttons = [...d.querySelectorAll(".print-tiles button")];
           buttons.forEach(b => (b.disabled = true));
           await homework(id, status);
           buttons.forEach(b => (b.disabled = false));

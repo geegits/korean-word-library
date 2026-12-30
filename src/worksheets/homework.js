@@ -59,7 +59,7 @@ const HOMEWORK = {
   },
   "mixed-vowels": { trace: true, sums: ["ㄱㅗㅏ", "ㄷㅜㅣ", "ㅎㅗㅣ", "ㅇㅜㅓ", "ㅇㅡㅣ", "ㄷㅗㅐ", "ㅎㅗㅏ", "ㅇㅜㅔ"] },
   "empty-seat": {
-    text: "ㅇ at the start of a syllable is silent, like an empty seat. When there's a letter at the bottom just before it, you say that letter in the place of ㅇ. ㅎ is different, as it goes silent. ㄷ and ㅌ change before 이. “The 이 trick” shows how.",
+    text: "ㅇ at the start of a syllable is silent, like an empty seat. When there's a letter at the bottom just before it, you say that letter in the place of ㅇ. ㅎ is different, as it goes silent. ㄷ and ㅌ change before 이. “The 이 trick” shows how. Some words made from two words are different too: 맛없어요 (맛 + 없어요) sounds like 마덥써요.",
     examples: [
       ["한국어", "ㄱ is at the bottom of 국, and ㅇ comes next. You say ㄱ in the place of ㅇ, so 어 sounds like 거."],
       ["놀아요", "ㄹ is at the bottom of 놀, and ㅇ comes next. You say ㄹ in the place of ㅇ, so 아 sounds like 라."],
@@ -99,7 +99,7 @@ const HOMEWORK = {
       ["앞문", "ㅍ at the bottom sounds like ㅂ, and ㅁ comes next. The nose partner of ㅂ is ㅁ, so 앞 sounds like 암."],
       ["꽃나무", "ㅊ at the bottom sounds like ㄷ, and ㄴ comes next. The nose partner of ㄷ is ㄴ, so 꽃 sounds like 꼰."],
     ],
-    but: ["김밥", "ㅁ comes first here, and ㅂ comes after it. The ㅂ has to come first, so nothing changes."],
+    but: ["장갑", "ㅇ comes first here, and ㄱ comes after it. The ㄱ has to come first, so nothing changes."],
     match: ["식물 앞문 꽃나무", "국밥 나무 학교 앵무새 늑대"],
     say: ["국물", "한국말", "윷놀이", "끝났어요"],
     hint: "윷 and 끝 end with a ㄷ sound. 놀이 sounds like 노리, and 났어요 sounds like 나써요.",
@@ -130,7 +130,7 @@ const HOMEWORK = {
     hint: "In 목욕해요, you say the first ㄱ in the place of ㅇ.",
   },
   "two-letters": {
-    text: "Some syllables have two letters at the bottom. At the end of a word, or when the next letter isn't ㅇ, you say only one. It's usually the first. ㄺ, ㄻ and ㄿ say the second, but ㄺ says ㄹ before ㄱ: 읽고 sounds like 일꼬.",
+    text: "Some syllables have two letters at the bottom. At the end of a word, or when the next letter isn't ㅇ, you say only one. It's usually the first. ㄺ, ㄻ and ㄿ say the second, but action and describing words with ㄺ say ㄹ before ㄱ: 읽고 sounds like 일꼬.",
     examples: [
       ["닭", "ㄺ is ㄹ and ㄱ. It's one of the three that say the second letter, so you say only the ㄱ."],
       ["값", "ㅄ is ㅂ and ㅅ. You say the first letter, so you say only the ㅂ."],
@@ -139,7 +139,7 @@ const HOMEWORK = {
     but: ["읽어요", "When ㅇ comes next, you say both. The first letter stays, and you say the second in the place of ㅇ."],
     pick: ["흙", "몫", "젊다", "삶다", "앉다", "많다", "넓다", "핥다"],
     say: ["닭", "여덟", "읽다", "없다", "끓다", "읊다"],
-    hint: "After a ㄱ or ㅂ sound, ㄷ sounds like ㄸ. ㅎ and ㄷ together sound like ㅌ.",
+    hint: "ㅍ at the bottom sounds like ㅂ. After a ㄱ or ㅂ sound, ㄷ sounds like ㄸ. ㅎ and ㄷ together sound like ㅌ.",
   },
   "power-up-again": {
     text: "First, a syllable ends with ㄵ, ㄻ, ㄼ or ㄾ. Then the next one starts with ㄱ, ㄷ, ㅅ or ㅈ. You say that next letter tighter and stronger. This is only for doing and describing words.",
@@ -221,7 +221,7 @@ function homeworkTools(x) {
   let parts = 0;
   const rounded = (left, top, w, h, r, fill, edge) => {
     x.beginPath();
-    x.roundRect(left, top, w, h, r);
+    roundBox(x, left, top, w, h, r);
     x.fillStyle = fill;
     x.fill();
     if (!edge) return;

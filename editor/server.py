@@ -11,6 +11,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import webbrowser
@@ -295,12 +296,61 @@ def publish():
         stage = ""
 
 
+def bring_up_to_date():
+    """Gets what another computer has published since, so that this one's words can be sent too. Changes to different words are put
+    together. If both changed the same one, nothing here is touched."""
+    if run("git", "fetch", "-q", "origin", "main").returncode:
+        return  # no internet, which sending the words will say
+    theirs = "origin/main"
+    if not int(git("rev-list", "--count", f"HEAD..{theirs}")):
+        return
+    stuck = Problem("Another computer has published changes to the same words, so nothing was sent. Your words are saved here. Ask Claude to bring them together.", 500)
+    first = git("merge-base", "HEAD", theirs).strip()
+    ours = git("log", "--format=%s", f"{first}..HEAD").splitlines()
+    if ours:  # words that couldn't be sent last time
+        if set(ours) != {"Update word sets"}:
+            raise stuck
+        git("reset", "-q", first)
+    changed = set(git("diff", "--name-only", "HEAD", theirs, "--", "sets").splitlines())
+    mine = set(git("diff", "--name-only", "HEAD", "--", "sets").splitlines())
+    joined = {}
+    for name in changed & mine:
+        file = ROOT / name
+        if file.suffix != ".json" or not file.exists():
+            raise stuck
+        with tempfile.TemporaryDirectory() as folder:
+            versions = [pathlib.Path(folder) / n for n in ("mine", "before", "theirs")]
+            for path, text in zip(versions, (file.read_text(encoding="utf-8"), git("show", f"HEAD:{name}"), git("show", f"{theirs}:{name}"))):
+                path.write_text(text, encoding="utf-8")
+            done = run("git", "merge-file", "-p", *map(str, versions))
+        try:
+            json.loads(done.stdout)
+        except ValueError:
+            raise stuck
+        if done.returncode:
+            raise stuck
+        joined[file] = (file.read_text(encoding="utf-8"), done.stdout)
+    code = [str(f.relative_to(ROOT)) for f in server_code()]
+    newer = git("diff", "--name-only", "HEAD", theirs, "--", *code).strip()
+    # docs/ is only what was last built from the words, and it's about to be built again.
+    git("checkout", "-q", "HEAD", "--", "docs", *(str(f.relative_to(ROOT)) for f in joined))
+    git("clean", "-fdq", "--", "docs")
+    moved = run("git", "merge", "-q", "--ff-only", theirs).returncode == 0
+    for file, (before, after) in joined.items():
+        file.write_text(after if moved else before, encoding="utf-8")
+    if not moved:
+        raise stuck
+    if newer:
+        raise Problem("Word Studio had an update, so it's opening again. Your words are saved. Choose Publish once more.", 503)
+
+
 def publish_sets():
     global stage
     if git("branch", "--show-current").strip() != "main":
         raise Problem("This project isn't on its main branch, so nothing was published. Ask Claude to check it.")
     if git("status", "--porcelain", "--", *CODE).strip():
         raise Problem("The games are being changed and that work isn't finished, so nothing was published. Your words are saved. Ask Claude to finish it.")
+    bring_up_to_date()
     stage = "audio"
     audio_problem = make_audio()
     stage = "build"

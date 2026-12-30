@@ -3,9 +3,16 @@
 const GROUPS = ["Learn the words", "Match and choose", "Spell and build", "Action games"];
 // Fetches a set's pictures and audio early, so they are ready when a game starts.
 function preload(s) {
-  for (const p of [...s.pairs, ...(s.distractors || []), s.diagram || {}]) if (p.img) new Image().src = p.img;
-  for (const src of [friendPicture(), ...GAME_ICONS, ...GAME_PICTURES]) new Image().src = src;
   loadClips(s);
+  const fetchPicture = src =>
+    new Promise(done => {
+      const im = new Image();
+      im.onload = im.onerror = done;
+      im.src = src;
+    });
+  // The set's own pictures come first. On slow wifi, the drawings for all the games would hold them up.
+  const own = [...s.pairs, ...(s.distractors || []), s.diagram || {}].filter(p => p.img);
+  Promise.all([friendPicture(), ...own.map(p => p.img)].map(fetchPicture)).then(() => [...GAME_ICONS, ...GAME_PICTURES].forEach(fetchPicture));
 }
 // open: the kind of game whose list to show at once, if any.
 function menu(s, open) {

@@ -18,8 +18,8 @@ The lessons are grouped by the stages in the NSW syllabus. Students see names in
 | 8 | 에, for where and when | Stage 2 | Years 3–4 |
 | 9 | 있어요 or 없어요 | Stage 2 | NSW: saying what you have, and what is somewhere |
 | 10 | 아니에요, for “it isn't” | Stage 2 | NSW: talking about yourself and others |
-| 11 | 개, 마리 or 명 | Stage 2 | Years 3–4 |
-| 12 | 도, for “too” | Stage 2 | NSW: adding to what was said |
+| 11 | 도, for “too” | Stage 2 | NSW: adding to what was said |
+| 12 | 개, 마리 or 명 | Stage 2 | Years 3–4 |
 | 13 | 와 or 과 | Stage 2 | NSW: joining ideas |
 | 14 | 로 or 으로 | Stage 2 | NSW: talking about getting around |
 | 15 | How? How much? | Stage 2 | NSW: adding detail |

@@ -99,8 +99,11 @@
 }
 /* A tick or a cross in a white circle, so it shows on every colour. */
 .mark svg {
+  width: 100%; /* before iPadOS 16, which only knows the sizes without "cq" */
   width: 100cqmin;
+  height: 100%;
   height: 100cqmin;
+  padding: 4px;
   padding: 12cqmin;
   background: #fff;
   border: 3px solid #111;

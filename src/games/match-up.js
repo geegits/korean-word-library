@@ -11,13 +11,13 @@ function matchRound(g) {
   g.submit.disabled = true;
   g.clock = true;
   setScore(g);
-  const cells = shuffle(pairs).map(p => {
+  const cells = shuffle(pairs).map((p, i) => {
     const slot = el("div", { class: "slot" }),
-      c = el("div", { class: "cell" }, slot, pic(p));
+      c = el("div", { class: "cell", tabIndex: 0, role: "group", "aria-label": `Picture ${i + 1}. Press Enter to put a word here.` }, slot, pic(p));
     return Object.assign(c, { spot: slot, pair: p });
   });
   const books = shuffle([...pairs, ...roundExtras(g)]).map((p, i) => {
-    const b = el("button", { class: "book" }, el("b", {}, p.word));
+    const b = el("button", { class: "book", lang: "ko" }, el("b", {}, p.word));
     b.style.backgroundImage = bookBg(COLORS[i % 8]);
     b.word = p.word;
     return b;
@@ -178,16 +178,28 @@ function matchRound(g) {
       },
       end: at => {
         lit(null);
+        // Someone else tapped Submit while this was held, so it goes back.
+        if (locked) {
+          b.style.transform = "";
+          return b.classList.remove("drag");
+        }
         moveTo(b, at && cellAt(...at));
       },
     });
     b.addEventListener("click", e => e.stopPropagation());
   });
-  cells.forEach(c =>
+  cells.forEach(c => {
     c.addEventListener("click", e => {
       if (sel && !locked && !e.target.closest(".book")) moveTo(sel, c);
-    }),
-  );
+    });
+    c.addEventListener("keydown", e => {
+      if (e.target !== c || !["Enter", " "].includes(e.key)) return;
+      e.preventDefault();
+      if (!sel || locked || g.paused) return;
+      moveTo(sel, c);
+      (tray.querySelector(".book") || g.submit).focus();
+    });
+  });
   g.submit.onclick = () => {
     if (locked || g.paused) return;
     locked = true;

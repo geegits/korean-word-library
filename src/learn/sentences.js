@@ -513,7 +513,7 @@ const SENTENCE_LESSONS = {
         kind: "tag",
         means: "The teacher reads a book.",
         word: "선생님",
-        rest: "책을 읽어요.",
+        rest: "책을 읽으세요.",
         other: "책",
         wrong: "The book gets read. Who does the reading?",
         why: "Who reads? The teacher! So 선생님 gets 이.",
@@ -620,7 +620,7 @@ const SENTENCE_LESSONS = {
         rows: [
           { asks: "Eat what?", answer: "Rice!", sentence: { word: "밥", rest: "먹어요." }, means: "I eat rice." },
           { asks: "Meet who?", answer: "A friend!", sentence: { word: "친구", rest: "만나요." }, means: "I meet a friend." },
-          { asks: "Sleep what?", answer: "That makes no sense, so there's no tag.", plain: "자요.", means: "I sleep." },
+          { asks: "Sleep what?", answer: "자요 makes sense by itself, so there's no tag.", plain: "자요.", means: "I sleep." },
         ],
       },
       {
@@ -642,7 +642,7 @@ const SENTENCE_LESSONS = {
         text: "Ask “what?” after each action. Find the two that have an answer.",
         words: [
           { word: "마셔요", yes: true, why: "Yes! Drink what? It could be water or milk. That word needs 을 or 를." },
-          { word: "자요", why: "Sleep what? There's no answer, so it doesn't need 을 or 를." },
+          { word: "자요", why: "자요 makes sense by itself, so it doesn't need 을 or 를. You may also see 잠을 자요: 잠 means “sleep”." },
           { word: "웃어요", why: "Laugh what? There's no answer, so it doesn't need 을 or 를." },
           { word: "읽어요", yes: true, why: "Yes! Read what? It could be a book. That word needs 을 or 를." },
         ],
@@ -712,7 +712,7 @@ const SENTENCE_LESSONS = {
         who: "선생님",
         by: "이",
         word: "책",
-        rest: "읽어요.",
+        rest: "읽으세요.",
         wrong: "The teacher does the reading. What gets read?",
         why: "Reads what? A book! So 책 gets 을.",
       },
@@ -2775,11 +2775,21 @@ const SENTENCE_LESSONS = {
         part: 1,
         kind: "when",
         title: "When do you use 에?",
-        text: "Use 에 if nothing is being done at the place.",
+        text: "Use 에 for where you go, where something is, or a time.",
         rows: [
           { asks: "Do what there?", answer: "Nothing yet. You're going there.", sentence: { say: "지수는 집[에] 가요." }, means: "Jisu goes home." },
           { asks: "Do what there?", answer: "Nothing. It's just there.", sentence: { say: "방[에] 거울이 있어요." }, means: "There's a mirror in the room." },
           { asks: "Is it a time?", answer: "Clock times have 에. 어제, 오늘, 지금 and 내일 don't.", sentence: { say: "두 시[에] 책을 읽어요." }, means: "I read a book at two o'clock." },
+        ],
+      },
+      {
+        part: 1,
+        kind: "when",
+        title: "Which actions use 에?",
+        text: "A few actions use 에, as someone or something ends up there.",
+        rows: [
+          { asks: "Where do you end up?", answer: "On the chair.", sentence: { say: "의자[에] 앉아요." }, means: "I sit on a chair." },
+          { asks: "Where does the writing end up?", answer: "In the notebook.", sentence: { say: "공책[에] 이름을 써요." }, means: "I write my name in my notebook." },
         ],
       },
       {
@@ -3011,7 +3021,7 @@ const SENTENCE_LESSONS = {
           { asks: "It isn't happening?", answer: "안", sentence: { say: "고양이가 [안] 자요." }, means: "The cat isn't sleeping." },
           { asks: "It isn't like that?", answer: "안", sentence: { say: "개미는 [안] 커요." }, means: "Ants aren't big." },
         ],
-        note: "안 goes just before 해요, not before the word it's with: 축구를 안 해요.",
+        note: "For a thing you do, 안 goes just before 해요: 축구를 안 해요, 공부 안 해요. But 좋아해요 stays in one piece: 안 좋아해요.",
       },
       {
         part: 1,

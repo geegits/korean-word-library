@@ -63,4 +63,36 @@ if (DEVICE.part === "balloon") {
   loseHeart(G);
   if (G.slips) problems.push("Losing a heart without a wrong word costs a point");
 }
+
+if (DEVICE.part === "diagram") {
+  // The word put in the wrong place loses its point, not the one that belongs there.
+  await start(sets.find(s => gamesFor(s).includes("label")), "label");
+  await until(() => !G.paused && all(".dot").length);
+  const tag = word => all(".tag").find(t => t.word === word),
+    dot = word => all(".dot").find(d => d.pair.word === word),
+    put = async (word, place) => {
+      await until(() => !G.paused);
+      tag(word).dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      dot(place).click();
+    };
+  const [a, b] = G.all.map(p => p.word);
+  await put(a, b);
+  // Still chosen after a mistake, so this lets go of it first.
+  tag(a).dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  await put(b, b);
+  expect("Labelled diagram, a word that wasn't mistaken", 1);
+  await put(a, a);
+  expect("Labelled diagram, the word that was wrong first", 1);
+
+  // The game waits when the iPad locks, and a double tap on START doesn't reach what's under it.
+  const race = sets.find(s => gamesFor(s).includes("quiz"));
+  await start(race, "quiz");
+  if (!tooSoon({ timeStamp: performance.now() })) problems.push("A second tap on START chooses an answer");
+  if (tooSoon({ timeStamp: performance.now() + 500 })) problems.push("Taps stay off for too long");
+  await until(() => !G.paused);
+  Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+  document.dispatchEvent(new Event("visibilitychange"));
+  if (!G.paused || !document.querySelector(".panel")) problems.push("The game goes on when the iPad is locked");
+  delete document.hidden;
+}
 return { problems };

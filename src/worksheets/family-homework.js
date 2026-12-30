@@ -14,7 +14,7 @@ const FAMILY_QUESTIONS = {
     fill: [
       { say: "자동차에 먼지가 많이 묻어서 [세차]를 했어요.", means: "The car was very dusty, so we gave it a … ." },
       { say: "공주님이 말이 끄는 [마차]를 탔어요.", means: "The princess rode in a … pulled by a horse." },
-      { say: "줄을 서서 제 [차례]를 기다려요.", means: "I stand in line and wait for my … ." },
+      { say: "그네를 타려고 줄을 서서 제 [차례]를 기다려요.", means: "I stand in line for the swings and wait for my … ." },
       { say: "아침에 [차고]에서 자동차를 꺼냈어요.", means: "In the morning, we took the car out of the … ." },
     ],
   },
@@ -112,7 +112,7 @@ const FAMILY_QUESTIONS = {
     fill: [
       { say: "과일을 키워서 파는 [과수원]에 갔어요.", means: "We went to an …, which grows fruit to sell." },
       { say: "다리를 다쳐서 [병원]에 갔어요.", means: "I hurt my leg, so I went to the … ." },
-      { say: "제 동생은 다섯 살이라서 [유치원]에 다녀요.", means: "My little sister is five, so she goes to … ." },
+      { say: "제 동생은 네 살이라서 [유치원]에 다녀요.", means: "My little sister is four, so she goes to … ." },
       { say: "[동물원]에서 기린을 봤어요.", means: "We saw a giraffe at the … ." },
     ],
   },
@@ -148,7 +148,7 @@ const FAMILY_QUESTIONS = {
     choose: [
       { say: "평일에는 학교에 가요. 여기서 일의 뜻은? [날]", choices: ["하나", "날"], means: "We go to school on a 평일. What does 일 mean here?" },
       { say: "달리기에서 일등을 했어요. 여기서 일의 뜻은? [하나]", choices: ["하나", "날"], means: "I came 일등 in the race. What does 일 mean here?" },
-      { say: "기념일은 특별한 일을 기억하는 날이에요. 이 일은 [생일]의 일과 같아요.", choices: ["일월", "생일"], means: "A 기념일 is for remembering something special. Which word has the same 일?" },
+      { say: "기념일은 해마다 축하하는 특별한 날이에요. 이 일은 [생일]의 일과 같아요.", choices: ["일월", "생일"], means: "A 기념일 is a special day we celebrate every year. Which word has the same 일?" },
     ],
     bank: ["휴일", "일기장", "내일", "식목일", "일월"],
     fill: [

@@ -509,14 +509,16 @@ class BuildTest(ProjectCopy):
         """The button that saves everything for offline says how big it is. If this fails, change ALL_FILES in src/core/saved-files.js."""
         docs = PROJECT / "docs"
         page = (docs / "index.html").read_text(encoding="utf-8")
-        size = sum(file.stat().st_size for file in (docs / "art").rglob("*.webp"))
+        size = heavy = sum(file.stat().st_size for file in (docs / "art").rglob("*.webp"))
         for name, light in dict(re.findall(r'"((?:pictures|small|audio)/[\w.]+\.\w+)"(?:,"light\w*":(1|"-\d+"))?', page)).items():
             file = docs / name
+            heavy += file.stat().st_size
             if light:
                 file = file.with_name(file.stem + ("" if light == "1" else light.strip('"')) + ".avif")
             size += file.stat().st_size
-        says = int(re.search(r"ALL_FILES = (\d+)", page)[1])
-        self.assertLess(abs(size / 1e6 - says), 8)
+        for name, real in (("ALL_FILES", size), ("ALL_FILES_OLDER", heavy)):
+            says = int(re.search(name + r" = (\d+)", page)[1])
+            self.assertLess(abs(real / 1e6 - says), 4, name)
 
     def test_old_files_are_cleared_from_docs(self):
         folder = self.root / "docs" / "pictures"
@@ -863,6 +865,49 @@ class EditorTest(PublishedCopy):
         self.assertEqual(self.call("/api/stage"), (200, {"stage": ""}), "a publish that failed is over")
         self.assertEqual(self.git("log", "-1", "--format=%s", "main", cwd=self.remote).strip(), "Start")
 
+    def another_computer(self, change, message="Update word sets"):
+        """Publishes a change from somewhere else."""
+        other = self.root.parent / "other"
+        self.git("clone", "-q", str(self.remote), str(other))
+        self.git("config", "user.name", "Test", cwd=other)
+        self.git("config", "user.email", "test@example.com", cwd=other)
+        change(other)
+        self.git("add", "-A", cwd=other)
+        self.git("commit", "-q", "-m", message, cwd=other)
+        self.git("push", "-q", cwd=other)
+
+    def test_publishing_after_another_computer_has(self):
+        words = [word_set(*(word(n, w) for n, w in enumerate(("하나", "둘", "셋", "넷", "다섯", "여섯"), 1)))]
+        self.save(words)
+        self.assertEqual(self.call("/api/publish", b"")[0], 200)
+
+        def rename(old, new):
+            def change(root):
+                file = root / "sets" / "sets.json"
+                file.write_text(file.read_text(encoding="utf-8").replace(f'"{old}"', f'"{new}"'), encoding="utf-8")
+                (root / "docs" / "version.txt").write_text("another build")
+
+            return change
+
+        self.another_computer(rename("하나", "하늘"))
+        words[0]["pairs"][5]["word"] = "여우"
+        self.save(words)
+        code, state = self.call("/api/publish", b"")
+        self.assertEqual((code, state["changed"]), (200, False), state)
+        self.assertEqual([p["word"] for p in state["published"][0]["pairs"]], ["하늘", "둘", "셋", "넷", "다섯", "여우"])
+        self.assertEqual(self.git("status", "--porcelain"), "")
+
+        # The same word on both: nothing is sent, and this computer's words stay as they were.
+        shutil.rmtree(self.root.parent / "other")
+        self.another_computer(rename("둘", "두부"))
+        words = self.call("/api/state")[1]["sets"]
+        words[0]["pairs"][1]["word"] = "두유"
+        self.save(words)
+        code, answer = self.call("/api/publish", b"")
+        self.assertEqual(code, 500)
+        self.assertIn("same words", answer["error"])
+        self.assertEqual(self.call("/api/state")[1]["sets"], words)
+
     def test_audio_is_published_and_cleared_with_its_word(self):
         audio = self.root / "sets" / "audio"
         audio.mkdir()
@@ -977,9 +1022,8 @@ class EditorTest(PublishedCopy):
         self.git("push", "-q", cwd=other)
         self.save([word_set(word(1, "하나"), word(2, "둘"))])
         code, answer = self.call("/api/publish", b"")
-        self.assertEqual(code, 500)
-        self.assertIn("newer changes", answer["error"])
-        self.assertEqual(self.git("log", "-1", "--format=%s", "main", cwd=self.remote).strip(), "Newer")
+        self.assertEqual(code, 200, answer)
+        self.assertEqual(self.git("log", "--format=%s", "main", cwd=self.remote).split("\n")[:3], ["Update word sets", "Newer", "Start"])
 
     def test_other_websites_are_refused(self):
         self.assertEqual(self.call("/api/publish", b"", headers={})[0], 403)

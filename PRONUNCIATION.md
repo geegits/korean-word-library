@@ -12,6 +12,7 @@ The website works this out from the spelling. It follows the [Standard Pronuncia
 |---|---|
 | Final consonants are said as one of seven sounds: ㄱ, ㄴ, ㄷ, ㄹ, ㅁ, ㅂ or ㅇ | 꽃 [꼳], 부엌 [부억] |
 | With two final letters, only one is said | 닭 [닥], 여덟 [여덜] |
+| ㄺ is said ㄹ before ㄱ, but only in action and describing words | 읽고 [일꼬], but 닭고기 [닥꼬기] |
 | A final letter moves to an empty ㅇ | 한국어 [한구거], 읽어요 [일거요] |
 | ㅎ before an empty ㅇ is silent | 괜찮아요 [괜차나요] |
 | ㅎ joins ㄱ, ㄷ, ㅂ or ㅈ, whether it comes before or after it | 좋다 [조타], 축하 [추카] |
@@ -23,10 +24,11 @@ The website works this out from the spelling. It follows the [Standard Pronuncia
 | ㄷ and ㅌ become ㅈ and ㅊ before 이 or 여, and ㄷ becomes ㅊ before 히 | 같이 [가치], 붙여요 [부처요], 닫히다 [다치다] |
 | ㅎ before ㅅ is silent, and the ㅅ gets stronger | 좋습니다 [조씀니다] |
 | ㅢ after a consonant is said ㅣ | 무늬 [무니] |
+| 져, 쪄 and 쳐 are said 저, 쩌 and 처 | 가르쳐요 [가르처요] |
 
 **Words with a space between them** are treated as if they're said separately, apart from two kinds that run together:
 
-- 다섯, 여섯, 일곱 and 아홉 with what they count: 다섯 시 [다섣 씨], 여섯 마리 [여선 마리]
+- 다섯, 여섯, 일곱, 여덟 and 아홉 with what they count: 다섯 시 [다섣 씨], 여덟 시 [여덜 씨], 여섯 마리 [여선 마리]
 - ㄹ before 거: 먹을 거예요 [머글 꺼예요]
 
 Some things are left out to keep it simple:

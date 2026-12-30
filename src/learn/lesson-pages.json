@@ -696,6 +696,10 @@
               {
                 "heading": "Which letters work differently?",
                 "text": "A bottom ㅇ makes the sound at the end of the English word sing and stays where it is. A bottom ㅎ goes silent before a vowel in an ending. When you add 이 after a bottom ㄷ or ㅌ, you usually hear 지 or 치."
+              },
+              {
+                "heading": "Which words are different?",
+                "text": "Some words made from two words don't follow this rule. 맛없어요 joins 맛 and 없어요. You say 맛 as 맏 first, so it sounds like 마덥써요. 색연필 joins 색 and 연필. A ㄴ sound is added between them, so it sounds like 생년필."
               }
             ],
             "examples": [
@@ -890,7 +894,7 @@
             "next": [
               "end-sounds",
               "power-up-again",
-              "twins"
+              "doubles"
             ],
             "words": [
               "set-vchg",
@@ -1130,7 +1134,7 @@
               },
               {
                 "heading": "Two exceptions to remember",
-                "text": "When you add an ending starting with ㄱ to a doing or describing word ending in ㄺ, you hear ㄹ. For example, 읽고 sounds like 일꼬. In 밟다, the pair ㄼ gives you ㅂ, so you hear 밥따."
+                "text": "When you add an ending starting with ㄱ to a doing or describing word ending in ㄺ, you hear ㄹ. For example, 읽고 sounds like 일꼬. This doesn't happen with nouns, so 닭고기 sounds like 닥꼬기. In 밟다, the pair ㄼ gives you ㅂ, so you hear 밥따."
               },
               {
                 "heading": "What if silent ㅇ comes next?",
@@ -1388,11 +1392,7 @@
               "double-l",
               "end-sounds"
             ],
-            "words": [
-              "set-plsn",
-              "set-y4-bclo",
-              "set-y5-cfoo"
-            ]
+            "words": []
           },
           {
             "id": "i-trick",
@@ -1828,7 +1828,7 @@
             "parts": [
               {
                 "heading": "How do you find the object?",
-                "text": "Say the action and ask “what?” or “who?” Eat what? Rice. Meet who? A friend. Rice and a friend are the objects. With an action like 자요, meaning “sleep”, there's no answer to “sleep what?”, so there's no object to mark."
+                "text": "Say the action and ask “what?” or “who?” Eat what? Rice. Meet who? A friend. Rice and a friend are the objects. 자요, meaning “sleep”, makes sense by itself, so it doesn't need an object. You may also see 잠을 자요, where 잠 is the noun “sleep”."
               },
               {
                 "heading": "Why does the object need a particle?",
@@ -1866,7 +1866,7 @@
                 "why": "A person can be the object too, and 친구 takes 를."
               },
               {
-                "korean": "선생님이 책을 읽어요.",
+                "korean": "선생님이 책을 읽으세요.",
                 "english": "The teacher reads a book.",
                 "why": "책 is what the teacher reads, and its bottom ㄱ means it takes 을."
               }
@@ -3002,7 +3002,7 @@
               },
               {
                 "heading": "Going there or being there",
-                "text": "Use 에 with 가요 when the place is where you're going. Use 에 with 있어요 to say what's there, or with 많아요 to say there are lots of something there. Going to the park is 공원에 가요. Playing in the park is 공원에서 놀아요."
+                "text": "Use 에 with 가요 when the place is where you're going. Use 에 with 있어요 to say what's there, or with 많아요 to say there are lots of something there. Going to the park is 공원에 가요. Playing in the park is 공원에서 놀아요. A few actions use 에 too, because someone or something ends up there: 의자에 앉아요 (sit on a chair) and 공책에 써요 (write in a notebook)."
               },
               {
                 "heading": "Where from and what time?",
@@ -3138,7 +3138,7 @@
               },
               {
                 "heading": "Where does it go with 해요?",
-                "text": "When the action is something like 축구를 해요 (play soccer), put 안 just before 해요, as in 축구를 안 해요. If something stops you from playing, write 축구를 못 해요 with a space. If you mean you're no good at soccer or don't know how to play, write 못해요 as one word, as in 축구를 못해요. They sound the same."
+                "text": "When the action is something like 축구를 해요 (play soccer), put 안 just before 해요, as in 축구를 안 해요. If something stops you from playing, write 축구를 못 해요 with a space. If you mean you're no good at soccer or don't know how to play, write 못해요 as one word, as in 축구를 못해요. They sound the same. 좋아해요 (like) and describing words stay in one piece, so put 안 before the whole word: 안 좋아해요 (I don't like it)."
               },
               {
                 "heading": "Some words have their own opposites",
@@ -4382,7 +4382,7 @@
             "description": "Learn how 원 can mean a garden in Korean. See why 동물원 is a zoo, how to work out 과수원 and why 병원 uses a different 원.",
             "short": "Find the garden in the Korean words for a park and a zoo.",
             "korean": "공원, 동물원, 유치원의 원(園)은 ‘동산’이라는 뜻이에요. 병원과 학원의 원(院)은 특정한 일을 맡아 하는 곳을 뜻해요.",
-            "answer": "They all have 원 (園), meaning a garden or grounds. 공원 means a public park, 동물원 means a zoo and 유치원 means a kindergarten. You can think of them as gardens for everyone, for animals and for young children.",
+            "answer": "They all have 원 (園), meaning a garden or grounds. 공원 means a public park, 동물원 means a zoo and 유치원 means a preschool. You can think of them as gardens for everyone, for animals and for young children.",
             "parts": [
               {
                 "heading": "Look for the garden",
@@ -4410,7 +4410,7 @@
               },
               {
                 "korean": "유치원",
-                "english": "kindergarten",
+                "english": "preschool",
                 "why": "유치 refers to young children, so think of a children's garden."
               },
               {
@@ -4601,7 +4601,7 @@
               },
               {
                 "heading": "What happens on that day?",
-                "text": "휴 means rest, so 휴일 is a day off. 매 means every, so 매일 means every day. 식목일 puts planting, trees and day together. It's a day for planting trees. 일기장 is a diary where you write about your day."
+                "text": "휴 means rest, so 휴일 is a day off. 매 means every, so 매일 means every day. 식목일 puts planting, trees and day together. It's a day for planting trees. 일기장 is a diary where you write about your day. The 일 in 일하다, to work, is a different word that doesn't come from Chinese characters."
               },
               {
                 "heading": "When 일 is a number",

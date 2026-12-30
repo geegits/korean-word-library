@@ -23,10 +23,12 @@ const leaveThings = () => {
   prefs.set("learn-" + newest, 2);
   sets[0].best = { quiz: { n: 8, s: 8, t: 9 } };
   sets[0].last = "quiz";
+  muted = true;
+  prefs.set("muted", 1);
   saveBest();
 };
-const kept = () => pickedStyle() === "hanok" && starsFor(lesson) === 3 && starsFor(newest) === 2 && !!sets[0].best.quiz && prefs.get("best").includes("quiz");
-const cleared = () => !pickedStyle() && !sets[0].last && !starsFor(lesson) && !starsFor(newest) && !sets[0].best.quiz && !prefs.get("best");
+const kept = () => pickedStyle() === "hanok" && starsFor(lesson) === 3 && starsFor(newest) === 2 && muted && prefs.get("muted") === "1" && !!sets[0].best.quiz && prefs.get("best").includes("quiz");
+const cleared = () => !pickedStyle() && !muted && !prefs.get("muted") && !sets[0].last && !starsFor(lesson) && !starsFor(newest) && !sets[0].best.quiz && !prefs.get("best");
 const choosing = () => !!document.querySelector(".friends") && !document.querySelector(".doorways, dialog[open]") && !G;
 
 await until(() => document.querySelector(".friends button"));

@@ -1,4 +1,16 @@
 /* ---------- worksheets ---------- */
+// A box with round corners, ready to fill. iPads before iPadOS 16 can't draw one by themselves.
+function roundBox(x, left, top, w, h, r) {
+  if (x.roundRect) return x.roundRect(left, top, w, h, r);
+  const right = left + w,
+    end = top + h;
+  x.moveTo(left + r, top);
+  x.arcTo(right, top, right, end, r);
+  x.arcTo(right, end, left, end, r);
+  x.arcTo(left, end, left, top, r);
+  x.arcTo(left, top, right, top, r);
+  x.closePath();
+}
 // Pages are drawn on a canvas at 200 dots per inch, so Hangul prints without embedding a font, then wrapped in a PDF.
 const MM = 200 / 25.4,
   KR = "'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif";
@@ -51,7 +63,7 @@ function newPage(title, note, link, name = true, credit = true) {
     x = c.getContext("2d");
   x.scale(MM, MM);
   x.fillStyle = "#fff";
-  x.fillRect(0, 0, 210, 297);
+  x.fillRect(0, 0, 211, 298); // a little over, or the last row of dots is only partly white
   // Text shrinks to fit the width it is given.
   x.put = (t, px, py, size, { color = "#222", align = "left", weight = 500, width = 1e3 } = {}) => {
     x.font = `${weight} ${size}px ${KR}`;
@@ -113,7 +125,7 @@ function newPage(title, note, link, name = true, credit = true) {
   const round = (px, py, w, h, r, color) => {
     x.fillStyle = color;
     x.beginPath();
-    x.roundRect(px, py, w, h, r);
+    roundBox(x, px, py, w, h, r);
     x.fill();
   };
   // The bunny, H mm high, beside the web address, in the middle of cx.
