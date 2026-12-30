@@ -20,6 +20,7 @@ const leaveGame = g => menu(g.set, GAMES[g.mode].group);
 // only: the id of the one question to ask, in a set with questions. Without it, they're all asked.
 function play(set, mode, only) {
   stopGame();
+  screenChanged();
   const perRound = set.perRound || 8,
     questions = questionsFor(set, mode),
     asked = questions.filter(q => q.id === only);
@@ -113,6 +114,7 @@ function play(set, mode, only) {
     const due = [];
     g.jobs = g.jobs.filter(j => (j.t -= dt) > 0 || (due.push(j), false));
     due.forEach(j => j.fn());
+    if (G !== g || g.paused) return; // one of them stopped the game, such as for a broken heart
     if (g.ready) g.step?.(dt);
     g.raf = requestAnimationFrame(loop);
   };

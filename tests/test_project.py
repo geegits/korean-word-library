@@ -908,6 +908,43 @@ class EditorTest(PublishedCopy):
         self.assertIn("same words", answer["error"])
         self.assertEqual(self.call("/api/state")[1]["sets"], words)
 
+        # Nor if it was meant to be sent last time. What was made then stays as it was.
+        self.git("commit", "-qam", "Update word sets")
+        tip = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.call("/api/publish", b"")[0], 500)
+        self.assertEqual((self.git("rev-parse", "HEAD"), self.git("status", "--porcelain")), (tip, ""))
+
+    def test_a_new_recording_is_not_lost_with_its_word(self):
+        self.save([word_set(*(word(n, w) for n, w in enumerate(("하나", "둘", "셋"), 1)))])
+        self.call("/api/publish", b"")
+
+        def remove(root):
+            file = root / "sets" / "sets.json"
+            sets = json.loads(file.read_text(encoding="utf-8"))
+            sets[0]["pairs"].pop(0)
+            file.write_text(builder.format_sets(sets), encoding="utf-8")
+
+        self.another_computer(remove)
+        clip = self.root / "sets" / "audio" / speech.clip_name("하나")
+        clip.parent.mkdir(exist_ok=True)
+        clip.write_bytes(b"my own voice")
+        code, answer = self.call("/api/publish", b"")
+        self.assertEqual((code, clip.read_bytes()), (500, b"my own voice"))
+        self.assertIn("하나", answer["error"])
+
+    def test_words_come_back_after_the_mac_is_turned_off(self):
+        """Part of the way through putting them together, before and after the other computer's version has arrived."""
+        spec = importlib.util.spec_from_file_location("editor_server", self.root / "editor" / "server.py")
+        server = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(server)
+        file, here = self.root / "sets" / "sets.json", self.git("rev-parse", "HEAD").strip()
+        for theirs, right in (("0" * 40, "mine"), (here, "both")):
+            file.write_text("lost", encoding="utf-8")
+            server.spare_copies().write_text(json.dumps({"ours": here, "theirs": theirs, "files": {"sets/sets.json": ["mine", "both"]}}))
+            server.finish_joining()
+            self.assertEqual(file.read_text(encoding="utf-8"), right)
+            self.assertFalse(server.spare_copies().exists())
+
     def test_audio_is_published_and_cleared_with_its_word(self):
         audio = self.root / "sets" / "audio"
         audio.mkdir()

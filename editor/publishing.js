@@ -83,7 +83,9 @@ $("#publish").onclick = $("#changes").onclick = async () => {
   );
   try {
     const sent = await api("publish", "").finally(() => clearInterval(watch));
-    // With another computer's words added, this page's are out of date. Keeping its old rev makes lookForChanges load them.
+    // With another computer's words added, this page's are out of date, so they're loaded as soon as this is closed. Keeping the old rev
+    // tells lookForChanges, and stops this page's words from being saved over the others.
+    if (sent.rev !== rev) $("dialog.publishing").addEventListener("close", () => setTimeout(lookForChanges));
     took({ ...sent, rev });
     const voice = sent.audioProblem ? ` New words will use each device's own voice for now. ${sent.audioProblem}` : "";
     box.stage("send"); // a quick publish can finish before the last stage was asked about

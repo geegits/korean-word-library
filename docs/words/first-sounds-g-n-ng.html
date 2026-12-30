@@ -167,7 +167,7 @@ if (isApp() && isApple()) {
   listen("touchstart", e => {
     const touch = e.changedTouches[0];
     if (e.touches.length > 1) return (last = now = null);
-    now = { x: touch.clientX, y: touch.clientY, refused: false };
+    now = { x: touch.clientX, y: touch.clientY, timeStamp: e.timeStamp, refused: false };
     // A list of choices only opens with a real touch.
     if (e.timeStamp - last?.time > 500 || !near(last, touch, 60) || e.target.closest("select")) return;
     now.refused = true;
@@ -179,6 +179,7 @@ if (isApp() && isApple()) {
     last = now = null;
     if (!near(began, touch, 20)) return; // a swipe or a drag
     last = { x: touch.clientX, y: touch.clientY, time: e.timeStamp };
+    if (typeof tooSoon === "function" && tooSoon(began)) return; // the second half of a double tap, on what has just appeared
     if (!began.refused || !e.target.isConnected || e.target.closest(":disabled")) return;
     const { clientX, clientY } = touch;
     e.target.dispatchEvent(

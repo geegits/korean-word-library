@@ -195,6 +195,15 @@ for (const [id, lesson] of Object.entries(LESSONS)) {
       continue;
     }
     const choices = [...app.querySelectorAll(".ways-said .btn, .lesson-heard .choice")];
+    if (app.querySelector(".ask-rule")) {
+      // A wrong answer shows the rule, and leaves the answers where they were.
+      const high = () => choices[0].getBoundingClientRect().top,
+        before = high();
+      choices.find(b => b.textContent !== `[${pronounce(word)}]`).click();
+      missed++;
+      if (!app.querySelector(".ask-rule .rule-card, .ask-rule .rule-line")) problems.push(`${name}: a wrong answer for ${word} doesn't show the rule`);
+      if (Math.abs(high() - before) > 10) problems.push(`${name}: the answers for ${word} move by ${Math.round(high() - before)}`);
+    }
     choices.find(b => b.textContent === (lesson.watch.build ? word : `[${pronounce(word)}]`)).click();
     if (next().disabled) problems.push(`${name}: the right answer for ${word} isn't accepted`);
     await checkLesson(word);

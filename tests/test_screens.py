@@ -138,7 +138,7 @@ class ScreenTest(unittest.TestCase):
         """Runs each part of a script at the same time, in a window of its own."""
 
         def look(part):
-            device = {"name": "browser", "app": False, "width": 1000, "height": 700, "clock": 0, "corner": 0, "part": part}
+            device = {"name": "browser", "app": part == "app", "width": 1000, "height": 700, "clock": 0, "corner": 0, "part": part}
             return self.run_on(device, script, site=sites and sites[part])
 
         with ThreadPoolExecutor(len(parts)) as pool:
@@ -199,7 +199,7 @@ class ScreenTest(unittest.TestCase):
         self.run_parts("offline.js", list(sites), sites)
 
     def test_only_words_right_first_time_score(self):
-        self.run_parts("scores.js", ["shootout", "balloon", "diagram"])
+        self.run_parts("scores.js", ["shootout", "balloon", "diagram", "letters", "app"])
 
     def test_word_train_can_be_finished(self):
         result = self.run_on({"name": "browser", "app": False, "width": 1000, "height": 700, "clock": 0, "corner": 0}, "train.js")

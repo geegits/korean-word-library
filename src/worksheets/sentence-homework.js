@@ -223,7 +223,7 @@ const SENTENCE_HOMEWORK = {
     examples: [
       ["밥", "Eat what?", "Rice!", { word: "밥", rest: "먹어요." }],
       ["친구", "Meet who?", "A friend!", { word: "친구", rest: "만나요." }],
-      ["자요", "Sleep what?", "It makes sense by itself.", "자요."],
+      ["자요", "Sleep what?", "You don't sleep a thing.", "자요."],
     ],
     except: "Places and times use 에, and 있어요 uses 이 or 가.",
     which: "Look at the last syllable of the word.",
@@ -1119,7 +1119,7 @@ const SENTENCE_HOMEWORK = {
       "에서 is for doing something there. But 앉아요 (sit) uses 에: 의자에 앉아요.",
       "에서 can also mean “from”: 호주에서 왔어요 (I'm from Australia).",
     ],
-    when: ["Look at the action, and ask “do what there?”.", "If there's an answer, the place needs 에서."],
+    when: ["Look at the action, and ask “do what there?”.", "If the place is where it all happens, it needs 에서."],
     examples: [
       ["공부해요", "Do what there?", "Study!", "학교[에서] 공부해요."],
       ["집", "Do what there?", "Nothing yet. I go there.", "집[에] 가요."],

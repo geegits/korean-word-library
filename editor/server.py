@@ -296,52 +296,110 @@ def publish():
         stage = ""
 
 
+def spare_copies():
+    """Where the words are kept while they're being put together with another computer's, inside Git's own folder."""
+    return ROOT / git("rev-parse", "--git-path", "word-studio-spare.json").strip()
+
+
+def finish_joining():
+    """Puts the words back after something went wrong part of the way through, even if the Mac was turned off. If the other computer's
+    version had already arrived, that's the words from both. If not, it's this computer's own."""
+    spare = spare_copies()
+    if not spare.exists():
+        return
+    kept = json.loads(spare.read_text(encoding="utf-8"))
+    arrived = git("rev-parse", "HEAD").strip() == kept["theirs"]
+    if not arrived:
+        git("reset", "-q", kept["ours"])
+    for name, (before, after) in kept["files"].items():
+        replace(ROOT / name, after if arrived else before)
+    spare.unlink()
+
+
+def recordings(texts):
+    """The recordings that these versions of the word files use, and what each one says."""
+    kept = json.loads(texts.get("sets/lessons.json", '{"words": [], "sounds": ""}'))
+    lessons = {"pairs": kept["words"] + [{"word": sound} for sound in kept["sounds"].split()], "sentences": kept.get("sentences", [])}
+    return {speech.clip_name(t): t for t in speech.spoken([*json.loads(texts["sets/sets.json"]), lessons])}
+
+
 def bring_up_to_date():
     """Gets what another computer has published since, so that this one's words can be sent too. Changes to different words are put
-    together. If both changed the same one, nothing here is touched."""
+    together. If they can't be, it stops before anything here is touched."""
     if run("git", "fetch", "-q", "origin", "main").returncode:
         return  # no internet, which sending the words will say
-    theirs = "origin/main"
-    if not int(git("rev-list", "--count", f"HEAD..{theirs}")):
+    theirs = git("rev-parse", "origin/main").strip()
+    ours = git("rev-parse", "HEAD").strip()
+    if not int(git("rev-list", "--count", f"{ours}..{theirs}")):
         return
-    stuck = Problem("Another computer has published changes to the same words, so nothing was sent. Your words are saved here. Ask Claude to bring them together.", 500)
-    first = git("merge-base", "HEAD", theirs).strip()
-    ours = git("log", "--format=%s", f"{first}..HEAD").splitlines()
-    if ours:  # words that couldn't be sent last time
-        if set(ours) != {"Update word sets"}:
-            raise stuck
-        git("reset", "-q", first)
-    changed = set(git("diff", "--name-only", "HEAD", theirs, "--", "sets").splitlines())
-    mine = set(git("diff", "--name-only", "HEAD", "--", "sets").splitlines())
-    joined = {}
-    for name in changed & mine:
-        file = ROOT / name
-        if file.suffix != ".json" or not file.exists():
-            raise stuck
+    ask = " Nothing was sent, and your words are saved here. Ask Claude to bring them together."
+    first = git("merge-base", ours, theirs).strip()
+    # Words that couldn't be sent last time are in versions of their own, which are made again.
+    if set(git("log", "--format=%s", f"{first}..{ours}").splitlines()) - {"Update word sets"}:
+        raise Problem("Both this computer and GitHub have newer versions of the games." + ask, 500)
+
+    def names(*args):
+        return {n for n in git("-c", "core.quotePath=false", "diff", "--no-renames", "--name-only", *args, "--", "sets").splitlines() if n}
+
+    new_here = set(git("ls-files", "--others", "--exclude-standard", "--", "sets").splitlines())
+    changed, mine = names(first, theirs), names(first) | new_here
+    joined, both = {}, {}
+    for name in ("sets/sets.json", "sets/lessons.json"):
+        if (ROOT / name).exists():
+            both[name] = (ROOT / name).read_text(encoding="utf-8")
+    here = dict(both)
+    for name in sorted(changed):
+        file, there = ROOT / name, run("git", "show", f"{theirs}:{name}") if name.endswith(".json") else None
+        if name not in mine:
+            if name in both and there.returncode == 0:
+                both[name] = there.stdout
+            continue
+        if not there:
+            # The same picture on both is fine. A recording could be another take. One deleted here is only one that nothing used.
+            if file.exists() and git("hash-object", str(file)).strip() != run("git", "rev-parse", f"{theirs}:{name}").stdout.strip():
+                raise Problem("Another computer has changed a recording or picture that was changed here too." + ask, 500)
+            continue
+        clash = Problem("Another computer has changed the same words, or ones right beside them." + ask, 500)
+        if there.returncode or not file.exists():
+            raise clash
+        before = file.read_text(encoding="utf-8")
         with tempfile.TemporaryDirectory() as folder:
-            versions = [pathlib.Path(folder) / n for n in ("mine", "before", "theirs")]
-            for path, text in zip(versions, (file.read_text(encoding="utf-8"), git("show", f"HEAD:{name}"), git("show", f"{theirs}:{name}"))):
+            versions = [pathlib.Path(folder) / n for n in ("mine", "first", "theirs")]
+            for path, text in zip(versions, (before, git("show", f"{first}:{name}"), there.stdout)):
                 path.write_text(text, encoding="utf-8")
             done = run("git", "merge-file", "-p", *map(str, versions))
         try:
             json.loads(done.stdout)
         except ValueError:
-            raise stuck
+            raise clash
         if done.returncode:
-            raise stuck
-        joined[file] = (file.read_text(encoding="utf-8"), done.stdout)
-    code = [str(f.relative_to(ROOT)) for f in server_code()]
-    newer = git("diff", "--name-only", "HEAD", theirs, "--", *code).strip()
-    # docs/ is only what was last built from the words, and it's about to be built again.
-    git("checkout", "-q", "HEAD", "--", "docs", *(str(f.relative_to(ROOT)) for f in joined))
-    git("clean", "-fdq", "--", "docs")
-    moved = run("git", "merge", "-q", "--ff-only", theirs).returncode == 0
-    for file, (before, after) in joined.items():
-        file.write_text(after if moved else before, encoding="utf-8")
-    if not moved:
-        raise stuck
-    if newer:
-        raise Problem("Word Studio had an update, so it's opening again. Your words are saved. Choose Publish once more.", 503)
+            raise clash
+        joined[name] = (before, done.stdout)
+        if name in both:
+            both[name] = done.stdout
+    if "sets/sets.json" in both:
+        said, wanted = recordings(here), recordings(both)
+        lost = [said[n] for n in said if n not in wanted and f"sets/audio/{n}" in mine and (ROOT / "sets" / "audio" / n).exists()]
+        if lost:
+            raise Problem(f"Another computer has removed or changed “{lost[0]}”, which has a new recording here." + ask, 500)
+    words = "".join(both.values())
+    gone = set(git("diff", "--no-renames", "--name-only", "--diff-filter=D", first, theirs, "--", "sets/pictures").splitlines())
+    if any(pathlib.Path(n).stem in words for n in gone):
+        raise Problem("Another computer has removed a picture that's used here." + ask, 500)
+
+    # From here on the folder changes, so there's a copy to go back to.
+    replace(spare_copies(), json.dumps({"ours": ours, "theirs": theirs, "files": joined}))
+    try:
+        # A mixed reset, which leaves every file as it is.
+        git("reset", "-q", first)
+        # docs/ is only what was last built from the words, and it's about to be built again. Pictures and recordings that were deleted
+        # here come back, as the other computer may use them now. Publishing deletes them again if not.
+        deleted = names("--diff-filter=D", "HEAD") - set(joined)
+        git("checkout", "-q", "HEAD", "--", "docs", *joined, *sorted(deleted))
+        git("clean", "-fdq", "--", "docs")
+        git("merge", "-q", "--ff-only", theirs)
+    finally:
+        finish_joining()
 
 
 def publish_sets():
@@ -351,6 +409,8 @@ def publish_sets():
     if git("status", "--porcelain", "--", *CODE).strip():
         raise Problem("The games are being changed and that work isn't finished, so nothing was published. Your words are saved. Ask Claude to finish it.")
     bring_up_to_date()
+    if fingerprint(*server_code()) != STARTED_WITH:
+        raise Problem("Word Studio has an update, so it's about to open again. Your words are saved. Publish again in half a minute.", 503)
     stage = "audio"
     audio_problem = make_audio()
     stage = "build"
@@ -488,6 +548,7 @@ if __name__ == "__main__":
         if not os.environ.get("EDITOR_QUIET"):
             webbrowser.open(address)
         sys.exit()
+    finish_joining()
     if os.environ.get("EDITOR_APP"):
         threading.Thread(target=stop_with_app, daemon=True).start()
     print(f"\n  Miss Lee's Word Studio is open in your browser: {address}\n\n  Keep this window open while you edit. Close it when you've finished.\n")

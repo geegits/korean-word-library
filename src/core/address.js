@@ -35,12 +35,15 @@ function nameTab({ learn, set, game }) {
 const SETTLING = 400;
 let changedAt = -SETTLING;
 const screenChanged = () => (changedAt = performance.now());
-const tooSoon = e => e.timeStamp - changedAt < SETTLING;
+const tooSoon = e => e.timeStamp - changedAt < SETTLING; // app-links.js uses this too, as it makes clicks of its own on an iPad
+let touched = null; // the start of the latest tap
 for (const kind of ["pointerdown", "click"])
   addEventListener(
     kind,
     e => {
-      if (!e.isTrusted || !tooSoon(e)) return;
+      if (!e.isTrusted || (kind === "click" && !e.detail)) return; // a click with no detail is from a keyboard
+      if (kind === "pointerdown") touched = e;
+      if (!tooSoon(touched || e)) return;
       e.stopPropagation();
       e.preventDefault();
     },

@@ -319,7 +319,7 @@ function fishingGame(g) {
     }
     const begin = () => {
       g.step = swim;
-      g.freeze(false);
+      if (!g.paused) g.freeze(false); // or "Keep playing" lets them go
       if (!muted) g.after(400, () => done || say());
     };
     // The fish wait until every picture is ready and the sound has woken up, or they would jerk as they set off.

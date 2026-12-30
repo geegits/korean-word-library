@@ -63,7 +63,7 @@ summary { cursor: pointer; font-weight: 700; color: #14558c; }
 <h1>When do you use <span lang="ko">을</span> or <span lang="ko">를</span>?</h1>
 <p class="text answer">Use <span lang="ko">을</span> or <span lang="ko">를</span> to mark the object of an action, such as what you eat or who you meet. Choose <span lang="ko">을</span> if the last syllable has a consonant at the bottom, called <span lang="ko">받침</span>. Choose <span lang="ko">를</span> if it doesn&#x27;t.</p>
 <div class="go"><a href="../?learn=object">Open the free lesson</a><a href="../?learn=sentences&amp;homework=object">Print the homework</a></div>
-<h2>How do you find the object?</h2><p class="text">Say the action and ask “what?” or “who?” Eat what? Rice. Meet who? A friend. Rice and a friend are the objects. <span lang="ko">자요</span>, meaning “sleep”, makes sense by itself, so it doesn&#x27;t need an object. You may also see <span lang="ko">잠을 자요</span>, where <span lang="ko">잠</span> is the noun “sleep”.</p>
+<h2>How do you find the object?</h2><p class="text">Say the action and ask “what?” or “who?” Eat what? Rice. Meet who? A friend. Rice and a friend are the objects. You don&#x27;t sleep a thing, so <span lang="ko">자요</span>, meaning “sleep”, doesn&#x27;t need an object. You may also see <span lang="ko">잠을 자요</span>, where <span lang="ko">잠</span> is the noun “sleep”.</p>
 <h2>Why does the object need a particle?</h2><p class="text">In English, swapping the monkey and the banana changes who eats what. In Korean, <span lang="ko">원숭이가 바나나를 먹어요</span> and <span lang="ko">바나나를 원숭이가 먹어요</span> both mean “The monkey eats the banana”. The <span lang="ko">를</span> stays with <span lang="ko">바나나</span>, so you know what gets eaten.</p>
 <h2>When do you use something else?</h2><p class="text">A destination or a time on the clock usually takes <span lang="ko">에</span>, as in <span lang="ko">아홉 시에 학교에 가요</span>, meaning “I go to school at nine”. With <span lang="ko">있어요</span> meaning “have”, the thing you have usually takes <span lang="ko">이</span> or <span lang="ko">가</span>, as in <span lang="ko">책이 있어요</span>. People often leave out <span lang="ko">을</span> or <span lang="ko">를</span> when chatting. Include it when practising these sentences.</p>
 <h2>Examples</h2><ul class="words"><li><b lang="ko">밥을 먹어요.</b><span class="english">I eat rice.</span><p><span lang="ko">밥</span> is what I eat, and its bottom <span lang="ko">ㅂ</span> means it takes <span lang="ko">을</span>.</p><button data-clip="../audio/31a3e204680bca053c2ac15dd1f5cba4.m4a"><span aria-hidden="true">🔊</span> Play<span class="unseen" lang="ko"> 밥을 먹어요.</span></button></li>
@@ -147,7 +147,7 @@ if (isApp() && isApple()) {
   listen("touchstart", e => {
     const touch = e.changedTouches[0];
     if (e.touches.length > 1) return (last = now = null);
-    now = { x: touch.clientX, y: touch.clientY, refused: false };
+    now = { x: touch.clientX, y: touch.clientY, timeStamp: e.timeStamp, refused: false };
     // A list of choices only opens with a real touch.
     if (e.timeStamp - last?.time > 500 || !near(last, touch, 60) || e.target.closest("select")) return;
     now.refused = true;
@@ -159,6 +159,7 @@ if (isApp() && isApple()) {
     last = now = null;
     if (!near(began, touch, 20)) return; // a swipe or a drag
     last = { x: touch.clientX, y: touch.clientY, time: e.timeStamp };
+    if (typeof tooSoon === "function" && tooSoon(began)) return; // the second half of a double tap, on what has just appeared
     if (!began.refused || !e.target.isConnected || e.target.closest(":disabled")) return;
     const { clientX, clientY } = touch;
     e.target.dispatchEvent(

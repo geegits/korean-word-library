@@ -12736,7 +12736,7 @@ if (isApp() && isApple()) {
   listen("touchstart", e => {
     const touch = e.changedTouches[0];
     if (e.touches.length > 1) return (last = now = null);
-    now = { x: touch.clientX, y: touch.clientY, refused: false };
+    now = { x: touch.clientX, y: touch.clientY, timeStamp: e.timeStamp, refused: false };
     // A list of choices only opens with a real touch.
     if (e.timeStamp - last?.time > 500 || !near(last, touch, 60) || e.target.closest("select")) return;
     now.refused = true;
@@ -12748,6 +12748,7 @@ if (isApp() && isApple()) {
     last = now = null;
     if (!near(began, touch, 20)) return; // a swipe or a drag
     last = { x: touch.clientX, y: touch.clientY, time: e.timeStamp };
+    if (typeof tooSoon === "function" && tooSoon(began)) return; // the second half of a double tap, on what has just appeared
     if (!began.refused || !e.target.isConnected || e.target.closest(":disabled")) return;
     const { clientX, clientY } = touch;
     e.target.dispatchEvent(
@@ -12889,12 +12890,15 @@ function nameTab({ learn, set, game }) {
 const SETTLING = 400;
 let changedAt = -SETTLING;
 const screenChanged = () => (changedAt = performance.now());
-const tooSoon = e => e.timeStamp - changedAt < SETTLING;
+const tooSoon = e => e.timeStamp - changedAt < SETTLING; // app-links.js uses this too, as it makes clicks of its own on an iPad
+let touched = null; // the start of the latest tap
 for (const kind of ["pointerdown", "click"])
   addEventListener(
     kind,
     e => {
-      if (!e.isTrusted || !tooSoon(e)) return;
+      if (!e.isTrusted || (kind === "click" && !e.detail)) return; // a click with no detail is from a keyboard
+      if (kind === "pointerdown") touched = e;
+      if (!tooSoon(touched || e)) return;
       e.stopPropagation();
       e.preventDefault();
     },
@@ -12992,8 +12996,8 @@ addEventListener("popstate", () => {
 /* ---------- new versions ---------- */
 // The website updates itself, without being closed and opened again. It looks for a new version when it comes back on
 // screen and every few minutes, but never reloads during a game or a lesson, or while a dialog is open. The same page then opens again.
-const VERSION = "12abbb5dbdaa",
-  RELEASED = "2026-12-30T03:10:00Z", // when this version was made
+const VERSION = "126770d92068",
+  RELEASED = "2026-12-30T03:30:00Z", // when this version was made
   UPDATE = "update", // kept until the site is closed: the version last tried, when, and the page to return to
   RETRY = 10 * 60 * 1000; // if the old page still came back, it was a saved copy, which lasts up to 10 minutes
 let newer = "";
@@ -13595,6 +13599,7 @@ const leaveGame = g => menu(g.set, GAMES[g.mode].group);
 // only: the id of the one question to ask, in a set with questions. Without it, they're all asked.
 function play(set, mode, only) {
   stopGame();
+  screenChanged();
   const perRound = set.perRound || 8,
     questions = questionsFor(set, mode),
     asked = questions.filter(q => q.id === only);
@@ -13688,6 +13693,7 @@ function play(set, mode, only) {
     const due = [];
     g.jobs = g.jobs.filter(j => (j.t -= dt) > 0 || (due.push(j), false));
     due.forEach(j => j.fn());
+    if (G !== g || g.paused) return; // one of them stopped the game, such as for a broken heart
     if (g.ready) g.step?.(dt);
     g.raf = requestAnimationFrame(loop);
   };
@@ -14269,8 +14275,8 @@ const lastSound = last => {
 const BREATHY = { ㄱ: "ㅋ", ㄲ: "ㅋ", ㅋ: "ㅋ", ㄷ: "ㅌ", ㅌ: "ㅌ", ㅅ: "ㅌ", ㅆ: "ㅌ", ㅈ: "ㅊ", ㅊ: "ㅊ", ㅂ: "ㅍ", ㅍ: "ㅍ" };
 const NASAL = { ㄱ: "ㅇ", ㄷ: "ㄴ", ㅂ: "ㅁ" };
 const STRONG = { ㄱ: "ㄲ", ㄷ: "ㄸ", ㅂ: "ㅃ", ㅅ: "ㅆ", ㅈ: "ㅉ" };
-// The starts of the action and describing words with ㄺ: 읽, 맑, 밝, 늙, 굵, 긁, 묽 and 붉.
-const RG_STEMS = ["ㅇㅣ", "ㅁㅏ", "ㅂㅏ", "ㄴㅡ", "ㄱㅜ", "ㄱㅡ", "ㅁㅜ", "ㅂㅜ"];
+// The starts of the action and describing words with ㄺ: 읽, 맑, 밝, 늙, 굵, 긁, 묽, 붉, 낡 and 갉.
+const RG_STEMS = ["ㅇㅣ", "ㅁㅏ", "ㅂㅏ", "ㄴㅡ", "ㄱㅜ", "ㄱㅡ", "ㅁㅜ", "ㅂㅜ", "ㄴㅏ", "ㄱㅏ"];
 // Changes the end of one syllable and the start of the next to how they're said together. Each is [first, vowel, last].
 function joinSounds(a, b) {
   const last = a[2],
@@ -14297,7 +14303,8 @@ function joinSounds(a, b) {
   }
   // 읽고 and 맑게, but not 닭고기, which is a noun
   a[2] = last === "ㄺ" && b[0] === "ㄱ" && "ㅗㅔㅣㅓ".includes(b[1]) && RG_STEMS.includes(a[0] + a[1]) ? "ㄹ" : lastSound(last);
-  if (STRONG[b[0]] && (NASAL[a[2]] || "ㄵㄺㄻㄼㄾ".includes(last))) b[0] = STRONG[b[0]];
+  // 넓다, but not 여덟도, which is a number
+  if (STRONG[b[0]] && (NASAL[a[2]] || ("ㄵㄺㄻㄼㄾ".includes(last) && !(last === "ㄼ" && a[0] + a[1] === "ㄷㅓ")))) b[0] = STRONG[b[0]];
   softenSounds(a, b);
 }
 function softenSounds(a, b) {
@@ -17425,7 +17432,7 @@ function fishingGame(g) {
     }
     const begin = () => {
       g.step = swim;
-      g.freeze(false);
+      if (!g.paused) g.freeze(false); // or "Keep playing" lets them go
       if (!muted) g.after(400, () => done || say());
     };
     // The fish wait until every picture is ready and the sound has woken up, or they would jerk as they set off.
@@ -18828,7 +18835,7 @@ const LESSONS = {
       { word: "끓다", wrong: ["끌다", "끈다"] },
       { word: "목욕해요", wrong: ["모교해요", "모굥해요"] },
       { word: "약해요", wrong: ["야개요", "야해요"] },
-      { word: "좋습니다", wrong: ["조틈니다", "조흠니다"] },
+      { word: "좋습니다", wrong: ["조틈니다", "조흠니다"], tip: "When ㅅ comes after ㅎ, the ㅎ goes silent and the ㅅ sounds like ㅆ." },
     ],
   },
   "two-letters": {
@@ -18877,7 +18884,7 @@ const LESSONS = {
       { word: "핥다", wrong: ["핟따", "한따"] },
       { word: "끓다", wrong: ["끋타", "끈타"] },
       { word: "읊다", wrong: ["을따", "읃따"] },
-      { word: "읽고", wrong: ["익꼬", "이꼬"] },
+      { word: "읽고", wrong: ["익꼬", "이꼬"], tip: "ㄺ usually says ㄱ. But in an action or describing word, it says ㄹ before ㄱ." },
     ],
   },
   "power-up-again": {
@@ -19013,7 +19020,7 @@ const LESSONS = {
       { word: "종로", wrong: ["종로", "종모"] },
       { word: "정류장", wrong: ["정류장", "점뉴장"] },
       { word: "대통령", wrong: ["대통령", "대톤녕"] },
-      { word: "독립", wrong: ["독립", "돈닙"] },
+      { word: "독립", wrong: ["독립", "돈닙"], tip: "ㄹ sounds like ㄴ after ㄱ. Then the ㄱ changes too, to its nose partner, ㅇ." },
     ],
   },
   "i-trick": {
@@ -19733,7 +19740,7 @@ const SENTENCE_LESSONS = {
         rows: [
           { asks: "Eat what?", answer: "Rice!", sentence: { word: "밥", rest: "먹어요." }, means: "I eat rice." },
           { asks: "Meet who?", answer: "A friend!", sentence: { word: "친구", rest: "만나요." }, means: "I meet a friend." },
-          { asks: "Sleep what?", answer: "자요 makes sense by itself, so there's no tag.", plain: "자요.", means: "I sleep." },
+          { asks: "Sleep what?", answer: "You don't sleep a thing, so there's no tag.", plain: "자요.", means: "I sleep." },
         ],
       },
       {
@@ -19755,8 +19762,8 @@ const SENTENCE_LESSONS = {
         text: "Ask “what?” after each action. Find the two that have an answer.",
         words: [
           { word: "마셔요", yes: true, why: "Yes! Drink what? It could be water or milk. That word needs 을 or 를." },
-          { word: "자요", why: "자요 makes sense by itself, so it doesn't need 을 or 를. You may also see 잠을 자요: 잠 means “sleep”." },
-          { word: "웃어요", why: "Laugh what? There's no answer, so it doesn't need 을 or 를." },
+          { word: "자요", why: "You don't sleep a thing, so it doesn't need 을 or 를. You may also see 잠을 자요: 잠 means “sleep”." },
+          { word: "웃어요", why: "You don't laugh a thing, so it doesn't need 을 or 를." },
           { word: "읽어요", yes: true, why: "Yes! Read what? It could be a book. That word needs 을 or 를." },
         ],
       },
@@ -21877,7 +21884,7 @@ const SENTENCE_LESSONS = {
         part: 1,
         kind: "when",
         title: "When do you need 에서?",
-        text: "Look at the action, and ask “do what there?”. If there's an answer, the place gets 에서.",
+        text: "Look at the action, and ask “do what there?”. If the place is where it all happens, it gets 에서.",
         rows: [
           { asks: "Do what there?", answer: "Study!", sentence: { say: "저는 학교[에서] 공부해요." }, means: "I study at school." },
           { asks: "Do what there?", answer: "Play!", sentence: { say: "운동장[에서] 놀아요." }, means: "I play on the sports field." },
@@ -21899,7 +21906,7 @@ const SENTENCE_LESSONS = {
         part: 1,
         kind: "when",
         title: "Which actions use 에?",
-        text: "A few actions use 에, as someone or something ends up there.",
+        text: "Sitting and writing use 에. The place is where someone or something ends up.",
         rows: [
           { asks: "Where do you end up?", answer: "On the chair.", sentence: { say: "의자[에] 앉아요." }, means: "I sit on a chair." },
           { asks: "Where does the writing end up?", answer: "In the notebook.", sentence: { say: "공책[에] 이름을 써요." }, means: "I write my name in my notebook." },
@@ -25406,7 +25413,10 @@ function inColour(syllable, which, rgb = PINK_INK) {
     const side = below ? "top" : "left",
       top = parts.filter(p => p.top < BOX * 0.45).sort((a, b) => a[side] - b[side]),
       ids = top.slice(0, 1).map(p => p.id);
-    if ("ㅎㅊ".includes(letterOne) && !below) {
+    if ("ㅎㅊㅍ".includes(letterOne) && below) {
+      // One above the other, and all above the vowel.
+      ids.push(...top.slice(1).filter(p => p.bottom < BOX * 0.47).map(p => p.id));
+    } else if ("ㅎㅊㅍ".includes(letterOne)) {
       // These are in pieces, all to the left of the vowel.
       const beside = parts.reduce((a, b) => (b.right > a.right && b.top < BOX * 0.45 ? b : a));
       for (const p of parts)
@@ -26189,7 +26199,8 @@ function listenScreen(box, { word, wrong }, { first, wait, done }) {
     el("div", { class: "choices lesson-heard" }, ...tiles),
   );
 }
-function askScreen(box, { word, wrong }, { lesson, first, wait, done }) {
+// tip: what to show after a wrong answer in place of the formula, for a word that the formula alone would get wrong.
+function askScreen(box, { word, wrong, tip }, { lesson, first, wait, done }) {
   const right = pronounce(word),
     picture = lessonPicture(word),
     hint = el("div", { class: "ask-rule", role: "status" }, picture);
@@ -26201,7 +26212,7 @@ function askScreen(box, { word, wrong }, { lesson, first, wait, done }) {
     const top = () => buttons[0].getBoundingClientRect().top,
       before = top();
     hint.style.minHeight = hint.offsetHeight + "px";
-    hint.replaceChildren(el("p", { class: "lesson-text" }, "Here's the rule to help you."), lesson.rule ? ruleReminder(lesson) : ruleLine(lesson, true));
+    hint.replaceChildren(el("p", { class: "lesson-text" }, "Here's the rule to help you."), tip ? el("div", { class: "rule-card small" }, el("p", { class: "lesson-text" }, tip)) : lesson.rule ? ruleReminder(lesson) : ruleLine(lesson, true));
     scrollBy(0, top() - before);
   };
   const buttons = shuffle([right, ...wrong]).map(text => {
@@ -27660,7 +27671,7 @@ const SENTENCE_HOMEWORK = {
     examples: [
       ["밥", "Eat what?", "Rice!", { word: "밥", rest: "먹어요." }],
       ["친구", "Meet who?", "A friend!", { word: "친구", rest: "만나요." }],
-      ["자요", "Sleep what?", "It makes sense by itself.", "자요."],
+      ["자요", "Sleep what?", "You don't sleep a thing.", "자요."],
     ],
     except: "Places and times use 에, and 있어요 uses 이 or 가.",
     which: "Look at the last syllable of the word.",
@@ -28556,7 +28567,7 @@ const SENTENCE_HOMEWORK = {
       "에서 is for doing something there. But 앉아요 (sit) uses 에: 의자에 앉아요.",
       "에서 can also mean “from”: 호주에서 왔어요 (I'm from Australia).",
     ],
-    when: ["Look at the action, and ask “do what there?”.", "If there's an answer, the place needs 에서."],
+    when: ["Look at the action, and ask “do what there?”.", "If the place is where it all happens, it needs 에서."],
     examples: [
       ["공부해요", "Do what there?", "Study!", "학교[에서] 공부해요."],
       ["집", "Do what there?", "Nothing yet. I go there.", "집[에] 가요."],

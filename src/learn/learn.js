@@ -313,7 +313,10 @@ function inColour(syllable, which, rgb = PINK_INK) {
     const side = below ? "top" : "left",
       top = parts.filter(p => p.top < BOX * 0.45).sort((a, b) => a[side] - b[side]),
       ids = top.slice(0, 1).map(p => p.id);
-    if ("ㅎㅊ".includes(letterOne) && !below) {
+    if ("ㅎㅊㅍ".includes(letterOne) && below) {
+      // One above the other, and all above the vowel.
+      ids.push(...top.slice(1).filter(p => p.bottom < BOX * 0.47).map(p => p.id));
+    } else if ("ㅎㅊㅍ".includes(letterOne)) {
       // These are in pieces, all to the left of the vowel.
       const beside = parts.reduce((a, b) => (b.right > a.right && b.top < BOX * 0.45 ? b : a));
       for (const p of parts)
@@ -1096,7 +1099,8 @@ function listenScreen(box, { word, wrong }, { first, wait, done }) {
     el("div", { class: "choices lesson-heard" }, ...tiles),
   );
 }
-function askScreen(box, { word, wrong }, { lesson, first, wait, done }) {
+// tip: what to show after a wrong answer in place of the formula, for a word that the formula alone would get wrong.
+function askScreen(box, { word, wrong, tip }, { lesson, first, wait, done }) {
   const right = pronounce(word),
     picture = lessonPicture(word),
     hint = el("div", { class: "ask-rule", role: "status" }, picture);
@@ -1108,7 +1112,7 @@ function askScreen(box, { word, wrong }, { lesson, first, wait, done }) {
     const top = () => buttons[0].getBoundingClientRect().top,
       before = top();
     hint.style.minHeight = hint.offsetHeight + "px";
-    hint.replaceChildren(el("p", { class: "lesson-text" }, "Here's the rule to help you."), lesson.rule ? ruleReminder(lesson) : ruleLine(lesson, true));
+    hint.replaceChildren(el("p", { class: "lesson-text" }, "Here's the rule to help you."), tip ? el("div", { class: "rule-card small" }, el("p", { class: "lesson-text" }, tip)) : lesson.rule ? ruleReminder(lesson) : ruleLine(lesson, true));
     scrollBy(0, top() - before);
   };
   const buttons = shuffle([right, ...wrong]).map(text => {

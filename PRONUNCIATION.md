@@ -15,7 +15,8 @@ The website works this out from the spelling. It follows the [Standard Pronuncia
 | ㄺ is said ㄹ before ㄱ, but only in action and describing words | 읽고 [일꼬], but 닭고기 [닥꼬기] |
 | A final letter moves to an empty ㅇ | 한국어 [한구거], 읽어요 [일거요] |
 | ㅎ before an empty ㅇ is silent | 괜찮아요 [괜차나요] |
-| ㅎ joins ㄱ, ㄷ, ㅂ or ㅈ, whether it comes before or after it | 좋다 [조타], 축하 [추카] |
+| ㅎ joins a ㄱ, ㄷ or ㅈ after it | 좋다 [조타] |
+| ㅎ joins a ㄱ, ㄷ, ㅂ or ㅈ before it | 축하 [추카], 입학 [이팍] |
 | ㄱ, ㄷ, ㅂ, ㅅ and ㅈ get stronger after a final ㄱ, ㄷ or ㅂ sound | 학교 [학꾜], 떡볶이 [떡뽀끼] |
 | They also get stronger after ㄵ, ㄻ, ㄼ and ㄾ | 앉다 [안따], 넓다 [널따] |
 | Final ㄱ, ㄷ and ㅂ sounds become ㅇ, ㄴ and ㅁ before ㄴ or ㅁ | 국물 [궁물], 앞문 [암문] |
@@ -28,7 +29,7 @@ The website works this out from the spelling. It follows the [Standard Pronuncia
 
 **Words with a space between them** are treated as if they're said separately, apart from two kinds that run together:
 
-- 다섯, 여섯, 일곱, 여덟 and 아홉 with what they count: 다섯 시 [다섣 씨], 여덟 시 [여덜 씨], 여섯 마리 [여선 마리]
+- 다섯, 여섯, 일곱, 여덟 and 아홉 with what they count: 다섯 시 [다섣 씨], 여덟 시 [여덜 씨], 여섯 마리 [여선 마리]. For 여덟 시, the standard doesn't set one way, so this is the usual one
 - ㄹ before 거: 먹을 거예요 [머글 꺼예요]
 
 Some things are left out to keep it simple:

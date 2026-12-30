@@ -620,7 +620,7 @@ const SENTENCE_LESSONS = {
         rows: [
           { asks: "Eat what?", answer: "Rice!", sentence: { word: "밥", rest: "먹어요." }, means: "I eat rice." },
           { asks: "Meet who?", answer: "A friend!", sentence: { word: "친구", rest: "만나요." }, means: "I meet a friend." },
-          { asks: "Sleep what?", answer: "자요 makes sense by itself, so there's no tag.", plain: "자요.", means: "I sleep." },
+          { asks: "Sleep what?", answer: "You don't sleep a thing, so there's no tag.", plain: "자요.", means: "I sleep." },
         ],
       },
       {
@@ -642,8 +642,8 @@ const SENTENCE_LESSONS = {
         text: "Ask “what?” after each action. Find the two that have an answer.",
         words: [
           { word: "마셔요", yes: true, why: "Yes! Drink what? It could be water or milk. That word needs 을 or 를." },
-          { word: "자요", why: "자요 makes sense by itself, so it doesn't need 을 or 를. You may also see 잠을 자요: 잠 means “sleep”." },
-          { word: "웃어요", why: "Laugh what? There's no answer, so it doesn't need 을 or 를." },
+          { word: "자요", why: "You don't sleep a thing, so it doesn't need 을 or 를. You may also see 잠을 자요: 잠 means “sleep”." },
+          { word: "웃어요", why: "You don't laugh a thing, so it doesn't need 을 or 를." },
           { word: "읽어요", yes: true, why: "Yes! Read what? It could be a book. That word needs 을 or 를." },
         ],
       },
@@ -2764,7 +2764,7 @@ const SENTENCE_LESSONS = {
         part: 1,
         kind: "when",
         title: "When do you need 에서?",
-        text: "Look at the action, and ask “do what there?”. If there's an answer, the place gets 에서.",
+        text: "Look at the action, and ask “do what there?”. If the place is where it all happens, it gets 에서.",
         rows: [
           { asks: "Do what there?", answer: "Study!", sentence: { say: "저는 학교[에서] 공부해요." }, means: "I study at school." },
           { asks: "Do what there?", answer: "Play!", sentence: { say: "운동장[에서] 놀아요." }, means: "I play on the sports field." },
@@ -2786,7 +2786,7 @@ const SENTENCE_LESSONS = {
         part: 1,
         kind: "when",
         title: "Which actions use 에?",
-        text: "A few actions use 에, as someone or something ends up there.",
+        text: "Sitting and writing use 에. The place is where someone or something ends up.",
         rows: [
           { asks: "Where do you end up?", answer: "On the chair.", sentence: { say: "의자[에] 앉아요." }, means: "I sit on a chair." },
           { asks: "Where does the writing end up?", answer: "In the notebook.", sentence: { say: "공책[에] 이름을 써요." }, means: "I write my name in my notebook." },

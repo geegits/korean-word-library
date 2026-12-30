@@ -805,7 +805,7 @@ const LESSONS = {
       { word: "끓다", wrong: ["끌다", "끈다"] },
       { word: "목욕해요", wrong: ["모교해요", "모굥해요"] },
       { word: "약해요", wrong: ["야개요", "야해요"] },
-      { word: "좋습니다", wrong: ["조틈니다", "조흠니다"] },
+      { word: "좋습니다", wrong: ["조틈니다", "조흠니다"], tip: "When ㅅ comes after ㅎ, the ㅎ goes silent and the ㅅ sounds like ㅆ." },
     ],
   },
   "two-letters": {
@@ -854,7 +854,7 @@ const LESSONS = {
       { word: "핥다", wrong: ["핟따", "한따"] },
       { word: "끓다", wrong: ["끋타", "끈타"] },
       { word: "읊다", wrong: ["을따", "읃따"] },
-      { word: "읽고", wrong: ["익꼬", "이꼬"] },
+      { word: "읽고", wrong: ["익꼬", "이꼬"], tip: "ㄺ usually says ㄱ. But in an action or describing word, it says ㄹ before ㄱ." },
     ],
   },
   "power-up-again": {
@@ -990,7 +990,7 @@ const LESSONS = {
       { word: "종로", wrong: ["종로", "종모"] },
       { word: "정류장", wrong: ["정류장", "점뉴장"] },
       { word: "대통령", wrong: ["대통령", "대톤녕"] },
-      { word: "독립", wrong: ["독립", "돈닙"] },
+      { word: "독립", wrong: ["독립", "돈닙"], tip: "ㄹ sounds like ㄴ after ㄱ. Then the ㄱ changes too, to its nose partner, ㅇ." },
     ],
   },
   "i-trick": {
