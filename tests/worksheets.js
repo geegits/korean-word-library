@@ -13,7 +13,7 @@ const document = {
       add = (kind, name, left, top, width, height, more) =>
         drawn[kind].push({ name, left, top, right: left + width, bottom: top + height, ...more });
     const size = () => parseFloat(x.font.split(" ")[1]);
-    const unused = ["scale", "setLineDash", "beginPath", "stroke", "arc", "fill", "roundRect", "ellipse"];
+    const unused = ["scale", "setLineDash", "beginPath", "stroke", "arc", "fill", "ellipse"];
     let from;
     const x = {
       drawn,
@@ -29,8 +29,12 @@ const document = {
       },
       drawImage: (im, ...place) => im === bunny ? add("bunnies", "the bunny", ...place) : add("pics", im.word, ...place, { id: im.id }),
       // The strokes of a letter, which have round ends, aren't kept either.
-      // A QR code starts with the white square behind it. Its dots and the page itself aren't kept.
-      fillRect: (a, b, width, height) => width > 10 && width < 100 && add("codes", "a QR code", a, b, width, height),
+      // A QR code starts with the white square behind it. Its dots are only counted, and the page itself isn't kept.
+      fillRect: (a, b, width, height) => width > 10 && width < 100 && add("codes", "a QR code", a, b, width, height, { dots: 0 }),
+      roundRect: (a, b) => {
+        const code = drawn.codes.at(-1);
+        if (code && within({ left: a, right: a, top: b, bottom: b }, code)) code.dots++;
+      },
       strokeRect: (...place) => add("boxes", "a box", ...place),
       moveTo: (a, b) => (from = [a, b]),
       lineTo: (a, b) => x.lineCap !== "round" && add("lines", "a line", from[0], from[1], a - from[0], b - from[1]),
@@ -83,9 +87,22 @@ function squareLines({ boxes, texts }) {
   return lines;
 }
 
+// What each QR code opens. Drawing one takes a while, and it's always the same, so each is worked out once.
+const opened = new Set();
+function watchCodes() {
+  const draw = qrCode,
+    drawn = {};
+  qrCode = text => (opened.add(text), (drawn[text] ||= draw(text)));
+}
+const checkLink = link => {
+  if ([...opened].join() !== link) fail("The QR code opens the right page", [...opened]);
+  opened.clear();
+};
+
 /* ---------- rules for every sheet ---------- */
 function checkPage({ texts, pics, boxes, lines, codes, bunnies }, words) {
   for (const code of codes) {
+    if (code.dots < 200) fail("Every QR code has its dots", code.dots);
     if (!within(code, { left: 5, right: 205, top: 5, bottom: 290 }))
       fail("Every QR code is on the page", `${code.left}, ${code.top}`);
     for (const t of [...texts, ...pics, ...boxes, ...lines])
@@ -155,6 +172,7 @@ const RULES = {
   match(pages, words) {
     for (const page of pages) {
       const pics = inOrder(page.pics);
+      if (!same(names(pics), names(page.texts.filter(t => words.includes(t.name))))) fail("Match up has a word for each picture", names(pics));
       inOrder(page.texts.filter(t => words.includes(t.name))).forEach((t, i) => {
         if (Math.abs(middle(t) - middle(pics[i])) > 1) fail("Match up has a picture level with each word", t.name);
         if (t.name === pics[i].name && words.indexOf(t.name) === words.lastIndexOf(t.name))
@@ -253,10 +271,7 @@ function checkGrid(page) {
 
 // Makes every sheet for each set, a number of times, and returns the broken rules and the sheets each set is offered.
 function checkSheets(sets, times) {
-  // Each set's code is drawn once, not again for every page, as it's always the same.
-  const draw = qrCode,
-    drawnCodes = {};
-  qrCode = text => (drawnCodes[text] ||= draw(text));
+  watchCodes();
   bunny = { naturalWidth: 280, naturalHeight: 320 };
   const offered = {},
     share = list => list.filter(Boolean).length / list.length;
@@ -266,6 +281,10 @@ function checkSheets(sets, times) {
       rows = words.map((word, id) => ({ word, im: { naturalWidth: 640, naturalHeight: 640, word, id } })),
       sheets = sheetsFor(words).filter(([, sheet]) => words.length >= sheet.min);
     offered[set.title] = sheets.map(([kind]) => kind);
+    where = set.title;
+    // Written out here, so that one that's gone from the list is noticed. The test of which sets suit a word search is separate.
+    const kinds = ["trace", "match", "write", "cards", "bingo"].filter(kind => words.length >= ({ match: 2, write: 2, bingo: 5 }[kind] || 1));
+    if (!same(offered[set.title].filter(kind => kind !== "search"), kinds)) fail("Every set has all of its worksheets", offered[set.title]);
     bottoms.grids = [];
     bottoms.words = [];
     for (const [kind, sheet] of sheets) {
@@ -281,6 +300,7 @@ function checkSheets(sets, times) {
           break;
         }
         made++;
+        if (kind !== "bingo") checkLink("https://www.missleesgames.com/?set=set-mxzrytf3ifua4");
         versions.add(JSON.stringify(pages));
         for (const page of pages) {
           checkPage(page, words);
@@ -292,7 +312,8 @@ function checkSheets(sets, times) {
           if (kind !== "search" && !same(names(pages.flatMap(page => page.pics)), words))
             fail("Every word is on the sheet once, with its picture", kind);
         }
-        RULES[kind]?.(pages, words);
+        if (RULES[kind]) RULES[kind](pages, words);
+        else fail("Every kind of worksheet has rules of its own", kind);
       }
       const varies = !SAME_EACH_TIME.includes(kind);
       if (varies && versions.size === 1 && times >= 10 && words.length >= 5) fail("Puzzles are new each time", kind);
@@ -309,9 +330,17 @@ function checkSheets(sets, times) {
   return { broken: Object.entries(broken).map(([rule, list]) => [rule, ...list]), offered, made };
 }
 
+// The basics have one page. The others have a page to explain, and one of questions.
+function checkHomeworkPages(id, pages, count) {
+  if (pages.length !== count) fail("Every lesson has all its pages of homework", pages.length);
+  if (new Set(pages.map(page => JSON.stringify(page))).size !== pages.length) fail("No two pages of homework are the same", id);
+  if (pages.some(page => page.texts.length < 10)) fail("Every page of homework has something on it", id);
+  checkLink(`https://www.missleesgames.com/?learn=${id}`);
+}
 // Makes the homework for every lesson. words: each word that has a picture, as { word, pronunciation }.
 function checkHomework(words) {
   bunny = { naturalWidth: 280, naturalHeight: 320 };
+  watchCodes();
   const pictured = Object.fromEntries(words.map(p => [p.word, { ...p, im: { naturalWidth: 640, naturalHeight: 640, word: p.word } }]));
   where = "HOMEWORK, in homework.js";
   if (Object.keys(HOMEWORK).join() !== Object.keys(LESSONS).join()) fail("Every lesson has homework, in the same order", Object.keys(HOMEWORK));
@@ -324,6 +353,7 @@ function checkHomework(words) {
       continue;
     }
     const pages = homeworkPages(id, pictured).map(draw => draw().drawn);
+    checkHomeworkPages(id, pages, LESSONS[id].group === "Sound rules" ? 2 : 1);
     for (const page of pages) {
       checkPage(page, needed);
       if (page.codes.length !== 1) fail("Every page of homework has a QR code", page.codes.length);
@@ -343,7 +373,6 @@ function checkHomework(words) {
     if (work.hunt && work.hunt.map(row => row[0]).join() !== taught.join()) fail("There's a letter hunt for each letter in the lesson", taught);
     if (LESSONS[id].group === "Sound rules") {
       const has = text => pages[0].texts.some(t => t.name.includes(text));
-      if (pages.length !== 2) fail("A sound rule has a page to explain it, and one of questions", pages.length);
       if (!["not how you spell it", "When does it happen?", "You write", "You say"].every(has)) fail("A sound rule says when the sound changes, and that the spelling doesn't", id);
       for (const [w] of work.examples || []) if (!changes(w)) fail("The examples of a sound rule aren't said the way they're spelt", w);
       if (!work.but?.[1]) fail("A sound rule shows a word where it doesn't happen", id);
@@ -365,7 +394,7 @@ function checkHomework(words) {
   }
   checkSentenceHomework(pictured);
   checkChallengeHomework(pictured);
-  return { broken: Object.entries(broken).map(([rule, list]) => [rule, ...list]) };
+  return { broken: Object.entries(broken).map(([rule, list]) => [rule, ...list]), made: Object.keys({ ...HOMEWORK, ...SENTENCE_HOMEWORK, ...CHALLENGE_HOMEWORK }).length };
 }
 function checkSentenceHomework(pictured) {
   where = "SENTENCE_HOMEWORK, in sentence-homework.js";
@@ -380,7 +409,7 @@ function checkSentenceHomework(pictured) {
       continue;
     }
     const pages = sentenceHomeworkPages(id, pictured).map(draw => draw().drawn);
-    if (pages.length !== 2) fail("A lesson about sentences has a page to explain it, and one of questions", pages.length);
+    checkHomeworkPages(id, pages, 2);
     for (const page of pages) {
       checkPage(page, needed);
       if (page.codes.length !== 1) fail("Every page of homework has a QR code", page.codes.length);
@@ -426,7 +455,7 @@ function checkChallengeHomework(pictured) {
       continue;
     }
     const pages = challengeHomeworkPages(id, pictured).map(draw => draw().drawn);
-    if (pages.length !== 2) fail("A challenge lesson has a page to explain it, and one of questions", pages.length);
+    checkHomeworkPages(id, pages, 2);
     for (const page of pages) {
       checkPage(page, needed);
       if (page.codes.length !== 1) fail("Every page of homework has a QR code", page.codes.length);

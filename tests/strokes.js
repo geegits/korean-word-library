@@ -1,7 +1,33 @@
 // Checks Write the word: that every syllable in the word sets can be written, by drawing each of its strokes a little untidily,
 // and that strokes in the wrong order or going backwards are noticed. test_screens.py runs this.
 const problems = [];
-const all = [...new Set(sets.flatMap(s => GAMES.write.pairs(s)).flatMap(p => syllables(clean(p.word))))];
+// How each letter is written, from the chart that STROKES.md follows. This is a copy made by hand, not taken from strokes.js, so that a
+// change there by mistake is noticed. → is across, ↓ is down, ↙ and ↘ are slanted, and ○ is a ring. t, m, b and l, c, r are where:
+// the top, middle, bottom, and left, centre, right.
+const CHART = {
+  ㄱ: "→↓", ㄴ: "↓→", ㄷ: "→t ↓→", ㄹ: "→↓ →m ↓→", ㅁ: "↓l →↓ →b", ㅂ: "↓l ↓r →m →b", ㅅ: "↙ ↘", ㅇ: "○", ㅈ: "→↙ ↘", ㅊ: "→t →↙ ↘",
+  ㅋ: "→↓ →m", ㅌ: "→t →m ↓→", ㅍ: "→t ↓l ↓r →b", ㅎ: "→t →t ○",
+  ㅏ: "↓l →m", ㅑ: "↓l →m →m", ㅓ: "→m ↓r", ㅕ: "→m →m ↓r", ㅐ: "↓l →m ↓r", ㅒ: "↓l →m →m ↓r", ㅔ: "→m ↓c ↓r", ㅖ: "→m →m ↓c ↓r",
+  ㅗ: "↓c →b", ㅛ: "↓l ↓r →b", ㅜ: "→t ↓c", ㅠ: "→t ↓l ↓r", ㅡ: "→m", ㅣ: "↓c",
+}; // prettier-ignore
+const inWords = stroke => {
+  if (stroke.o) return "○";
+  const ways = stroke.slice(1).map(([x, y], i) => {
+    const [across, down] = [x - stroke[i][0], y - stroke[i][1]];
+    return down < 0.01 ? (across > 0 ? "→" : "←") : Math.abs(across) < 0.01 ? "↓" : across < 0 ? "↙" : "↘";
+  });
+  const third = (n, names) => names[n < 0.333 ? 0 : n < 0.667 ? 1 : 2],
+    [x, y] = stroke[0];
+  return ways.join("") + (ways.length > 1 || "↙↘".includes(ways[0]) ? "" : ways[0] === "→" ? third(y, "tmb") : third(x, "lcr"));
+};
+for (const letter of new Set([...Object.keys(CHART), ...Object.keys(STROKES)])) {
+  const written = STROKES[letter]?.map(inWords).join(" ");
+  if (written !== CHART[letter]) problems.push(`${letter} is written ${written}, not ${CHART[letter]}: see STROKES.md`);
+}
+if (Object.entries(BOTH).map(([l, way]) => l + way.map(inWords).join(" ")).join() !== "ㅈ→t ↙ ↘,ㅊ→t →t ↙ ↘") problems.push("The other way to write ㅈ or ㅊ has changed");
+
+// Every syllable there is, even in words too long for the game.
+const all = [...new Set(sets.flatMap(s => s.pairs).flatMap(p => syllables(clean(p.word))))];
 // Every letter there is as well, so that a new word can't have one that's missing.
 JAMO[0].forEach((_, i) => all.push(compose([JAMO[0][i], "ㅏ"]), compose([JAMO[0][i], "ㅜ", "ㄴ"])));
 JAMO[1].forEach(v => all.push(compose(["ㅇ", v]), compose(["ㄱ", v, "ㅇ"])));

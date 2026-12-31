@@ -77,7 +77,8 @@ class WorksheetTest(unittest.TestCase):
         files = r"core/(?:helpers|hangul)\.js|learn/(?:sentences|word-families|challenge)\.js|worksheets/[\w-]+\.js"
         given = [{"title": title, "words": words} for title, words in sets]
         report = self.run_rules(files, f"checkSheets(JSON.parse(readline()), {times})", given)
-        self.assertGreaterEqual(report["made"], times * len(sets))
+        self.assertGreater(len(sets), 0)
+        self.assertEqual(report["made"], times * sum(map(len, report["offered"].values())))
         return report["offered"]
 
     @classmethod
@@ -106,7 +107,9 @@ class WorksheetTest(unittest.TestCase):
         extra = json.loads((PROJECT / "sets" / "lessons.json").read_text(encoding="utf-8"))["words"]
         words = [{"word": p["word"].strip(), "pronunciation": p.get("pronunciation")} for p in [*(p for s in sets for p in s["pairs"]), *extra] if p.get("asset")]
         files = r"core/(?:helpers|hangul|pronounce|strokes)\.js|learn/(?:lessons|sentences|word-families|challenge)\.js|worksheets/[\w-]+\.js"
-        self.run_rules(files, "checkHomework(JSON.parse(readline()))", words)
+        report = self.run_rules(files, "checkHomework(JSON.parse(readline()))", words)
+        tabs = json.loads((PROJECT / "src" / "learn" / "lesson-pages.json").read_text(encoding="utf-8"))
+        self.assertEqual(report["made"], sum(len(group["lessons"]) for tab in tabs for group in tab["groups"]), "one for each lesson")
 
     def test_awkward_sets(self):
         self.make([(title, split(words)) for title, words in AWKWARD.items()], 10)

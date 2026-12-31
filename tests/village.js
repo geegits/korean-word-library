@@ -59,7 +59,7 @@ const checkPlaces = when => {
 };
 // Whether it stops drawing, once anything that was still moving has finished.
 const rests = async () => {
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 60; i++) {
     drawings = 0;
     await frames(10);
     if (!drawings) return true;
@@ -110,9 +110,10 @@ const PARTS = {
     }
   },
   // Every style has a village of its own. They're all laid out in the same way, so two places in each are enough.
-  async styles() {
-    race(3);
-    for (const id of Object.keys(THEMES)) {
+  // Each window does half of them.
+  async styles(half) {
+    race(5);
+    for (const id of Object.keys(THEMES).filter((_, i) => i % 2 === +half)) {
       await start(id);
       check(`${id} doesn't have a village`, hasVillage() && village.id === id && !!document.querySelector(".stage"));
       watch();
@@ -167,7 +168,7 @@ const PARTS = {
     check("The circle stays after a drag", !document.querySelector(".stick").matches(".on"));
     // Letting go outside the map isn't a tap.
     race(2);
-    await still();
+    await rests();
     const stood = walker(),
       { bottom } = map().getBoundingClientRect();
     point("pointerdown", x, bottom - 10);
@@ -176,7 +177,7 @@ const PARTS = {
     await frames(10);
     check("Letting go outside the map walks", !drawings && apart(stood, walker()) < 0.01);
     // Once everything's still, nothing's drawn.
-    check("It never stops drawing", await still());
+    check("It never stops drawing", await rests());
     check("It's drawn off the edge of the land", await edges());
     // A tap on a building itself, from the place beside it.
     press(places()[0], 0);
@@ -203,7 +204,7 @@ const PARTS = {
     for (let i = 0; i < 6; i++) {
       play(sets[0], "quiz");
       check("The map keeps its memory during a game", stage.canvas.width === 1 && !held.size);
-      sets[0].last = "quiz"; // as if it had been started
+      document.querySelector(".intro .go").click();
       leaveGame(G);
       await shows();
       watch();
@@ -287,7 +288,6 @@ const PARTS = {
     await shows();
     check("The drawn map doesn't take over", document.querySelectorAll(".map .building").length === 4);
   },
-  // A device without WebGL never sees it.
   // Nobody can walk behind a building, where it would hide them, and there's a way to every place from beside one.
   async behind() {
     await start();
@@ -335,6 +335,7 @@ const PARTS = {
       check("The drawn map doesn't take over from an error", await soon(() => document.querySelectorAll(".map .building").length === 4));
     }
   },
+  // A device without WebGL never sees it.
   async without() {
     HTMLCanvasElement.prototype.getContext = () => null;
     await start();
@@ -343,15 +344,6 @@ const PARTS = {
     check("The drawn map doesn't take over", document.querySelectorAll(".map .building").length === 4 && noVillages);
   },
 };
-// Whether it stops being drawn. It's still waving, and gliding to a stop, for a while.
-async function still() {
-  for (let i = 0; i < 60; i++) {
-    drawings = 0;
-    await frames(10);
-    if (!drawings) return true;
-  }
-  return false;
-}
 // Holding an arrow key for a long time leaves the character on the land.
 async function edges() {
   const { land } = layVillage(map().clientWidth < map().clientHeight);
@@ -364,5 +356,6 @@ async function edges() {
   }
   return true;
 }
-await PARTS[DEVICE.part]();
+const [part, half] = DEVICE.part.split(" ");
+await PARTS[part](half);
 return { problems };

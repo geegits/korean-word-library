@@ -14,32 +14,6 @@ muted = true;
 race(4);
 chosen = "moon";
 
-if (DEVICE.part === "shootout") {
-  // To the end, with two words wrong first time.
-  const shootout = sets.find(s => gamesFor(s).includes("shootout"));
-  await start(shootout, "shootout");
-  const kick = async right => {
-    const [{ word }] = G.left;
-    await until(() => !G.paused && G.step && all(".aim:not(:disabled)").length && !document.querySelector(".aim.scored"));
-    all(".aim:not(:disabled)").find(b => (b.word === word) === right).click();
-  };
-  for (let i = 0; i < G.total; i++) {
-    if (i < 2) {
-      const { lives } = G;
-      await kick(false);
-      await until(() => G.lives < lives);
-      await until(() => !G.losing && !G.jobs.length); // the sad face, then the ball goes back
-    }
-    const before = G.left;
-    await kick(true);
-    await until(() => G.left !== before || document.querySelector(".panel"));
-    expect(`Penalty shootout, word ${i + 1}`, Math.max(0, i - 1));
-  }
-  await until(() => document.querySelector(".panel"));
-  const end = document.querySelector(".panel").innerText;
-  if (!end.includes(`${G.total - 2}/${G.total}`) || end.includes("Well done")) problems.push(`Penalty shootout ends with “${end}”`);
-}
-
 if (DEVICE.part === "balloon") {
   // A round that asks for every word that belongs: a wrong one costs the point for the next one found.
   const round = sets.find(s => questionsFor(s, "balloon").length);

@@ -67,7 +67,19 @@ menu(sets[0]);
 await checkPage("The drawn map");
 noVillages = false;
 
-// Each place on the map, with the set that has the most games there.
+// Each place on the map, with the set that has the most games there. The games are written out here, so that one that goes missing is
+// noticed. Add a new one, and take out one that's removed on purpose.
+const EVERY_GAME = {
+  "Learn the words": "list flash wheel",
+  "Match and choose": "pairs match quiz listen train label",
+  "Spell and build": "anagram spell write syllables remember complete unjumble",
+  "Action games": "race balloon mole ninja miner maze alien plane fishing stacker stall shootout",
+};
+if (Object.keys(EVERY_GAME).join() !== GROUPS.join()) problems.push(`The places on the map are ${GROUPS.join(", ")}`);
+for (const [group, modes] of Object.entries(EVERY_GAME)) {
+  const found = Object.keys(GAMES).filter(m => GAMES[m].group === group && sets.some(s => gamesFor(s).includes(m)));
+  if (found.sort().join(" ") !== modes.split(" ").sort().join(" ")) problems.push(`${group}: students can play ${found.join(", ")}, not ${modes}`);
+}
 for (const group of GROUPS) {
   const here = s => gamesFor(s).filter(m => GAMES[m].group === group),
     set = sets.reduce((a, b) => (here(b).length > here(a).length ? b : a));
@@ -75,7 +87,8 @@ for (const group of GROUPS) {
   const list = document.querySelector("dialog[open]"),
     games = [...list.querySelectorAll(".games button")];
   checkCorners(group, [list]);
-  if (games.length !== here(set).length) problems.push(`${group}: shows ${games.length} games, not ${here(set).length}`);
+  const missed = here(set).filter(m => !games.some(b => b.textContent.includes(GAMES[m].name)));
+  if (games.length !== here(set).length || missed.length) problems.push(`${group}: shows ${games.length} games, not ${here(set).length}, without ${missed.join(", ") || "any missing"}`);
   for (const b of games) {
     if (b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight) problems.push(`${group}: ${describe(b)} doesn't fit its button`);
   }
@@ -168,7 +181,7 @@ for (const level of [...new Set(sets.map(s => s.level))]) {
 // Each game once, with the first set that has it.
 for (const mode of Object.keys(GAMES)) {
   const set = sets.find(s => gamesFor(s).includes(mode));
-  if (!set) continue;
+  if (!set) continue; // EVERY_GAME, above, has noticed
   const name = GAMES[mode].name;
   play(set, mode);
   await settled(60);

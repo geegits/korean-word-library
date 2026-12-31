@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 PROJECT = pathlib.Path(__file__).resolve().parent.parent
 TOGETHER = ("BuildTest", "SpeechTest")  # each of these takes a moment, so they run one after another
-SCREENS = "ScreenTest"  # these are mostly waiting for pages, so they run beside the others, and share one copy of the website
+SCREENS = "ScreenTest"  # these run beside the others, and share one copy of the website and the programs that open windows
 WORKERS = max(4, (os.cpu_count() or 4) // 2)
 
 
@@ -51,14 +51,23 @@ def main():
     screens = [job for job in jobs.values() if f".{SCREENS}." in job[0]]
     ran = skipped = 0
     failed, times = [], []
-    with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(WORKERS) as pool, ThreadPoolExecutor(max(1, len(screens))) as windows:
+    with tempfile.TemporaryDirectory(suffix=".noindex") as folder, ThreadPoolExecutor(WORKERS) as pool, ThreadPoolExecutor(max(1, len(screens))) as windows:
+        os.environ["TMPDIR"] = tempfile.tempdir = folder  # every test's copies go here too, as Spotlight leaves a folder with this ending alone
+        copied = {}
+        if len(jobs) > len(screens) + 1:
+            from tests import test_project
+
+            (pathlib.Path(folder) / "published").mkdir()
+            test_project.PublishedCopy.prepare(pathlib.Path(folder) / "published")
+            copied = {test_project.READY: str(pathlib.Path(folder) / "published")}
         # Worksheets first, as they take the longest of these.
-        others = [pool.submit(run, job) for job in sorted(jobs.values(), key=lambda job: "Worksheet" not in job[0]) if job not in screens]
-        ready = {}
+        others = [pool.submit(run, job, **copied) for job in sorted(jobs.values(), key=lambda job: "Worksheet" not in job[0]) if job not in screens]
+        ready, openers = {}, None
         if len(screens) > 1 and sys.platform == "darwin" and shutil.which("swiftc"):
             from tests import test_screens
 
             test_screens.prepare(pathlib.Path(folder) / "project")
+            openers = test_screens.Openers(pathlib.Path(folder) / "project")
             ready = {test_screens.READY: str(pathlib.Path(folder) / "project")}
         for done in [windows.submit(run, job, **ready) for job in screens] + others:
             job, result, seconds = done.result()
@@ -70,6 +79,8 @@ def main():
             if result.returncode or not count or int(count[1]) != len(job):
                 failed.append(job[0])
                 print(result.stdout + result.stderr)
+        if openers:
+            openers.stop()
     for seconds, name in sorted(times, reverse=True)[:3]:
         print(f"{seconds:5.1f}s  {name}")
     print(f"Ran {ran} of {len(names)} tests in {time.time() - began:.0f} seconds." + (f" {skipped} were skipped." if skipped else ""))

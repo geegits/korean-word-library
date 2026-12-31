@@ -15,7 +15,7 @@ chosen = "moon";
 muted = false;
 speak = () => {};
 await start(sets.find(s => s.pairs.length > 9 && gamesFor(s).includes("train")), "train");
-race(4); // so that it doesn't take a minute
+race(6); // so that it doesn't take a minute
 const carriages = () => all(".carriage").length,
   rider = word => all(".rider:not(.aboard)").find(c => c.word === word),
   boarding = () => document.querySelector(".riders:not(.wait)");

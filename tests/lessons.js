@@ -364,7 +364,8 @@ for (const [id, lesson] of Object.entries(SENTENCE_LESSONS)) {
   checked.push(id);
 }
 // The challenge lessons, on their own tab. Every question is answered wrong first, apart from the ones that give the stars.
-for (const [old, id] of Object.entries(OLD_LESSONS))
+// Homework printed long ago opens word-families, which is why it's written out here.
+for (const [old, id] of [["word-families", "family-hak"], ...Object.entries(OLD_LESSONS)])
   if (CHALLENGE_LESSONS[old] || !CHALLENGE_LESSONS[id] || placeAt(`?learn=${old}`).learn !== id) problems.push(`${old}: homework that's already printed doesn't open ${id}`);
 learnPage("challenge");
 await checkPage("Learn, Challenge");

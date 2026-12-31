@@ -77,7 +77,24 @@ const { wait, skip, race, awaitsFrame } = (() => {
     gained = gameTime(t) - t;
     from = t;
     speed = times;
+    for (const a of document.getAnimations()) if (begins.has(a)) a.startTime = begins.get(a);
   };
+  // The same for what glider() in src/core/game-tools.js moves. It goes by the browser's own clock, and says when each movement began.
+  const { get: timeNow } = Object.getOwnPropertyDescriptor(AnimationTimeline.prototype, "currentTime"),
+    { get: begun, set: begin } = Object.getOwnPropertyDescriptor(Animation.prototype, "startTime"),
+    begins = new WeakMap();
+  Object.defineProperty(AnimationTimeline.prototype, "currentTime", { get() { return gameTime(timeNow.call(this)); } });
+  Object.defineProperty(Animation.prototype, "startTime", {
+    get() {
+      return begins.get(this) ?? begun.call(this);
+    },
+    set(t) {
+      begins.set(this, t);
+      const real = timeNow.call(document.timeline);
+      this.playbackRate = speed;
+      begin.call(this, real - (gameTime(real) - t) / speed);
+    },
+  });
   performance.now = () => gameTime(realTime());
   window.requestAnimationFrame = does => {
     const id = frame(t => {
@@ -120,9 +137,11 @@ const { wait, skip, race, awaitsFrame } = (() => {
 })();
 // Waits for something to be true, and says whether it was in the end. The long limit is only ever reached when something's wrong.
 async function soon(ready, most = 15000) {
-  for (let left = most / 20; ; await wait(20)) {
+  // Most things take a moment, so it looks more often at first.
+  for (let left = most, ms = 2; ; await wait(ms)) {
     if (ready()) return true;
-    if (--left < 0) return false;
+    if ((left -= ms) < 0) return false;
+    if (most - left > 40) ms = 20;
   }
 }
 async function until(ready) {
@@ -141,7 +160,11 @@ async function drawn() {
 // Until a page is ready to look at: its pictures have arrived, its timers have run for a moment, and it's been drawn.
 async function settled(ms = 250) {
   const near = im => im.checkVisibility() && im.getBoundingClientRect().top < innerHeight;
-  await soon(() => [...document.images].every(im => im.complete || !near(im)));
+  // Going on as soon as the last one arrives, instead of looking every so often, took a third off the longest test.
+  for (let late; (late = [...document.images].find(im => !im.complete && near(im))); ) {
+    const arrives = new Promise(done => ["load", "error"].forEach(what => late.addEventListener(what, () => done(true), { once: true })));
+    if (!(await Promise.race([arrives, soon(() => late.complete || !late.isConnected)]))) break;
+  }
   await skip(ms);
   await drawn();
 }

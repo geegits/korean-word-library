@@ -63,10 +63,14 @@ SAID = dict(
 def copy_folder(source, target):
     """On a Mac, a copy like this takes no space, and almost no time."""
     if sys.platform == "darwin":
-        subprocess.run(["cp", "-Rc", source, target], check=True)
+        subprocess.run(["cp", "-Rcp", source, target], check=True)
         shutil.rmtree(target / "__pycache__", ignore_errors=True)
     else:
         shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__"))
+
+
+# Where run.py has already made a project with a stand-in for GitHub, so that each test only has to copy it.
+READY = "PUBLISHED_READY"
 
 
 class ProjectCopy(unittest.TestCase):
@@ -74,6 +78,9 @@ class ProjectCopy(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = pathlib.Path(self.temp.name).resolve() / "a project"  # the real folder's path has a space too
+        self.make_project()
+
+    def make_project(self):
         self.root.mkdir()
         for name in ("src", "art", "editor"):
             copy_folder(PROJECT / name, self.root / name)
@@ -89,6 +96,10 @@ class ProjectCopy(unittest.TestCase):
 
     def page(self):
         return (self.root / "docs" / "index.html").read_text(encoding="utf-8")
+
+    def page_sets(self):
+        """The word sets, as the page's own code reads them."""
+        return json.loads(re.search(r'<script[^>]* id="sets"[^>]*>(.*?)</script>', self.page(), re.S)[1])
 
 
 class BuildTest(ProjectCopy):
@@ -112,7 +123,7 @@ class BuildTest(ProjectCopy):
         self.assertEqual(speech.spoken([result]), ["사과", "포도", "나비", "버스"])
         self.write_sets(sets)
         builder.build(self.root)
-        self.assertIn('"img":"pictures/bus.jpg"', self.page())
+        self.assertEqual([p.get("img") for p in self.page_sets()[0]["distractors"]], [None, "pictures/bus.jpg"])
         self.assertNotIn("distractors", builder.finished([word_set(word(1, "사과"), word(2, "포도"), distractors=[word(3, "")])])[0])
 
     def test_lessons_can_have_words_and_sounds_of_their_own(self):
@@ -233,9 +244,10 @@ class BuildTest(ProjectCopy):
         self.assertLessEqual({"index.html", "404.html", "words/index.html", "words/test.html", "lessons/index.html", "lessons/eun-or-neun.html"}, set(found))
         # Every page there is, so that a new kind of page is checked too, even one put straight into the published folder.
         found |= {f"docs/{page.relative_to(PROJECT / 'docs').as_posix()}": page.read_text(encoding="utf-8") for page in (PROJECT / "docs").rglob("*.html")}
+        # What the file does is checked in test_screens.py, by trying to do each thing.
+        rules = (PROJECT / "src" / "core" / "app-links.js").read_text(encoding="utf-8").strip()
         for name, text in found.items():
-            for rule in ("-webkit-touch-callout: none", "-webkit-user-select: none", '"contextmenu", "selectstart", "dragstart"', "touch-action: pan-x pan-y", "overscroll-behavior: none", "user-scalable=no", '"gesturestart"', 'listen("touchstart"'):
-                self.assertIn(rule, text, f"{name} needs src/core/app-links.js, so that nothing can be highlighted, saved, zoomed, magnified or dragged past its edges in the home screen app")
+            self.assertIn(rules, text, f"{name} needs src/core/app-links.js, so that nothing can be highlighted, saved, zoomed, magnified or dragged past its edges in the home screen app")
 
     def test_older_ipads_can_read_the_code(self):
         """Safari before 16.4 can't read a look-behind, (?<= or (?<!, and then none of the page's code runs. Some iPads can't be updated past 15."""
@@ -314,8 +326,9 @@ class BuildTest(ProjectCopy):
         code = (PROJECT / "src" / "core" / "themes.js").read_text(encoding="utf-8")
         [styles] = re.findall(r"^const THEMES = \{\n(.+?)^\};", code, re.S | re.M)
         names = re.findall(r"^  (\w+): \{", styles, re.M)
+        self.assertEqual(len(names), 12)
         for name in names:
-            for copy in ("", "-friend", "-friend-small"):
+            for copy in ("", "-friend", "-friend-small", "-sad"):
                 self.assertTrue((PROJECT / "art" / "themes" / f"{name}{copy}.webp").exists(), name + copy)
             for place in range(1, 5):
                 self.assertTrue((PROJECT / "art" / "maps" / f"{name}-{place}.webp").exists(), f"{name} {place}")
@@ -328,7 +341,9 @@ class BuildTest(ProjectCopy):
         code = (PROJECT / "src" / "core" / "themes.js").read_text(encoding="utf-8")
         named = dict(re.findall(r'(\b[A-Z]+) = "(#\w+)"', code))
         [more] = re.findall(r"MORE_COLORS = \[(.+?)\]", code)
-        for colours in re.findall(r"colors: \[(.+?)\]", code):
+        every = re.findall(r"colors: \[(.+?)\]", code)
+        self.assertEqual(len(every), 12, "one list for each style")
+        for colours in every:
             used = [named.get(c, c) for c in re.findall(r"#?\w+", f"{colours} {more}")]
             self.assertEqual((len(used), len(set(used))), (builder.MAX_LEVELS, builder.MAX_LEVELS), colours)
 
@@ -336,6 +351,7 @@ class BuildTest(ProjectCopy):
         code = "".join(file.read_text(encoding="utf-8") for file in (PROJECT / "src" / "games").glob("*.js"))
         names = re.findall(r'gamePicture\("([\w-]+)"[,)]', code)
         self.assertGreater(len(names), 10)
+        names += re.findall(r'drawing\("games/([\w-]+)"\)', code)
         for name in names + [f"fish-{n}" for n in range(1, 7)] + [f"cake-{n}" for n in range(1, 6)]:
             self.assertTrue((PROJECT / "art" / "games" / f"{name}.webp").exists(), name)
 
@@ -381,7 +397,7 @@ class BuildTest(ProjectCopy):
         self.write_sets(sets)
         self.assertEqual(json.loads((self.root / "sets" / "sets.json").read_text(encoding="utf-8")), sets)
         builder.build(self.root)
-        self.assertIn('"english":"arm"', self.page())
+        self.assertEqual([(p["word"], p.get("english")) for p in self.page_sets()[0]["pairs"]], [("팔", "arm"), ("포도", None)])
 
     @unittest.skipUnless(JSC.exists(), "needs a Mac")
     def test_the_word_editor_lists_every_sentence_in_the_lessons(self):
@@ -398,8 +414,16 @@ class BuildTest(ProjectCopy):
         for played, said in json.loads(result.stdout):
             self.assertEqual(set(said) - set(played), set())
             listed.update(played)
-        kept = json.loads((PROJECT / "sets" / "lessons.json").read_text(encoding="utf-8"))["sentences"]
-        self.assertEqual(set(kept) - listed, set())
+        lessons = json.loads((PROJECT / "sets" / "lessons.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(lessons["sentences"]) - listed, set())
+        # The editor's own list has them all too, with the real word sets.
+        sets = json.loads((PROJECT / "sets" / "sets.json").read_text(encoding="utf-8"))
+        editor = (PROJECT / "editor" / "lesson-words.js").read_text(encoding="utf-8")
+        given = f"lessonSentences = {json.dumps(lessons['sentences'])}; lessonWords = {json.dumps(lessons['words'])};"
+        file.write_text(f"$ = () => ({{}}); // there's no page here\nlet sets = {json.dumps(sets)};\n{code}\n{editor}\n{given}\nprint(JSON.stringify(allSentences().map(s => s.text)));", encoding="utf-8")
+        result = subprocess.run([JSC, file], capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(set(lessons["sentences"]) - set(json.loads(result.stdout)), set())
         names = re.compile(r"^(?:async )?(?:const|let|function) (\w+)", re.M)
         own = {n for f in (PROJECT / "editor").glob("*.js") for n in names.findall(f.read_text(encoding="utf-8"))}
         self.assertEqual(own & set(names.findall(code.split("\n", 1)[1])), set(), "names used by both")
@@ -432,6 +456,7 @@ class BuildTest(ProjectCopy):
         self.write_sets([word_set(word(1, "</script><b>"), word(2, "포도"))])
         builder.build(self.root)
         self.assertNotIn("</script><b>", self.page())
+        self.assertEqual([p["word"] for p in self.page_sets()[0]["pairs"]], ["</script><b>", "포도"])
 
     def test_only_pictures_in_use_reach_the_page(self):
         for name in ("used", "unused"):
@@ -454,6 +479,7 @@ class BuildTest(ProjectCopy):
         self.assertEqual(set((self.root / "docs" / "small").iterdir()), {small, light})
         self.assertEqual(self.page().count('"cover":"small/real.jpg","lightCover":1'), 1)
         self.assertLess(light.stat().st_size, small.stat().st_size)
+        self.assertEqual(self.page_sets()[1]["pairs"][0]["img"], "pictures/broken.jpg")
         self.assertNotIn("small/broken.jpg", self.page(), "the full picture is used if a small one can't be made")
         self.assertLess(small.stat().st_size, drawing.stat().st_size)
 
@@ -469,6 +495,7 @@ class BuildTest(ProjectCopy):
         covers = builder.choose_covers(real)
         shown = [(s["level"], covers[s["id"]]) for s in real if s["id"] in covers]
         self.assertEqual(len(shown), len(set(shown)))
+        self.assertEqual({s["id"] for s in real if s["pairs"]} - set(covers), set(), "every set has one")
 
     def test_pictures_get_a_lighter_copy(self):
         drawing = next(f for f in sorted((PROJECT / "sets" / "pictures").glob("*.jpg")) if f.stat().st_size > 40000)
@@ -578,6 +605,8 @@ class SpeechTest(StandInForGoogle, ProjectCopy):
 
         with wave.open(io.BytesIO(speech.trim(wav([0] * 24000 + [9000, -9000] * 6000 + [0] * 12000)))) as result:
             seconds = result.getnframes() / 24000
+            loud = [abs(s) > 1000 for s in array.array("h", result.readframes(result.getnframes()))]
+        self.assertEqual(sum(loud), 12000, "all of the word is kept")
         self.assertAlmostEqual(seconds, 0.5 + 1 / 8 + 1 / 8, places=2)
         with self.assertRaises(speech.SpeechError):
             speech.trim(wav([0] * 100))
@@ -647,6 +676,7 @@ class SpeechTest(StandInForGoogle, ProjectCopy):
     def test_takes_vary_in_speed_and_ending(self):
         takes = speech.make_takes(self.root, " 사과 ")
         self.assertEqual([slow for slow, _ in takes], [True, True, False, False])
+        self.assertEqual([data.decode().split(" at ")[1] for _, data in takes], [str(speech.RATE)] * 2 + ["1"] * 2)
         self.assertEqual(sorted(self.asked), ["사과", "사과", "사과.", "사과."])
         self.asked.clear()
         speech.make_takes(self.root, "뭐예요?")
@@ -659,9 +689,15 @@ class PublishedCopy(ProjectCopy):
     def git(self, *args, cwd=None):
         return subprocess.run(["git", *args], cwd=cwd or self.root, check=True, capture_output=True, text=True).stdout
 
-    def setUp(self):
-        super().setUp()
+    def make_project(self):
         self.remote = self.root.parent / "remote.git"
+        ready = os.environ.get(READY)
+        if ready:
+            for folder in (self.root, self.remote):
+                copy_folder(pathlib.Path(ready) / folder.name, folder)
+            self.git("remote", "set-url", "origin", str(self.remote))
+            return
+        super().make_project()
         self.git("init", "-q", "--bare", "-b", "main", str(self.remote))
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.name", "Test")
@@ -671,6 +707,13 @@ class PublishedCopy(ProjectCopy):
         self.git("commit", "-q", "-m", "Start")
         self.git("remote", "add", "origin", str(self.remote))
         self.git("push", "-q", "-u", "origin", "main")
+
+    @classmethod
+    def prepare(cls, folder):
+        """Makes the one that the tests copy."""
+        first = cls()
+        first.root = folder / "a project"
+        first.make_project()
 
     def published(self):
         return self.git("ls-tree", "-r", "--name-only", "main", cwd=self.remote).split()
@@ -693,15 +736,17 @@ class TakesTest(StandInForGoogle, PublishedCopy):
         offer = self.server.offer_takes("사과")
         self.assertEqual(len(offer["takes"]), 4)
         self.assertFalse(self.server.status()["changed"], "only choosing a take is a change")
+        chosen = base64.b64decode(offer["takes"][1]["audio"])
         state = self.server.choose_take({"text": "사과", "id": offer["takes"][1]["id"]})
         self.assertTrue(state["changed"])
-        chosen = (self.root / "sets" / "audio" / speech.clip_name("사과")).read_bytes()
+        self.assertEqual((self.root / "sets" / "audio" / speech.clip_name("사과")).read_bytes(), chosen)
         self.assertEqual(state["newSounds"], ["사과"], "so the editor can mark the word")
         sent = self.server.publish()
         self.assertEqual((sent["changed"], sent["newSounds"]), (False, []))
         self.assertNotEqual(self.page(), before, "or devices couldn't tell there's something new")
         name = hashlib.sha256(chosen).hexdigest()[:32] + ".m4a"
         self.assertIn(f"docs/audio/{name}", self.published())
+        self.assertIn(f"audio/{name}", self.page())
         self.server.publish()
         self.assertEqual((self.root / "sets" / "audio" / speech.clip_name("사과")).read_bytes(), chosen)
 
@@ -719,15 +764,15 @@ class TakesTest(StandInForGoogle, PublishedCopy):
         with self.assertRaises(self.server.Problem, msg="the sets have changed"):
             self.server.choose_take({"text": "사과", "id": take["id"], "rev": "old"})
         self.assertEqual(file.read_bytes(), before)
+        # The first one is also offered beside the new ones.
+        offer = self.server.offer_takes("사과")
+        self.assertTrue(self.server.choose_take({"text": "사과", "id": offer["takes"][0]["id"]})["changed"])
+        self.assertFalse(self.server.choose_take({"text": "사과", "id": offer["current"]["id"]})["changed"])
+        self.assertEqual(file.read_bytes(), before)
         file.unlink()
         self.assertEqual(self.server.choose_take({"text": "사과", "id": take["id"]})["was"], "")
         self.server.choose_take({"text": "사과", "id": ""})
         self.assertFalse(file.exists(), "there was none before")
-
-    def test_going_back_to_the_first_clip_leaves_nothing_to_publish(self):
-        offer = self.server.offer_takes("사과")
-        self.server.choose_take({"text": "사과", "id": offer["takes"][0]["id"]})
-        self.assertFalse(self.server.choose_take({"text": "사과", "id": offer["current"]["id"]})["changed"])
 
     def test_your_own_voice_is_a_take_like_any_other(self):
         self.asked.clear()
@@ -750,6 +795,9 @@ class TakesTest(StandInForGoogle, PublishedCopy):
 class EditorTest(PublishedCopy):
     def setUp(self):
         super().setUp()
+        self.open_editor()
+
+    def open_editor(self):
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
             self.port = s.getsockname()[1]
@@ -903,16 +951,19 @@ class EditorTest(PublishedCopy):
         words = self.call("/api/state")[1]["sets"]
         words[0]["pairs"][1]["word"] = "두유"
         self.save(words)
+        sent = self.git("rev-parse", "main", cwd=self.remote)
         code, answer = self.call("/api/publish", b"")
         self.assertEqual(code, 500)
         self.assertIn("same words", answer["error"])
         self.assertEqual(self.call("/api/state")[1]["sets"], words)
+        self.assertEqual(self.git("rev-parse", "main", cwd=self.remote), sent)
 
         # Nor if it was meant to be sent last time. What was made then stays as it was.
         self.git("commit", "-qam", "Update word sets")
         tip = self.git("rev-parse", "HEAD")
         self.assertEqual(self.call("/api/publish", b"")[0], 500)
         self.assertEqual((self.git("rev-parse", "HEAD"), self.git("status", "--porcelain")), (tip, ""))
+        self.assertEqual(self.git("rev-parse", "main", cwd=self.remote), sent)
 
     def test_a_new_recording_is_not_lost_with_its_word(self):
         self.save([word_set(*(word(n, w) for n, w in enumerate(("하나", "둘", "셋"), 1)))])
@@ -933,17 +984,17 @@ class EditorTest(PublishedCopy):
         self.assertIn("하나", answer["error"])
 
     def test_words_come_back_after_the_mac_is_turned_off(self):
-        """Part of the way through putting them together, before and after the other computer's version has arrived."""
-        spec = importlib.util.spec_from_file_location("editor_server", self.root / "editor" / "server.py")
-        server = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(server)
-        file, here = self.root / "sets" / "sets.json", self.git("rev-parse", "HEAD").strip()
-        for theirs, right in (("0" * 40, "mine"), (here, "both")):
-            file.write_text("lost", encoding="utf-8")
-            server.spare_copies().write_text(json.dumps({"ours": here, "theirs": theirs, "files": {"sets/sets.json": ["mine", "both"]}}))
-            server.finish_joining()
+        """Part of the way through putting them together, before and after the other computer's version has arrived. Opening the editor again is enough."""
+        file, spare = self.root / "sets" / "sets.json", self.root / ".git" / "word-studio-spare.json"
+        here = self.git("rev-parse", "HEAD").strip()
+        mine, both = (builder.format_sets([word_set(word(1, text), word(2, "둘"))]) for text in ("하나", "하늘"))
+        for theirs, right in (("0" * 40, mine), (here, both)):
+            file.write_text("[]", encoding="utf-8")
+            spare.write_text(json.dumps({"ours": here, "theirs": theirs, "files": {"sets/sets.json": [mine, both]}}), encoding="utf-8")
+            self.open_editor()
+            self.assertEqual(self.call("/api/state")[1]["sets"], json.loads(right))
             self.assertEqual(file.read_text(encoding="utf-8"), right)
-            self.assertFalse(server.spare_copies().exists())
+            self.assertFalse(spare.exists())
 
     def test_audio_is_published_and_cleared_with_its_word(self):
         audio = self.root / "sets" / "audio"
@@ -1050,17 +1101,18 @@ class EditorTest(PublishedCopy):
     def test_an_older_copy_cannot_overwrite_newer_words(self):
         old = self.call("/api/state")[1]["rev"]
         self.assertEqual(self.save([word_set(word(1, "하나"), word(2, "둘"))])[0], 200)
-        self.assertEqual(self.save([], rev=old)[0], 409)
+        newer, saved = self.call("/api/state")[1], (self.root / "sets" / "sets.json").read_bytes()
+        self.assertEqual(self.save([word_set(word(1, "셋"), word(2, "넷"))], rev=old)[0], 409)
+        self.assertEqual((self.root / "sets" / "sets.json").read_bytes(), saved)
+        self.assertEqual(self.call("/api/state")[1], newer)
 
     def test_newer_changes_on_github_are_not_overwritten(self):
-        other = self.root.parent / "other"
-        self.git("clone", "-q", str(self.remote), str(other))
-        self.git("-c", "user.name=O", "-c", "user.email=o@example.com", "commit", "-q", "--allow-empty", "-m", "Newer", cwd=other)
-        self.git("push", "-q", cwd=other)
+        self.another_computer(lambda root: (root / "notes.md").write_text("from another computer"), "Newer")
         self.save([word_set(word(1, "하나"), word(2, "둘"))])
         code, answer = self.call("/api/publish", b"")
         self.assertEqual(code, 200, answer)
         self.assertEqual(self.git("log", "--format=%s", "main", cwd=self.remote).split("\n")[:3], ["Update word sets", "Newer", "Start"])
+        self.assertEqual(self.git("show", "main:notes.md", cwd=self.remote), "from another computer")
 
     def test_other_websites_are_refused(self):
         self.assertEqual(self.call("/api/publish", b"", headers={})[0], 403)

@@ -7,6 +7,9 @@ const expect = async (what, find, right) => {
 const line = () => document.querySelector(".version-line")?.textContent;
 const panel = () => document.querySelector(".version-panel")?.innerText;
 const mine = versionName(RELEASED);
+// Without a Z, these are the time where the Mac is.
+for (const [released, right] of [["2030-03-04T05:06:00", "4 Mar, 5:06 am"], ["2030-12-31T12:00:00", "31 Dec, 12:00 pm"], ["2030-01-01T00:09:00", "1 Jan, 12:09 am"], ["", "Not known"]])
+  if (versionName(released) !== right) problems.push(`${released} is shown as ${versionName(released)}, not ${right}`);
 const NEWER = "0123456789ab",
   THEIRS = "2030-03-04T05:06:00Z";
 let answer = VERSION, // what version.txt says, or nothing when offline

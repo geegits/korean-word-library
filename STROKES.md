@@ -34,4 +34,4 @@ The game accepts both, and shows them side by side. ㅊ is the same, with one mo
 
 ## Changing it
 
-Each letter's strokes are in `src/core/strokes.js`. If they change, run the tests, which write every syllable in the word sets, and keep this page up to date.
+Each letter's strokes are in `src/core/strokes.js`. If they change, change the chart at the top of `tests/strokes.js` too, which is a separate copy so that mistakes are noticed. Then run the tests, which write every syllable in the word sets, and keep this page up to date.
