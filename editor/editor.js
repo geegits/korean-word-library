@@ -115,12 +115,40 @@ function returnTo() {
   Object.assign(lastOpen, open);
   if (!lessonAt(lastOpen.lesson) && lastOpen.lesson !== "all") lastOpen.lesson = "";
   for (const [page, down] of were) places.set(page, down);
+  $("#loading").hidden = true;
+  $("header").inert = false;
   $(".cols").hidden = false;
   draw();
   scrollTo(0, y);
 }
+// Gets what another computer has published, before anything can be edited. Returns what to say if that isn't possible. When this page has
+// loaded itself again, it's already been done.
+async function getLatest() {
+  if (sessionStorage.getItem(RETURN)) return "";
+  const note = $("#loading p");
+  try {
+    const { checked, newer } = await api("look", "");
+    if (!checked) return "Couldn't check for new words";
+    if (!newer) return "";
+    note.textContent = "Getting the latest words…";
+    const { restart } = await api("latest", "");
+    // If it can't start again now, lookForChanges tries later.
+    if (restart) await api("restart", "").then(untilBack).catch(() => {});
+  } catch (e) {
+    return e.code === 404 ? "" : "Couldn't get the latest words"; // 404 is an older server
+  }
+  // This page's own code might be newer too.
+  sessionStorage.setItem(RETURN, "{}");
+  location.reload();
+  return new Promise(() => {});
+}
+let openedWith = ""; // what went wrong with that, if anything
 if (location.protocol !== "file:")
-  api("state")
+  getLatest()
+    .then(text => {
+      openedWith = text;
+      return api("state");
+    })
     .then(async s => {
       ({ sets, levels, maxLevels, title: siteTitle = "", maxTitle } = s);
       lessonWords = s.lessons.words;
@@ -130,10 +158,14 @@ if (location.protocol !== "file:")
       savedSets = setTexts(forSaving());
       took(s);
       returnTo();
-      say(changed ? "Not published yet" : "Students have your latest words");
+      say(openedWith || (changed ? "Not published yet" : "Students have your latest words"));
       ({ code } = await api("version"));
       addEventListener("focus", lookForChanges);
       document.addEventListener("visibilitychange", lookForChanges);
       setInterval(lookForChanges, 20000);
     })
-    .catch(e => say(e.message, true));
+    .catch(e => {
+      say(e.message, true);
+      $("#loading p").textContent = e.message;
+      $("#loading i").hidden = true;
+    });

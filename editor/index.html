@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="editor.css">
 </head>
 <body>
-<header>
+<header inert>
   <button class="btn" id="show-side" aria-expanded="false">Sets and lessons</button>
   <h1><button id="to-home" title="All sets"><img src="/icon.png" alt="">Miss Lee's Word Studio</button></h1>
-  <span id="status" role="status">Opening…</span>
+  <span id="status" role="status"></span>
   <button class="quiet" id="undo" disabled>Undo</button>
   <button class="btn" id="changes" hidden></button>
   <button class="btn" id="preview">Preview games</button>
@@ -21,6 +21,11 @@
   <h2>Start the editor to see your sets</h2>
   <p>Your sets are safe. This is only the editor's file, so it can't load them by itself.</p>
   <p>In Finder, open your korean-word-library folder and double-click “Miss Lee's Word Studio”. If macOS asks whether it can access your Documents folder, choose Allow.</p>
+</main>
+<main id="loading">
+  <img src="/icon.png" alt="">
+  <p role="status">Checking for new words…</p>
+  <i aria-hidden="true"></i>
 </main>
 <div class="cols" hidden>
   <nav aria-label="Word sets and lessons">
@@ -74,7 +79,7 @@
 <script>
 // Opened as a file, this page can't reach the sets, so explain how to start the editor instead.
 if (location.protocol === "file:") {
-  for (const e of document.querySelectorAll("header, .cols")) e.hidden = true;
+  for (const e of document.querySelectorAll("header, .cols, #loading")) e.hidden = true;
   document.getElementById("help").hidden = false;
 }
 </script>

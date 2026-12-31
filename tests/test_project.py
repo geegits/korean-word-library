@@ -924,6 +924,85 @@ class EditorTest(PublishedCopy):
         self.git("commit", "-q", "-m", message, cwd=other)
         self.git("push", "-q", cwd=other)
 
+    def test_opening_gets_what_another_computer_published(self):
+        def add(name, text):
+            return lambda root: (root / name).write_text((root / name).read_text(encoding="utf-8").replace(*text), encoding="utf-8")
+
+        def look():
+            return self.call("/api/look", b"")
+
+        def head():
+            return self.git("rev-parse", "HEAD").strip()
+
+        nothing, newer = (200, {"checked": True, "newer": False}), (200, {"checked": True, "newer": True})
+        self.assertEqual(look(), nothing)
+        self.another_computer(add("sets/sets.json", ("포도", "수박")))
+        self.assertEqual(look(), newer)
+        self.assertEqual([p["word"] for p in self.call("/api/state")[1]["sets"][0]["pairs"]], ["사과", "포도"], "looking changes nothing")
+        (self.root / "docs" / "index.html").write_text("from a preview")
+        (self.root / "docs" / "extra.txt").write_text("from a preview")
+        (self.root / "my notes.txt").write_text("not part of the project")
+        self.assertEqual(self.call("/api/latest", b""), (200, {"restart": False}))
+        state = self.call("/api/state")[1]
+        self.assertEqual([p["word"] for p in state["sets"][0]["pairs"]], ["사과", "수박"])
+        self.assertEqual((state["changed"], state["published"]), (False, state["sets"]))
+        self.assertEqual(self.git("status", "--porcelain").split("\n"), ['?? "my notes.txt"', ""])
+        self.assertEqual(look(), nothing)
+
+        # Words that aren't published yet are left alone, even if they were saved after it looked.
+        shutil.rmtree(self.root.parent / "other")
+        self.another_computer(add("sets/sets.json", ("사과", "딸기")))
+        self.assertEqual(look(), newer)
+        before = head()
+        self.save([word_set(word(1, "사과"), word(2, "참외"))])
+        saved = (self.root / "sets" / "sets.json").read_bytes()
+        self.assertEqual(look(), nothing)
+        self.assertEqual(self.call("/api/latest", b""), (200, {"restart": False}))
+        self.assertEqual(((self.root / "sets" / "sets.json").read_bytes(), head()), (saved, before))
+        self.git("checkout", "-q", "--", "sets")
+
+        # So is a new picture, code that isn't finished, and anything that couldn't be sent last time.
+        for file, text in (("sets/pictures/new.jpg", "a picture"), ("src/page.html", "unfinished")):
+            old = (self.root / file).read_bytes() if (self.root / file).exists() else None
+            (self.root / file).write_text(text)
+            self.assertEqual(look(), nothing, file)
+            self.call("/api/latest", b"")
+            self.assertEqual(((self.root / file).read_text(), head()), (text, before))
+            (self.root / file).unlink() if old is None else (self.root / file).write_bytes(old)
+        self.assertEqual(look(), newer)
+        self.git("commit", "-q", "--allow-empty", "-m", "Update word sets")
+        mine = head()
+        self.assertEqual(look(), nothing)
+        self.call("/api/latest", b"")
+        self.assertEqual(head(), mine)
+        self.git("reset", "-q", "--hard", before)
+
+        # Without the internet, it says so, and nothing changes.
+        self.git("remote", "set-url", "origin", str(self.root.parent / "nowhere"))
+        self.assertEqual(look(), (200, {"checked": False, "newer": False}))
+        self.assertEqual(self.call("/api/latest", b"")[0], 500)
+        self.assertEqual((self.git("status", "--porcelain").strip(), head()), ('?? "my notes.txt"', before))
+        self.assertEqual(self.call("/api/look", b"", headers={})[0], 403, "other websites can't ask")
+
+    def test_opening_can_get_new_code_for_the_editor(self):
+        def change(root):
+            file = root / "editor" / "server.py"
+            file.write_text(file.read_text(encoding="utf-8").replace("MAX_TITLE = 40", "MAX_TITLE = 41"), encoding="utf-8")
+
+        self.another_computer(change, "Newer")
+        self.assertEqual(self.call("/api/latest", b""), (200, {"restart": True}))
+
+    def test_looking_for_newer_words_never_takes_long(self):
+        spec = importlib.util.spec_from_file_location("copied_server", self.root / "editor" / "server.py")
+        server = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(server)
+        began = time.time()
+        # Something that git starts, which carries on after git itself is stopped.
+        self.assertIsNone(server.ask_github("-c", "alias.slow=!sleep 20; true", "slow", timeout=0.5))
+        self.assertLess(time.time() - began, 10)
+        for address in ("git@github.com:someone/a-project.git", "ssh://git@github.com/someone/a-project.git", "https://github.com/someone/a-project.git"):
+            self.assertEqual(server.without_key(address), "https://github.com/someone/a-project.git", "it doesn't need a key")
+
     def test_publishing_after_another_computer_has(self):
         words = [word_set(*(word(n, w) for n, w in enumerate(("하나", "둘", "셋", "넷", "다섯", "여섯"), 1)))]
         self.save(words)

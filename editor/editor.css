@@ -1217,13 +1217,42 @@ dialog.publishing {
 .publishing .bad i::before {
   content: "!";
 }
+/* Nothing at the top can be used until the words are here. */
+header[inert] :is(.btn, .quiet) {
+  visibility: hidden;
+}
+#loading {
+  min-height: 70vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+  font-size: 20px;
+}
+#loading img {
+  width: 96px;
+  border-radius: 22px;
+}
+#loading p {
+  margin: 0;
+}
+#loading i {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--line);
+  border-top-color: #2a7fc4;
+  border-radius: 50%;
+  animation: turn 0.9s linear infinite;
+}
 @keyframes turn {
   to {
     transform: rotate(1turn);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .publishing .now i {
+  .publishing .now i,
+  #loading i {
     animation-duration: 4s;
   }
 }

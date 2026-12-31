@@ -9,6 +9,7 @@ import json
 import os
 import pathlib
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -24,6 +25,7 @@ import speech  # noqa: E402
 
 STORE, LESSONS, LEVELS, SITE, PICTURES = ROOT / "sets" / "sets.json", ROOT / "sets" / "lessons.json", ROOT / "sets" / "levels.json", ROOT / "sets" / "site.json", ROOT / "sets" / "pictures"
 MAX_TITLE = 40
+CHECK_TIME = 5  # the most seconds that opening the editor waits to hear whether there's anything newer
 PORT = int(os.environ.get("EDITOR_PORT", 8799))
 SHARED = {"hangul.js": "core", "pronounce.js": "core", "lessons.js": "learn", "sentences.js": "learn", "word-families.js": "learn", "challenge.js": "learn"}  # the website's own code that the editor uses too
 PAGE_TYPES = {".m4a": "audio/mp4", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".avif": "image/avif", ".webmanifest": "application/manifest+json", **builder.PICTURE_TYPES}
@@ -77,9 +79,9 @@ def version():
     return {"rev": rev(), "base": base(), "code": fingerprint(*pages, *server_code()), "restart": must_restart()}
 
 
-def must_restart():
-    """Whether this server's own code has changed, and the new code is finished and starts."""
-    if fingerprint(*server_code()) == STARTED_WITH or time.time() - max(f.stat().st_mtime for f in server_code()) < 5:
+def must_restart(finished=False):
+    """Whether this server's own code has changed, and the new code is finished and starts. finished: when it's known to be, as it came from GitHub."""
+    if fingerprint(*server_code()) == STARTED_WITH or (not finished and time.time() - max(f.stat().st_mtime for f in server_code()) < 5):
         return False
     return run(sys.executable, "-B", "-c", "import sys; sys.path.insert(0, 'editor'); import server").returncode == 0
 
@@ -323,6 +325,59 @@ def recordings(texts):
     return {speech.clip_name(t): t for t in speech.spoken([*json.loads(texts["sets/sets.json"]), lessons])}
 
 
+def without_key(address):
+    """The project's address for anyone, as it's public. With the other one, opening the editor could ask for the key's password."""
+    return re.sub(r"^(ssh://)?git@github\.com[:/]", "https://github.com/", address)
+
+
+def ask_github(*args, timeout):
+    """What git answers, or None if it can't, or takes too long. Stops anything git started too, which could keep this waiting."""
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_SSH_COMMAND": "ssh -o BatchMode=yes"}
+    asked = subprocess.Popen(["git", *args], cwd=ROOT, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, start_new_session=True)
+    try:
+        answer = asked.communicate(timeout=timeout)[0]
+    except subprocess.TimeoutExpired:
+        os.killpg(asked.pid, signal.SIGTERM)
+        asked.communicate()
+        return None
+    return answer if asked.returncode == 0 else None
+
+
+def nothing_of_its_own():
+    """Whether this computer has nothing that isn't on GitHub, so that the latest version can take its place. docs/ doesn't count, as it's
+    made from the rest."""
+    changed = git("status", "--porcelain", "-uall", "--", ".", ":(exclude)docs").splitlines()
+    return (
+        git("branch", "--show-current").strip() == "main"
+        and not any(line[:2] != "??" or line[3:].strip('"').startswith("sets/") for line in changed)
+        and run("git", "merge-base", "--is-ancestor", "HEAD", "origin/main").returncode == 0
+    )
+
+
+def look_for_latest():
+    """Whether another computer has published something newer, when the editor opens. With words here that aren't published, nothing is
+    fetched, as publishing puts them together."""
+    if not nothing_of_its_own():
+        return {"checked": True, "newer": False}
+    answer = ask_github("ls-remote", without_key(git("remote", "get-url", "origin").strip()), "refs/heads/main", timeout=CHECK_TIME)
+    if not answer:
+        return {"checked": False, "newer": False}
+    return {"checked": True, "newer": answer.split()[0] != git("rev-parse", "HEAD").strip()}
+
+
+def get_latest():
+    """Replaces what's here with the latest version. If anything here isn't on GitHub, it's left alone."""
+    address = without_key(git("remote", "get-url", "origin").strip())
+    if ask_github("fetch", "-q", address, "+refs/heads/main:refs/remotes/origin/main", timeout=90) is None:
+        raise Problem("The latest words couldn't be fetched.", 500)
+    if not nothing_of_its_own():
+        return {"restart": False}
+    git("checkout", "-q", "HEAD", "--", "docs")
+    git("clean", "-fdq", "--", "docs")
+    git("merge", "-q", "--ff-only", "origin/main")
+    return {"restart": must_restart(finished=True)}
+
+
 def bring_up_to_date():
     """Gets what another computer has published since, so that this one's words can be sent too. Changes to different words are put
     together. If they can't be, it stops before anything here is touched."""
@@ -520,6 +575,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self.reply(own_voice(json.loads(data)))
             elif path == "/api/take":
                 self.reply(choose_take(json.loads(data)))
+            elif path == "/api/look":
+                self.reply(look_for_latest())
+            elif path == "/api/latest":
+                self.reply(get_latest())
             elif path == "/api/restart":
                 self.reply({})
                 restart()
