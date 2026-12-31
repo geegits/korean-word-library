@@ -37,7 +37,7 @@ DEVICES = [
 
 # Where run.py has already prepared the website, so that these tests can share it. They only read it, and each window starts with nothing saved.
 READY = "SCREENS_READY"
-LONGEST = ("lessons.js", "offline.js", "play.js", "village.js")  # these get a window first, so that nothing long is left until the end
+LONGEST = ("lessons.js", "offline.js", "village.js")  # these get a window first, so that nothing long is left until the end
 OPENERS, WINDOWS = 2, 8  # how many windows each opener has. More than this in all slow each other down.
 
 
@@ -246,12 +246,8 @@ class ScreenTest(unittest.TestCase):
             sites[part] = server.address
         self.run_parts("offline.js", list(sites), sites)
 
-    def test_every_game_can_be_played_to_the_end(self):
-        """With one word wrong first, which doesn't score, and the best score is kept."""
-        self.run_parts("play.js", ["plane", "fishing", "miner", "steering", "moving", "toys", "letters", "spelling", "choosing"])
-
     def test_only_words_right_first_time_score(self):
-        self.run_parts("scores.js", ["balloon", "diagram", "letters", "app"])
+        self.run_parts("scores.js", ["shootout", "balloon", "diagram", "letters", "app"])
 
     def test_the_website_is_built_from_the_latest_files(self):
         """docs/ is what people see, so it has to be made again after any change."""

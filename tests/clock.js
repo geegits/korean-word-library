@@ -77,24 +77,7 @@ const { wait, skip, race, awaitsFrame } = (() => {
     gained = gameTime(t) - t;
     from = t;
     speed = times;
-    for (const a of document.getAnimations()) if (begins.has(a)) a.startTime = begins.get(a);
   };
-  // The same for what glider() in src/core/game-tools.js moves. It goes by the browser's own clock, and says when each movement began.
-  const { get: timeNow } = Object.getOwnPropertyDescriptor(AnimationTimeline.prototype, "currentTime"),
-    { get: begun, set: begin } = Object.getOwnPropertyDescriptor(Animation.prototype, "startTime"),
-    begins = new WeakMap();
-  Object.defineProperty(AnimationTimeline.prototype, "currentTime", { get() { return gameTime(timeNow.call(this)); } });
-  Object.defineProperty(Animation.prototype, "startTime", {
-    get() {
-      return begins.get(this) ?? begun.call(this);
-    },
-    set(t) {
-      begins.set(this, t);
-      const real = timeNow.call(document.timeline);
-      this.playbackRate = speed;
-      begin.call(this, real - (gameTime(real) - t) / speed);
-    },
-  });
   performance.now = () => gameTime(realTime());
   window.requestAnimationFrame = does => {
     const id = frame(t => {
